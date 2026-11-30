@@ -94,6 +94,11 @@
     <string name="keybox_invalid_cert">Ada sertifikat di keybox yang rusak</string>
     <string name="keybox_hint">Dengan keybox, app yang meminta atestasi kunci mendapat sertifikat yang ditandatangani keybox ini. Jangan pakai modul keybox lain (seperti Tricky Store) bersamaan.</string>
 
+    <string name="keybox_download">Unduh keybox</string>
+    <string name="keybox_download_done">Keybox diunduh. Layanan Google Play dimulai ulang untuk memakainya.</string>
+    <string name="keybox_download_revoked">Keybox yang tersedia sudah dicabut (revoked) Google, jadi tidak dipakai. Coba lagi nanti.</string>
+    <string name="keybox_download_failed">Gagal mengunduh keybox. Periksa koneksi.</string>
+
     <!-- Keybox exclusions -->
     <string name="exclusions_title">App dengan atestasi perangkat</string>
     <string name="exclusions_summary">App yang tidak ditandatangani keybox</string>

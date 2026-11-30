@@ -102,6 +102,9 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
     var revocation by remember { mutableStateOf<Integrity.Revocation?>(null) }
     var fetching by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    // A build sets it in an overlay of ZeroOneHub; empty hides the download
+    val keyboxUrl = stringResource(R.string.keybox_update_url)
 
     fun toast(res: Int) = Toast.makeText(context, res, Toast.LENGTH_SHORT).show()
     fun refreshPif() {
@@ -304,6 +307,39 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (keyboxUrl.isNotEmpty()) {
+                        Button(
+                            enabled = !downloading,
+                            onClick = {
+                                downloading = true
+                                scope.launch {
+                                    val result = withContext(Dispatchers.IO) {
+                                        Integrity.downloadKeybox(context, keyboxUrl)
+                                    }
+                                    downloading = false
+                                    when (result) {
+                                        is Integrity.Download.Stored -> {
+                                            refreshKeybox()
+                                            revocation = result.revocation
+                                            toast(R.string.keybox_download_done)
+                                        }
+                                        Integrity.Download.Revoked -> toast(R.string.keybox_download_revoked)
+                                        is Integrity.Download.Invalid -> toast(reasonText(result.reason))
+                                        Integrity.Download.Failed -> toast(R.string.keybox_download_failed)
+                                    }
+                                }
+                            },
+                        ) {
+                            if (downloading) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary)
+                            } else {
+                                Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.keybox_download))
+                        }
+                    }
                     if (info != null) {
                         FilledTonalButton(
                             enabled = !checking,

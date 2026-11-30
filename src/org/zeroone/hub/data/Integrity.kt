@@ -251,12 +251,43 @@ object Integrity {
         val body = httpGet(REVOCATION_URL) ?: return Revocation.UNKNOWN
         val entries = runCatching { JSONObject(body).getJSONObject("entries") }.getOrNull()
             ?: return Revocation.UNKNOWN
-        val revoked = entries.keys().asSequence().map { it.lowercase().trimStart('0') }.toSet()
-        return if (info.certificates.any { it.serial.trimStart('0') in revoked }) {
-            Revocation.REVOKED
-        } else {
-            Revocation.VALID
+        // Serial numbers in hex, written without leading zeros; each entry has a status
+        val listed = entries.keys().asSequence().associateBy { it.lowercase().trimStart('0') }
+        val bad = info.certificates.any { cert ->
+            val key = listed[cert.serial.trimStart('0')] ?: return@any false
+            val status = entries.optJSONObject(key)?.optString("status").orEmpty().uppercase()
+            // Entries without a status are treated as revoked: Google lists only bad keys
+            status.isEmpty() || status == "REVOKED" || status == "SUSPENDED"
         }
+        return if (bad) Revocation.REVOKED else Revocation.VALID
+    }
+
+    // --- Download -----------------------------------------------------------------------------
+
+    sealed interface Download {
+        /** Stored; [revocation] is what Google's list said about it. */
+        data class Stored(val info: KeyboxInfo, val revocation: Revocation) : Download
+        /** Revoked by Google: not stored, the keybox in use stays. */
+        data object Revoked : Download
+        data class Invalid(val reason: Reason) : Download
+        data object Failed : Download
+    }
+
+    /**
+     * Downloads the keybox from [url], checks it as KeyProviderManager would and against
+     * Google's revocation list, and stores it unless it is revoked. Blocking: call off the main
+     * thread.
+     */
+    fun downloadKeybox(context: Context, url: String): Download {
+        val xml = httpGet(url) ?: return Download.Failed
+        val info = when (val parsed = parseKeybox(xml)) {
+            is KeyboxParse.Ok -> parsed.info
+            is KeyboxParse.Invalid -> return Download.Invalid(parsed.reason)
+        }
+        val revocation = checkRevocation(info)
+        if (revocation == Revocation.REVOKED) return Download.Revoked
+        HubSettings.storeKeybox(context, xml)
+        return Download.Stored(info, revocation)
     }
 
     // --- Apps left on the device's own attestation --------------------------------------------
@@ -289,6 +320,7 @@ object Integrity {
             try {
                 conn.connectTimeout = 10_000
                 conn.readTimeout = 15_000
+                conn.instanceFollowRedirects = true
                 conn.setRequestProperty("Cache-Control", "no-cache")
                 if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching null
                 conn.inputStream.use { input ->

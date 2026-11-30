@@ -102,6 +102,13 @@
     <string name="keybox_invalid_cert">A certificate in the keybox is damaged</string>
     <string name="keybox_hint">With a keybox, apps that ask for key attestation get a certificate signed by it. Do not use another keybox module (such as Tricky Store) at the same time.</string>
 
+    <!-- Where "Download keybox" fetches from; empty hides it. A build may overlay it. -->
+    <string name="keybox_update_url" translatable="false">https://keybox.fakhrads.dev/keybox.xml</string>
+    <string name="keybox_download">Download keybox</string>
+    <string name="keybox_download_done">Keybox downloaded. Google Play services restarts to use it.</string>
+    <string name="keybox_download_revoked">The available keybox is revoked by Google, so it was not used. Try again later.</string>
+    <string name="keybox_download_failed">Could not download the keybox. Check the connection.</string>
+
     <!-- Keybox exclusions -->
     <string name="exclusions_title">Apps on device attestation</string>
     <string name="exclusions_summary">Apps the keybox does not sign for</string>
