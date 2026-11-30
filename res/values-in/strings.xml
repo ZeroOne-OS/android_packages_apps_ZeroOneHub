@@ -69,12 +69,30 @@
     <string name="pif_fingerprint">Fingerprint</string>
     <string name="pif_fetch">Perbarui sekarang</string>
     <string name="pif_import">Pakai JSON-ku</string>
-    <string name="pif_remove_custom">Hapus JSON-ku</string>
     <string name="pif_fetch_updated">Fingerprint baru diunduh. Layanan Google Play dimulai ulang.</string>
     <string name="pif_fetch_unchanged">Sudah yang terbaru</string>
     <string name="pif_fetch_failed">Gagal mengunduh fingerprint. Periksa koneksi.</string>
     <string name="pif_hint">Sistem mengecek fingerprint baru setiap 8 jam saat online. JSON yang kamu muat sendiri lebih diutamakan.</string>
     <string name="pif_hint_custom">JSON milikmu lebih diutamakan daripada fingerprint otomatis. Hapus untuk kembali ke pembaruan otomatis.</string>
+
+    <string name="pif_device">Perangkat</string>
+    <string name="pif_mode_auto">Otomatis</string>
+    <string name="pif_mode_auto_summary">Fingerprint yang diunduh sistem setiap 8 jam</string>
+    <string name="pif_picker_title">Perangkat fingerprint</string>
+    <string name="pif_picker_summary">Build Pixel terbaru, dari canary dan factory image Google</string>
+    <string name="pif_picker_reload">Ambil ulang daftar</string>
+    <string name="pif_badge_default">Bawaan</string>
+    <string name="pif_badge_suggested">Disarankan</string>
+    <string name="pif_build_canary">Canary</string>
+    <string name="pif_build_stable">Stabil</string>
+    <string name="pif_patch_short">patch %1$s</string>
+    <string name="pif_days_left">%1$d hari lagi</string>
+    <string name="pif_expired">kedaluwarsa</string>
+    <string name="pif_picked">Memakai %1$s. Layanan Google Play dimulai ulang.</string>
+    <string name="pif_picked_auto">Memakai fingerprint otomatis. Layanan Google Play dimulai ulang.</string>
+    <string name="pif_use_auto">Pakai otomatis</string>
+    <string name="pif_fetch_kept_custom">JSON milikmu gagal diperbarui; dibiarkan apa adanya</string>
+    <string name="pif_hint_pixel">Build canary lolos sekitar enam minggu. Hub pindah ke build terbaru Pixel itu setiap hari saat online, dan "Perbarui sekarang" langsung melakukannya.</string>
 
     <!-- Keybox -->
     <string name="keybox_section">Keybox atestasi</string>

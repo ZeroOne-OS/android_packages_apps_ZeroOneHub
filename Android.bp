@@ -9,7 +9,10 @@
 // the EXTRA_SETTINGS tile in the manifest.
 android_app {
     name: "ZeroOneHub",
-    srcs: ["src/**/*.kt"],
+    srcs: [
+        "src/**/*.kt",
+        "src/**/*.java",
+    ],
     resource_dirs: ["res"],
     manifest: "AndroidManifest.xml",
     certificate: "platform",

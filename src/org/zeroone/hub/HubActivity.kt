@@ -25,6 +25,7 @@ class HubActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        PifRefreshJob.schedule(this)
         setContent {
             ZeroOneHubTheme {
                 val nav = rememberNavController()

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
+import org.zeroone.hub.data.PifProfiles
 import org.zeroone.hub.ui.GroupTitle
 import org.zeroone.hub.ui.HeroCard
 import org.zeroone.hub.ui.HubPage
@@ -53,13 +54,15 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
     val batterySaver = HubSettings.batterySaver(context)
     val dark = HubSettings.darkTheme(context)
 
-    val pifLabel = stringResource(
-        when (pif.source) {
-            Integrity.PifSource.CUSTOM -> R.string.integrity_status_pif_custom
-            Integrity.PifSource.FETCHED -> R.string.integrity_status_pif_fetched
-            Integrity.PifSource.BUILT_IN -> R.string.integrity_status_pif_builtin
-        },
-    )
+    val selection = PifProfiles.selection(context)
+    val pifLabel = when (selection.mode) {
+        PifProfiles.Mode.PIXEL -> pif.model ?: stringResource(R.string.pif_mode_pixel)
+        PifProfiles.Mode.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
+        PifProfiles.Mode.AUTO -> stringResource(
+            if (pif.source == Integrity.PifSource.FETCHED) R.string.integrity_status_pif_fetched
+            else R.string.integrity_status_pif_builtin,
+        )
+    }
 
     HubPage(title = stringResource(R.string.app_name), onBack = onBack) {
         item {

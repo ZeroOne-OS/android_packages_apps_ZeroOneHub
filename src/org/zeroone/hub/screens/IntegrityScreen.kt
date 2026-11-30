@@ -6,7 +6,11 @@
 package org.zeroone.hub.screens
 
 import android.content.Context
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,6 +29,8 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Key
@@ -41,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +67,7 @@ import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
+import org.zeroone.hub.data.PifProfiles
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.InfoRow
@@ -97,6 +105,8 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
     var gphotos by remember { mutableStateOf(HubSettings.propSwitch(HubSettings.PROP_GPHOTOS_SPOOF)) }
     var pifStored by remember { mutableStateOf(HubSettings.pifData(cr)) }
     var pif by remember { mutableStateOf(Integrity.pifState(cr)) }
+    var selection by remember { mutableStateOf(PifProfiles.selection(context)) }
+    var picking by remember { mutableStateOf(false) }
     var keyboxStored by remember { mutableStateOf(HubSettings.keyboxData(cr)) }
     var keybox by remember { mutableStateOf(Integrity.storedKeybox(cr)) }
     var revocation by remember { mutableStateOf<Integrity.Revocation?>(null) }
@@ -110,6 +120,17 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
     fun refreshPif() {
         pifStored = HubSettings.pifData(cr)
         pif = Integrity.pifState(cr)
+        selection = PifProfiles.selection(context)
+    }
+    // The framework side (AttestationService, PifRefreshJob) changes these behind the page
+    DisposableEffect(Unit) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = refreshPif()
+        }
+        listOf("pif_data", "fetched_pif").forEach {
+            cr.registerContentObserver(Settings.Secure.getUriFor(it), false, observer)
+        }
+        onDispose { cr.unregisterContentObserver(observer) }
     }
     fun refreshKeybox() {
         keyboxStored = HubSettings.keyboxData(cr)
@@ -121,6 +142,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
         if (uri == null) return@rememberLauncherForActivityResult
         val text = readText(context, uri)
         if (text != null && HubSettings.storePif(context, text)) {
+            PifProfiles.markCustom(context)
             refreshPif()
             toast(R.string.integrity_loaded)
         } else {
@@ -164,24 +186,35 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
 
         // --- Fingerprint ---
         item {
-            val source = when (pif.source) {
-                Integrity.PifSource.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
-                Integrity.PifSource.FETCHED -> stringResource(R.string.integrity_status_pif_fetched)
-                Integrity.PifSource.BUILT_IN -> stringResource(R.string.integrity_status_pif_builtin)
+            val source = when (selection.mode) {
+                PifProfiles.Mode.AUTO -> stringResource(
+                    if (pif.source == Integrity.PifSource.FETCHED) R.string.integrity_status_pif_fetched
+                    else R.string.integrity_status_pif_builtin,
+                )
+                PifProfiles.Mode.PIXEL -> pif.model ?: stringResource(R.string.pif_mode_pixel)
+                PifProfiles.Mode.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
             }
             SettingsCard(
                 title = stringResource(R.string.pif_section),
                 icon = Icons.Rounded.Fingerprint,
                 trailing = { Pill(source) },
             ) {
-                if (pif.source == Integrity.PifSource.CUSTOM) {
-                    Text(
-                        stringResource(R.string.pif_source_custom, pifStored.timestamp.orEmpty()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
+                NavRow(
+                    Icons.Rounded.Smartphone,
+                    stringResource(R.string.pif_device),
+                    when (selection.mode) {
+                        PifProfiles.Mode.AUTO -> stringResource(R.string.pif_mode_auto)
+                        PifProfiles.Mode.CUSTOM -> stringResource(R.string.pif_source_custom, pifStored.timestamp.orEmpty())
+                        PifProfiles.Mode.PIXEL -> listOfNotNull(
+                            pif.model,
+                            selection.daysLeft?.let { days ->
+                                if (days >= 0) stringResource(R.string.pif_days_left, days)
+                                else stringResource(R.string.pif_expired)
+                            },
+                        ).joinToString(" · ")
+                    },
+                    enabled = pi,
+                ) { picking = true }
                 pif.model?.let { InfoRow(stringResource(R.string.pif_model), it) }
                 pif.securityPatch?.let { InfoRow(stringResource(R.string.pif_patch), it) }
                 pif.fingerprint?.let { InfoRow(stringResource(R.string.pif_fingerprint), it, mono = true) }
@@ -195,16 +228,16 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                         onClick = {
                             fetching = true
                             scope.launch {
-                                val result = withContext(Dispatchers.IO) { Integrity.fetchPifNow(context) }
+                                val result = withContext(Dispatchers.IO) { PifProfiles.refresh(context) }
                                 fetching = false
-                                when (result) {
-                                    Integrity.FetchResult.UPDATED -> {
-                                        HubSettings.restartPlayServices(context, keybox = false)
-                                        toast(R.string.pif_fetch_updated)
-                                    }
-                                    Integrity.FetchResult.UNCHANGED -> toast(R.string.pif_fetch_unchanged)
-                                    Integrity.FetchResult.FAILED -> toast(R.string.pif_fetch_failed)
-                                }
+                                toast(
+                                    when (result) {
+                                        PifProfiles.Refresh.UPDATED -> R.string.pif_fetch_updated
+                                        PifProfiles.Refresh.UNCHANGED -> R.string.pif_fetch_unchanged
+                                        PifProfiles.Refresh.KEPT_CUSTOM -> R.string.pif_fetch_kept_custom
+                                        PifProfiles.Refresh.FAILED -> R.string.pif_fetch_failed
+                                    },
+                                )
                                 refreshPif()
                             }
                         },
@@ -213,7 +246,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.onPrimary)
                         } else {
-                            Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.pif_fetch))
@@ -221,12 +254,12 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                     OutlinedButton(onClick = {
                         pickPif.launch(arrayOf("application/json", "text/plain", "*/*"))
                     }) { Text(stringResource(R.string.pif_import)) }
-                    if (pifStored.present) {
+                    if (selection.mode != PifProfiles.Mode.AUTO) {
                         TextButton(onClick = {
-                            HubSettings.clearPif(context)
+                            PifProfiles.useAuto(context)
                             refreshPif()
                             toast(R.string.integrity_removed)
-                        }) { Text(stringResource(R.string.pif_remove_custom)) }
+                        }) { Text(stringResource(R.string.pif_use_auto)) }
                     }
                 }
             }
@@ -234,7 +267,11 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
         item {
             InfoBannerCard(
                 stringResource(
-                    if (pif.source == Integrity.PifSource.CUSTOM) R.string.pif_hint_custom else R.string.pif_hint,
+                    when (selection.mode) {
+                        PifProfiles.Mode.AUTO -> R.string.pif_hint
+                        PifProfiles.Mode.PIXEL -> R.string.pif_hint_pixel
+                        PifProfiles.Mode.CUSTOM -> R.string.pif_hint_custom
+                    },
                 ),
             )
         }
@@ -378,5 +415,27 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
             }
         }
         item { InfoBannerCard(stringResource(R.string.keybox_hint), icon = Icons.Rounded.Warning) }
+    }
+
+    if (picking) {
+        PifPickerSheet(
+            selection = selection,
+            onAuto = {
+                picking = false
+                PifProfiles.useAuto(context)
+                refreshPif()
+                toast(R.string.pif_picked_auto)
+            },
+            onPick = { profile ->
+                picking = false
+                if (PifProfiles.applyPixel(context, profile, restart = true)) {
+                    refreshPif()
+                    Toast.makeText(context, context.getString(R.string.pif_picked, profile.model), Toast.LENGTH_SHORT).show()
+                } else {
+                    toast(R.string.integrity_invalid_pif)
+                }
+            },
+            onDismiss = { picking = false },
+        )
     }
 }

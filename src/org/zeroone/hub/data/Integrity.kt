@@ -123,22 +123,6 @@ object Integrity {
         return if (id == 0) null else res.getString(id).ifEmpty { null }
     }
 
-    enum class FetchResult { UPDATED, UNCHANGED, FAILED }
-
-    /**
-     * Fetches the fingerprint now, as AttestationService does every 8 hours, and stores it in
-     * fetched_pif. Blocking: call off the main thread.
-     */
-    fun fetchPifNow(context: Context): FetchResult {
-        val url = pifUpdateUrl() ?: return FetchResult.FAILED
-        val body = httpGet(url) ?: return FetchResult.FAILED
-        if (parsePif(body) == null) return FetchResult.FAILED
-        val cr = context.contentResolver
-        if (Settings.Secure.getString(cr, FETCHED_PIF) == body) return FetchResult.UNCHANGED
-        Settings.Secure.putString(cr, FETCHED_PIF, body)
-        return FetchResult.UPDATED
-    }
-
     // --- Keybox -------------------------------------------------------------------------------
 
     data class KeyboxCert(val serial: String, val subject: String, val notAfter: Date)
@@ -313,6 +297,9 @@ object Integrity {
     // --- Network ------------------------------------------------------------------------------
 
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+
+    /** GET [url] as text (up to 4 MB), or null. Blocking. */
+    fun httpGetPublic(url: String): String? = httpGet(url)
 
     private fun httpGet(url: String): String? =
         runCatching {

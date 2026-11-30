@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <!-- Fetching the certified fingerprint and Google's keybox revocation list -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- PifRefreshJob is persisted across reboots and scheduled again after boot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- The dark theme quick control -->
     <uses-permission android:name="android.permission.MODIFY_DAY_NIGHT_MODE" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
@@ -52,5 +54,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Keeps a fingerprint picked in the Hub on that Pixel's newest build -->
+        <service
+            android:name=".PifRefreshJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
