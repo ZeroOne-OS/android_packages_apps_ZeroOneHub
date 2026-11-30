@@ -30,6 +30,7 @@ object Routes {
     const val KEYBOX_EXCLUSIONS = "keybox_exclusions"
     const val ANIMATIONS = "animations"
     const val ABOUT = "about"
+    const val CHANGELOG = "changelog"
 }
 
 private const val MEDIA_DIR = "/product/media"

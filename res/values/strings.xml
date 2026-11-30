@@ -151,6 +151,14 @@
     <string name="anim_oneui">One UI</string>
     <string name="anim_turbo">Turbo</string>
 
+    <!-- Changelog (the OTA repository's changelog/<device>.md) -->
+    <string name="changelog_url" translatable="false">https://raw.githubusercontent.com/ZeroOne-OS/OTA/zero-17/changelog/{device}.md</string>
+    <string name="changelog_title">Changelog</string>
+    <string name="changelog_summary">What changed in each build</string>
+    <string name="changelog_installed">Installed</string>
+    <string name="changelog_failed">Could not load the changelog. Check the connection.</string>
+    <string name="changelog_retry">Try again</string>
+
     <!-- About -->
     <string name="about_title">About ZeroOne</string>
     <string name="about_summary">Version and credits</string>

@@ -131,6 +131,12 @@
     <string name="anim_summary">Gaya transisi jendela dan app</string>
     <string name="anim_hint">Sesuai dengan gaya animasi Zero Launcher.</string>
 
+    <string name="changelog_title">Changelog</string>
+    <string name="changelog_summary">Perubahan di setiap build</string>
+    <string name="changelog_installed">Terpasang</string>
+    <string name="changelog_failed">Gagal memuat changelog. Periksa koneksi.</string>
+    <string name="changelog_retry">Coba lagi</string>
+
     <!-- About -->
     <string name="about_title">Tentang ZeroOne</string>
     <string name="about_summary">Versi dan kredit</string>

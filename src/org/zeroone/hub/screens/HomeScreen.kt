@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Shield
@@ -158,6 +159,11 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         item {
             SettingsCard(title = null) {
+                NavRow(
+                    Icons.Rounded.NewReleases,
+                    stringResource(R.string.changelog_title),
+                    stringResource(R.string.changelog_summary),
+                ) { onOpen(Routes.CHANGELOG) }
                 NavRow(
                     Icons.Rounded.Info,
                     stringResource(R.string.about_title),

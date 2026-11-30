@@ -172,5 +172,14 @@ object HubSettings {
         return "$name · $date"
     }
 
+    /** The build date as the OTA changelog names builds, yyyy-MM-dd (UTC), or null. */
+    fun buildDate(): String? {
+        val utc = SystemProperties.getLong("ro.build.date.utc", 0L)
+        if (utc <= 0L) return null
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(Date(utc * 1000))
+    }
+
     fun device(): String = SystemProperties.get("ro.zeroone.device").ifEmpty { android.os.Build.DEVICE }
 }
