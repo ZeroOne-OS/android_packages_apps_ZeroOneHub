@@ -9,6 +9,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -24,6 +26,10 @@ import org.zeroone.hub.screens.Routes
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
 class HubActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_PAGE = "org.zeroone.hub.extra.PAGE"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -32,6 +38,12 @@ class HubActivity : ComponentActivity() {
             ZeroOneHubTheme {
                 val nav = rememberNavController()
                 val back: () -> Unit = { if (!nav.popBackStack()) finish() }
+                // Settings opens a page directly (ZeroOneHubLink: org.zeroone.hub.extra.PAGE),
+                // e.g. "feature/qs" or "integrity"; back from it returns to the Hub's home
+                val page = remember { intent?.getStringExtra(EXTRA_PAGE) }
+                LaunchedEffect(page) {
+                    if (page != null && page != Routes.HOME) runCatching { nav.navigate(page) }
+                }
                 NavHost(navController = nav, startDestination = Routes.HOME) {
                     // Opened from Settings: the arrow goes back there
                     composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
