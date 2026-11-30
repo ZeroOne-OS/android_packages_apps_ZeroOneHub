@@ -1,0 +1,35 @@
+//
+// SPDX-FileCopyrightText: 2026 ZeroOne OS
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// ZeroOne Hub: ZeroOne OS's own settings (boot animation, Play Integrity, system animations,
+// credits). Runs as the system user (sharedUserId android.uid.system, platform certificate) so it
+// can set its system properties and secure settings; Settings shows it on its homepage through
+// the EXTRA_SETTINGS tile in the manifest.
+android_app {
+    name: "ZeroOneHub",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+    privileged: true,
+    optimize: {
+        enabled: false,
+    },
+    static_libs: [
+        "androidx.activity_activity-compose",
+        "androidx.compose.animation_animation",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.core_core-ktx",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.navigation_navigation-compose",
+        "kotlinx-coroutines-android",
+    ],
+}

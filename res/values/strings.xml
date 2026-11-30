@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 ZeroOne OS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name" translatable="false">ZeroOne Hub</string>
+    <string name="hub_settings_summary">Boot animation, Play Integrity, animations</string>
+    <string name="navigate_up">Navigate up</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Zero bloat, one goal: your phone, your way</string>
+    <string name="home_version">%1$s</string>
+    <string name="home_section_look">Look and feel</string>
+    <string name="home_section_system">System</string>
+
+    <!-- Boot animation -->
+    <string name="bootanim_title">Boot animation</string>
+    <string name="bootanim_summary">The animation played while the phone starts</string>
+    <string name="bootanim_hint">Takes effect on the next boot. Light and dark variants follow the system theme.</string>
+    <string name="bootanim_default">ZeroOne</string>
+    <string name="bootanim_default_summary">The Dynamic Monet monogram</string>
+    <string name="bootanim_pulse">Pulse</string>
+    <string name="bootanim_pulse_summary">The monogram breathes in the accent colors</string>
+    <string name="bootanim_orbit">Orbit</string>
+    <string name="bootanim_orbit_summary">A comet circles the monogram</string>
+    <string name="bootanim_binary">Binary</string>
+    <string name="bootanim_binary_summary">The monogram forms out of falling digits</string>
+    <string name="bootanim_not_installed">Not installed in this build</string>
+    <string name="bootanim_failed">Could not change the boot animation</string>
+
+    <!-- Play Integrity -->
+    <string name="integrity_title">Play Integrity</string>
+    <string name="integrity_summary">Certified device properties and attestation</string>
+    <string name="integrity_category_spoof">Device identity</string>
+    <string name="integrity_pi_title">Play Integrity spoofing</string>
+    <string name="integrity_pi_summary">Show Google Play services and the Play Store a certified device</string>
+    <string name="integrity_gphotos_title">Google Photos</string>
+    <string name="integrity_gphotos_summary">Show Google Photos a Pixel, for its Pixel features</string>
+    <string name="integrity_category_data">Custom data</string>
+    <string name="integrity_pif_title">Fingerprint (PIF) data</string>
+    <string name="integrity_pif_none">Using the built-in fingerprint</string>
+    <string name="integrity_pif_set">Custom JSON loaded %1$s</string>
+    <string name="integrity_keybox_title">Keybox</string>
+    <string name="integrity_keybox_none">No keybox loaded</string>
+    <string name="integrity_keybox_set">Keybox loaded %1$s</string>
+    <string name="integrity_import">Import</string>
+    <string name="integrity_clear">Remove</string>
+    <string name="integrity_loaded">Loaded. Google Play services restarts to use it.</string>
+    <string name="integrity_removed">Removed. Google Play services restarts.</string>
+    <string name="integrity_invalid_pif">Not a valid fingerprint JSON file</string>
+    <string name="integrity_invalid_keybox">Not a valid keybox XML file</string>
+    <string name="integrity_note">Changes restart Google Play services and the Play Store.</string>
+
+    <!-- System animations -->
+    <string name="anim_title">System animations</string>
+    <string name="anim_summary">Window and app transition style</string>
+    <string name="anim_hint">Matches the Zero Launcher animation styles.</string>
+    <string name="anim_default">Default</string>
+    <string name="anim_coloros">ColorOS</string>
+    <string name="anim_ios">iOS</string>
+    <string name="anim_hyperos">HyperOS</string>
+    <string name="anim_oneui">One UI</string>
+    <string name="anim_turbo">Turbo</string>
+
+    <!-- About -->
+    <string name="about_title">About ZeroOne</string>
+    <string name="about_summary">Version and credits</string>
+    <string name="about_version">Version</string>
+    <string name="about_device">Device</string>
+    <string name="about_base">Based on</string>
+    <string name="about_base_value" translatable="false">LineageOS</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credits_intro">ZeroOne OS is built on the work of these projects and people. Thank you.</string>
+</resources>

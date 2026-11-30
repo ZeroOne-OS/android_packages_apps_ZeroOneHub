@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 ZeroOne OS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.zeroone.hub
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import org.zeroone.hub.screens.AboutScreen
+import org.zeroone.hub.screens.AnimationsScreen
+import org.zeroone.hub.screens.BootAnimationScreen
+import org.zeroone.hub.screens.HomeScreen
+import org.zeroone.hub.screens.IntegrityScreen
+import org.zeroone.hub.screens.Routes
+import org.zeroone.hub.ui.ZeroOneHubTheme
+
+class HubActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContent {
+            ZeroOneHubTheme {
+                val nav = rememberNavController()
+                val back: () -> Unit = { if (!nav.popBackStack()) finish() }
+                NavHost(navController = nav, startDestination = Routes.HOME) {
+                    // Opened from Settings: the arrow goes back there
+                    composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
+                    composable(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
+                    composable(Routes.INTEGRITY) { IntegrityScreen(onBack = back) }
+                    composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
+                    composable(Routes.ABOUT) { AboutScreen(onBack = back) }
+                }
+            }
+        }
+    }
+}

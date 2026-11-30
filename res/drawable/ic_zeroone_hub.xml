@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 ZeroOne OS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The ZeroOne "01." monogram: a stadium 0, a 1 with its spur, and the accent dot -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="360"
+    android:viewportHeight="360"
+    android:tint="?android:attr/colorControlNormal">
+    <group
+        android:translateX="16"
+        android:translateY="34">
+        <path
+            android:pathData="M14,96 A82,82 0 0 1 178,96 L178,196 A82,82 0 0 1 14,196 Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="27"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M224,61.5 L266,27.5 L266,264.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="27"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M300.5,264.5 a13.5,13.5 0 1,0 27,0 a13.5,13.5 0 1,0 -27,0"
+            android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>
