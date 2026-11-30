@@ -17,6 +17,7 @@ import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.IntegrityScreen
+import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.Routes
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
@@ -32,7 +33,10 @@ class HubActivity : ComponentActivity() {
                     // Opened from Settings: the arrow goes back there
                     composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
                     composable(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
-                    composable(Routes.INTEGRITY) { IntegrityScreen(onBack = back) }
+                    composable(Routes.INTEGRITY) {
+                        IntegrityScreen(onBack = back, onOpenExclusions = { nav.navigate(Routes.KEYBOX_EXCLUSIONS) })
+                    }
+                    composable(Routes.KEYBOX_EXCLUSIONS) { KeyboxExclusionsScreen(onBack = back) }
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
                     composable(Routes.ABOUT) { AboutScreen(onBack = back) }
                 }

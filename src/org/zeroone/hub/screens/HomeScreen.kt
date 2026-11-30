@@ -24,6 +24,7 @@ object Routes {
     const val HOME = "home"
     const val BOOT_ANIMATION = "boot_animation"
     const val INTEGRITY = "integrity"
+    const val KEYBOX_EXCLUSIONS = "keybox_exclusions"
     const val ANIMATIONS = "animations"
     const val ABOUT = "about"
 }

@@ -12,13 +12,9 @@ import android.os.SystemProperties
 import android.provider.Settings
 import android.util.Log
 import java.io.File
-import java.io.StringReader
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import org.json.JSONObject
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserFactory
 
 private const val TAG = "ZeroOneHub"
 
@@ -83,11 +79,10 @@ object HubSettings {
         return StoredData(!value.isNullOrBlank(), Settings.Secure.getString(cr, timestampKey))
     }
 
-    /** Stores a fingerprint JSON; false when it is not a JSON object. */
+    /** Stores a fingerprint JSON; false when the framework would use nothing of it. */
     fun storePif(context: Context, json: String): Boolean {
-        val valid = runCatching { JSONObject(json.trim()).length() > 0 }.getOrDefault(false)
-        if (!valid) return false
-        put(context.contentResolver, PIF_DATA, json, PIF_DATA_TIMESTAMP)
+        if (Integrity.parsePif(json) == null) return false
+        put(context.contentResolver, PIF_DATA, json.trim(), PIF_DATA_TIMESTAMP)
         restartPlayServices(context, keybox = false)
         return true
     }
@@ -97,12 +92,14 @@ object HubSettings {
         restartPlayServices(context, keybox = false)
     }
 
-    /** Stores a keybox XML; false when it has no private key and certificate. */
-    fun storeKeybox(context: Context, xml: String): Boolean {
-        if (!looksLikeKeybox(xml)) return false
-        put(context.contentResolver, KEYBOX_DATA, xml, KEYBOX_DATA_TIMESTAMP)
-        restartPlayServices(context, keybox = true)
-        return true
+    /** Stores a keybox XML the framework accepts; otherwise returns why it would not. */
+    fun storeKeybox(context: Context, xml: String): Integrity.KeyboxParse {
+        val result = Integrity.parseKeybox(xml)
+        if (result is Integrity.KeyboxParse.Ok) {
+            put(context.contentResolver, KEYBOX_DATA, xml, KEYBOX_DATA_TIMESTAMP)
+            restartPlayServices(context, keybox = true)
+        }
+        return result
     }
 
     fun clearKeybox(context: Context) {
@@ -118,30 +115,8 @@ object HubSettings {
         Settings.Secure.putString(cr, timestampKey, stamp)
     }
 
-    /** An Android attestation keybox: at least one Key with a PrivateKey and a Certificate. */
-    private fun looksLikeKeybox(xml: String): Boolean =
-        runCatching {
-            val parser = XmlPullParserFactory.newInstance().newPullParser()
-            parser.setInput(StringReader(xml))
-            var keys = 0
-            var privateKeys = 0
-            var certificates = 0
-            var event = parser.eventType
-            while (event != XmlPullParser.END_DOCUMENT) {
-                if (event == XmlPullParser.START_TAG) {
-                    when (parser.name) {
-                        "Key" -> keys++
-                        "PrivateKey" -> privateKeys++
-                        "Certificate" -> certificates++
-                    }
-                }
-                event = parser.next()
-            }
-            keys > 0 && privateKeys > 0 && certificates > 0
-        }.getOrDefault(false)
-
     /** Google Play services and the Play Store read the data when they start. */
-    private fun restartPlayServices(context: Context, keybox: Boolean) {
+    fun restartPlayServices(context: Context, keybox: Boolean) {
         forceStop(context, "com.google.android.gms")
         forceStop(context, "com.android.vending")
         if (keybox) forceStop(context, "com.google.android.rkpdapp")

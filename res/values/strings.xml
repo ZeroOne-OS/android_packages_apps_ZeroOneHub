@@ -28,6 +28,9 @@
     <string name="bootanim_binary_summary">The monogram forms out of falling digits</string>
     <string name="bootanim_not_installed">Not installed in this build</string>
     <string name="bootanim_failed">Could not change the boot animation</string>
+    <string name="bootanim_preview">Preview</string>
+    <string name="bootanim_preview_unavailable">No preview for this animation</string>
+    <string name="bootanim_replay">Replay</string>
 
     <!-- Play Integrity -->
     <string name="integrity_title">Play Integrity</string>
@@ -37,10 +40,6 @@
     <string name="integrity_pi_summary">Show Google Play services and the Play Store a certified device</string>
     <string name="integrity_gphotos_title">Google Photos</string>
     <string name="integrity_gphotos_summary">Show Google Photos a Pixel, for its Pixel features</string>
-    <string name="integrity_category_data">Custom data</string>
-    <string name="integrity_pif_title">Fingerprint (PIF) data</string>
-    <string name="integrity_pif_none">Using the built-in fingerprint</string>
-    <string name="integrity_pif_set">Custom JSON loaded %1$s</string>
     <string name="integrity_keybox_title">Keybox</string>
     <string name="integrity_keybox_none">No keybox loaded</string>
     <string name="integrity_keybox_set">Keybox loaded %1$s</string>
@@ -49,8 +48,51 @@
     <string name="integrity_loaded">Loaded. Google Play services restarts to use it.</string>
     <string name="integrity_removed">Removed. Google Play services restarts.</string>
     <string name="integrity_invalid_pif">Not a valid fingerprint JSON file</string>
-    <string name="integrity_invalid_keybox">Not a valid keybox XML file</string>
-    <string name="integrity_note">Changes restart Google Play services and the Play Store.</string>
+
+    <!-- Fingerprint -->
+    <string name="pif_section">Certified fingerprint</string>
+    <string name="pif_active">In use</string>
+    <string name="pif_source_custom">Your JSON, loaded %1$s</string>
+    <string name="pif_source_fetched">Auto-updated online</string>
+    <string name="pif_source_builtin">Built into this build</string>
+    <string name="pif_model">Model</string>
+    <string name="pif_patch">Security patch</string>
+    <string name="pif_fingerprint">Fingerprint</string>
+    <string name="pif_fetch">Update now</string>
+    <string name="pif_import">Use my JSON</string>
+    <string name="pif_remove_custom">Remove my JSON</string>
+    <string name="pif_fetch_updated">New fingerprint downloaded. Google Play services restarts.</string>
+    <string name="pif_fetch_unchanged">Already up to date</string>
+    <string name="pif_fetch_failed">Could not download the fingerprint. Check the connection.</string>
+    <string name="pif_hint">The system checks for a new fingerprint every 8 hours while online. A JSON you load yourself takes priority over it.</string>
+    <string name="pif_hint_custom">Your JSON takes priority over the auto-updated fingerprint. Remove it to go back to automatic updates.</string>
+
+    <!-- Keybox -->
+    <string name="keybox_section">Attestation keybox</string>
+    <string name="keybox_stored_invalid">The stored keybox cannot be used. Import it again.</string>
+    <string name="keybox_algorithms">Keys</string>
+    <string name="keybox_certificates">Certificates</string>
+    <string name="keybox_expires">First certificate expiry</string>
+    <string name="keybox_check">Check status</string>
+    <string name="keybox_valid">Not revoked by Google</string>
+    <string name="keybox_revoked">Revoked by Google: it no longer passes strong integrity</string>
+    <string name="keybox_expired">A certificate has expired</string>
+    <string name="keybox_check_failed">Could not reach Google\'s revocation list</string>
+    <string name="keybox_invalid_xml">Not a keybox XML file</string>
+    <string name="keybox_invalid_count">The keybox must hold exactly one keybox (NumberOfKeyboxes 1)</string>
+    <string name="keybox_invalid_pem">Keys and certificates must be in PEM format</string>
+    <string name="keybox_invalid_key">No ECDSA or RSA key with a certificate found</string>
+    <string name="keybox_invalid_cert">A certificate in the keybox is damaged</string>
+    <string name="keybox_hint">With a keybox, apps that ask for key attestation get a certificate signed by it. Do not use another keybox module (such as Tricky Store) at the same time.</string>
+
+    <!-- Keybox exclusions -->
+    <string name="exclusions_title">Apps on device attestation</string>
+    <string name="exclusions_summary">Apps the keybox does not sign for</string>
+    <string name="exclusions_hint">Checked apps get the phone\'s own attestation instead of the keybox. Xposed managers are checked by default.</string>
+    <string name="exclusions_search">Search apps</string>
+    <string name="exclusions_show_system">System apps</string>
+    <string name="exclusions_reset">Reset</string>
+    <string name="exclusions_not_installed">Not installed</string>
 
     <!-- System animations -->
     <string name="anim_title">System animations</string>
