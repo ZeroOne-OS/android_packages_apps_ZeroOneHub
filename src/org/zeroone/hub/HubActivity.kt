@@ -16,6 +16,7 @@ import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
+import org.zeroone.hub.screens.FeaturePageScreen
 import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.IntegrityScreen
 import org.zeroone.hub.screens.KeyboxExclusionsScreen
@@ -42,6 +43,13 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
                     composable(Routes.ABOUT) { AboutScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
+                    composable(Routes.FEATURE) { entry ->
+                        FeaturePageScreen(
+                            pageId = entry.arguments?.getString("id").orEmpty(),
+                            onOpen = { nav.navigate(Routes.feature(it)) },
+                            onBack = back,
+                        )
+                    }
                 }
             }
         }

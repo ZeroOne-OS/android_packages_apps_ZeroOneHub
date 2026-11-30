@@ -11,6 +11,7 @@
     <!-- Home (Bento) -->
     <string name="home_metric_motion">Gerakan</string>
     <string name="home_quick_controls">Kontrol cepat</string>
+    <string name="home_section_features">Fitur</string>
     <string name="home_section_integrity">Privasi dan integritas</string>
     <string name="quick_dark_title">Tema gelap</string>
     <string name="quick_dark_summary">Seluruh sistem</string>

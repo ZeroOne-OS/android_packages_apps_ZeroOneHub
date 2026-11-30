@@ -15,6 +15,20 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Crop75
+import androidx.compose.material.icons.rounded.Crop169
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.SmartButton
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.ViewQuilt
+import androidx.compose.material.icons.rounded.ViewModule
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Water
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,6 +45,8 @@ object Routes {
     const val ANIMATIONS = "animations"
     const val ABOUT = "about"
     const val CHANGELOG = "changelog"
+    const val FEATURE = "feature/{id}"
+    fun feature(id: String) = "feature/$id"
 }
 
 private const val MEDIA_DIR = "/product/media"
@@ -76,3 +92,23 @@ val ANIM_PRESETS = listOf(
 )
 
 fun animPreset(key: String): AnimPreset = ANIM_PRESETS.firstOrNull { it.key == key } ?: ANIM_PRESETS.first()
+
+/** The icon of a feature page, by the name gen_hub_pages.py gives it. */
+fun featureIcon(name: String): androidx.compose.ui.graphics.vector.ImageVector = when (name) {
+    "GridView" -> Icons.Rounded.GridView
+    "ViewModule" -> Icons.Rounded.ViewModule
+    "ViewQuilt" -> Icons.Rounded.ViewQuilt
+    "Lock" -> Icons.Rounded.Lock
+    "Notifications" -> Icons.Rounded.Notifications
+    "NotificationsActive" -> Icons.Rounded.NotificationsActive
+    "AutoAwesome" -> Icons.Rounded.AutoAwesome
+    "GraphicEq" -> Icons.Rounded.GraphicEq
+    "Album" -> Icons.Rounded.Album
+    "SmartButton" -> Icons.Rounded.SmartButton
+    "Gradient" -> Icons.Rounded.Gradient
+    "RadioButtonChecked" -> Icons.Rounded.RadioButtonChecked
+    "Crop169" -> Icons.Rounded.Crop169
+    "Crop75" -> Icons.Rounded.Crop75
+    "Palette" -> Icons.Rounded.Palette
+    else -> Icons.Rounded.Tune
+}

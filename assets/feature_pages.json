@@ -1,0 +1,1194 @@
+{
+ "pages": [
+  {
+   "id": "qs",
+   "icon": "GridView",
+   "title": "@f_qs_title",
+   "sections": [
+    {
+     "title": "@f_general_category_title",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "qs_tile_shape",
+       "title": "@f_qs_tile_shape_title",
+       "entries": "@fa_qs_tile_shape_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "default": "0"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_bouncy_motion_mechanics",
+       "title": "@f_qs_bouncy_motion_mechanics_title",
+       "summary": "@f_qs_bouncy_motion_mechanics_summary",
+       "default": true
+      }
+     ]
+    },
+    {
+     "title": "@f_qs_appearance_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_show_lunar_calendar",
+       "title": "@f_qs_show_lunar_calendar_title",
+       "summary": "@f_qs_show_lunar_calendar_summary",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_brightness_category_title",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "qs_brightness_slider_shape",
+       "title": "@f_qs_brightness_slider_shape_title",
+       "entries": "@fa_qs_brightness_slider_shape_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0"
+      },
+      {
+       "type": "switch",
+       "ns": "lineage_secure",
+       "key": "qs_show_auto_brightness",
+       "title": "@f_qs_show_auto_brightness_title",
+       "summary": "@f_qs_show_auto_brightness_summary",
+       "default": true
+      }
+     ]
+    },
+    {
+     "title": "@f_data_usage_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_show_data_usage",
+       "title": "@f_qs_footer_datausage_title",
+       "default": true
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "qs_data_usage_cycle_type",
+       "title": "@f_qs_data_usage_cycle_type_title",
+       "summary": "@f_qs_data_usage_cycle_type_summary",
+       "entries": "@fa_qs_data_usage_cycle_type_entries",
+       "values": [
+        "0",
+        "1"
+       ],
+       "default": "0"
+      }
+     ]
+    },
+    {
+     "title": "@f_footer_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_show_edit_button",
+       "title": "@f_qs_show_edit_button_title",
+       "summary": "@f_qs_show_edit_button_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_show_settings_icon",
+       "title": "@f_qs_show_settings_icon_title",
+       "summary": "@f_qs_show_settings_icon_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_show_power_menu_icon",
+       "title": "@f_qs_show_power_menu_icon_title",
+       "summary": "@f_qs_show_power_menu_icon_summary",
+       "default": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lockscreen",
+   "icon": "Lock",
+   "title": "@f_lockscreen_title",
+   "sections": [
+    {
+     "title": "@f_general_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "hide_lockscreen_status_bar",
+       "title": "@f_lockscreen_hide_status_bar_title",
+       "summary": "@f_lockscreen_hide_status_bar_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "lockscreen_show_lunar_calendar",
+       "title": "@f_lockscreen_show_lunar_calendar_title",
+       "summary": "@f_lockscreen_show_lunar_calendar_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "bouncer_user_switcher_enabled",
+       "title": "@f_bouncer_user_switcher_title",
+       "summary": "@f_bouncer_user_switcher_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "auth_ripple_enabled",
+       "title": "@f_enable_fingerprint_ripple_effect_title",
+       "summary": "@f_enable_fingerprint_ripple_effect_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "fp_success_vibrate",
+       "title": "@f_fp_success_vibrate_title",
+       "summary": "@f_fp_success_vibrate_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "fp_error_vibrate",
+       "title": "@f_fp_error_vibrate_title",
+       "summary": "@f_fp_error_vibrate_summary",
+       "default": true
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "screen_off_animation",
+       "title": "@f_screen_off_animation_title",
+       "entries": "@fa_screen_off_animation_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "charging_animation_style",
+       "title": "@f_charging_animation_title",
+       "entries": "@fa_charging_animation_style_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+       ],
+       "default": "0"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "lockscreen_battery_info",
+       "title": "@f_lockscreen_battery_info_title",
+       "summary": "@f_lockscreen_battery_info_summary",
+       "default": true
+      }
+     ]
+    },
+    {
+     "title": "@f_ls_media_art_title",
+     "items": [
+      {
+       "type": "page",
+       "page": "media_art",
+       "title": "@f_ls_media_art_title",
+       "summary": "@f_ls_media_art_summary"
+      }
+     ]
+    },
+    {
+     "title": "@f_pulse_visualizer_category_title",
+     "items": [
+      {
+       "type": "page",
+       "page": "pulse",
+       "title": "@f_pulse_settings_title",
+       "summary": "@f_pulse_settings_summary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "notifications",
+   "icon": "Notifications",
+   "title": "@f_notifications_title",
+   "sections": [
+    {
+     "title": "@f_general_category_title",
+     "items": [
+      {
+       "type": "page",
+       "page": "heads_up",
+       "title": "@f_heads_up_notifications_title",
+       "summary": "@f_heads_up_notifications_summary"
+      },
+      {
+       "type": "switch",
+       "ns": "prop",
+       "key": "persist.sys.compact_heads_up_notification.always_show",
+       "title": "@f_compact_heads_up_notifications_enabled_title",
+       "summary": "@f_compact_heads_up_notifications_enabled_summary",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_flashlight_category_title",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "flashlight_on_call",
+       "title": "@f_flashlight_on_call_title",
+       "entries": "@fa_flashlight_on_call_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+       ],
+       "default": "0"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "flashlight_on_call_ignore_dnd",
+       "title": "@f_flashlight_on_call_ignore_dnd_title",
+       "summary": "@f_flashlight_on_call_ignore_dnd_summary",
+       "default": false
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "flashlight_on_call_rate",
+       "title": "@f_flashlight_on_call_rate_title",
+       "min": 1,
+       "max": 5,
+       "step": 1,
+       "default": 1,
+       "unit": "@f_unit_hz"
+      }
+     ]
+    },
+    {
+     "title": "@f_edge_light_category_title",
+     "items": [
+      {
+       "type": "page",
+       "page": "edge_light",
+       "title": "@f_edge_light_title",
+       "summary": "@f_edge_light_summary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heads_up",
+   "icon": "NotificationsActive",
+   "title": "@f_heads_up_notifications_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "global",
+       "key": "heads_up_notifications_enabled",
+       "title": "@f_heads_up_notifications_enable",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "less_boring_heads_up",
+       "title": "@f_less_boring_heads_up_title",
+       "summary": "@f_less_boring_heads_up_summary",
+       "default": false,
+       "dependency": "heads_up_notifications_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edge_light",
+   "icon": "AutoAwesome",
+   "title": "@f_edge_light_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_enabled",
+       "title": "@f_enable",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_in_game",
+       "title": "@f_edge_light_in_game_title",
+       "summary": "@f_edge_light_in_game_summary",
+       "default": false
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_pulse_count",
+       "title": "@f_edge_light_pulse_count_title",
+       "summary": "@f_edge_light_pulse_count_summary",
+       "min": 1,
+       "max": 5,
+       "step": 1,
+       "default": 3,
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_stroke_width",
+       "title": "@f_edge_light_stroke_width_title",
+       "summary": "@f_edge_light_stroke_width_summary",
+       "min": 2,
+       "max": 32,
+       "step": 2,
+       "default": 8,
+       "unit": "dp",
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_color_mode",
+       "title": "@f_edge_light_color_mode_title",
+       "entries": "@fa_edge_light_color_mode_entries",
+       "values": [
+        "accent",
+        "notification",
+        "wallpaper",
+        "rainbow",
+        "custom"
+       ],
+       "default": "accent",
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_style",
+       "title": "@f_edge_light_style_title",
+       "entries": "@fa_edge_light_style_entries",
+       "values": [
+        "default",
+        "rounded"
+       ],
+       "default": "default",
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_animation_effect",
+       "title": "@f_edge_light_animation_effect_title",
+       "entries": "@fa_edge_light_animation_entries",
+       "values": [
+        "none",
+        "breathing",
+        "wave",
+        "sparkle",
+        "chase",
+        "comet"
+       ],
+       "default": "none",
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "edge_light_custom_color",
+       "title": "@f_edge_light_custom_color_title",
+       "default": "-1",
+       "dependency": "edge_light_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pulse",
+   "icon": "GraphicEq",
+   "title": "@f_pulse_settings_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "lockscreen_pulse_enabled",
+       "title": "@f_enable",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ambient_pulse_enabled",
+       "title": "@f_ambient_pulse_enabled_title",
+       "summary": "@f_ambient_pulse_enabled_summary",
+       "default": true,
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "pulse_haptics_enabled",
+       "title": "@f_pulse_haptics_title",
+       "entries": "@fa_pulse_haptics_mode_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0",
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "pulse_renderer",
+       "title": "@f_pulse_renderer",
+       "entries": "@fa_pulse_renderer_entries",
+       "values": [
+        "solid",
+        "fading",
+        "neon",
+        "retro",
+        "minimal",
+        "sparkle",
+        "matrix",
+        "particle",
+        "waveform",
+        "dotwave"
+       ],
+       "default": "solid",
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "pulse_rounded_bars",
+       "title": "@f_pulse_rounded_bars_title",
+       "summary": "@f_pulse_rounded_bars_summary",
+       "default": false,
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "pulse_color",
+       "title": "@f_pulse_color",
+       "entries": "@fa_pulse_color_entries",
+       "values": [
+        "lavalamp",
+        "album",
+        "accent",
+        "custom"
+       ],
+       "default": "lavalamp",
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "color",
+       "ns": "secure",
+       "key": "pulse_custom_color",
+       "title": "@f_custom_color",
+       "default": "0xFFFFFFFF",
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "secure",
+       "key": "pulse_bar_count",
+       "title": "@f_pulse_bar_count_title",
+       "summary": "@f_pulse_bar_count_summary",
+       "min": 8,
+       "max": 64,
+       "step": 4,
+       "default": 32,
+       "unit": "@f_pulse_bar_count_units",
+       "dependency": "lockscreen_pulse_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "secure",
+       "key": "pulse_height_multiplier",
+       "title": "@f_pulse_height_multiplier_title",
+       "summary": "@f_pulse_height_multiplier_summary",
+       "min": 25,
+       "max": 200,
+       "step": 5,
+       "default": 100,
+       "unit": "%",
+       "dependency": "lockscreen_pulse_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "media_art",
+   "icon": "Album",
+   "title": "@f_ls_media_art_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "ls_media_art_enabled",
+       "title": "@f_ls_media_art_title",
+       "summary": "@f_ls_media_art_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "ambient_media_art_enabled",
+       "title": "@f_ambient_media_art_title",
+       "summary": "@f_ambient_media_art_summary",
+       "default": true,
+       "dependency": "ls_media_art_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "ls_media_art_filter",
+       "title": "@f_ls_media_art_filter_title",
+       "entries": "@fa_ls_media_art_filter_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+       ],
+       "default": "0",
+       "dependency": "ls_media_art_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "ls_media_art_fade_level",
+       "title": "@f_ls_media_art_fade_level_title",
+       "summary": "@f_ls_media_art_fade_level_summary",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "default": 40,
+       "unit": "%",
+       "dependency": "ls_media_art_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "ls_media_art_blur_level",
+       "title": "@f_ls_media_art_blur_level_title",
+       "summary": "@f_ls_media_art_blur_level_summary",
+       "min": 0,
+       "max": 600,
+       "step": 1,
+       "default": 200,
+       "dependency": "ls_media_art_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "misc",
+   "icon": "Tune",
+   "title": "@f_misc_title",
+   "sections": [
+    {
+     "title": "@f_security_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "global",
+       "key": "window_ignore_secure",
+       "title": "@f_ignore_window_secure_title",
+       "summary": "@f_ignore_window_secure_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "global",
+       "key": "hide_screen_capture_status",
+       "title": "@f_hide_screen_capture_status_title",
+       "summary": "@f_hide_screen_capture_status_summary",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_dashboard_category_title",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "theming_settings_dashboard_icons",
+       "title": "@f_theming_settings_dashboard_icons_title",
+       "entries": "@fa_theming_settings_dashboard_icons_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+       ],
+       "default": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gradients",
+   "icon": "Gradient",
+   "title": "@f_gradients_title",
+   "sections": [
+    {
+     "title": "@f_gradient_toggles_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_tile_gradient_enabled",
+       "title": "@f_qs_tile_gradient_enabled_title",
+       "summary": "@f_qs_tile_gradient_enabled_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_brightness_gradient_enabled",
+       "title": "@f_qs_brightness_gradient_enabled_title",
+       "summary": "@f_qs_brightness_gradient_enabled_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_volume_gradient_enabled",
+       "title": "@f_volume_slider_gradient_title",
+       "summary": "@f_volume_slider_gradient_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "qs_chip_gradient_enabled",
+       "title": "@f_qs_chip_gradient_enabled_title",
+       "summary": "@f_qs_chip_gradient_enabled_summary",
+       "default": true
+      }
+     ]
+    },
+    {
+     "title": "@f_gradient_colors_category_title",
+     "items": [
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "gradient_start_color",
+       "title": "@f_gradient_start_color_title",
+       "summary": "@f_gradient_start_color_summary",
+       "default": "0"
+      },
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "gradient_end_color",
+       "title": "@f_gradient_end_color_title",
+       "summary": "@f_gradient_end_color_summary",
+       "default": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "live_status",
+   "icon": "RadioButtonChecked",
+   "title": "@f_live_status_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "page",
+       "page": "dynamic_island",
+       "title": "@f_status_bar_dynamic_island_title",
+       "summary": "@f_status_bar_dynamic_island_summary"
+      },
+      {
+       "type": "page",
+       "page": "dynamic_bar",
+       "title": "@f_dynamic_bar",
+       "summary": "@f_dynamic_bar_enable_summary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dynamic_bar",
+   "icon": "Crop169",
+   "title": "@f_dynamic_bar",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_enabled",
+       "title": "@f_dynamic_bar_enable",
+       "default": false
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_chip_style",
+       "title": "@f_dynamic_bar_chip_style_title",
+       "entries": "@fa_dynamic_bar_chip_style_entries",
+       "values": [
+        "0",
+        "1"
+       ],
+       "default": "0",
+       "dependency": "ax_dynamic_bar_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_keyguard_enabled",
+       "title": "@f_dynamic_bar_keyguard_enable",
+       "summary": "@f_dynamic_bar_keyguard_enable_summary",
+       "default": true,
+       "dependency": "ax_dynamic_bar_enabled"
+      },
+      {
+       "type": "list",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_keyguard_battery_chip_mode",
+       "title": "@f_dynamic_bar_keyguard_battery_chip",
+       "entries": "@fa_dynamic_bar_keyguard_battery_chip_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "1",
+       "dependency": "ax_dynamic_bar_keyguard_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_lockscreen_media_enabled",
+       "title": "@f_dynamic_bar_lockscreen_media",
+       "summary": "@f_dynamic_bar_lockscreen_media_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_lockscreen_media_lyrics_enabled",
+       "title": "@f_dynamic_bar_lockscreen_media_lyrics",
+       "summary": "@f_dynamic_bar_lockscreen_media_lyrics_summary",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_dynamic_bar_events",
+     "items": [
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "audio_recording",
+       "title": "@f_dynamic_bar_event_audio_recording",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_audio_recording_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "media",
+       "title": "@f_dynamic_bar_event_media",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_media_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "lyrics",
+       "title": "@f_dynamic_island_lyrics_title",
+       "default": true,
+       "summary": "@f_dynamic_island_lyrics_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "call",
+       "title": "@f_dynamic_bar_event_call",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_call_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "notification",
+       "title": "@f_dynamic_bar_event_notification",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_notification_summary"
+      },
+      {
+       "type": "switch",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_compact_notifications",
+       "title": "@f_dynamic_bar_compact_notifications",
+       "summary": "@f_dynamic_bar_compact_notifications_summary",
+       "default": true,
+       "dependency": "event_notification"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "timer",
+       "title": "@f_dynamic_bar_event_timer",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_timer_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "stopwatch",
+       "title": "@f_dynamic_bar_event_stopwatch",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_stopwatch_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "alarm",
+       "title": "@f_dynamic_bar_event_alarm",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_alarm_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "charging",
+       "title": "@f_dynamic_bar_event_charging",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_charging_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "bluetooth",
+       "title": "@f_dynamic_bar_event_bluetooth",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_bluetooth_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "hotspot",
+       "title": "@f_dynamic_bar_event_hotspot",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_hotspot_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "ringer",
+       "title": "@f_dynamic_bar_event_ringer",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_ringer_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "vpn",
+       "title": "@f_dynamic_bar_event_vpn",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_vpn_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "clipboard",
+       "title": "@f_dynamic_bar_event_clipboard",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_clipboard_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "torch",
+       "title": "@f_dynamic_bar_event_torch",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_torch_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "promoted_ongoing",
+       "title": "@f_dynamic_bar_event_ongoing",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_ongoing_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "sports",
+       "title": "@f_dynamic_bar_event_sports",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_sports_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "app_switch",
+       "title": "@f_dynamic_bar_event_app_switch",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_app_switch_summary"
+      },
+      {
+       "type": "flag",
+       "ns": "secure",
+       "key": "ax_dynamic_bar_events",
+       "flag": "biometric_unlock",
+       "title": "@f_dynamic_bar_event_biometric",
+       "default": true,
+       "summary": "@f_dynamic_bar_event_biometric_summary"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dynamic_island",
+   "icon": "Crop75",
+   "title": "@f_status_bar_dynamic_island_title",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_show_dynamic_island",
+       "title": "@f_status_bar_dynamic_island_title",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_dynamic_island_customization_title",
+     "items": [
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_width",
+       "title": "@f_dynamic_island_width_title",
+       "summary": "@f_dynamic_island_width_summary",
+       "min": 80,
+       "max": 200,
+       "step": 1,
+       "default": 110,
+       "unit": "dp",
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_height_scale",
+       "title": "@f_dynamic_island_height_scale_title",
+       "summary": "@f_dynamic_island_height_scale_summary",
+       "min": 70,
+       "max": 140,
+       "step": 1,
+       "default": 100,
+       "unit": "%",
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_vertical_offset",
+       "title": "@f_dynamic_island_vertical_offset_title",
+       "summary": "@f_dynamic_island_vertical_offset_summary",
+       "min": -100,
+       "max": 100,
+       "step": 1,
+       "default": 0,
+       "unit": "%",
+       "dependency": "status_bar_show_dynamic_island"
+      }
+     ]
+    },
+    {
+     "title": "@f_dynamic_island_features_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_media_controls",
+       "title": "@f_dynamic_island_media_controls_title",
+       "summary": "@f_dynamic_island_media_controls_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_lyrics",
+       "title": "@f_dynamic_island_lyrics_title",
+       "summary": "@f_dynamic_island_lyrics_summary",
+       "default": false,
+       "dependency": "status_bar_dynamic_island_media_controls"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_ongoing_activities",
+       "title": "@f_dynamic_island_ongoing_activities_title",
+       "summary": "@f_dynamic_island_ongoing_activities_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_calls",
+       "title": "@f_dynamic_island_calls_title",
+       "summary": "@f_dynamic_island_calls_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_screen_recording",
+       "title": "@f_dynamic_island_screen_recording_title",
+       "summary": "@f_dynamic_island_screen_recording_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_alarms",
+       "title": "@f_dynamic_island_alarms_title",
+       "summary": "@f_dynamic_island_alarms_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_stopwatch",
+       "title": "@f_dynamic_island_stopwatch_title",
+       "summary": "@f_dynamic_island_stopwatch_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_flashlight",
+       "title": "@f_dynamic_island_flashlight_title",
+       "summary": "@f_dynamic_island_flashlight_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "status_bar_dynamic_island_live_scores",
+       "title": "@f_dynamic_island_live_scores_title",
+       "summary": "@f_dynamic_island_live_scores_summary",
+       "default": true,
+       "dependency": "status_bar_show_dynamic_island"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

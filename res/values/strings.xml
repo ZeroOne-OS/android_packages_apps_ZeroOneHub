@@ -12,6 +12,7 @@
     <string name="home_hero_title" translatable="false">ZeroOne</string>
     <string name="home_metric_motion">Motion</string>
     <string name="home_quick_controls">Quick controls</string>
+    <string name="home_section_features">Features</string>
     <string name="home_section_integrity">Privacy and integrity</string>
     <string name="quick_dark_title">Dark theme</string>
     <string name="quick_dark_summary">System-wide</string>

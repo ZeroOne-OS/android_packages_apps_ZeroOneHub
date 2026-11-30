@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
+import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.data.PifProfiles
 import org.zeroone.hub.ui.GroupTitle
@@ -41,6 +43,12 @@ import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.QuickToggleTile
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.StatusChip
+
+// Top-level feature pages on the home page, in this order; the others open from these
+private val HOME_FEATURES = listOf(
+    "qs", "lockscreen", "notifications", "live_status", "edge_light", "pulse", "media_art",
+    "gradients", "monet", "buttons", "misc",
+)
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
@@ -137,6 +145,20 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     stringResource(R.string.anim_summary),
                     badge = stringResource(preset.title),
                 ) { onOpen(Routes.ANIMATIONS) }
+            }
+        }
+
+        // The features of the framework (status bar, quick settings, lock screen, ...)
+        val features = FeatureSpec.pages(context).filter { it.id in HOME_FEATURES }.sortedBy { HOME_FEATURES.indexOf(it.id) }
+        if (features.isNotEmpty()) {
+            item {
+                SettingsCard(title = stringResource(R.string.home_section_features), icon = Icons.Rounded.Widgets) {
+                    features.forEach { page ->
+                        NavRow(featureIcon(page.icon), FeatureSpec.text(context, page.title).orEmpty(), null) {
+                            onOpen(Routes.feature(page.id))
+                        }
+                    }
+                }
             }
         }
 

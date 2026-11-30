@@ -14,6 +14,7 @@ android_app {
         "src/**/*.java",
     ],
     resource_dirs: ["res"],
+    asset_dirs: ["assets"],
     manifest: "AndroidManifest.xml",
     certificate: "platform",
     platform_apis: true,
@@ -34,5 +35,7 @@ android_app {
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
+        // LineageSettings, for the feature pages
+        "org.lineageos.platform.internal",
     ],
 }
