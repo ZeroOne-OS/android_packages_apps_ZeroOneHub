@@ -4,15 +4,31 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Shared -->
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+
+    <!-- Home (Bento) -->
+    <string name="home_hero_title" translatable="false">ZeroOne</string>
+    <string name="home_metric_motion">Motion</string>
+    <string name="home_quick_controls">Quick controls</string>
+    <string name="home_section_integrity">Privacy and integrity</string>
+    <string name="quick_dark_title">Dark theme</string>
+    <string name="quick_dark_summary">System-wide</string>
+    <string name="quick_dark_battery_saver">On with Battery Saver</string>
+    <string name="bootanim_styles">Styles</string>
+    <string name="anim_style">Transition style</string>
+    <string name="about_this_build">This build</string>
+    <string name="keybox_none_detail">No keybox loaded. Apps get the phone\'s own attestation.</string>
+    <string name="exclusions_group_on">Excluded (%1$d)</string>
+    <string name="exclusions_group_off">Using the keybox</string>
+
     <string name="app_name" translatable="false">ZeroOne Hub</string>
     <string name="hub_settings_summary">Boot animation, Play Integrity, animations</string>
     <string name="navigate_up">Navigate up</string>
 
     <!-- Home -->
-    <string name="home_tagline">Zero bloat, one goal: your phone, your way</string>
-    <string name="home_version">%1$s</string>
     <string name="home_section_look">Look and feel</string>
-    <string name="home_section_system">System</string>
 
     <!-- Boot animation -->
     <string name="bootanim_title">Boot animation</string>
@@ -40,7 +56,6 @@
     <string name="integrity_gphotos_title">Google Photos</string>
     <string name="integrity_gphotos_summary">Show Google Photos a Pixel, for its Pixel features</string>
     <string name="integrity_keybox_title">Keybox</string>
-    <string name="integrity_keybox_none">No keybox loaded</string>
     <string name="integrity_keybox_set">Keybox loaded %1$s</string>
     <string name="integrity_import">Import</string>
     <string name="integrity_clear">Remove</string>
@@ -48,20 +63,15 @@
     <string name="integrity_removed">Removed. Google Play services restarts.</string>
     <string name="integrity_invalid_pif">Not a valid fingerprint JSON file</string>
 
-    <string name="integrity_status">%1$s · %2$s</string>
     <string name="integrity_status_off">Spoofing off</string>
     <string name="integrity_status_pif_custom">Your fingerprint</string>
     <string name="integrity_status_pif_fetched">Fingerprint auto-updated</string>
     <string name="integrity_status_pif_builtin">Built-in fingerprint</string>
     <string name="integrity_status_keybox_on">keybox active</string>
-    <string name="integrity_status_keybox_off">no keybox</string>
 
     <!-- Fingerprint -->
     <string name="pif_section">Certified fingerprint</string>
-    <string name="pif_active">In use</string>
     <string name="pif_source_custom">Your JSON, loaded %1$s</string>
-    <string name="pif_source_fetched">Auto-updated online</string>
-    <string name="pif_source_builtin">Built into this build</string>
     <string name="pif_model">Model</string>
     <string name="pif_patch">Security patch</string>
     <string name="pif_fingerprint">Fingerprint</string>

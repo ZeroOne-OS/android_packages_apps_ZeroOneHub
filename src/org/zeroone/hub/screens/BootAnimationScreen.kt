@@ -10,7 +10,6 @@ import android.graphics.BitmapFactory
 import android.os.SystemProperties
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -60,62 +60,47 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
-import org.zeroone.hub.ui.HintText
-import org.zeroone.hub.ui.HubCard
+import org.zeroone.hub.ui.ChoiceItem
+import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.RadioRow
+import org.zeroone.hub.ui.InfoBannerCard
+import org.zeroone.hub.ui.SettingsCard
 
 private const val TAG = "ZeroOneHubBootAnim"
-private const val MEDIA_DIR = "/product/media"
-
-private data class BootStyle(val key: String, @StringRes val title: Int, @StringRes val summary: Int) {
-    /** The zip bootanimation plays for this style in the light or dark theme. */
-    fun file(dark: Boolean): File {
-        val stem = if (key == HubSettings.BOOTANIM_DEFAULT) "bootanimation" else "bootanimation-$key"
-        val darkFile = File(MEDIA_DIR, "$stem-dark.zip")
-        return if (dark && darkFile.exists()) darkFile else File(MEDIA_DIR, "$stem.zip")
-    }
-}
-
-// The styles vendor/lineage/bootanimation/zeroone installs (ZEROONE_BOOTANIMATION_STYLES)
-private val STYLES = listOf(
-    BootStyle(HubSettings.BOOTANIM_DEFAULT, R.string.bootanim_default, R.string.bootanim_default_summary),
-    BootStyle("pulse", R.string.bootanim_pulse, R.string.bootanim_pulse_summary),
-    BootStyle("orbit", R.string.bootanim_orbit, R.string.bootanim_orbit_summary),
-    BootStyle("binary", R.string.bootanim_binary, R.string.bootanim_binary_summary),
-)
 
 @Composable
 fun BootAnimationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    var selected by remember { mutableStateOf(HubSettings.bootAnimationStyle()) }
+    var current by remember { mutableStateOf(currentBootStyle()) }
     var replayTick by remember { mutableIntStateOf(0) }
-    val current = STYLES.firstOrNull { it.key == selected && HubSettings.bootAnimationInstalled(it.key) }
-        ?: STYLES.first()
 
     HubPage(title = stringResource(R.string.bootanim_title), onBack = onBack) {
         item { PreviewCard(current, replayTick) { replayTick++ } }
         item {
-            HubCard {
-                STYLES.forEach { style ->
-                    val installed = HubSettings.bootAnimationInstalled(style.key)
-                    RadioRow(
-                        title = stringResource(style.title),
-                        summary = stringResource(if (installed) style.summary else R.string.bootanim_not_installed),
-                        selected = current.key == style.key,
-                        enabled = installed,
-                    ) {
-                        if (HubSettings.setBootAnimationStyle(style.key)) {
-                            selected = style.key
-                            replayTick++
-                        } else {
-                            Toast.makeText(context, R.string.bootanim_failed, Toast.LENGTH_SHORT).show()
-                        }
+            SettingsCard(title = stringResource(R.string.bootanim_styles), icon = Icons.Rounded.RestartAlt) {
+                ChoiceList(
+                    choices = BOOT_STYLES.map { style ->
+                        val installed = HubSettings.bootAnimationInstalled(style.key)
+                        ChoiceItem(
+                            style,
+                            stringResource(style.title),
+                            stringResource(if (installed) style.summary else R.string.bootanim_not_installed),
+                            style.icon,
+                        )
+                    },
+                    selected = current,
+                    enabled = { HubSettings.bootAnimationInstalled(it.key) },
+                ) { style ->
+                    if (HubSettings.setBootAnimationStyle(style.key)) {
+                        current = style
+                        replayTick++
+                    } else {
+                        Toast.makeText(context, R.string.bootanim_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
             }
         }
-        item { HintText(stringResource(R.string.bootanim_hint)) }
+        item { InfoBannerCard(stringResource(R.string.bootanim_hint)) }
     }
 }
 
@@ -153,9 +138,9 @@ private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit)
         }
     }
 
-    HubCard {
+    SettingsCard(title = null) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            modifier = Modifier.fillMaxWidth().padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -166,7 +151,7 @@ private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit)
                     .aspectRatio(0.5f)
                     .clip(RoundedCornerShape(22.dp))
                     .background(if (dark) Color.Black else Color.White)
-                    .border(2.dp, colors.outline.copy(alpha = 0.35f), RoundedCornerShape(22.dp)),
+                    .border(3.dp, colors.surfaceContainerHighest, RoundedCornerShape(22.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 val p = preview
@@ -204,7 +189,7 @@ private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit)
                     modifier = Modifier.padding(top = 6.dp),
                 )
                 FilledTonalButton(onClick = onReplay, modifier = Modifier.padding(top = 10.dp)) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                     Text(stringResource(R.string.bootanim_replay), modifier = Modifier.padding(start = 6.dp))
                 }
             }

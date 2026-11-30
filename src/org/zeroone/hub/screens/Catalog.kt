@@ -1,0 +1,77 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.zeroone.hub.screens
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.DataArray
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.PhoneIphone
+import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.Water
+import androidx.compose.ui.graphics.vector.ImageVector
+import java.io.File
+import org.zeroone.hub.R
+import org.zeroone.hub.data.HubSettings
+
+/** Where each page is in the navigation graph. */
+object Routes {
+    const val HOME = "home"
+    const val BOOT_ANIMATION = "boot_animation"
+    const val INTEGRITY = "integrity"
+    const val KEYBOX_EXCLUSIONS = "keybox_exclusions"
+    const val ANIMATIONS = "animations"
+    const val ABOUT = "about"
+}
+
+private const val MEDIA_DIR = "/product/media"
+
+data class BootStyle(
+    val key: String,
+    @StringRes val title: Int,
+    @StringRes val summary: Int,
+    val icon: ImageVector,
+) {
+    /** The zip bootanimation plays for this style in the light or dark theme. */
+    fun file(dark: Boolean): File {
+        val stem = if (key == HubSettings.BOOTANIM_DEFAULT) "bootanimation" else "bootanimation-$key"
+        val darkFile = File(MEDIA_DIR, "$stem-dark.zip")
+        return if (dark && darkFile.exists()) darkFile else File(MEDIA_DIR, "$stem.zip")
+    }
+}
+
+// The styles vendor/lineage/bootanimation/zeroone installs (ZEROONE_BOOTANIMATION_STYLES)
+val BOOT_STYLES = listOf(
+    BootStyle(HubSettings.BOOTANIM_DEFAULT, R.string.bootanim_default, R.string.bootanim_default_summary, Icons.Rounded.AutoAwesome),
+    BootStyle("pulse", R.string.bootanim_pulse, R.string.bootanim_pulse_summary, Icons.Rounded.FavoriteBorder),
+    BootStyle("orbit", R.string.bootanim_orbit, R.string.bootanim_orbit_summary, Icons.Rounded.BlurOn),
+    BootStyle("binary", R.string.bootanim_binary, R.string.bootanim_binary_summary, Icons.Rounded.DataArray),
+)
+
+/** The style bootanimation plays: the chosen one, or the default when it is not installed. */
+fun currentBootStyle(): BootStyle {
+    val key = HubSettings.bootAnimationStyle()
+    return BOOT_STYLES.firstOrNull { it.key == key && HubSettings.bootAnimationInstalled(it.key) } ?: BOOT_STYLES.first()
+}
+
+data class AnimPreset(val key: String, @StringRes val title: Int, val icon: ImageVector)
+
+// The presets WMShell's DefaultTransitionHandler knows
+val ANIM_PRESETS = listOf(
+    AnimPreset(HubSettings.PRESET_DEFAULT, R.string.anim_default, Icons.Rounded.Tune),
+    AnimPreset("coloros", R.string.anim_coloros, Icons.Rounded.Waves),
+    AnimPreset("ios", R.string.anim_ios, Icons.Rounded.PhoneIphone),
+    AnimPreset("hyperos", R.string.anim_hyperos, Icons.Rounded.Water),
+    AnimPreset("oneui", R.string.anim_oneui, Icons.Rounded.RoundedCorner),
+    AnimPreset("turbo", R.string.anim_turbo, Icons.Rounded.Bolt),
+)
+
+fun animPreset(key: String): AnimPreset = ANIM_PRESETS.firstOrNull { it.key == key } ?: ANIM_PRESETS.first()

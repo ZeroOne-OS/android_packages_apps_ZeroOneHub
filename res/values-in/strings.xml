@@ -4,13 +4,30 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Shared -->
+    <string name="state_on">Aktif</string>
+    <string name="state_off">Mati</string>
+
+    <!-- Home (Bento) -->
+    <string name="home_metric_motion">Gerakan</string>
+    <string name="home_quick_controls">Kontrol cepat</string>
+    <string name="home_section_integrity">Privasi dan integritas</string>
+    <string name="quick_dark_title">Tema gelap</string>
+    <string name="quick_dark_summary">Seluruh sistem</string>
+    <string name="quick_dark_battery_saver">Aktif karena Penghemat Baterai</string>
+    <string name="bootanim_styles">Gaya</string>
+    <string name="anim_style">Gaya transisi</string>
+    <string name="about_this_build">Build ini</string>
+    <string name="keybox_none_detail">Belum ada keybox. App mendapat atestasi asli HP.</string>
+    <string name="exclusions_group_on">Dikecualikan (%1$d)</string>
+    <string name="exclusions_group_off">Memakai keybox</string>
+
     <string name="hub_settings_summary">Animasi boot, Play Integrity, animasi</string>
     <string name="navigate_up">Kembali</string>
+    <string name="anim_default">Bawaan</string>
 
     <!-- Home -->
-    <string name="home_tagline">Tanpa bloat, satu tujuan: HP-mu, caramu</string>
     <string name="home_section_look">Tampilan dan nuansa</string>
-    <string name="home_section_system">Sistem</string>
 
     <!-- Boot animation -->
     <string name="bootanim_title">Animasi boot</string>
@@ -31,7 +48,6 @@
     <string name="integrity_pi_title">Spoofing Play Integrity</string>
     <string name="integrity_pi_summary">Tampilkan perangkat tersertifikasi ke Layanan Google Play dan Play Store</string>
     <string name="integrity_gphotos_summary">Tampilkan Pixel ke Google Foto, untuk fitur-fitur Pixel</string>
-    <string name="integrity_keybox_none">Belum ada keybox</string>
     <string name="integrity_keybox_set">Keybox dimuat %1$s</string>
     <string name="integrity_import">Impor</string>
     <string name="integrity_clear">Hapus</string>
@@ -44,14 +60,10 @@
     <string name="integrity_status_pif_fetched">Fingerprint otomatis</string>
     <string name="integrity_status_pif_builtin">Fingerprint bawaan</string>
     <string name="integrity_status_keybox_on">keybox aktif</string>
-    <string name="integrity_status_keybox_off">tanpa keybox</string>
 
     <!-- Fingerprint -->
     <string name="pif_section">Fingerprint tersertifikasi</string>
-    <string name="pif_active">Sedang dipakai</string>
     <string name="pif_source_custom">JSON milikmu, dimuat %1$s</string>
-    <string name="pif_source_fetched">Diperbarui otomatis secara online</string>
-    <string name="pif_source_builtin">Bawaan build ini</string>
     <string name="pif_model">Model</string>
     <string name="pif_patch">Patch keamanan</string>
     <string name="pif_fingerprint">Fingerprint</string>

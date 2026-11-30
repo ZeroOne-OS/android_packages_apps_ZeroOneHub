@@ -48,9 +48,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.Integrity
-import org.zeroone.hub.ui.HintText
-import org.zeroone.hub.ui.HubCard
+import org.zeroone.hub.ui.GroupTitle
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.InfoBannerCard
+import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.squishable
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 
 private class AppEntry(
     val pkg: String,
@@ -97,7 +108,7 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
     }
 
     HubPage(title = stringResource(R.string.exclusions_title), onBack = onBack) {
-        item { HintText(stringResource(R.string.exclusions_hint)) }
+        item { InfoBannerCard(stringResource(R.string.exclusions_hint)) }
         item {
             OutlinedTextField(
                 value = query,
@@ -106,7 +117,12 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 placeholder = { Text(stringResource(R.string.exclusions_search)) },
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                ),
             )
         }
         item {
@@ -144,8 +160,9 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
             .filter { q.isEmpty() || it.lowercase().contains(q) }
 
         if (on.isNotEmpty() || missing.isNotEmpty()) {
+            item { GroupTitle(stringResource(R.string.exclusions_group_on, on.size + missing.size)) }
             item {
-                HubCard {
+                SettingsCard(title = null) {
                     on.forEach { app -> AppRow(app.label, app.pkg, app.icon, true) { toggle(app.pkg, it) } }
                     missing.forEach { pkg ->
                         AppRow(stringResource(R.string.exclusions_not_installed), pkg, null, true) { toggle(pkg, it) }
@@ -154,8 +171,9 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
             }
         }
         if (off.isNotEmpty()) {
+            item { GroupTitle(stringResource(R.string.exclusions_group_off)) }
             item {
-                HubCard {
+                SettingsCard(title = null) {
                     off.forEach { app -> AppRow(app.label, app.pkg, app.icon, false) { toggle(app.pkg, it) } }
                 }
             }
@@ -165,21 +183,36 @@ fun KeyboxExclusionsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun AppRow(label: String, pkg: String, icon: ImageBitmap?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        if (checked) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerHigh.copy(alpha = 0.7f),
+        label = "app",
+    )
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .squishable(true, 0.98f)
+            .clip(MaterialTheme.shapes.large)
+            .toggleable(value = checked, role = Role.Checkbox) {
+                haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
+                onChange(it)
+            },
+        shape = MaterialTheme.shapes.large,
+        color = container,
     ) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(40.dp))
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+                if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(40.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(pkg, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Checkbox(checked = checked, onCheckedChange = null)
         }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
-            Text(pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Checkbox(checked = checked, onCheckedChange = null)
     }
 }

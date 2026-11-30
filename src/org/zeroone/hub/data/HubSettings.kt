@@ -138,6 +138,23 @@ object HubSettings {
     fun setAnimationPreset(cr: ContentResolver, preset: String): Boolean =
         Settings.System.putString(cr, SYSTEM_ANIMATION_PRESET, preset)
 
+    // --- Dark theme ------------------------------------------------------------------------
+    // As Settings' dark theme switch: UiModeManager.setNightModeActivated (MODIFY_DAY_NIGHT_MODE,
+    // which the system uid holds). Battery saver forces dark, so the switch is locked then.
+
+    fun darkTheme(context: Context): Boolean =
+        context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    fun batterySaver(context: Context): Boolean =
+        context.getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+
+    fun setDarkTheme(context: Context, on: Boolean): Boolean =
+        runCatching { context.getSystemService(android.app.UiModeManager::class.java).setNightModeActivated(on) }
+            .onFailure { Log.e(TAG, "Cannot change the dark theme", it) }
+            .getOrDefault(false)
+
     // --- About ------------------------------------------------------------------------------
     /** The full build name, e.g. ZeroOne-20261130-onyx-UNOFFICIAL. */
     fun buildVersion(): String =
