@@ -139,8 +139,18 @@ object HubSettings {
         Settings.System.putString(cr, SYSTEM_ANIMATION_PRESET, preset)
 
     // --- About ------------------------------------------------------------------------------
+    /** The full build name, e.g. ZeroOne-20261130-onyx-UNOFFICIAL. */
     fun buildVersion(): String =
         SystemProperties.get("ro.zeroone.build.version").ifEmpty { SystemProperties.get("ro.lineage.version") }
+
+    /** ZeroOne is a rolling release: "Rolling · <build date>", as About phone shows it. */
+    fun displayVersion(context: Context): String {
+        val name = SystemProperties.get("ro.zeroone.version").ifEmpty { "Rolling" }
+        val utc = SystemProperties.getLong("ro.build.date.utc", 0L)
+        if (utc <= 0L) return name
+        val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG).format(Date(utc * 1000))
+        return "$name · $date"
+    }
 
     fun device(): String = SystemProperties.get("ro.zeroone.device").ifEmpty { android.os.Build.DEVICE }
 }

@@ -34,7 +34,6 @@
 
     <!-- Play Integrity -->
     <string name="integrity_title">Play Integrity</string>
-    <string name="integrity_summary">Certified device properties and attestation</string>
     <string name="integrity_category_spoof">Device identity</string>
     <string name="integrity_pi_title">Play Integrity spoofing</string>
     <string name="integrity_pi_summary">Show Google Play services and the Play Store a certified device</string>
@@ -48,6 +47,14 @@
     <string name="integrity_loaded">Loaded. Google Play services restarts to use it.</string>
     <string name="integrity_removed">Removed. Google Play services restarts.</string>
     <string name="integrity_invalid_pif">Not a valid fingerprint JSON file</string>
+
+    <string name="integrity_status">%1$s · %2$s</string>
+    <string name="integrity_status_off">Spoofing off</string>
+    <string name="integrity_status_pif_custom">Your fingerprint</string>
+    <string name="integrity_status_pif_fetched">Fingerprint auto-updated</string>
+    <string name="integrity_status_pif_builtin">Built-in fingerprint</string>
+    <string name="integrity_status_keybox_on">keybox active</string>
+    <string name="integrity_status_keybox_off">no keybox</string>
 
     <!-- Fingerprint -->
     <string name="pif_section">Certified fingerprint</string>
@@ -109,6 +116,7 @@
     <string name="about_title">About ZeroOne</string>
     <string name="about_summary">Version and credits</string>
     <string name="about_version">Version</string>
+    <string name="about_build">Build</string>
     <string name="about_device">Device</string>
     <string name="about_base">Based on</string>
     <string name="about_base_value" translatable="false">LineageOS</string>

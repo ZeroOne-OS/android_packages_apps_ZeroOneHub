@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
@@ -46,7 +47,8 @@ fun AboutScreen(onBack: () -> Unit) {
     HubPage(title = stringResource(R.string.about_title), onBack = onBack) {
         item {
             HubCard {
-                InfoRow(stringResource(R.string.about_version), HubSettings.buildVersion())
+                InfoRow(stringResource(R.string.about_version), HubSettings.displayVersion(LocalContext.current))
+                InfoRow(stringResource(R.string.about_build), HubSettings.buildVersion())
                 InfoRow(stringResource(R.string.about_device), HubSettings.device())
                 InfoRow(stringResource(R.string.about_base), stringResource(R.string.about_base_value))
             }

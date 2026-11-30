@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 ZeroOne OS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="hub_settings_summary">Animasi boot, Play Integrity, animasi</string>
+    <string name="navigate_up">Kembali</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Tanpa bloat, satu tujuan: HP-mu, caramu</string>
+    <string name="home_section_look">Tampilan dan nuansa</string>
+    <string name="home_section_system">Sistem</string>
+
+    <!-- Boot animation -->
+    <string name="bootanim_title">Animasi boot</string>
+    <string name="bootanim_summary">Animasi yang diputar saat HP menyala</string>
+    <string name="bootanim_hint">Berlaku saat boot berikutnya. Varian terang dan gelap mengikuti tema sistem.</string>
+    <string name="bootanim_default_summary">Monogram Dynamic Monet</string>
+    <string name="bootanim_pulse_summary">Monogram berdenyut dengan warna aksen</string>
+    <string name="bootanim_orbit_summary">Sebuah komet mengitari monogram</string>
+    <string name="bootanim_binary_summary">Monogram terbentuk dari digit yang berjatuhan</string>
+    <string name="bootanim_not_installed">Tidak terpasang di build ini</string>
+    <string name="bootanim_failed">Gagal mengganti animasi boot</string>
+    <string name="bootanim_preview">Pratinjau</string>
+    <string name="bootanim_preview_unavailable">Tidak ada pratinjau untuk animasi ini</string>
+    <string name="bootanim_replay">Putar ulang</string>
+
+    <!-- Play Integrity -->
+    <string name="integrity_category_spoof">Identitas perangkat</string>
+    <string name="integrity_pi_title">Spoofing Play Integrity</string>
+    <string name="integrity_pi_summary">Tampilkan perangkat tersertifikasi ke Layanan Google Play dan Play Store</string>
+    <string name="integrity_gphotos_summary">Tampilkan Pixel ke Google Foto, untuk fitur-fitur Pixel</string>
+    <string name="integrity_keybox_none">Belum ada keybox</string>
+    <string name="integrity_keybox_set">Keybox dimuat %1$s</string>
+    <string name="integrity_import">Impor</string>
+    <string name="integrity_clear">Hapus</string>
+    <string name="integrity_loaded">Dimuat. Layanan Google Play dimulai ulang untuk memakainya.</string>
+    <string name="integrity_removed">Dihapus. Layanan Google Play dimulai ulang.</string>
+    <string name="integrity_invalid_pif">Bukan file JSON fingerprint yang valid</string>
+
+    <string name="integrity_status_off">Spoofing mati</string>
+    <string name="integrity_status_pif_custom">Fingerprint milikmu</string>
+    <string name="integrity_status_pif_fetched">Fingerprint otomatis</string>
+    <string name="integrity_status_pif_builtin">Fingerprint bawaan</string>
+    <string name="integrity_status_keybox_on">keybox aktif</string>
+    <string name="integrity_status_keybox_off">tanpa keybox</string>
+
+    <!-- Fingerprint -->
+    <string name="pif_section">Fingerprint tersertifikasi</string>
+    <string name="pif_active">Sedang dipakai</string>
+    <string name="pif_source_custom">JSON milikmu, dimuat %1$s</string>
+    <string name="pif_source_fetched">Diperbarui otomatis secara online</string>
+    <string name="pif_source_builtin">Bawaan build ini</string>
+    <string name="pif_model">Model</string>
+    <string name="pif_patch">Patch keamanan</string>
+    <string name="pif_fingerprint">Fingerprint</string>
+    <string name="pif_fetch">Perbarui sekarang</string>
+    <string name="pif_import">Pakai JSON-ku</string>
+    <string name="pif_remove_custom">Hapus JSON-ku</string>
+    <string name="pif_fetch_updated">Fingerprint baru diunduh. Layanan Google Play dimulai ulang.</string>
+    <string name="pif_fetch_unchanged">Sudah yang terbaru</string>
+    <string name="pif_fetch_failed">Gagal mengunduh fingerprint. Periksa koneksi.</string>
+    <string name="pif_hint">Sistem mengecek fingerprint baru setiap 8 jam saat online. JSON yang kamu muat sendiri lebih diutamakan.</string>
+    <string name="pif_hint_custom">JSON milikmu lebih diutamakan daripada fingerprint otomatis. Hapus untuk kembali ke pembaruan otomatis.</string>
+
+    <!-- Keybox -->
+    <string name="keybox_section">Keybox atestasi</string>
+    <string name="keybox_stored_invalid">Keybox yang tersimpan tidak bisa dipakai. Impor ulang.</string>
+    <string name="keybox_algorithms">Kunci</string>
+    <string name="keybox_certificates">Sertifikat</string>
+    <string name="keybox_expires">Sertifikat pertama kedaluwarsa</string>
+    <string name="keybox_check">Cek status</string>
+    <string name="keybox_valid">Tidak dicabut (revoked) oleh Google</string>
+    <string name="keybox_revoked">Dicabut (revoked) oleh Google: tidak lolos strong integrity lagi</string>
+    <string name="keybox_expired">Ada sertifikat yang kedaluwarsa</string>
+    <string name="keybox_check_failed">Gagal menghubungi daftar pencabutan Google</string>
+    <string name="keybox_invalid_xml">Bukan file XML keybox</string>
+    <string name="keybox_invalid_count">File harus berisi tepat satu keybox (NumberOfKeyboxes 1)</string>
+    <string name="keybox_invalid_pem">Kunci dan sertifikat harus berformat PEM</string>
+    <string name="keybox_invalid_key">Tidak ada kunci ECDSA atau RSA beserta sertifikatnya</string>
+    <string name="keybox_invalid_cert">Ada sertifikat di keybox yang rusak</string>
+    <string name="keybox_hint">Dengan keybox, app yang meminta atestasi kunci mendapat sertifikat yang ditandatangani keybox ini. Jangan pakai modul keybox lain (seperti Tricky Store) bersamaan.</string>
+
+    <!-- Keybox exclusions -->
+    <string name="exclusions_title">App dengan atestasi perangkat</string>
+    <string name="exclusions_summary">App yang tidak ditandatangani keybox</string>
+    <string name="exclusions_hint">App yang dicentang memakai atestasi asli HP, bukan keybox. Pengelola Xposed dicentang secara default.</string>
+    <string name="exclusions_search">Cari app</string>
+    <string name="exclusions_show_system">App sistem</string>
+    <string name="exclusions_reset">Reset</string>
+    <string name="exclusions_not_installed">Tidak terpasang</string>
+
+    <!-- System animations -->
+    <string name="anim_title">Animasi sistem</string>
+    <string name="anim_summary">Gaya transisi jendela dan app</string>
+    <string name="anim_hint">Sesuai dengan gaya animasi Zero Launcher.</string>
+
+    <!-- About -->
+    <string name="about_title">Tentang ZeroOne</string>
+    <string name="about_summary">Versi dan kredit</string>
+    <string name="about_version">Versi</string>
+    <string name="about_device">Perangkat</string>
+    <string name="about_base">Berbasis</string>
+    <string name="about_credits">Kredit</string>
+    <string name="about_credits_intro">ZeroOne OS dibangun di atas karya proyek dan orang-orang berikut. Terima kasih.</string>
+</resources>
