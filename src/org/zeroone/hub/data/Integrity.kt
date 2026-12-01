@@ -16,6 +16,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import java.util.Base64
 import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
@@ -208,7 +209,7 @@ object Integrity {
         val factory = CertificateFactory.getInstance("X.509")
         val parsed = certs.map { pem ->
             val cert = runCatching {
-                factory.generateCertificate(ByteArrayInputStream(pem.toByteArray())) as X509Certificate
+                factory.generateCertificate(ByteArrayInputStream(decodePem(pem))) as X509Certificate
             }.getOrNull() ?: return KeyboxParse.Invalid(Reason.BAD_CERTIFICATE)
             KeyboxCert(
                 serial = cert.serialNumber.toString(16).lowercase(),
@@ -218,6 +219,13 @@ object Integrity {
         }
         return KeyboxParse.Ok(KeyboxInfo(algorithms, parsed))
     }
+
+    // KeyboxUtils.decodePemOrBase64: keybox files indent the PEM lines, which CertificateFactory
+    // rejects, so headers and all whitespace go before decoding
+    private fun decodePem(pem: String): ByteArray =
+        Base64.getDecoder().decode(
+            pem.replace(Regex("-----(BEGIN|END) [^-]+-----"), "").replace(Regex("\\s+"), "")
+        )
 
     fun storedKeybox(cr: ContentResolver): KeyboxInfo? {
         val xml = Settings.Secure.getString(cr, KEYBOX_DATA)
