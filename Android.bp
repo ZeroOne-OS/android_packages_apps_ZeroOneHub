@@ -36,6 +36,7 @@ android_app {
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
+        "ZeroOneExpressiveUI",
         // LineageSettings, for the feature pages
         "org.lineageos.platform.internal",
     ],

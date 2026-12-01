@@ -128,7 +128,8 @@ object HubSettings {
     }
 
     // --- System animations -----------------------------------------------------------------
-    // WMShell's DefaultTransitionHandler reads Settings.System.SYSTEM_ANIMATION_PRESET.
+    // WMShell's DefaultTransitionHandler reads Settings.System.SYSTEM_ANIMATION_PRESET,
+    // and Android's WindowManager/Animator scale lives in Settings.Global.
     private const val SYSTEM_ANIMATION_PRESET = "system_animation_preset"
     const val PRESET_DEFAULT = "default"
 
@@ -137,6 +138,18 @@ object HubSettings {
 
     fun setAnimationPreset(cr: ContentResolver, preset: String): Boolean =
         Settings.System.putString(cr, SYSTEM_ANIMATION_PRESET, preset)
+
+    fun animationScale(cr: ContentResolver): Float = runCatching {
+        Settings.Global.getFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)
+    }.getOrDefault(1.0f).coerceIn(0f, 2.0f)
+
+    fun setAnimationScale(cr: ContentResolver, scale: Float): Boolean {
+        val clamped = scale.coerceIn(0f, 2.0f)
+        val ok1 = Settings.Global.putFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, clamped)
+        val ok2 = Settings.Global.putFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, clamped)
+        val ok3 = Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, clamped)
+        return ok1 && ok2 && ok3
+    }
 
     // --- Dark theme ------------------------------------------------------------------------
     // As Settings' dark theme switch: UiModeManager.setNightModeActivated (MODIFY_DAY_NIGHT_MODE,

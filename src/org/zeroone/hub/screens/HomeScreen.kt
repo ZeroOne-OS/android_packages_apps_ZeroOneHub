@@ -5,207 +5,328 @@
 
 package org.zeroone.hub.screens
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.NewReleases
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
-import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.FeatureSpec
+import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
-import org.zeroone.hub.data.PifProfiles
-import org.zeroone.hub.ui.GroupTitle
-import org.zeroone.hub.ui.HeroCard
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.MetricTile
-import org.zeroone.hub.ui.MonogramBadge
-import org.zeroone.hub.ui.NavRow
-import org.zeroone.hub.ui.QuickToggleTile
-import org.zeroone.hub.ui.SettingsCard
-import org.zeroone.hub.ui.StatusChip
+import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.support.expressive.ConnectedNavRow
+import org.zeroone.support.expressive.CookieIconBadge
+import org.zeroone.support.expressive.ExpressiveChip
+import org.zeroone.support.expressive.ExpressiveTone
+import org.zeroone.support.expressive.Haptic
+import org.zeroone.support.expressive.rememberExpressiveCardShape
+import org.zeroone.support.expressive.rememberHaptic
+import org.zeroone.support.expressive.rememberTonePair
 
-// Top-level feature pages on the home page, in this order; the others open from these
 private val HOME_FEATURES = listOf(
     "qs", "lockscreen", "notifications", "live_status", "edge_light", "pulse", "media_art",
     "gradients", "monet", "buttons", "misc",
+)
+
+private data class HubToolCardModel(
+    val route: String,
+    val title: String,
+    val chipLabel: String,
+    val icon: ImageVector,
+    val tone: ExpressiveTone,
+    val lobes: Int,
 )
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val cr = context.contentResolver
-    // Read each time the page shows again, so it follows what the pages below changed
+    val haptic = rememberHaptic()
+
     val bootStyle = currentBootStyle()
-    val preset = animPreset(HubSettings.animationPreset(cr))
-    val pif = Integrity.pifState(cr)
+    val animScale = HubSettings.animationScale(cr)
+    val animPresetItem = animPreset(HubSettings.animationPreset(cr))
+    val spoof = HubSettings.propSwitch(HubSettings.PROP_PI_SPOOF)
     val keybox = Integrity.storedKeybox(cr)
-    var spoof by remember { mutableStateOf(HubSettings.propSwitch(HubSettings.PROP_PI_SPOOF)) }
-    val batterySaver = HubSettings.batterySaver(context)
-    val dark = HubSettings.darkTheme(context)
+    val excludedCount = Integrity.excludedPackages(cr).size
 
-    val selection = PifProfiles.selection(context)
-    val pifLabel = when (selection.mode) {
-        PifProfiles.Mode.PIXEL -> pif.model ?: stringResource(R.string.pif_mode_pixel)
-        PifProfiles.Mode.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
-        PifProfiles.Mode.AUTO -> stringResource(
-            if (pif.source == Integrity.PifSource.FETCHED) R.string.integrity_status_pif_fetched
-            else R.string.integrity_status_pif_builtin,
-        )
+    val integrityChip = when {
+        !spoof -> stringResource(R.string.state_off)
+        keybox != null -> stringResource(R.string.hub_integrity_active)
+        else -> stringResource(R.string.hub_integrity_not_checked)
     }
+    val animChip = when {
+        animScale <= 0.01f -> stringResource(R.string.hub_anim_mode_off)
+        animScale <= 0.6f -> stringResource(R.string.hub_anim_mode_subtle)
+        animPresetItem.key == HubSettings.PRESET_DEFAULT -> stringResource(R.string.hub_anim_mode_expressive)
+        else -> stringResource(animPresetItem.title)
+    }
+    val versionChip = "v${android.os.SystemProperties.get("ro.zeroone.version").ifBlank { android.os.Build.VERSION.RELEASE }}"
 
-    HubPage(title = stringResource(R.string.app_name), onBack = onBack) {
-        item {
-            HeroCard(
-                title = stringResource(R.string.home_hero_title),
-                subtitle = HubSettings.displayVersion(context),
-                badge = { MonogramBadge() },
-                trailing = { StatusChip(HubSettings.device()) },
-                metrics = {
-                    MetricTile(
-                        label = stringResource(R.string.bootanim_title),
-                        value = stringResource(bootStyle.title),
-                        icon = Icons.Rounded.RestartAlt,
-                        onClick = { onOpen(Routes.BOOT_ANIMATION) },
-                    )
-                    MetricTile(
-                        label = stringResource(R.string.home_metric_motion),
-                        value = stringResource(preset.title),
-                        icon = Icons.Rounded.Animation,
-                        onClick = { onOpen(Routes.ANIMATIONS) },
-                    )
-                    MetricTile(
-                        label = stringResource(R.string.integrity_keybox_title),
-                        value = stringResource(if (keybox != null) R.string.state_on else R.string.state_off),
-                        icon = Icons.Rounded.Key,
-                        highlight = keybox != null,
-                        onClick = { onOpen(Routes.INTEGRITY) },
-                    )
-                },
+    val primaryTools = listOf(
+        HubToolCardModel(
+            route = Routes.BOOT_ANIMATION,
+            title = stringResource(R.string.bootanim_title),
+            chipLabel = stringResource(bootStyle.title),
+            icon = Icons.Rounded.RestartAlt,
+            tone = ExpressiveTone.TERTIARY,
+            lobes = 10,
+        ),
+        HubToolCardModel(
+            route = Routes.INTEGRITY,
+            title = stringResource(R.string.integrity_title),
+            chipLabel = integrityChip,
+            icon = Icons.Rounded.VerifiedUser,
+            tone = ExpressiveTone.MINT,
+            lobes = 9,
+        ),
+        HubToolCardModel(
+            route = Routes.ANIMATIONS,
+            title = stringResource(R.string.anim_title),
+            chipLabel = animChip,
+            icon = Icons.Rounded.Animation,
+            tone = ExpressiveTone.CORAL,
+            lobes = 7,
+        ),
+        HubToolCardModel(
+            route = Routes.ABOUT,
+            title = stringResource(R.string.about_title),
+            chipLabel = versionChip,
+            icon = Icons.Rounded.Info,
+            tone = ExpressiveTone.TEAL,
+            lobes = 6,
+        ),
+    )
+
+    val features = FeatureSpec.pages(context)
+        .filter { it.id in HOME_FEATURES }
+        .sortedBy { HOME_FEATURES.indexOf(it.id) }
+
+    HubPage(title = "", onBack = onBack, showLargeTitle = false) {
+        // 1. Expressive Hub Hero Card
+        item(key = "hub_hero") {
+            HubHeroCard(
+                title = stringResource(R.string.app_name),
+                subtitle = stringResource(R.string.hub_hero_subtitle),
             )
         }
 
-        item { GroupTitle(stringResource(R.string.home_quick_controls)) }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickToggleTile(
-                    title = stringResource(R.string.quick_dark_title),
-                    subtitle = stringResource(
-                        if (batterySaver) R.string.quick_dark_battery_saver else R.string.quick_dark_summary,
-                    ),
-                    checked = dark,
-                    enabled = !batterySaver,
-                    onCheckedChange = { HubSettings.setDarkTheme(context, it) },
-                    icon = Icons.Rounded.DarkMode,
-                    modifier = Modifier.weight(1f),
-                )
-                QuickToggleTile(
-                    title = stringResource(R.string.integrity_title),
-                    subtitle = if (spoof) pifLabel else stringResource(R.string.integrity_status_off),
-                    checked = spoof,
-                    onCheckedChange = { on ->
-                        if (HubSettings.setPropSwitch(context, HubSettings.PROP_PI_SPOOF, on)) spoof = on
-                    },
-                    icon = Icons.Rounded.VerifiedUser,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        item {
-            SettingsCard(title = stringResource(R.string.home_section_look), icon = Icons.Rounded.Palette) {
-                NavRow(
-                    Icons.Rounded.RestartAlt,
-                    stringResource(R.string.bootanim_title),
-                    stringResource(R.string.bootanim_summary),
-                    badge = stringResource(bootStyle.title),
-                ) { onOpen(Routes.BOOT_ANIMATION) }
-                NavRow(
-                    Icons.Rounded.Animation,
-                    stringResource(R.string.anim_title),
-                    stringResource(R.string.anim_summary),
-                    badge = stringResource(preset.title),
-                ) { onOpen(Routes.ANIMATIONS) }
-            }
-        }
-
-        // The features of the framework (status bar, quick settings, lock screen, ...)
-        val features = FeatureSpec.pages(context).filter { it.id in HOME_FEATURES }.sortedBy { HOME_FEATURES.indexOf(it.id) }
-        if (features.isNotEmpty()) {
-            item {
-                SettingsCard(title = stringResource(R.string.home_section_features), icon = Icons.Rounded.Widgets) {
-                    features.forEach { page ->
-                        NavRow(featureIcon(page.icon), FeatureSpec.text(context, page.title).orEmpty(), null) {
-                            onOpen(Routes.feature(page.id))
+        // 2. 2x2 Expressive Tool Bento Grid (reflows to 4 columns on wide screens)
+        item(key = "hub_tools_grid") {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val columns = if (maxWidth >= 680.dp) 4 else 2
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    primaryTools.chunked(columns).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            row.forEach { tool ->
+                                HubToolCard(
+                                    model = tool,
+                                    onClick = {
+                                        haptic(Haptic.CLICK)
+                                        onOpen(tool.route)
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
             }
         }
 
-        item {
-            SettingsCard(title = stringResource(R.string.home_section_apps), icon = Icons.Rounded.ContentCopy) {
-                NavRow(Icons.Rounded.Dashboard, stringResource(R.string.qs_style_title),
-                    stringResource(R.string.qs_style_summary)) {
-                    onOpen(Routes.QS_STYLE)
-                }
-                NavRow(Icons.Rounded.ContentCopy, stringResource(R.string.dual_apps_title),
-                    stringResource(R.string.dual_apps_summary)) {
-                    onOpen(Routes.DUAL_APPS)
-                }
+        // 3. Look & Apps (QS Control Center Style, Dual apps, Exclusions, Changelog)
+        item(key = "hub_extras") {
+            ConnectedGroup(label = stringResource(R.string.home_section_apps)) {
+                ConnectedNavRow(
+                    title = stringResource(R.string.qs_style_title),
+                    summary = stringResource(R.string.qs_style_summary),
+                    icon = Icons.Rounded.Dashboard,
+                    tone = ExpressiveTone.PRIMARY,
+                    index = 0,
+                    count = 4,
+                    onClick = { onOpen(Routes.QS_STYLE) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.dual_apps_title),
+                    summary = stringResource(R.string.dual_apps_summary),
+                    icon = Icons.Rounded.ContentCopy,
+                    tone = ExpressiveTone.TEAL,
+                    index = 1,
+                    count = 4,
+                    onClick = { onOpen(Routes.DUAL_APPS) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.exclusions_title),
+                    summary = stringResource(R.string.exclusions_summary),
+                    icon = Icons.Rounded.AppsOutage,
+                    tone = ExpressiveTone.MINT,
+                    badge = excludedCount.takeIf { it > 0 }?.toString(),
+                    index = 2,
+                    count = 4,
+                    onClick = { onOpen(Routes.KEYBOX_EXCLUSIONS) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.changelog_title),
+                    summary = stringResource(R.string.changelog_summary),
+                    icon = Icons.Rounded.NewReleases,
+                    tone = ExpressiveTone.AMBER,
+                    index = 3,
+                    count = 4,
+                    onClick = { onOpen(Routes.CHANGELOG) },
+                )
             }
         }
 
-        item {
-            SettingsCard(title = stringResource(R.string.home_section_integrity), icon = Icons.Rounded.Shield) {
-                NavRow(
-                    Icons.Rounded.VerifiedUser,
-                    stringResource(R.string.integrity_title),
-                    if (spoof) pifLabel else stringResource(R.string.integrity_status_off),
-                    badge = if (keybox != null) stringResource(R.string.integrity_status_keybox_on) else null,
-                ) { onOpen(Routes.INTEGRITY) }
-                NavRow(
-                    Icons.Rounded.AppsOutage,
-                    stringResource(R.string.exclusions_title),
-                    stringResource(R.string.exclusions_summary),
-                    badge = Integrity.excludedPackages(cr).size.takeIf { it > 0 }?.toString(),
-                ) { onOpen(Routes.KEYBOX_EXCLUSIONS) }
+        // 4. Framework Feature Pages (status bar, lock screen, notifications, monet, etc.)
+        if (features.isNotEmpty()) {
+            item(key = "hub_features") {
+                ConnectedGroup(label = stringResource(R.string.home_section_features)) {
+                    features.forEachIndexed { index, page ->
+                        ConnectedNavRow(
+                            title = FeatureSpec.text(context, page.title).orEmpty(),
+                            icon = featureIcon(page.icon),
+                            tone = ExpressiveTone.forIndex(index),
+                            index = index,
+                            count = features.size,
+                            onClick = { onOpen(Routes.feature(page.id)) },
+                        )
+                    }
+                }
             }
         }
+    }
+}
 
-        item {
-            SettingsCard(title = null) {
-                NavRow(
-                    Icons.Rounded.NewReleases,
-                    stringResource(R.string.changelog_title),
-                    stringResource(R.string.changelog_summary),
-                ) { onOpen(Routes.CHANGELOG) }
-                NavRow(
-                    Icons.Rounded.Info,
-                    stringResource(R.string.about_title),
-                    stringResource(R.string.about_summary),
-                ) { onOpen(Routes.ABOUT) }
+@Composable
+private fun HubHeroCard(title: String, subtitle: String) {
+    val tone = rememberTonePair(ExpressiveTone.AMBER)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = tone.container,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawCircle(
+                    color = tone.accent.copy(alpha = 0.14f),
+                    radius = size.height * 0.62f,
+                    center = Offset(size.width * 0.90f, size.height * 0.25f),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 22.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tone.onContainer,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = tone.supporting,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HubToolCard(
+    model: HubToolCardModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tone = rememberTonePair(model.tone)
+    val interactionSource = remember { MutableInteractionSource() }
+    val (shape, scale) = rememberExpressiveCardShape(interactionSource, baseRadius = 32.dp)
+
+    Surface(
+        onClick = onClick,
+        interactionSource = interactionSource,
+        shape = shape,
+        color = tone.container,
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .semantics {
+                contentDescription = "${model.title}, ${model.chipLabel}"
+            },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 166.dp)
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            CookieIconBadge(
+                icon = model.icon,
+                containerColor = tone.badge,
+                iconTint = tone.onBadge,
+                lobes = model.lobes,
+                size = 46.dp,
+                iconSize = 22.dp,
+            )
+            Spacer(Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = model.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tone.onContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                ExpressiveChip(
+                    label = model.chipLabel,
+                    containerColor = tone.badge,
+                    contentColor = tone.onContainer,
+                )
             }
         }
     }

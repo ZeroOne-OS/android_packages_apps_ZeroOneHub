@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 ZeroOne OS
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -16,29 +16,32 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,10 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +68,7 @@ import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.data.PifProfiles
+import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.InfoRow
@@ -75,8 +76,14 @@ import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.Pill
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.support.expressive.ConnectedNavRow
+import org.zeroone.support.expressive.ExpressiveTone
+import org.zeroone.support.expressive.WavyLinearProgressBar
+import org.zeroone.support.expressive.rememberTonePair
 
-// Files larger than this are not a PIF JSON or a keybox
 private const val MAX_IMPORT_BYTES = 256 * 1024
 
 private fun readText(context: Context, uri: Uri): String? =
@@ -101,6 +108,8 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val scope = rememberCoroutineScope()
+    val haptic = rememberHaptic()
+
     var pi by remember { mutableStateOf(HubSettings.propSwitch(HubSettings.PROP_PI_SPOOF)) }
     var gphotos by remember { mutableStateOf(HubSettings.propSwitch(HubSettings.PROP_GPHOTOS_SPOOF)) }
     var pifStored by remember { mutableStateOf(HubSettings.pifData(cr)) }
@@ -113,7 +122,6 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
     var fetching by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
-    // A build sets it in an overlay of ZeroOneHub; empty hides the download
     val keyboxUrl = stringResource(R.string.keybox_update_url)
 
     fun toast(res: Int) = Toast.makeText(context, res, Toast.LENGTH_SHORT).show()
@@ -122,7 +130,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
         pif = Integrity.pifState(cr)
         selection = PifProfiles.selection(context)
     }
-    // The framework side (AttestationService, PifRefreshJob) changes these behind the page
+
     DisposableEffect(Unit) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) = refreshPif()
@@ -132,6 +140,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
         }
         onDispose { cr.unregisterContentObserver(observer) }
     }
+
     fun refreshKeybox() {
         keyboxStored = HubSettings.keyboxData(cr)
         keybox = Integrity.storedKeybox(cr)
@@ -149,6 +158,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
             toast(R.string.integrity_invalid_pif)
         }
     }
+
     val pickKeybox = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = readText(context, uri)
@@ -165,10 +175,201 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
         }
     }
 
-    HubPage(title = stringResource(R.string.integrity_title), onBack = onBack) {
-        // --- Spoofing switches ---
-        item {
-            SettingsCard(title = stringResource(R.string.integrity_category_spoof), icon = Icons.Rounded.VerifiedUser) {
+    val pifSourceLabel = when (selection.mode) {
+        PifProfiles.Mode.AUTO -> stringResource(
+            if (pif.source == Integrity.PifSource.FETCHED) R.string.integrity_status_pif_fetched
+            else R.string.integrity_status_pif_builtin,
+        )
+        PifProfiles.Mode.PIXEL -> pif.model ?: stringResource(R.string.pif_mode_pixel)
+        PifProfiles.Mode.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
+    }
+
+    val busy = checking || fetching || downloading
+    val mintTone = rememberTonePair(ExpressiveTone.MINT)
+    val colors = MaterialTheme.colorScheme
+
+    val (heroBg, heroFg, heroSub, heroTitle, heroDetail) = when {
+        !pi -> listOf(
+            colors.surfaceContainerHigh,
+            colors.onSurface,
+            colors.onSurfaceVariant,
+            stringResource(R.string.hub_integrity_off_title),
+            stringResource(R.string.integrity_status_off),
+        )
+        keybox?.expired == true -> listOf(
+            colors.errorContainer,
+            colors.onErrorContainer,
+            colors.onErrorContainer.copy(alpha = 0.82f),
+            stringResource(R.string.keybox_expired),
+            pifSourceLabel,
+        )
+        revocation == Integrity.Revocation.REVOKED -> listOf(
+            colors.errorContainer,
+            colors.onErrorContainer,
+            colors.onErrorContainer.copy(alpha = 0.82f),
+            stringResource(R.string.hub_integrity_revoked_title),
+            stringResource(R.string.keybox_revoked),
+        )
+        revocation == Integrity.Revocation.VALID -> listOf(
+            mintTone.container,
+            mintTone.onContainer,
+            mintTone.supporting,
+            stringResource(R.string.hub_integrity_valid_title),
+            stringResource(R.string.keybox_valid),
+        )
+        else -> listOf(
+            mintTone.container,
+            mintTone.onContainer,
+            mintTone.supporting,
+            stringResource(R.string.hub_integrity_ready),
+            pif.model?.let { "$pifSourceLabel · $it" } ?: pifSourceLabel,
+        )
+    }
+
+    HubPage(title = stringResource(R.string.integrity_title), onBack = onBack, showLargeTitle = false) {
+        // 1. Expressive Status Hero Card + Wavy Progress Indicator while running real checks
+        item(key = "integrity_hero") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                color = heroBg as androidx.compose.ui.graphics.Color,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 22.dp, vertical = 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = heroTitle as String,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = heroFg as androidx.compose.ui.graphics.Color,
+                    )
+                    Text(
+                        text = heroDetail as String,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = heroSub as androidx.compose.ui.graphics.Color,
+                    )
+                    if (busy) {
+                        Spacer(Modifier.height(4.dp))
+                        WavyLinearProgressBar(
+                            progress = null,
+                            color = heroFg,
+                            trackColor = heroFg.copy(alpha = 0.2f),
+                        )
+                    }
+                }
+            }
+        }
+
+        // 2. Three Connected Status Rows (real PIF, Keybox, and Google CRL Revocation status)
+        item(key = "integrity_verdicts") {
+            val kbInfo = keybox
+            val crlSummary = when {
+                kbInfo == null -> stringResource(R.string.hub_integrity_no_keybox)
+                kbInfo.expired -> stringResource(R.string.keybox_expired)
+                revocation == Integrity.Revocation.VALID -> stringResource(R.string.keybox_valid)
+                revocation == Integrity.Revocation.REVOKED -> stringResource(R.string.keybox_revoked)
+                revocation == Integrity.Revocation.UNKNOWN -> stringResource(R.string.keybox_check_failed)
+                else -> stringResource(R.string.hub_integrity_not_checked)
+            }
+            val crlIcon = when {
+                kbInfo?.expired == true || revocation == Integrity.Revocation.REVOKED -> Icons.Rounded.Error
+                revocation == Integrity.Revocation.VALID -> Icons.Rounded.CheckCircle
+                else -> Icons.AutoMirrored.Rounded.HelpOutline
+            }
+
+            ConnectedGroup {
+                ConnectedNavRow(
+                    title = stringResource(R.string.hub_integrity_row_pif),
+                    summary = if (pi) pifSourceLabel else stringResource(R.string.integrity_status_off),
+                    icon = if (pi) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
+                    tone = if (pi) ExpressiveTone.MINT else ExpressiveTone.CORAL,
+                    showTrailing = false,
+                    index = 0,
+                    count = 3,
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.hub_integrity_row_keybox),
+                    summary = if (kbInfo != null) {
+                        "${kbInfo.algorithms.joinToString(" + ")} · ${kbInfo.certificates.size} certs"
+                    } else {
+                        stringResource(R.string.hub_integrity_no_keybox)
+                    },
+                    icon = if (kbInfo != null && !kbInfo.expired) Icons.Rounded.CheckCircle else Icons.Rounded.Key,
+                    tone = if (kbInfo != null && !kbInfo.expired) ExpressiveTone.MINT else ExpressiveTone.AMBER,
+                    showTrailing = false,
+                    index = 1,
+                    count = 3,
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.hub_integrity_row_crl),
+                    summary = crlSummary,
+                    icon = crlIcon,
+                    tone = when (revocation) {
+                        Integrity.Revocation.VALID -> ExpressiveTone.MINT
+                        Integrity.Revocation.REVOKED -> ExpressiveTone.CORAL
+                        else -> ExpressiveTone.TEAL
+                    },
+                    showTrailing = false,
+                    index = 2,
+                    count = 3,
+                )
+            }
+        }
+
+        // 3. Full-width primary Check Action pill button (wired to real CRL check / PIF refresh)
+        item(key = "integrity_check_btn") {
+            Button(
+                enabled = !busy,
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 54.dp)
+                    .squishable(!busy, 0.97f),
+                onClick = {
+                    haptic(Haptic.CLICK)
+                    val kbInfo = keybox
+                    if (kbInfo != null) {
+                        checking = true
+                        scope.launch {
+                            revocation = withContext(Dispatchers.IO) { Integrity.checkRevocation(kbInfo) }
+                            checking = false
+                        }
+                    } else if (pi) {
+                        fetching = true
+                        scope.launch {
+                            val result = withContext(Dispatchers.IO) { PifProfiles.refresh(context) }
+                            fetching = false
+                            toast(
+                                when (result) {
+                                    PifProfiles.Refresh.UPDATED -> R.string.pif_fetch_updated
+                                    PifProfiles.Refresh.UNCHANGED -> R.string.pif_fetch_unchanged
+                                    PifProfiles.Refresh.KEPT_CUSTOM -> R.string.pif_fetch_kept_custom
+                                    PifProfiles.Refresh.FAILED -> R.string.pif_fetch_failed
+                                },
+                            )
+                            refreshPif()
+                        }
+                    }
+                },
+            ) {
+                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(
+                        if (busy) R.string.hub_integrity_checking
+                        else if (keybox != null) R.string.hub_integrity_check_action
+                        else R.string.pif_fetch,
+                    ),
+                )
+            }
+        }
+
+        // 4. Spoofing switches (existing real logic preserved 100%)
+        item(key = "integrity_switches") {
+            SettingsCard(title = stringResource(R.string.integrity_category_spoof)) {
                 SettingSwitch(
                     stringResource(R.string.integrity_pi_title),
                     stringResource(R.string.integrity_pi_summary),
@@ -184,20 +385,11 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
             }
         }
 
-        // --- Fingerprint ---
-        item {
-            val source = when (selection.mode) {
-                PifProfiles.Mode.AUTO -> stringResource(
-                    if (pif.source == Integrity.PifSource.FETCHED) R.string.integrity_status_pif_fetched
-                    else R.string.integrity_status_pif_builtin,
-                )
-                PifProfiles.Mode.PIXEL -> pif.model ?: stringResource(R.string.pif_mode_pixel)
-                PifProfiles.Mode.CUSTOM -> stringResource(R.string.integrity_status_pif_custom)
-            }
+        // 5. Certified fingerprint controls
+        item(key = "integrity_pif") {
             SettingsCard(
                 title = stringResource(R.string.pif_section),
-                icon = Icons.Rounded.Fingerprint,
-                trailing = { Pill(source) },
+                trailing = { Pill(pifSourceLabel) },
             ) {
                 NavRow(
                     Icons.Rounded.Smartphone,
@@ -223,7 +415,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    FilledTonalButton(
                         enabled = !fetching && pi,
                         onClick = {
                             fetching = true
@@ -242,13 +434,8 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                             }
                         },
                     ) {
-                        if (fetching) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary)
-                        } else {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.pif_fetch))
                     }
                     OutlinedButton(onClick = {
@@ -264,31 +451,17 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                 }
             }
         }
-        item {
-            InfoBannerCard(
-                stringResource(
-                    when (selection.mode) {
-                        PifProfiles.Mode.AUTO -> R.string.pif_hint
-                        PifProfiles.Mode.PIXEL -> R.string.pif_hint_pixel
-                        PifProfiles.Mode.CUSTOM -> R.string.pif_hint_custom
-                    },
-                ),
-            )
-        }
 
-        // --- Keybox ---
-        item {
+        // 6. Attestation Keybox controls
+        item(key = "integrity_keybox") {
             val info = keybox
             SettingsCard(
                 title = stringResource(R.string.keybox_section),
-                icon = Icons.Rounded.Key,
                 trailing = {
                     Pill(
                         stringResource(if (info != null) R.string.state_on else R.string.state_off),
-                        container = if (info != null) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        content = if (info != null) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        container = if (info != null) colors.primaryContainer else colors.surfaceContainerHighest,
+                        content = if (info != null) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     )
                 },
             ) {
@@ -298,45 +471,23 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                             if (keyboxStored.present) R.string.keybox_stored_invalid else R.string.keybox_none_detail,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp),
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     )
                 } else {
                     Text(
                         stringResource(R.string.integrity_keybox_set, keyboxStored.timestamp.orEmpty()),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp),
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp),
                     )
                     InfoRow(stringResource(R.string.keybox_algorithms), info.algorithms.joinToString(" + "))
                     InfoRow(stringResource(R.string.keybox_certificates), info.certificates.size.toString())
                     info.certificates.minByOrNull { it.notAfter }?.let {
-                        InfoRow(stringResource(R.string.keybox_expires), DateFormat.getMediumDateFormat(context).format(it.notAfter))
-                    }
-                    val status: Triple<ImageVector, Color, Int>? = when {
-                        info.expired -> Triple(Icons.Rounded.Warning, MaterialTheme.colorScheme.error, R.string.keybox_expired)
-                        revocation == Integrity.Revocation.REVOKED ->
-                            Triple(Icons.Rounded.Error, MaterialTheme.colorScheme.error, R.string.keybox_revoked)
-                        revocation == Integrity.Revocation.VALID ->
-                            Triple(Icons.Rounded.CheckCircle, MaterialTheme.colorScheme.primary, R.string.keybox_valid)
-                        revocation == Integrity.Revocation.UNKNOWN ->
-                            Triple(Icons.AutoMirrored.Rounded.HelpOutline, MaterialTheme.colorScheme.onSurfaceVariant,
-                                R.string.keybox_check_failed)
-                        else -> null
-                    }
-                    if (status != null) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            color = status.second.copy(alpha = 0.12f),
-                        ) {
-                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(status.first, contentDescription = null, tint = status.second, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(status.third), style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold, color = status.second)
-                            }
-                        }
+                        InfoRow(
+                            stringResource(R.string.keybox_expires),
+                            DateFormat.getMediumDateFormat(context).format(it.notAfter),
+                        )
                     }
                 }
                 FlowRow(
@@ -345,7 +496,7 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (keyboxUrl.isNotEmpty()) {
-                        Button(
+                        FilledTonalButton(
                             enabled = !downloading,
                             onClick = {
                                 downloading = true
@@ -367,32 +518,9 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                                 }
                             },
                         ) {
-                            if (downloading) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary)
-                            } else {
-                                Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.keybox_download))
-                        }
-                    }
-                    if (info != null) {
-                        FilledTonalButton(
-                            enabled = !checking,
-                            onClick = {
-                                checking = true
-                                scope.launch {
-                                    revocation = withContext(Dispatchers.IO) { Integrity.checkRevocation(info) }
-                                    checking = false
-                                }
-                            },
-                        ) {
-                            if (checking) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            Text(stringResource(R.string.keybox_check))
                         }
                     }
                     OutlinedButton(onClick = {
@@ -414,7 +542,10 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                 )
             }
         }
-        item { InfoBannerCard(stringResource(R.string.keybox_hint), icon = Icons.Rounded.Warning) }
+
+        item(key = "integrity_hint") {
+            InfoBannerCard(stringResource(R.string.keybox_hint), icon = Icons.Rounded.Warning)
+        }
     }
 
     if (picking) {
@@ -430,7 +561,11 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                 picking = false
                 if (PifProfiles.applyPixel(context, profile, restart = true)) {
                     refreshPif()
-                    Toast.makeText(context, context.getString(R.string.pif_picked, profile.model), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.pif_picked, profile.model),
+                        Toast.LENGTH_SHORT,
+                    ).show()
                 } else {
                     toast(R.string.integrity_invalid_pif)
                 }

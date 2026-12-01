@@ -10,28 +10,38 @@ import android.graphics.BitmapFactory
 import android.os.SystemProperties
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,9 +50,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -51,68 +63,164 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
-import org.zeroone.hub.ui.ChoiceItem
-import org.zeroone.hub.ui.ChoiceList
+import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.InfoBannerCard
-import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.squishable
+import org.zeroone.support.expressive.LocalAnimationsEnabled
 
 private const val TAG = "ZeroOneHubBootAnim"
 
 @Composable
 fun BootAnimationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    var current by remember { mutableStateOf(currentBootStyle()) }
+    val haptic = rememberHaptic()
+    val scope = rememberCoroutineScope()
+    var applied by remember { mutableStateOf(currentBootStyle()) }
+    var focused by remember { mutableStateOf(applied) }
     var replayTick by remember { mutableIntStateOf(0) }
 
-    HubPage(title = stringResource(R.string.bootanim_title), onBack = onBack) {
-        item { PreviewCard(current, replayTick) { replayTick++ } }
-        item {
-            SettingsCard(title = stringResource(R.string.bootanim_styles), icon = Icons.Rounded.RestartAlt) {
-                ChoiceList(
-                    choices = BOOT_STYLES.map { style ->
-                        val installed = HubSettings.bootAnimationInstalled(style.key)
-                        ChoiceItem(
-                            style,
-                            stringResource(style.title),
-                            stringResource(if (installed) style.summary else R.string.bootanim_not_installed),
-                            style.icon,
-                        )
-                    },
-                    selected = current,
-                    enabled = { HubSettings.bootAnimationInstalled(it.key) },
-                ) { style ->
-                    if (HubSettings.setBootAnimationStyle(style.key)) {
-                        current = style
-                        replayTick++
-                    } else {
-                        Toast.makeText(context, R.string.bootanim_failed, Toast.LENGTH_SHORT).show()
+    val initialIndex = remember(applied) { BOOT_STYLES.indexOfFirst { it.key == applied.key }.coerceAtLeast(0) }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    val snapFling = rememberSnapFlingBehavior(lazyListState = listState)
+
+    val focusedInstalled = HubSettings.bootAnimationInstalled(focused.key)
+
+    HubPage(
+        title = stringResource(R.string.bootanim_title),
+        subtitle = stringResource(R.string.hub_boot_subtitle),
+        onBack = onBack,
+    ) {
+        // Horizontal snap carousel of live animated boot-screen previews
+        item(key = "boot_carousel") {
+            LazyRow(
+                state = listState,
+                flingBehavior = snapFling,
+                contentPadding = PaddingValues(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                itemsIndexed(BOOT_STYLES, key = { _, style -> style.key }) { index, style ->
+                    val isFocused = style.key == focused.key
+                    val isApplied = style.key == applied.key
+                    val installed = HubSettings.bootAnimationInstalled(style.key)
+                    BootPreviewCarouselItem(
+                        style = style,
+                        isFocused = isFocused,
+                        isApplied = isApplied,
+                        installed = installed,
+                        replayTick = if (isFocused) replayTick else 0,
+                        onSelect = {
+                            haptic(Haptic.CLICK)
+                            focused = style
+                            replayTick++
+                            scope.launch { listState.animateScrollToItem(index) }
+                        },
+                    )
+                }
+            }
+        }
+
+        // Active style summary + Preview & Apply action buttons
+        item(key = "boot_actions") {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (focusedInstalled) focused.summary else R.string.bootanim_not_installed,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            replayTick++
+                        },
+                        enabled = focusedInstalled,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 52.dp)
+                            .squishable(focusedInstalled, 0.96f),
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.bootanim_preview))
+                    }
+
+                    Button(
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            if (HubSettings.setBootAnimationStyle(focused.key)) {
+                                applied = focused
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.hub_boot_applied, context.getString(focused.title)),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                Toast.makeText(context, R.string.bootanim_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        enabled = focusedInstalled,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 52.dp)
+                            .squishable(focusedInstalled, 0.96f),
+                    ) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.hub_boot_apply))
                     }
                 }
             }
         }
-        item { InfoBannerCard(stringResource(R.string.bootanim_hint)) }
+
+        item(key = "boot_hint") {
+            InfoBannerCard(stringResource(R.string.bootanim_hint))
+        }
     }
 }
 
-/** Frames of a boot animation decoded for the preview, played at [fps]. */
 private class PreviewFrames(val frames: List<ImageBitmap>, val introCount: Int, val fps: Int)
 
 @Composable
-private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit) {
+private fun BootPreviewCarouselItem(
+    style: BootStyle,
+    isFocused: Boolean,
+    isApplied: Boolean,
+    installed: Boolean,
+    replayTick: Int,
+    onSelect: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val dark = isSystemInDarkTheme()
-    // The colors bootanimation tints with: the wallpaper colors SystemUI's ThemeOverlayController
-    // stores for it, or the current theme's accents before they are set.
+    val animationsEnabled = LocalAnimationsEnabled.current
+    val title = stringResource(style.title)
+
     val color0 = remember(colors.primary) {
         SystemProperties.getInt("persist.bootanim.color1", 0).takeIf { it != 0 } ?: colors.primary.toArgb()
     }
@@ -120,17 +228,26 @@ private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit)
         SystemProperties.getInt("persist.bootanim.color2", 0).takeIf { it != 0 } ?: colors.tertiary.toArgb()
     }
 
-    val preview by produceState<PreviewFrames?>(null, style.key, dark, color0, color1) {
+    val preview by produceState<PreviewFrames?>(null, style.key, dark, color0, color1, installed) {
+        if (!installed) {
+            value = PreviewFrames(emptyList(), 0, 30)
+            return@produceState
+        }
         value = null
         value = withContext(Dispatchers.IO) { loadPreviewFrames(style.file(dark), color0, color1) }
     }
+
     var frameIndex by remember { mutableIntStateOf(0) }
-    LaunchedEffect(preview, replayTick) {
+    LaunchedEffect(preview, replayTick, isFocused, animationsEnabled) {
         val p = preview ?: return@LaunchedEffect
         if (p.frames.isEmpty()) return@LaunchedEffect
+        if (!animationsEnabled || !isFocused) {
+            // Show a crisp keyframe when paused or not focused to save CPU
+            frameIndex = (p.introCount.coerceAtLeast(p.frames.size / 2)).coerceIn(0, p.frames.lastIndex)
+            return@LaunchedEffect
+        }
         val frameMs = (1000L / p.fps).coerceAtLeast(16L)
         frameIndex = 0
-        // Intro once, then loop the rest like the device does while it boots
         while (true) {
             delay(frameMs)
             val next = frameIndex + 1
@@ -138,71 +255,93 @@ private fun PreviewCard(style: BootStyle, replayTick: Int, onReplay: () -> Unit)
         }
     }
 
-    SettingsCard(title = null) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .width(168.dp)
+            .alpha(if (installed) 1f else 0.48f),
+    ) {
+        Surface(
+            onClick = onSelect,
+            shape = RoundedCornerShape(28.dp),
+            color = if (dark) Color(0xFF0A0B0E) else Color(0xFF12141A),
+            border = if (isFocused) {
+                BorderStroke(3.dp, colors.primary)
+            } else {
+                BorderStroke(1.5.dp, colors.outlineVariant.copy(alpha = 0.55f))
+            },
+            modifier = Modifier
+                .width(168.dp)
+                .height(308.dp)
+                .squishable(true, 0.97f)
+                .semantics { contentDescription = title },
         ) {
-            // A phone-shaped screen showing the animation in the current theme
-            Box(
-                modifier = Modifier
-                    .height(240.dp)
-                    .aspectRatio(0.5f)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(if (dark) Color.Black else Color.White)
-                    .border(3.dp, colors.surfaceContainerHighest, RoundedCornerShape(22.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val p = preview
                 when {
-                    p == null -> CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                    p.frames.isEmpty() -> Text(
-                        text = stringResource(R.string.bootanim_preview_unavailable),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(8.dp),
+                    p == null -> CircularProgressIndicator(
+                        modifier = Modifier.size(28.dp),
+                        color = colors.primary,
                     )
+                    p.frames.isEmpty() -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(16.dp),
+                    ) {
+                        Text(
+                            text = "01",
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White,
+                        )
+                        Icon(
+                            imageVector = style.icon,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                     else -> Image(
-                        bitmap = p.frames[frameIndex.coerceIn(0, p.frames.size - 1)],
-                        contentDescription = stringResource(R.string.bootanim_preview),
+                        bitmap = p.frames[frameIndex.coerceIn(0, p.frames.lastIndex)],
+                        contentDescription = title,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(style.title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(R.string.bootanim_preview),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(style.summary),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                FilledTonalButton(onClick = onReplay, modifier = Modifier.padding(top = 10.dp)) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                    Text(stringResource(R.string.bootanim_replay), modifier = Modifier.padding(start = 6.dp))
+
+                // Selected / Applied checkmark badge in top-right corner
+                if (isApplied) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(colors.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = colors.onPrimary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
         }
+
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
+            color = if (isFocused) colors.primary else colors.onSurface,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
-/**
- * Decodes the intro and loop parts of a boot animation zip at preview size and tints them the way
- * bootanimation's dynamic coloring shader does: a pixel with all four channels set is a shade of
- * white, any other is red * color0 + green * color1. Every other frame is kept, played at half
- * the animation's frame rate, to keep the preview light on memory.
- */
 private fun loadPreviewFrames(file: File, color0: Int, color1: Int): PreviewFrames {
     if (!file.canRead()) return PreviewFrames(emptyList(), 0, 30)
     return try {
@@ -212,7 +351,6 @@ private fun loadPreviewFrames(file: File, color0: Int, color1: Int): PreviewFram
             } ?: return PreviewFrames(emptyList(), 0, 30)
             val header = desc.firstOrNull()?.trim()?.split(Regex("\\s+")).orEmpty()
             val fps = header.getOrNull(2)?.toIntOrNull()?.coerceIn(1, 120) ?: 30
-            // Part lines are "p|c count pause folder ..."; the first is the intro, the second loops
             val parts = desc.drop(1)
                 .map { it.trim().split(Regex("\\s+")) }
                 .filter { it.size >= 4 && (it[0] == "p" || it[0] == "c") }
@@ -263,7 +401,7 @@ private class Tint(color0: Int, color1: Int) {
         val h = mask.height
         val px = IntArray(w * h)
         mask.getPixels(px, 0, w, 0, 0, w, h)
-        val threshold = 13 // 0.05 * 255
+        val threshold = 13
         for (i in px.indices) {
             val c = px[i]
             val a = c ushr 24

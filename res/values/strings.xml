@@ -218,4 +218,30 @@
     <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, 2x2 media card, and vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>
     <string name="qs_style_summary">OxygenOS, ColorOS, HyperOS, iOS and OriginOS layouts, tile styles</string>
     <string name="qs_style_title">Quick Settings style</string>
+
+    <!-- Expressive Hub redesign -->
+    <string name="hub_hero_subtitle">The parts of ZeroOne that are yours to tune.</string>
+    <string name="hub_boot_subtitle">Plays every time your phone starts.</string>
+    <string name="hub_boot_apply">Apply</string>
+    <string name="hub_boot_applied">Applied %1$s</string>
+    <string name="hub_integrity_ready">Integrity configured</string>
+    <string name="hub_integrity_valid_title">Keybox verified</string>
+    <string name="hub_integrity_revoked_title">Keybox revoked</string>
+    <string name="hub_integrity_off_title">Spoofing disabled</string>
+    <string name="hub_integrity_not_checked">Not checked</string>
+    <string name="hub_integrity_passed">Verified</string>
+    <string name="hub_integrity_active">Active</string>
+    <string name="hub_integrity_row_pif">Play Integrity spoofing</string>
+    <string name="hub_integrity_row_keybox">Attestation keybox</string>
+    <string name="hub_integrity_row_crl">Google revocation check</string>
+    <string name="hub_integrity_check_action">Check status</string>
+    <string name="hub_integrity_checking">Checking…</string>
+    <string name="hub_integrity_no_keybox">Not loaded</string>
+    <string name="hub_anim_subtitle">How springy the system feels.</string>
+    <string name="hub_anim_mode_off">Off</string>
+    <string name="hub_anim_mode_subtle">Subtle</string>
+    <string name="hub_anim_mode_expressive">Expressive</string>
+    <string name="hub_anim_speed">Animation speed</string>
+    <string name="hub_about_built_on">Built on the work of</string>
+    <string name="hub_about_version_line">Version %1$s · Android %2$s</string>
 </resources>
