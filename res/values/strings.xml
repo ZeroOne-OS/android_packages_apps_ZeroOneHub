@@ -170,4 +170,14 @@
     <string name="about_base_value" translatable="false">LineageOS</string>
     <string name="about_credits">Credits</string>
     <string name="about_credits_intro">ZeroOne OS is built on the work of these projects and people. Thank you.</string>
+
+    <!-- Dual apps -->
+    <string name="home_section_apps">Apps</string>
+    <string name="dual_apps_title">Dual apps</string>
+    <string name="dual_apps_summary">Run a second copy of an app</string>
+    <string name="dual_apps_hint">Switch an app on to get a second copy with its own account and data.</string>
+    <string name="dual_apps_working">Working…</string>
+    <string name="dual_apps_failed">Could not create the dual apps space.</string>
+    <string name="dual_apps_remove_title">Remove the copy of %1$s?</string>
+    <string name="dual_apps_remove_message">The data of the second copy is deleted.</string>
 </resources>
