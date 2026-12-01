@@ -237,7 +237,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
 @Composable
 private fun HubHeroCard(title: String, subtitle: String) {
-    val tone = rememberTonePair(ExpressiveTone.AMBER)
+    val tone = rememberTonePair(ExpressiveTone.PRIMARY)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -246,9 +246,14 @@ private fun HubHeroCard(title: String, subtitle: String) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Canvas(modifier = Modifier.matchParentSize()) {
                 drawCircle(
-                    color = tone.accent.copy(alpha = 0.14f),
+                    color = tone.accent.copy(alpha = 0.16f),
                     radius = size.height * 0.62f,
-                    center = Offset(size.width * 0.90f, size.height * 0.25f),
+                    center = Offset(size.width * 0.90f, size.height * 0.22f),
+                )
+                drawCircle(
+                    color = tone.accent.copy(alpha = 0.09f),
+                    radius = size.height * 0.36f,
+                    center = Offset(size.width * 0.74f, size.height * 0.92f),
                 )
             }
             Column(
@@ -325,7 +330,7 @@ private fun HubToolCard(
                 ExpressiveChip(
                     label = model.chipLabel,
                     containerColor = tone.badge,
-                    contentColor = tone.onContainer,
+                    contentColor = tone.onBadge,
                 )
             }
         }
