@@ -70,9 +70,9 @@ data class BootStyle(
 // The styles vendor/lineage/bootanimation/zeroone installs (ZEROONE_BOOTANIMATION_STYLES)
 val BOOT_STYLES = listOf(
     BootStyle(HubSettings.BOOTANIM_DEFAULT, R.string.bootanim_default, R.string.bootanim_default_summary, Icons.Rounded.AutoAwesome),
+    BootStyle("prism", R.string.bootanim_prism, R.string.bootanim_prism_summary, Icons.Rounded.Gradient),
+    BootStyle("bloom", R.string.bootanim_bloom, R.string.bootanim_bloom_summary, Icons.Rounded.BlurOn),
     BootStyle("pulse", R.string.bootanim_pulse, R.string.bootanim_pulse_summary, Icons.Rounded.FavoriteBorder),
-    BootStyle("orbit", R.string.bootanim_orbit, R.string.bootanim_orbit_summary, Icons.Rounded.BlurOn),
-    BootStyle("binary", R.string.bootanim_binary, R.string.bootanim_binary_summary, Icons.Rounded.DataArray),
 )
 
 /** The style bootanimation plays: the chosen one, or the default when it is not installed. */

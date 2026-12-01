@@ -23,13 +23,24 @@ object HubSettings {
 
     // --- Boot animation --------------------------------------------------------------------
     // bootanimation (frameworks/base cmds/bootanimation) plays
-    // /product/media/bootanimation-<style>[-dark].zip for this property; sepolicy lets system_app
-    // set it (zeroone_bootanim_prop).
+    // /product/media/bootanimation-<style>[-dark].zip for these properties; sepolicy lets
+    // system_app set both (zeroone_bootanim_prop).
     const val PROP_BOOTANIM_STYLE = "persist.bootanim.zeroone.style"
+    const val PROP_BOOTANIM_THEME = "persist.bootanim.zeroone.theme"
     const val BOOTANIM_DEFAULT = "default"
+    const val BOOTANIM_THEME_AUTO = "auto"
+    const val BOOTANIM_THEME_DARK = "dark"
+    const val BOOTANIM_THEME_LIGHT = "light"
 
     fun bootAnimationStyle(): String =
         SystemProperties.get(PROP_BOOTANIM_STYLE, BOOTANIM_DEFAULT).ifEmpty { BOOTANIM_DEFAULT }
+
+    fun bootAnimationTheme(): String =
+        when (SystemProperties.get(PROP_BOOTANIM_THEME, BOOTANIM_THEME_AUTO)) {
+            BOOTANIM_THEME_DARK -> BOOTANIM_THEME_DARK
+            BOOTANIM_THEME_LIGHT -> BOOTANIM_THEME_LIGHT
+            else -> BOOTANIM_THEME_AUTO
+        }
 
     /** Whether the style's animation is in this build (the default always is). */
     fun bootAnimationInstalled(style: String): Boolean =
@@ -39,6 +50,16 @@ object HubSettings {
         runCatching { SystemProperties.set(PROP_BOOTANIM_STYLE, style) }
             .onFailure { Log.e(TAG, "Cannot set $PROP_BOOTANIM_STYLE", it) }
             .isSuccess && bootAnimationStyle() == style
+
+    fun setBootAnimationTheme(theme: String): Boolean {
+        val normalized = when (theme) {
+            BOOTANIM_THEME_DARK, BOOTANIM_THEME_LIGHT -> theme
+            else -> BOOTANIM_THEME_AUTO
+        }
+        return runCatching { SystemProperties.set(PROP_BOOTANIM_THEME, normalized) }
+            .onFailure { Log.e(TAG, "Cannot set $PROP_BOOTANIM_THEME", it) }
+            .isSuccess && bootAnimationTheme() == normalized
+    }
 
     // --- Play Integrity (PropImitationHooks) ------------------------------------------------
     // PropImitationHooks reads both with default true.

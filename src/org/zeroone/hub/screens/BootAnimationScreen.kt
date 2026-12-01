@@ -90,9 +90,17 @@ fun BootAnimationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val haptic = rememberHaptic()
     val scope = rememberCoroutineScope()
+    val systemDark = isSystemInDarkTheme()
     var applied by remember { mutableStateOf(currentBootStyle()) }
     var focused by remember { mutableStateOf(applied) }
+    var themeMode by remember { mutableStateOf(HubSettings.bootAnimationTheme()) }
     var replayTick by remember { mutableIntStateOf(0) }
+
+    val effectiveDark = when (themeMode) {
+        HubSettings.BOOTANIM_THEME_DARK -> true
+        HubSettings.BOOTANIM_THEME_LIGHT -> false
+        else -> systemDark
+    }
 
     val initialIndex = remember(applied) { BOOT_STYLES.indexOfFirst { it.key == applied.key }.coerceAtLeast(0) }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
@@ -105,6 +113,21 @@ fun BootAnimationScreen(onBack: () -> Unit) {
         subtitle = stringResource(R.string.hub_boot_subtitle),
         onBack = onBack,
     ) {
+        // Background mode selector: Follow System / AMOLED Black / White
+        item(key = "boot_bg_mode") {
+            BootBackgroundSelectorCard(
+                selectedMode = themeMode,
+                onSelectMode = { mode ->
+                    haptic(Haptic.CLICK)
+                    themeMode = mode
+                    if (!HubSettings.setBootAnimationTheme(mode)) {
+                        Toast.makeText(context, R.string.bootanim_failed, Toast.LENGTH_SHORT).show()
+                    }
+                    replayTick++
+                },
+            )
+        }
+
         // Horizontal snap carousel of live animated boot-screen previews
         item(key = "boot_carousel") {
             LazyRow(
@@ -120,6 +143,7 @@ fun BootAnimationScreen(onBack: () -> Unit) {
                     val installed = HubSettings.bootAnimationInstalled(style.key)
                     BootPreviewCarouselItem(
                         style = style,
+                        dark = effectiveDark,
                         isFocused = isFocused,
                         isApplied = isApplied,
                         installed = installed,
@@ -173,7 +197,9 @@ fun BootAnimationScreen(onBack: () -> Unit) {
                     Button(
                         onClick = {
                             haptic(Haptic.CLICK)
-                            if (HubSettings.setBootAnimationStyle(focused.key)) {
+                            val styleOk = HubSettings.setBootAnimationStyle(focused.key)
+                            val themeOk = HubSettings.setBootAnimationTheme(themeMode)
+                            if (styleOk && themeOk) {
                                 applied = focused
                                 Toast.makeText(
                                     context,
@@ -205,11 +231,81 @@ fun BootAnimationScreen(onBack: () -> Unit) {
     }
 }
 
+@Composable
+private fun BootBackgroundSelectorCard(
+    selectedMode: String,
+    onSelectMode: (String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val options = listOf(
+        HubSettings.BOOTANIM_THEME_AUTO to R.string.bootanim_bg_auto,
+        HubSettings.BOOTANIM_THEME_DARK to R.string.bootanim_bg_dark,
+        HubSettings.BOOTANIM_THEME_LIGHT to R.string.bootanim_bg_light,
+    )
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.bootanim_bg_title),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            Surface(
+                shape = CircleShape,
+                color = colors.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    options.forEach { (mode, labelRes) ->
+                        val selected = selectedMode == mode
+                        Surface(
+                            onClick = { onSelectMode(mode) },
+                            shape = CircleShape,
+                            color = if (selected) colors.primary else Color.Transparent,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 40.dp)
+                                .squishable(true, 0.96f),
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private class PreviewFrames(val frames: List<ImageBitmap>, val introCount: Int, val fps: Int)
 
 @Composable
 private fun BootPreviewCarouselItem(
     style: BootStyle,
+    dark: Boolean,
     isFocused: Boolean,
     isApplied: Boolean,
     installed: Boolean,
@@ -217,7 +313,6 @@ private fun BootPreviewCarouselItem(
     onSelect: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dark = isSystemInDarkTheme()
     val animationsEnabled = LocalAnimationsEnabled.current
     val title = stringResource(style.title)
 
@@ -265,7 +360,7 @@ private fun BootPreviewCarouselItem(
         Surface(
             onClick = onSelect,
             shape = RoundedCornerShape(28.dp),
-            color = if (dark) Color(0xFF0A0B0E) else Color(0xFF12141A),
+            color = if (dark) Color.Black else Color.White,
             border = if (isFocused) {
                 BorderStroke(3.dp, colors.primary)
             } else {

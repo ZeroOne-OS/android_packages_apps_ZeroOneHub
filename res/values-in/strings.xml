@@ -33,11 +33,19 @@
     <!-- Boot animation -->
     <string name="bootanim_title">Animasi boot</string>
     <string name="bootanim_summary">Animasi yang diputar saat HP menyala</string>
-    <string name="bootanim_hint">Berlaku saat boot berikutnya. Varian terang dan gelap mengikuti tema sistem.</string>
-    <string name="bootanim_default_summary">Monogram Dynamic Monet</string>
-    <string name="bootanim_pulse_summary">Monogram berdenyut dengan warna aksen</string>
-    <string name="bootanim_orbit_summary">Sebuah komet mengitari monogram</string>
-    <string name="bootanim_binary_summary">Monogram terbentuk dari digit yang berjatuhan</string>
+    <string name="bootanim_hint">Berlaku saat boot berikutnya. Pilih Hitam AMOLED, Putih, atau ikuti tema sistem.</string>
+    <string name="bootanim_bg_title">Latar belakang</string>
+    <string name="bootanim_bg_auto">Sistem</string>
+    <string name="bootanim_bg_dark">Hitam AMOLED</string>
+    <string name="bootanim_bg_light">Putih</string>
+    <string name="bootanim_default">Fluid Capsule</string>
+    <string name="bootanim_default_summary">Kapsul elastis membelah menjadi monogram 01 Dynamic Monet</string>
+    <string name="bootanim_prism">Prism Ribbon</string>
+    <string name="bootanim_prism_summary">Pita cahaya Monet menyapu monogram 01</string>
+    <string name="bootanim_bloom">Expressive Bloom</string>
+    <string name="bootanim_bloom_summary">Aura scallop ekspresif berputar membingkai monogram 01</string>
+    <string name="bootanim_pulse">Obsidian Pulse</string>
+    <string name="bootanim_pulse_summary">Gelombang sonar minimalis dengan denyut titik Monet</string>
     <string name="bootanim_not_installed">Tidak terpasang di build ini</string>
     <string name="bootanim_failed">Gagal mengganti animasi boot</string>
     <string name="bootanim_preview">Pratinjau</string>
