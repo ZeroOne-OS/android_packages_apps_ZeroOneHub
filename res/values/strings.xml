@@ -210,13 +210,20 @@
     <string name="zeroone_qs_cc_preset_ios_tag">Liquid Glass</string>
     <string name="zeroone_qs_cc_preset_originos">OriginOS 6</string>
     <string name="zeroone_qs_cc_preset_originos_tag">Monet bento</string>
+    <string name="zeroone_qs_cc_preset_prism">ZeroOne Prism</string>
+    <string name="zeroone_qs_cc_preset_prism_tag">Obsidian glass</string>
+    <string name="zeroone_qs_cc_preset_m3_expressive">M3 Expressive</string>
+    <string name="zeroone_qs_cc_preset_m3_expressive_tag">Monet tonal</string>
+    <string name="zeroone_qs_cc_preset_soft_depth">Soft Depth</string>
+    <string name="zeroone_qs_cc_preset_soft_depth_tag">Ceramic depth</string>
+    <string name="zeroone_qs_cc_edit_pill">Edit</string>
     <string name="zeroone_qs_cc_labels_title">Control Center tile labels</string>
     <string name="zeroone_qs_cc_labels_auto">Preset default</string>
     <string name="zeroone_qs_cc_labels_show">Show labels</string>
     <string name="zeroone_qs_cc_labels_hide">Icon only</string>
     <string name="zeroone_qs_cc_active_banner_title">%1$s Control Center active</string>
-    <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, 2x2 media card, and vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>
-    <string name="qs_style_summary">OxygenOS, ColorOS, HyperOS, iOS and OriginOS layouts, tile styles</string>
+    <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, full-bleed media card, and slender vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>
+    <string name="qs_style_summary">Prism, M3 Expressive, Soft Depth, OxygenOS, ColorOS, HyperOS, iOS and OriginOS</string>
     <string name="qs_style_title">Quick Settings style</string>
 
     <!-- Expressive Hub redesign -->

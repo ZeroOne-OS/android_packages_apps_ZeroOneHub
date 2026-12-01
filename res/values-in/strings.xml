@@ -146,4 +146,5 @@
     <string name="about_base">Berbasis</string>
     <string name="about_credits">Kredit</string>
     <string name="about_credits_intro">ZeroOne OS dibangun di atas karya proyek dan orang-orang berikut. Terima kasih.</string>
+    <string name="zeroone_qs_cc_edit_pill">Ubah</string>
 </resources>
