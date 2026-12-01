@@ -1,0 +1,1160 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.zeroone.hub.screens
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AirplanemodeActive
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.BrightnessHigh
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Nfc
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.zeroone.hub.R
+import org.zeroone.hub.ui.Haptic
+import org.zeroone.hub.ui.rememberHaptic
+import org.zeroone.hub.ui.squishable
+
+internal const val KEY_QS_CC_STYLE = "zeroone_qs_cc_style"
+internal const val KEY_QS_CC_SHOW_LABELS = "zeroone_qs_cc_show_labels"
+
+@Immutable
+internal data class ZeroOneCcPresetMeta(
+    val id: Int,
+    val titleRes: Int,
+    val tagRes: Int,
+    val defaultShowLabels: Boolean,
+)
+
+internal val ZEROONE_CC_PRESETS = listOf(
+    ZeroOneCcPresetMeta(0, R.string.zeroone_qs_cc_preset_default, R.string.zeroone_qs_cc_preset_default_tag, true),
+    ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
+    ZeroOneCcPresetMeta(2, R.string.zeroone_qs_cc_preset_coloros, R.string.zeroone_qs_cc_preset_coloros_tag, true),
+    ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
+    ZeroOneCcPresetMeta(4, R.string.zeroone_qs_cc_preset_ios, R.string.zeroone_qs_cc_preset_ios_tag, false),
+    ZeroOneCcPresetMeta(5, R.string.zeroone_qs_cc_preset_originos, R.string.zeroone_qs_cc_preset_originos_tag, true),
+)
+
+internal fun zeroOneCcPresetTitleRes(id: Int): Int =
+    ZEROONE_CC_PRESETS.firstOrNull { it.id == id }?.titleRes
+        ?: R.string.zeroone_qs_cc_preset_default
+
+@Immutable
+private data class PreviewPalette(
+    val backdrop: List<Color>,
+    val pillCorner: Dp,
+    val mediaCorner: Dp,
+    val sliderCorner: Dp,
+    val tileShape: Shape,
+    val heroUsesDisc: Boolean,
+    val heroActiveBg: Color,
+    val heroInactiveBg: Color,
+    val heroDiscActive: Color,
+    val heroIconActive: Color,
+    val heroIconInactive: Color,
+    val heroTitleActive: Color,
+    val heroTitleInactive: Color,
+    val sliderTrack: Color,
+    val sliderFill: Color,
+    val brightnessTint: Color,
+    val volumeTint: Color,
+    val tileActiveBg: Color,
+    val tileInactiveBg: Color,
+    val tileActiveIcon: Color,
+    val tileInactiveIcon: Color,
+    val borderBrush: Brush?,
+    val labelColor: Color,
+)
+
+@Composable
+private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
+    val isDark = isSystemInDarkTheme()
+    val scheme = MaterialTheme.colorScheme
+    val amber = Color(0xFFF5A623)
+    val blue = Color(0xFF0A84FF)
+
+    return when (presetId) {
+        1 -> { // OxygenOS 15
+            val card = if (isDark) Color(0xFF2B2C2F).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.86f)
+            val active = if (isDark) Color(0xFFF2F3F5) else Color(0xFF1A1C1E)
+            val onActive = if (isDark) Color(0xFF141517) else Color.White
+            PreviewPalette(
+                backdrop = if (isDark) listOf(Color(0xFF1D1F22), Color(0xFF151618))
+                else listOf(Color(0xFFDCE3EB), Color(0xFFCAD5DF)),
+                pillCorner = 24.dp,
+                mediaCorner = 18.dp,
+                sliderCorner = 18.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = true,
+                heroActiveBg = card,
+                heroInactiveBg = card,
+                heroDiscActive = active,
+                heroIconActive = onActive,
+                heroIconInactive = if (isDark) Color.White else Color(0xFF1A1C1E),
+                heroTitleActive = if (isDark) Color.White else Color(0xFF141517),
+                heroTitleInactive = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF3A3E44),
+                sliderTrack = if (isDark) Color(0xFF232428) else Color(0xFFCFD6DE),
+                sliderFill = if (isDark) Color(0xFFDCDFE4) else Color.White,
+                brightnessTint = amber,
+                volumeTint = Color(0xFF1C1E22),
+                tileActiveBg = active,
+                tileInactiveBg = card,
+                tileActiveIcon = onActive,
+                tileInactiveIcon = if (isDark) Color.White else Color(0xFF1E2024),
+                borderBrush = SolidColor(if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)),
+                labelColor = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF1E2024),
+            )
+        }
+        2 -> { // ColorOS 16
+            val glass = if (isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.65f)
+            PreviewPalette(
+                backdrop = listOf(
+                    lerp(scheme.primaryContainer, Color(0xFF1E2E42), 0.55f),
+                    lerp(scheme.tertiaryContainer, Color(0xFF2B2435), 0.55f),
+                ),
+                pillCorner = 20.dp,
+                mediaCorner = 18.dp,
+                sliderCorner = 18.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = false,
+                heroActiveBg = scheme.primary.copy(alpha = 0.88f),
+                heroInactiveBg = glass,
+                heroDiscActive = Color.White.copy(alpha = 0.22f),
+                heroIconActive = scheme.onPrimary,
+                heroIconInactive = Color.White,
+                heroTitleActive = scheme.onPrimary,
+                heroTitleInactive = Color.White,
+                sliderTrack = Color.Black.copy(alpha = 0.24f),
+                sliderFill = Color.White.copy(alpha = 0.92f),
+                brightnessTint = amber,
+                volumeTint = lerp(scheme.primary, blue, 0.45f),
+                tileActiveBg = Color.White.copy(alpha = 0.94f),
+                tileInactiveBg = glass,
+                tileActiveIcon = scheme.primary,
+                tileInactiveIcon = Color.White,
+                borderBrush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.08f)),
+                ),
+                labelColor = Color.White.copy(alpha = 0.92f),
+            )
+        }
+        3 -> { // HyperOS 3
+            val darkCard = Color(0xFF1F2329).copy(alpha = 0.72f)
+            val hyperAccent = lerp(scheme.primary, blue, 0.35f)
+            PreviewPalette(
+                backdrop = listOf(Color(0xFF3E6C7A), Color(0xFF47372B)),
+                pillCorner = 16.dp,
+                mediaCorner = 16.dp,
+                sliderCorner = 15.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = false,
+                heroActiveBg = Color.White.copy(alpha = 0.96f),
+                heroInactiveBg = darkCard,
+                heroDiscActive = hyperAccent.copy(alpha = 0.14f),
+                heroIconActive = hyperAccent,
+                heroIconInactive = Color.White,
+                heroTitleActive = Color(0xFF14161A),
+                heroTitleInactive = Color.White,
+                sliderTrack = darkCard,
+                sliderFill = Color.White,
+                brightnessTint = amber,
+                volumeTint = hyperAccent,
+                tileActiveBg = Color.White.copy(alpha = 0.96f),
+                tileInactiveBg = darkCard,
+                tileActiveIcon = hyperAccent,
+                tileInactiveIcon = Color.White,
+                borderBrush = SolidColor(Color.White.copy(alpha = 0.14f)),
+                labelColor = Color.White.copy(alpha = 0.90f),
+            )
+        }
+        4 -> { // iOS 26 Liquid Glass
+            val glass = Color.White.copy(alpha = 0.16f)
+            PreviewPalette(
+                backdrop = listOf(Color(0xFF14353C), Color(0xFF1E3236), Color(0xFF0E1D21)),
+                pillCorner = 24.dp,
+                mediaCorner = 20.dp,
+                sliderCorner = 22.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = false,
+                heroActiveBg = Color.White.copy(alpha = 0.92f),
+                heroInactiveBg = glass,
+                heroDiscActive = blue.copy(alpha = 0.16f),
+                heroIconActive = blue,
+                heroIconInactive = Color.White,
+                heroTitleActive = Color(0xFF111316),
+                heroTitleInactive = Color.White,
+                sliderTrack = glass,
+                sliderFill = Color.White.copy(alpha = 0.92f),
+                brightnessTint = amber,
+                volumeTint = blue,
+                tileActiveBg = Color.White.copy(alpha = 0.92f),
+                tileInactiveBg = glass,
+                tileActiveIcon = blue,
+                tileInactiveIcon = Color.White,
+                borderBrush = Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.62f),
+                        Color.White.copy(alpha = 0.14f),
+                        Color.White.copy(alpha = 0.36f),
+                    ),
+                ),
+                labelColor = Color.White.copy(alpha = 0.92f),
+            )
+        }
+        5 -> { // OriginOS 6
+            val tinted = lerp(Color(0xFF202D44), scheme.primaryContainer, 0.32f).copy(alpha = 0.80f)
+            PreviewPalette(
+                backdrop = listOf(
+                    lerp(Color(0xFF2457A6), scheme.primary, 0.35f),
+                    lerp(Color(0xFF1A2847), scheme.tertiary, 0.25f),
+                ),
+                pillCorner = 16.dp,
+                mediaCorner = 18.dp,
+                sliderCorner = 17.dp,
+                tileShape = RoundedCornerShape(13.dp),
+                heroUsesDisc = true,
+                heroActiveBg = scheme.primary,
+                heroInactiveBg = tinted,
+                heroDiscActive = Color.White.copy(alpha = 0.24f),
+                heroIconActive = scheme.onPrimary,
+                heroIconInactive = Color.White,
+                heroTitleActive = scheme.onPrimary,
+                heroTitleInactive = Color.White,
+                sliderTrack = tinted,
+                sliderFill = Color.White.copy(alpha = 0.95f),
+                brightnessTint = amber,
+                volumeTint = scheme.primary,
+                tileActiveBg = Color.White.copy(alpha = 0.95f),
+                tileInactiveBg = tinted,
+                tileActiveIcon = scheme.primary,
+                tileInactiveIcon = Color.White,
+                borderBrush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.05f)),
+                ),
+                labelColor = Color.White.copy(alpha = 0.92f),
+            )
+        }
+        else -> { // Default
+            PreviewPalette(
+                backdrop = listOf(
+                    scheme.primaryContainer.copy(alpha = 0.55f),
+                    scheme.tertiaryContainer.copy(alpha = 0.42f),
+                ),
+                pillCorner = 16.dp,
+                mediaCorner = 16.dp,
+                sliderCorner = 14.dp,
+                tileShape = RoundedCornerShape(14.dp),
+                heroUsesDisc = false,
+                heroActiveBg = scheme.primary,
+                heroInactiveBg = scheme.surfaceContainerHigh,
+                heroDiscActive = scheme.primary,
+                heroIconActive = scheme.onPrimary,
+                heroIconInactive = scheme.onSurface,
+                heroTitleActive = scheme.onPrimary,
+                heroTitleInactive = scheme.onSurface,
+                sliderTrack = scheme.surfaceBright,
+                sliderFill = scheme.primary,
+                brightnessTint = scheme.onPrimary,
+                volumeTint = scheme.onPrimary,
+                tileActiveBg = scheme.primary,
+                tileInactiveBg = scheme.surfaceBright,
+                tileActiveIcon = scheme.onPrimary,
+                tileInactiveIcon = scheme.onSurface,
+                borderBrush = null,
+                labelColor = scheme.onSurface,
+            )
+        }
+    }
+}
+
+/**
+ * Interactive Control Center Hero Preview rendered when preset 1..5 is selected.
+ * Users can tap the hero pills, tap grid tiles, toggle media play/pause, and drag the vertical
+ * brightness and volume capsule sliders live right inside Settings.
+ */
+@Composable
+internal fun ZeroOneCcInteractiveHeroPreview(
+    presetId: Int,
+    labelOverride: Int,
+    modifier: Modifier = Modifier,
+) {
+    val palette = rememberPreviewPalette(presetId)
+    val meta = ZEROONE_CC_PRESETS.firstOrNull { it.id == presetId } ?: ZEROONE_CC_PRESETS[1]
+    val showLabels = when (labelOverride) {
+        0 -> false
+        1 -> true
+        else -> meta.defaultShowLabels
+    }
+    val haptic = rememberHaptic()
+
+    var wifiOn by remember { mutableStateOf(true) }
+    var btOn by remember { mutableStateOf(true) }
+    var mediaPlaying by remember { mutableStateOf(true) }
+    var brightness by remember { mutableFloatStateOf(0.68f) }
+    var volume by remember { mutableFloatStateOf(0.54f) }
+    val tileStates = remember {
+        mutableStateListOf(true, false, true, false, false, true, false, false)
+    }
+
+    val sampleTiles = remember {
+        listOf(
+            Icons.Rounded.SignalCellularAlt to "Data",
+            Icons.Rounded.FlashlightOn to "Torch",
+            Icons.Rounded.LocationOn to "GPS",
+            Icons.Rounded.AirplanemodeActive to "Flight",
+            Icons.Rounded.ScreenRotation to "Rotate",
+            Icons.Rounded.DarkMode to "Dark",
+            Icons.Rounded.NotificationsOff to "DND",
+            Icons.Rounded.Nfc to "NFC",
+        )
+    }
+
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(palette.backdrop))
+            .border(1.dp, colors.outlineVariant.copy(alpha = 0.28f), RoundedCornerShape(28.dp))
+            .padding(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Top bar badge: Preset name + interactive hint
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = 0.26f),
+                    border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.18f)),
+                ) {
+                    Text(
+                        text = stringResource(meta.titleRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.zeroone_qs_cc_live_hint),
+                    fontSize = 10.sp,
+                    color = palette.labelColor.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // 1. Two interactive hero connectivity pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PreviewHeroPill(
+                    icon = Icons.Rounded.Wifi,
+                    title = "Wi-Fi",
+                    subtitle = if (wifiOn) "ZeroOne 5G" else "Off",
+                    active = wifiOn,
+                    palette = palette,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        wifiOn = !wifiOn
+                    },
+                )
+                PreviewHeroPill(
+                    icon = Icons.Rounded.Bluetooth,
+                    title = "Bluetooth",
+                    subtitle = if (btOn) "Buds Pro" else "Off",
+                    active = btOn,
+                    palette = palette,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        btOn = !btOn
+                    },
+                )
+            }
+
+            // 2. Signature 2x2 Media Card + 2 Live Vertical Capsule Sliders
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(114.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Media card
+                val mediaShape = RoundedCornerShape(palette.mediaCorner)
+                Box(
+                    modifier = Modifier
+                        .weight(1.06f)
+                        .fillMaxHeight()
+                        .clip(mediaShape)
+                        .background(palette.heroInactiveBg)
+                        .then(
+                            if (palette.borderBrush != null) {
+                                Modifier.border(1.dp, palette.borderBrush, mediaShape)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(10.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(colors.primary, colors.tertiary),
+                                        ),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MusicNote,
+                                    contentDescription = null,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (mediaPlaying) "Blinding Lights" else "Not playing",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.labelColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = if (mediaPlaying) "The Weeknd" else "Tap play",
+                                    fontSize = 9.sp,
+                                    color = palette.labelColor.copy(alpha = 0.64f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SkipPrevious,
+                                contentDescription = null,
+                                tint = palette.labelColor.copy(alpha = 0.72f),
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.labelColor.copy(alpha = 0.14f))
+                                    .clickable {
+                                        haptic(Haptic.CLICK)
+                                        mediaPlaying = !mediaPlaying
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (mediaPlaying) Icons.Rounded.Pause
+                                    else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = palette.labelColor,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.SkipNext,
+                                contentDescription = null,
+                                tint = palette.labelColor.copy(alpha = 0.72f),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+
+                // Vertical Brightness + Volume Sliders (live draggable!)
+                Row(
+                    modifier = Modifier
+                        .weight(0.94f)
+                        .fillMaxHeight(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PreviewInteractiveVerticalSlider(
+                        fraction = brightness,
+                        icon = Icons.Rounded.BrightnessHigh,
+                        iconTintOnFill = palette.brightnessTint,
+                        palette = palette,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onFractionChange = { brightness = it },
+                    )
+                    PreviewInteractiveVerticalSlider(
+                        fraction = volume,
+                        icon = Icons.Rounded.VolumeUp,
+                        iconTintOnFill = palette.volumeTint,
+                        palette = palette,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onFractionChange = { volume = it },
+                    )
+                }
+            }
+
+            // 3. 4x2 Interactive Circular / Squircle Tile Grid
+            sampleTiles.chunked(4).forEachIndexed { rowIdx, row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    row.forEachIndexed { colIdx, (icon, label) ->
+                        val index = rowIdx * 4 + colIdx
+                        val active = tileStates[index]
+                        val bg by animateColorAsState(
+                            if (active) palette.tileActiveBg else palette.tileInactiveBg,
+                            tween(160),
+                            label = "PreviewTileBg",
+                        )
+                        val tint by animateColorAsState(
+                            if (active) palette.tileActiveIcon else palette.tileInactiveIcon,
+                            tween(160),
+                            label = "PreviewTileIcon",
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .squishable(scaleDown = 0.90f)
+                                    .clip(palette.tileShape)
+                                    .background(bg)
+                                    .then(
+                                        if (palette.borderBrush != null) {
+                                            Modifier.border(0.9.dp, palette.borderBrush, palette.tileShape)
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                                    .clickable {
+                                        haptic(Haptic.CLICK)
+                                        tileStates[index] = !active
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = tint,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            if (showLabels) {
+                                Text(
+                                    text = label,
+                                    fontSize = 9.5.sp,
+                                    color = palette.labelColor.copy(alpha = 0.88f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 4. Mini footer bar (Edit + page dots)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(palette.heroInactiveBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        tint = palette.labelColor,
+                        modifier = Modifier.size(12.dp),
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(palette.heroInactiveBg)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(12.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(palette.labelColor),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(palette.labelColor.copy(alpha = 0.35f)),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(palette.labelColor.copy(alpha = 0.35f)),
+                    )
+                }
+                Spacer(Modifier.width(24.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewHeroPill(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    active: Boolean,
+    palette: PreviewPalette,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(palette.pillCorner)
+    val bg by animateColorAsState(
+        if (active) palette.heroActiveBg else palette.heroInactiveBg,
+        tween(160),
+        label = "PreviewHeroBg",
+    )
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .squishable(scaleDown = 0.96f)
+            .clip(shape)
+            .background(bg)
+            .then(
+                if (palette.borderBrush != null) {
+                    Modifier.border(0.9.dp, palette.borderBrush, shape)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(
+                    when {
+                        palette.heroUsesDisc && active -> palette.heroDiscActive
+                        palette.heroUsesDisc -> palette.heroIconInactive.copy(alpha = 0.10f)
+                        else -> Color.Transparent
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (active) palette.heroIconActive else palette.heroIconInactive,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (active) palette.heroTitleActive else palette.heroTitleInactive,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                fontSize = 9.sp,
+                color = (if (active) palette.heroTitleActive else palette.heroTitleInactive)
+                    .copy(alpha = 0.65f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PreviewInteractiveVerticalSlider(
+    fraction: Float,
+    icon: ImageVector,
+    iconTintOnFill: Color,
+    palette: PreviewPalette,
+    modifier: Modifier = Modifier,
+    onFractionChange: (Float) -> Unit,
+) {
+    val shape = RoundedCornerShape(palette.sliderCorner)
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val iconTint = if (fraction > 0.24f) iconTintOnFill else palette.labelColor
+
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(palette.sliderTrack)
+            .onSizeChanged { boxSize = it }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val h = boxSize.height.toFloat().coerceAtLeast(1f)
+                    onFractionChange((1f - offset.y / h).coerceIn(0.08f, 1f))
+                }
+            }
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { change, dragAmount ->
+                    change.consume()
+                    val h = boxSize.height.toFloat().coerceAtLeast(1f)
+                    onFractionChange((fraction - dragAmount / h).coerceIn(0.08f, 1f))
+                }
+            },
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(fraction.coerceIn(0f, 1f))
+                .background(palette.sliderFill),
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 10.dp)
+                .size(16.dp),
+        )
+        if (palette.borderBrush != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(1.dp, palette.borderBrush, shape),
+            )
+        }
+    }
+}
+
+/**
+ * Flagship horizontal gallery of miniature Control Center preview cards (OxygenOS / iOS picker style).
+ */
+@Composable
+internal fun ZeroOneCcPresetGallery(
+    selectedPreset: Int,
+    onSelectPreset: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(ZEROONE_CC_PRESETS, key = { it.id }) { preset ->
+            val selected = preset.id == selectedPreset
+            val borderWidth by animateDpAsState(
+                targetValue = if (selected) 2.dp else 1.dp,
+                label = "CcCardBorder",
+            )
+            val borderColor by animateColorAsState(
+                targetValue = if (selected) colors.primary
+                else colors.outlineVariant.copy(alpha = 0.35f),
+                label = "CcCardBorderColor",
+            )
+
+            Surface(
+                onClick = {
+                    if (!selected) {
+                        haptic(Haptic.CLICK)
+                        onSelectPreset(preset.id)
+                    }
+                },
+                shape = RoundedCornerShape(22.dp),
+                color = if (selected) colors.primaryContainer.copy(alpha = 0.38f)
+                else colors.surfaceContainerLow,
+                border = BorderStroke(borderWidth, borderColor),
+                modifier = Modifier
+                    .width(124.dp)
+                    .squishable(scaleDown = 0.95f),
+            ) {
+                Column(
+                    modifier = Modifier.padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    // Miniature phone preview canvas
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        MiniControlCenterThumbnail(
+                            preset = preset,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(132.dp),
+                        )
+                        if (selected) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(5.dp)
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.primary),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    // Title + short aesthetic tagline
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(1.dp),
+                    ) {
+                        Text(
+                            text = stringResource(preset.titleRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (selected) colors.primary else colors.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text = stringResource(preset.tagRes),
+                            fontSize = 10.sp,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniControlCenterThumbnail(
+    preset: ZeroOneCcPresetMeta,
+    modifier: Modifier = Modifier,
+) {
+    val palette = rememberPreviewPalette(preset.id)
+    val thumbShape = RoundedCornerShape(15.dp)
+
+    Box(
+        modifier = modifier
+            .clip(thumbShape)
+            .background(Brush.linearGradient(palette.backdrop))
+            .padding(7.dp),
+    ) {
+        if (preset.id == 0) {
+            // Classic Android 17 Expressive schematic: horizontal slider + 2x2 rounded cards
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp)
+                        .clip(CircleShape)
+                        .background(palette.sliderTrack),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.66f)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(palette.sliderFill),
+                    )
+                }
+                repeat(3) { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        repeat(2) { col ->
+                            val active = (row == 0) || (row == 1 && col == 0)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(22.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (active) palette.tileActiveBg
+                                        else palette.tileInactiveBg,
+                                    ),
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            // Flagship Bento Control Center schematic: 2 hero pills + Media/2 vertical sliders + 4-col grid
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                // Top 2 pills
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    repeat(2) { idx ->
+                        val shape = RoundedCornerShape(palette.pillCorner / 2.2f)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(18.dp)
+                                .clip(shape)
+                                .background(
+                                    if (idx == 0) palette.heroActiveBg else palette.heroInactiveBg,
+                                )
+                                .then(
+                                    if (palette.borderBrush != null) {
+                                        Modifier.border(0.6.dp, palette.borderBrush, shape)
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(start = 3.dp)
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (idx == 0) {
+                                            if (palette.heroUsesDisc) palette.heroDiscActive
+                                            else palette.heroIconActive
+                                        } else {
+                                            palette.heroIconInactive.copy(alpha = 0.55f)
+                                        },
+                                    ),
+                            )
+                        }
+                    }
+                }
+
+                // Bento middle: Media + 2 Vertical Sliders
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val mediaShape = RoundedCornerShape(palette.mediaCorner / 2f)
+                    Box(
+                        modifier = Modifier
+                            .weight(1.06f)
+                            .fillMaxHeight()
+                            .clip(mediaShape)
+                            .background(palette.heroInactiveBg)
+                            .then(
+                                if (palette.borderBrush != null) {
+                                    Modifier.border(0.6.dp, palette.borderBrush, mediaShape)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(5.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(palette.brightnessTint.copy(alpha = 0.78f)),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .weight(0.94f)
+                            .fillMaxHeight(),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        listOf(0.72f to palette.brightnessTint, 0.50f to palette.volumeTint).forEach { (fill, dot) ->
+                            val slShape = RoundedCornerShape(palette.sliderCorner / 2f)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(slShape)
+                                    .background(palette.sliderTrack)
+                                    .then(
+                                        if (palette.borderBrush != null) {
+                                            Modifier.border(0.6.dp, palette.borderBrush, slShape)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .fillMaxHeight(fill)
+                                        .background(palette.sliderFill),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 3.dp)
+                                        .size(5.dp)
+                                        .clip(CircleShape)
+                                        .background(dot),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 4x2 circular / squircle tiles
+                val miniTileShape = if (preset.id == 5) RoundedCornerShape(5.dp) else CircleShape
+                repeat(2) { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        repeat(4) { col ->
+                            val active = (row == 0 && (col == 0 || col == 2)) || (row == 1 && col == 1)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(17.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clip(miniTileShape)
+                                        .background(
+                                            if (active) palette.tileActiveBg
+                                            else palette.tileInactiveBg,
+                                        )
+                                        .then(
+                                            if (palette.borderBrush != null) {
+                                                Modifier.border(0.5.dp, palette.borderBrush, miniTileShape)
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

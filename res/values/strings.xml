@@ -172,7 +172,7 @@
     <string name="about_credits_intro">ZeroOne OS is built on the work of these projects and people. Thank you.</string>
 
     <!-- Dual apps -->
-    <string name="home_section_apps">Apps</string>
+    <string name="home_section_apps">Look and apps</string>
     <string name="dual_apps_title">Dual apps</string>
     <string name="dual_apps_summary">Run a second copy of an app</string>
     <string name="dual_apps_hint">Switch an app on to get a second copy with its own account and data.</string>
@@ -180,4 +180,42 @@
     <string name="dual_apps_failed">Could not create the dual apps space.</string>
     <string name="dual_apps_remove_title">Remove the copy of %1$s?</string>
     <string name="dual_apps_remove_message">The data of the second copy is deleted.</string>
+
+    <!-- Quick Settings style: Control Center presets and tile styles -->
+    <string name="zeroone_qs_tile_style_title">Tile style</string>
+    <string name="zeroone_qs_tile_style_default">Expressive</string>
+    <string name="zeroone_qs_tile_style_default_summary">Material You tiles with your gradient settings</string>
+    <string name="zeroone_qs_tile_style_glass">Glass</string>
+    <string name="zeroone_qs_tile_style_glass_summary">Frosted, see-through tiles with a glossy rim, like ColorOS</string>
+    <string name="zeroone_qs_tile_style_outline">Outline</string>
+    <string name="zeroone_qs_tile_style_outline_summary">Minimal line tiles that light up in your accent color</string>
+    <string name="zeroone_qs_tile_style_aurora">Aurora</string>
+    <string name="zeroone_qs_tile_style_aurora_summary">Active tiles glow with a diagonal accent gradient</string>
+    <string name="zeroone_qs_tile_style_mono">Mono</string>
+    <string name="zeroone_qs_tile_style_mono_summary">High-contrast monochrome, active tiles inverted</string>
+    <string name="zeroone_qs_tile_style_pastel">Pastel</string>
+    <string name="zeroone_qs_tile_style_pastel_summary">Soft tonal tiles from your wallpaper colors</string>
+    <string name="zeroone_qs_cc_section_title">Control Center style</string>
+    <string name="zeroone_qs_cc_section_subtitle">Redesigned panel layout, tiles, and vertical brightness &amp; volume sliders</string>
+    <string name="zeroone_qs_cc_live_hint">Interactive preview — tap tiles or drag sliders</string>
+    <string name="zeroone_qs_cc_preset_default">ZeroOne</string>
+    <string name="zeroone_qs_cc_preset_default_tag">Expressive AOSP</string>
+    <string name="zeroone_qs_cc_preset_oxygen">OxygenOS 15</string>
+    <string name="zeroone_qs_cc_preset_oxygen_tag">High-contrast matte</string>
+    <string name="zeroone_qs_cc_preset_coloros">ColorOS 16</string>
+    <string name="zeroone_qs_cc_preset_coloros_tag">Frosted glass</string>
+    <string name="zeroone_qs_cc_preset_hyperos">HyperOS 3</string>
+    <string name="zeroone_qs_cc_preset_hyperos_tag">Bold minimal</string>
+    <string name="zeroone_qs_cc_preset_ios">iOS 26</string>
+    <string name="zeroone_qs_cc_preset_ios_tag">Liquid Glass</string>
+    <string name="zeroone_qs_cc_preset_originos">OriginOS 6</string>
+    <string name="zeroone_qs_cc_preset_originos_tag">Monet bento</string>
+    <string name="zeroone_qs_cc_labels_title">Control Center tile labels</string>
+    <string name="zeroone_qs_cc_labels_auto">Preset default</string>
+    <string name="zeroone_qs_cc_labels_show">Show labels</string>
+    <string name="zeroone_qs_cc_labels_hide">Icon only</string>
+    <string name="zeroone_qs_cc_active_banner_title">%1$s Control Center active</string>
+    <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, 2x2 media card, and vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>
+    <string name="qs_style_summary">OxygenOS, ColorOS, HyperOS, iOS and OriginOS layouts, tile styles</string>
+    <string name="qs_style_title">Quick Settings style</string>
 </resources>

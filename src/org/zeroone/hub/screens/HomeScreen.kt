@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.NewReleases
@@ -165,6 +166,10 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         item {
             SettingsCard(title = stringResource(R.string.home_section_apps), icon = Icons.Rounded.ContentCopy) {
+                NavRow(Icons.Rounded.Dashboard, stringResource(R.string.qs_style_title),
+                    stringResource(R.string.qs_style_summary)) {
+                    onOpen(Routes.QS_STYLE)
+                }
                 NavRow(Icons.Rounded.ContentCopy, stringResource(R.string.dual_apps_title),
                     stringResource(R.string.dual_apps_summary)) {
                     onOpen(Routes.DUAL_APPS)
