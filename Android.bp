@@ -20,6 +20,7 @@ android_app {
     platform_apis: true,
     system_ext_specific: true,
     privileged: true,
+    required: ["privapp-permissions-zeroonehub.xml"],
     optimize: {
         enabled: false,
     },
@@ -38,4 +39,11 @@ android_app {
         // LineageSettings, for the feature pages
         "org.lineageos.platform.internal",
     ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-zeroonehub.xml",
+    src: "privapp-permissions-zeroonehub.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
 }
