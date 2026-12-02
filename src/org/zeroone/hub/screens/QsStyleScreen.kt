@@ -88,7 +88,7 @@ fun QsStyleScreen(onBack: () -> Unit) {
                 SettingsCard(title = stringResource(R.string.zeroone_qs_cc_behavior_title)) {
                     SettingSwitch(
                         title = stringResource(R.string.zeroone_qs_cc_split_pulldown_title),
-                        summary = stringResource(R.string.zeroone_qs_cc_split_pulldown_summary),
+                        subtitle = stringResource(R.string.zeroone_qs_cc_split_pulldown_summary),
                         checked = splitPullDown,
                         onCheckedChange = { enabled ->
                             splitPullDown = enabled
