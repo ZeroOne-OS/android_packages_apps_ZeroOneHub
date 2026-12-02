@@ -200,4 +200,145 @@
     <string name="settings_show_hero_summary">Tampilkan banner perangkat di atas beranda Pengaturan</string>
     <string name="settings_show_hub_title">Kartu ZeroOne Hub</string>
     <string name="settings_show_hub_summary">Tampilkan pintasan ZeroOne Hub di beranda Pengaturan</string>
+
+    <!-- Monet Engine -->
+    <string name="monet_title">Mesin Monet</string>
+    <string name="monet_summary">Gaya tema, warna aksen, luminansi, saturasi &amp; latar</string>
+    <string name="monet_subtitle">Atur detail pembuatan warna dinamis Material You di seluruh sistem.</string>
+    <string name="monet_live_palette">Palet aktif</string>
+    <string name="monet_section_style">Gaya tema</string>
+    <string name="monet_style_tonal_spot">Tonal Spot</string>
+    <string name="monet_style_vibrant">Vibrant</string>
+    <string name="monet_style_expressive">Ekspresif</string>
+    <string name="monet_style_spritz">Spritz</string>
+    <string name="monet_style_rainbow">Pelangi</string>
+    <string name="monet_style_fruit_salad">Fruit Salad</string>
+    <string name="monet_style_monochrome">Monokrom</string>
+    <string name="monet_style_fidelity">Fidelity</string>
+    <string name="monet_style_cmf">CMF</string>
+    <string name="monet_section_accent">Warna aksen</string>
+    <string name="monet_source_wallpaper">Wallpaper</string>
+    <string name="monet_source_custom">Kustom</string>
+    <string name="monet_section_tuning">Kecerahan &amp; saturasi</string>
+    <string name="monet_luminance_title">Luminansi</string>
+    <string name="monet_chroma_title">Saturasi (Chroma)</string>
+    <string name="monet_whole_palette_title">Seluruh palet</string>
+    <string name="monet_whole_palette_summary">Terapkan warna aksen lebih kuat ke seluruh grup warna</string>
+    <string name="monet_tint_bg_title">Warnai latar belakang</string>
+    <string name="monet_tint_bg_summary">Beri sentuhan warna aksen tipis pada kanvas gelap &amp; terang</string>
+    <string name="monet_section_bg">Override latar belakang</string>
+    <string name="monet_custom_bg_title">Warna latar kustom</string>
+    <string name="monet_reset_action">Reset Monet ke wallpaper</string>
+    <string name="monet_reset_done">Monet dikembalikan ke warna wallpaper</string>
+
+    <!-- Status Bar Lyrics -->
+    <string name="lyrics_title">Lirik status bar</string>
+    <string name="lyrics_summary">Lirik musik langsung, karaoke &amp; terjemahan otomatis</string>
+    <string name="lyrics_subtitle">Tampilkan lirik lagu tersinkronisasi langsung di status bar.</string>
+    <string name="lyrics_section_display">Tampilan lirik</string>
+    <string name="lyrics_enable_title">Tampilkan lirik status bar</string>
+    <string name="lyrics_enable_summary">Tampilkan lirik langsung dari pemutar musik yang mendukung</string>
+    <string name="lyrics_position_title">Posisi</string>
+    <string name="lyrics_position_left">Sisi kiri</string>
+    <string name="lyrics_position_clock_right">Kanan jam</string>
+    <string name="lyrics_word_timing_title">Sorotan per kata</string>
+    <string name="lyrics_word_timing_summary">Efek karaoke halus saat lirik memiliki timing kata</string>
+    <string name="lyrics_hide_icon_title">Sembunyikan ikon di kanan jam</string>
+    <string name="lyrics_hide_icon_summary">Tampilkan teks lirik saja saat di sebelah kanan jam</string>
+    <string name="lyrics_section_translation">Terjemahan otomatis</string>
+    <string name="lyrics_translate_title">Terjemahkan lirik</string>
+    <string name="lyrics_translate_summary">Terjemahkan lirik lagu bahasa asing secara otomatis</string>
+    <string name="lyrics_target_lang_title">Bahasa tujuan</string>
+    <string name="lyrics_lang_system">Sistem</string>
+    <string name="lyrics_lang_id">Indonesia</string>
+    <string name="lyrics_lang_en">Inggris</string>
+    <string name="lyrics_lang_ja">Jepang</string>
+    <string name="lyrics_lang_ko">Korea</string>
+    <string name="lyrics_lang_zh">Mandarin</string>
+    <string name="lyrics_lang_es">Spanyol</string>
+    <string name="lyrics_lang_ar">Arab</string>
+    <string name="lyrics_wifi_only_title">Terjemahkan hanya via Wi-Fi</string>
+    <string name="lyrics_wifi_only_summary">Hemat kuota seluler saat menerjemahkan lirik</string>
+
+    <!-- Quick Settings Advanced -->
+    <string name="qs_adv_title">Tata letak &amp; header Quick Settings</string>
+    <string name="qs_adv_summary">Gaya panel, bentuk ubin, animasi ketuk, kolom/baris &amp; gambar header</string>
+    <string name="qs_adv_subtitle">Atur kepadatan grid Quick Settings, animasi ubin, dan gambar header kustom.</string>
+    <string name="qs_adv_section_tiles">Tampilan panel &amp; ubin</string>
+    <string name="qs_adv_panel_style">Gaya tata letak ubin</string>
+    <string name="qs_adv_style_card">Kartu modern</string>
+    <string name="qs_adv_style_classic">Ikon klasik</string>
+    <string name="qs_adv_hide_labels">Sembunyikan label ubin</string>
+    <string name="qs_adv_hide_labels_summary">Tampilkan ikon bersih saja pada mode klasik</string>
+    <string name="qs_adv_icon_shape">Bentuk ubin klasik</string>
+    <string name="qs_adv_section_anim">Animasi ketuk ubin</string>
+    <string name="qs_anim_none">Tidak ada</string>
+    <string name="qs_anim_bounce">Memantul</string>
+    <string name="qs_anim_ripple">Riak</string>
+    <string name="qs_anim_flip">Balik</string>
+    <string name="qs_anim_fade">Pudar</string>
+    <string name="qs_anim_pulse">Denyut</string>
+    <string name="qs_anim_shake">Goyang</string>
+    <string name="qs_anim_wobble">Goyah</string>
+    <string name="qs_anim_spin">Putar</string>
+    <string name="qs_anim_squish">Kenyal</string>
+    <string name="qs_anim_tilt">Miring</string>
+    <string name="qs_anim_heartbeat">Detak jantung</string>
+    <string name="qs_anim_swing">Ayun</string>
+    <string name="qs_adv_section_grid">Kolom &amp; baris grid</string>
+    <string name="qs_adv_cols_portrait">Kolom (Potret)</string>
+    <string name="qs_adv_rows_portrait">Baris QS (Potret)</string>
+    <string name="qs_adv_qqs_rows_portrait">Baris QS Cepat (Potret)</string>
+    <string name="qs_adv_cols_landscape">Kolom (Lanskap)</string>
+    <string name="qs_adv_rows_landscape">Baris QS (Lanskap)</string>
+    <string name="qs_adv_qqs_rows_landscape">Baris QS Cepat (Lanskap)</string>
+    <string name="qs_adv_section_header">Gambar header QS</string>
+    <string name="qs_adv_header_enable">Aktifkan gambar header kustom</string>
+    <string name="qs_adv_header_summary">Tampilkan gambar banner kustom di atas Quick Settings</string>
+    <string name="qs_adv_header_pick">Pilih gambar</string>
+    <string name="qs_adv_header_height">Tinggi header</string>
+    <string name="qs_adv_header_shadow">Gelapkan / bayangan header</string>
+    <string name="qs_adv_header_applied">Gambar header kustom diterapkan</string>
+    <string name="qs_adv_header_failed">Gagal memuat gambar yang dipilih</string>
+
+    <!-- Heads-Up Advanced -->
+    <string name="headsup_title">Notifikasi Heads-up</string>
+    <string name="headsup_summary">Durasi tampil, snooze, daftar blokir &amp; fokus per aplikasi</string>
+    <string name="headsup_subtitle">Atur perilaku notifikasi melayang dan aplikasi mana yang boleh muncul.</string>
+    <string name="headsup_section_general">Umum</string>
+    <string name="headsup_enable_title">Aktifkan heads-up</string>
+    <string name="headsup_enable_summary">Tampilkan banner pop-up saat notifikasi masuk</string>
+    <string name="headsup_less_boring_title">Heads-up lebih selektif</string>
+    <string name="headsup_less_boring_summary">Hanya muncul untuk panggilan, alarm, dan aplikasi pesan</string>
+    <string name="headsup_section_timing">Waktu</string>
+    <string name="headsup_timeout_title">Durasi tampil</string>
+    <string name="headsup_snooze_title">Durasi tunda (Snooze)</string>
+    <string name="headsup_snooze_summary">Bisukan heads-up aplikasi setelah digeser ke atas</string>
+    <string name="headsup_blacklist_title">Daftar blokir (Blacklist)</string>
+    <string name="headsup_blacklist_summary">Jangan pernah tampilkan heads-up dari aplikasi ini</string>
+    <string name="headsup_stoplist_title">Mode fokus (Stoplist)</string>
+    <string name="headsup_stoplist_summary">Sembunyikan semua heads-up saat aplikasi ini sedang dibuka</string>
+    <string name="headsup_manage_apps">Pilih</string>
+    <string name="headsup_no_apps">Belum ada aplikasi dipilih</string>
+
+    <!-- Per-App Device / GPU / CPU / Game Spoofing -->
+    <string name="app_spoof_title">Spoof GPU &amp; CPU per aplikasi</string>
+    <string name="app_spoof_summary">Spoof SoC &amp; GPU flagship per game atau aplikasi</string>
+    <string name="app_spoof_subtitle">Buka grafis &amp; FPS lebih tinggi dengan profil GPU/CPU flagship per aplikasi.</string>
+    <string name="app_spoof_enable_title">Aktifkan spoof per aplikasi</string>
+    <string name="app_spoof_enable_summary">%1$d aplikasi dikonfigurasi</string>
+    <string name="app_spoof_add_app">Tambah aplikasi atau game</string>
+    <string name="app_spoof_section_apps">Aplikasi terkonfigurasi</string>
+    <string name="app_spoof_empty">Belum ada aplikasi. Ketuk "Tambah aplikasi atau game" untuk mengatur profil GPU/CPU.</string>
+    <string name="app_spoof_quick_combos">Paket flagship cepat</string>
+    <string name="app_spoof_cpu_section">Profil CPU / SoC</string>
+    <string name="app_spoof_gpu_section">Profil GPU renderer</string>
+    <string name="app_spoof_save">Simpan</string>
+    <string name="app_spoof_cancel">Batal</string>
+    <string name="app_spoof_done">Selesai</string>
+    <string name="app_spoof_saved_toast">Profil spoof disimpan untuk %1$s</string>
+
+    <!-- Cloax / AppLocker shortcut -->
+    <string name="cloax_title">Cloax &amp; Kunci Aplikasi</string>
+    <string name="cloax_summary">Kunci aplikasi, sembunyikan aplikasi, dan sandbox privasi</string>
 </resources>

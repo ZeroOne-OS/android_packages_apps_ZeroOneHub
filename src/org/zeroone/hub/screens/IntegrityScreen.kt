@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
@@ -104,7 +105,11 @@ private fun reasonText(reason: Integrity.Reason): Int = when (reason) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
+fun IntegrityScreen(
+    onBack: () -> Unit,
+    onOpenExclusions: () -> Unit,
+    onOpenAppSpoof: () -> Unit = {},
+) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val scope = rememberCoroutineScope()
@@ -539,6 +544,12 @@ fun IntegrityScreen(onBack: () -> Unit, onOpenExclusions: () -> Unit) {
                     stringResource(R.string.exclusions_title),
                     stringResource(R.string.exclusions_summary),
                     onClick = onOpenExclusions,
+                )
+                NavRow(
+                    Icons.Rounded.Memory,
+                    stringResource(R.string.app_spoof_title),
+                    stringResource(R.string.app_spoof_summary),
+                    onClick = onOpenAppSpoof,
                 )
             }
         }

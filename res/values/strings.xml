@@ -300,4 +300,145 @@
     <string name="settings_show_hero_summary">Show the top device banner on Settings home</string>
     <string name="settings_show_hub_title">ZeroOne Hub card</string>
     <string name="settings_show_hub_summary">Show the ZeroOne Hub shortcut banner on Settings home</string>
+
+    <!-- Monet Engine -->
+    <string name="monet_title">Monet engine</string>
+    <string name="monet_summary">Theme style, custom accent, luminance, chroma &amp; background tint</string>
+    <string name="monet_subtitle">Fine-tune Material You dynamic color generation across the OS.</string>
+    <string name="monet_live_palette">Active palette</string>
+    <string name="monet_section_style">Theme style</string>
+    <string name="monet_style_tonal_spot">Tonal Spot</string>
+    <string name="monet_style_vibrant">Vibrant</string>
+    <string name="monet_style_expressive">Expressive</string>
+    <string name="monet_style_spritz">Spritz</string>
+    <string name="monet_style_rainbow">Rainbow</string>
+    <string name="monet_style_fruit_salad">Fruit Salad</string>
+    <string name="monet_style_monochrome">Monochrome</string>
+    <string name="monet_style_fidelity">Fidelity</string>
+    <string name="monet_style_cmf">CMF</string>
+    <string name="monet_section_accent">Accent color</string>
+    <string name="monet_source_wallpaper">Wallpaper</string>
+    <string name="monet_source_custom">Custom</string>
+    <string name="monet_section_tuning">Tone &amp; saturation</string>
+    <string name="monet_luminance_title">Luminance</string>
+    <string name="monet_chroma_title">Colorfulness (Chroma)</string>
+    <string name="monet_whole_palette_title">Whole palette</string>
+    <string name="monet_whole_palette_summary">Apply accent hue more strongly across all tonal groups</string>
+    <string name="monet_tint_bg_title">Tint background</string>
+    <string name="monet_tint_bg_summary">Subtly tint dark &amp; light canvas surfaces with your accent</string>
+    <string name="monet_section_bg">Background override</string>
+    <string name="monet_custom_bg_title">Custom background tint</string>
+    <string name="monet_reset_action">Reset Monet to wallpaper</string>
+    <string name="monet_reset_done">Monet reset to wallpaper default</string>
+
+    <!-- Status Bar Lyrics -->
+    <string name="lyrics_title">Status bar lyrics</string>
+    <string name="lyrics_summary">Live music lyrics, karaoke timing &amp; auto-translation</string>
+    <string name="lyrics_subtitle">Display synced song lyrics right in the status bar.</string>
+    <string name="lyrics_section_display">Lyrics display</string>
+    <string name="lyrics_enable_title">Show status bar lyrics</string>
+    <string name="lyrics_enable_summary">Stream live lyrics from supported music players</string>
+    <string name="lyrics_position_title">Position</string>
+    <string name="lyrics_position_left">Left side</string>
+    <string name="lyrics_position_clock_right">Right of clock</string>
+    <string name="lyrics_word_timing_title">Word-by-word highlight</string>
+    <string name="lyrics_word_timing_summary">Smooth karaoke progress when timed lyrics are available</string>
+    <string name="lyrics_hide_icon_title">Hide app icon next to clock</string>
+    <string name="lyrics_hide_icon_summary">Keep only lyric text when placed right of the clock</string>
+    <string name="lyrics_section_translation">Auto-translation</string>
+    <string name="lyrics_translate_title">Translate lyrics</string>
+    <string name="lyrics_translate_summary">Automatically translate foreign song lyrics</string>
+    <string name="lyrics_target_lang_title">Target language</string>
+    <string name="lyrics_lang_system">System</string>
+    <string name="lyrics_lang_id">Indonesian</string>
+    <string name="lyrics_lang_en">English</string>
+    <string name="lyrics_lang_ja">Japanese</string>
+    <string name="lyrics_lang_ko">Korean</string>
+    <string name="lyrics_lang_zh">Chinese</string>
+    <string name="lyrics_lang_es">Spanish</string>
+    <string name="lyrics_lang_ar">Arabic</string>
+    <string name="lyrics_wifi_only_title">Translate on Wi-Fi only</string>
+    <string name="lyrics_wifi_only_summary">Avoid mobile data usage for lyric translation</string>
+
+    <!-- Quick Settings Advanced -->
+    <string name="qs_adv_title">Quick Settings layout &amp; header</string>
+    <string name="qs_adv_summary">Panel style, tile shapes, toggle animations, grid &amp; header image</string>
+    <string name="qs_adv_subtitle">Fine-tune Quick Settings grid density, animations, and custom header art.</string>
+    <string name="qs_adv_section_tiles">Panel &amp; tile appearance</string>
+    <string name="qs_adv_panel_style">Tile layout style</string>
+    <string name="qs_adv_style_card">Modern cards</string>
+    <string name="qs_adv_style_classic">Classic icons</string>
+    <string name="qs_adv_hide_labels">Hide tile labels</string>
+    <string name="qs_adv_hide_labels_summary">Show clean icon-only tiles in classic mode</string>
+    <string name="qs_adv_icon_shape">Classic tile shape</string>
+    <string name="qs_adv_section_anim">Tile toggle animation</string>
+    <string name="qs_anim_none">None</string>
+    <string name="qs_anim_bounce">Bounce</string>
+    <string name="qs_anim_ripple">Ripple</string>
+    <string name="qs_anim_flip">Flip</string>
+    <string name="qs_anim_fade">Fade</string>
+    <string name="qs_anim_pulse">Pulse</string>
+    <string name="qs_anim_shake">Shake</string>
+    <string name="qs_anim_wobble">Wobble</string>
+    <string name="qs_anim_spin">Spin</string>
+    <string name="qs_anim_squish">Squish</string>
+    <string name="qs_anim_tilt">Tilt</string>
+    <string name="qs_anim_heartbeat">Heartbeat</string>
+    <string name="qs_anim_swing">Swing</string>
+    <string name="qs_adv_section_grid">Grid columns &amp; rows</string>
+    <string name="qs_adv_cols_portrait">Columns (Portrait)</string>
+    <string name="qs_adv_rows_portrait">QS rows (Portrait)</string>
+    <string name="qs_adv_qqs_rows_portrait">Quick QS rows (Portrait)</string>
+    <string name="qs_adv_cols_landscape">Columns (Landscape)</string>
+    <string name="qs_adv_rows_landscape">QS rows (Landscape)</string>
+    <string name="qs_adv_qqs_rows_landscape">Quick QS rows (Landscape)</string>
+    <string name="qs_adv_section_header">QS header image</string>
+    <string name="qs_adv_header_enable">Enable custom header image</string>
+    <string name="qs_adv_header_summary">Show a custom banner image behind Quick Settings</string>
+    <string name="qs_adv_header_pick">Choose image</string>
+    <string name="qs_adv_header_height">Header height</string>
+    <string name="qs_adv_header_shadow">Header dim / shadow</string>
+    <string name="qs_adv_header_applied">Custom header image applied</string>
+    <string name="qs_adv_header_failed">Could not load selected image</string>
+
+    <!-- Heads-Up Advanced -->
+    <string name="headsup_title">Heads-up notifications</string>
+    <string name="headsup_summary">Timeout, snooze duration, per-app blacklist &amp; stoplist</string>
+    <string name="headsup_subtitle">Control how floating notifications behave and which apps can interrupt you.</string>
+    <string name="headsup_section_general">General</string>
+    <string name="headsup_enable_title">Enable heads-up</string>
+    <string name="headsup_enable_summary">Show pop-up banners for incoming notifications</string>
+    <string name="headsup_less_boring_title">Less boring heads-up</string>
+    <string name="headsup_less_boring_summary">Only peek for calls, alarms, and messaging apps</string>
+    <string name="headsup_section_timing">Timing</string>
+    <string name="headsup_timeout_title">Display timeout</string>
+    <string name="headsup_snooze_title">Snooze duration</string>
+    <string name="headsup_snooze_summary">Silence heads-up from an app after swiping it up</string>
+    <string name="headsup_blacklist_title">Blacklist apps</string>
+    <string name="headsup_blacklist_summary">Never show heads-up notifications from these apps</string>
+    <string name="headsup_stoplist_title">Stoplist apps (Focus)</string>
+    <string name="headsup_stoplist_summary">Hide all heads-up while any of these apps are open</string>
+    <string name="headsup_manage_apps">Select</string>
+    <string name="headsup_no_apps">No apps selected</string>
+
+    <!-- Per-App Device / GPU / CPU / Game Spoofing -->
+    <string name="app_spoof_title">Per-app GPU &amp; CPU spoof</string>
+    <string name="app_spoof_summary">Spoof flagship SoC &amp; GPU per game or app</string>
+    <string name="app_spoof_subtitle">Unlock higher graphics &amp; frame rates by presenting flagship GPU/CPU profiles per app.</string>
+    <string name="app_spoof_enable_title">Enable per-app spoofing</string>
+    <string name="app_spoof_enable_summary">%1$d app(s) configured</string>
+    <string name="app_spoof_add_app">Add app or game</string>
+    <string name="app_spoof_section_apps">Configured apps</string>
+    <string name="app_spoof_empty">No apps configured yet. Tap "Add app or game" to assign a flagship GPU/CPU profile.</string>
+    <string name="app_spoof_quick_combos">Quick flagship combos</string>
+    <string name="app_spoof_cpu_section">CPU / SoC profile</string>
+    <string name="app_spoof_gpu_section">GPU renderer profile</string>
+    <string name="app_spoof_save">Save</string>
+    <string name="app_spoof_cancel">Cancel</string>
+    <string name="app_spoof_done">Done</string>
+    <string name="app_spoof_saved_toast">Saved spoof profile for %1$s</string>
+
+    <!-- Cloax / AppLocker shortcut -->
+    <string name="cloax_title">Cloax &amp; App Lock</string>
+    <string name="cloax_summary">App lock, hidden apps, and per-app privacy sandbox</string>
 </resources>

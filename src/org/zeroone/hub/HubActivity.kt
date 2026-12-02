@@ -15,8 +15,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.zeroone.hub.screens.AboutScreen
+import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.FontsScreen
+import org.zeroone.hub.screens.HeadsUpScreen
+import org.zeroone.hub.screens.LyricsScreen
+import org.zeroone.hub.screens.MonetEngineScreen
+import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.AnimationsScreen
@@ -53,22 +58,42 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
                     composable(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
                     composable(Routes.INTEGRITY) {
-                        IntegrityScreen(onBack = back, onOpenExclusions = { nav.navigate(Routes.KEYBOX_EXCLUSIONS) })
+                        IntegrityScreen(
+                            onBack = back,
+                            onOpenExclusions = { nav.navigate(Routes.KEYBOX_EXCLUSIONS) },
+                            onOpenAppSpoof = { nav.navigate(Routes.APP_SPOOF) },
+                        )
                     }
                     composable(Routes.KEYBOX_EXCLUSIONS) { KeyboxExclusionsScreen(onBack = back) }
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
                     composable(Routes.ABOUT) { AboutScreen(onBack = back) }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
                     composable(Routes.QS_STYLE) { QsStyleScreen(onBack = back) }
+                    composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
+                    composable(Routes.MONET) { MonetEngineScreen(onBack = back) }
+                    composable(Routes.LYRICS) { LyricsScreen(onBack = back) }
+                    composable(Routes.HEADS_UP) { HeadsUpScreen(onBack = back) }
+                    composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(Routes.FEATURE) { entry ->
-                        FeaturePageScreen(
-                            pageId = entry.arguments?.getString("id").orEmpty(),
-                            onOpen = { nav.navigate(Routes.feature(it)) },
-                            onBack = back,
-                        )
+                        val id = entry.arguments?.getString("id").orEmpty()
+                        when (id) {
+                            "heads_up" -> HeadsUpScreen(onBack = back)
+                            "monet" -> MonetEngineScreen(onBack = back)
+                            else -> FeaturePageScreen(
+                                pageId = id,
+                                onOpen = { target ->
+                                    when (target) {
+                                        "heads_up" -> nav.navigate(Routes.HEADS_UP)
+                                        "monet" -> nav.navigate(Routes.MONET)
+                                        else -> nav.navigate(Routes.feature(target))
+                                    }
+                                },
+                                onBack = back,
+                            )
+                        }
                     }
                 }
             }

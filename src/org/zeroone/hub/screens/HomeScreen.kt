@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +25,15 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LockPerson
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -174,25 +181,43 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
             }
         }
 
-        // 3. Look & Apps (QS Control Center Style, Custom Fonts, Settings Layout, Dual apps, Exclusions, Changelog)
+        // 3. Look & Apps (QS Style, QS Advanced, Monet Engine, Fonts, Settings Layout, Lyrics, Heads-Up)
         item(key = "hub_extras") {
-            ConnectedGroup(label = stringResource(R.string.home_section_apps)) {
+            ConnectedGroup(label = stringResource(R.string.home_section_look)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.qs_style_title),
                     summary = stringResource(R.string.qs_style_summary),
                     icon = Icons.Rounded.Dashboard,
                     tone = ExpressiveTone.PRIMARY,
                     index = 0,
-                    count = 6,
+                    count = 7,
                     onClick = { onOpen(Routes.QS_STYLE) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.qs_adv_title),
+                    summary = stringResource(R.string.qs_adv_summary),
+                    icon = Icons.Rounded.Tune,
+                    tone = ExpressiveTone.TEAL,
+                    index = 1,
+                    count = 7,
+                    onClick = { onOpen(Routes.QS_ADVANCED) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.monet_title),
+                    summary = stringResource(R.string.monet_summary),
+                    icon = Icons.Rounded.Palette,
+                    tone = ExpressiveTone.TERTIARY,
+                    index = 2,
+                    count = 7,
+                    onClick = { onOpen(Routes.MONET) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.fonts_title),
                     summary = stringResource(R.string.fonts_summary),
                     icon = Icons.Rounded.FontDownload,
-                    tone = ExpressiveTone.TERTIARY,
-                    index = 1,
-                    count = 6,
+                    tone = ExpressiveTone.AMBER,
+                    index = 3,
+                    count = 7,
                     onClick = { onOpen(Routes.FONTS) },
                 )
                 ConnectedNavRow(
@@ -200,27 +225,79 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.settings_style_summary),
                     icon = Icons.Rounded.Style,
                     tone = ExpressiveTone.CORAL,
-                    index = 2,
-                    count = 6,
+                    index = 4,
+                    count = 7,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.lyrics_title),
+                    summary = stringResource(R.string.lyrics_summary),
+                    icon = Icons.Rounded.MusicNote,
+                    tone = ExpressiveTone.MINT,
+                    index = 5,
+                    count = 7,
+                    onClick = { onOpen(Routes.LYRICS) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.headsup_title),
+                    summary = stringResource(R.string.headsup_summary),
+                    icon = Icons.Rounded.NotificationsActive,
+                    tone = ExpressiveTone.PRIMARY,
+                    index = 6,
+                    count = 7,
+                    onClick = { onOpen(Routes.HEADS_UP) },
+                )
+            }
+        }
+
+        // 4. Privacy, Apps & Spoofing (Cloax/AppLocker shortcut, Per-App Game Spoofing, Dual apps, Exclusions, Changelog)
+        item(key = "hub_privacy_apps") {
+            val cloaxIntent = remember(context) {
+                runCatching {
+                    context.packageManager.getLaunchIntentForPackage("com.android.axion.sandbox")
+                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }.getOrNull()
+            }
+            val totalPrivacyRows = if (cloaxIntent != null) 5 else 4
+            var rowIdx = 0
+            ConnectedGroup(label = stringResource(R.string.home_section_apps)) {
+                if (cloaxIntent != null) {
+                    ConnectedNavRow(
+                        title = stringResource(R.string.cloax_title),
+                        summary = stringResource(R.string.cloax_summary),
+                        icon = Icons.Rounded.LockPerson,
+                        tone = ExpressiveTone.PRIMARY,
+                        index = rowIdx++,
+                        count = totalPrivacyRows,
+                        onClick = { runCatching { context.startActivity(cloaxIntent) } },
+                    )
+                }
+                ConnectedNavRow(
+                    title = stringResource(R.string.app_spoof_title),
+                    summary = stringResource(R.string.app_spoof_summary),
+                    icon = Icons.Rounded.Memory,
+                    tone = ExpressiveTone.MINT,
+                    index = rowIdx++,
+                    count = totalPrivacyRows,
+                    onClick = { onOpen(Routes.APP_SPOOF) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.dual_apps_title),
                     summary = stringResource(R.string.dual_apps_summary),
                     icon = Icons.Rounded.ContentCopy,
                     tone = ExpressiveTone.TEAL,
-                    index = 3,
-                    count = 6,
+                    index = rowIdx++,
+                    count = totalPrivacyRows,
                     onClick = { onOpen(Routes.DUAL_APPS) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.exclusions_title),
                     summary = stringResource(R.string.exclusions_summary),
                     icon = Icons.Rounded.AppsOutage,
-                    tone = ExpressiveTone.MINT,
+                    tone = ExpressiveTone.CORAL,
                     badge = excludedCount.takeIf { it > 0 }?.toString(),
-                    index = 4,
-                    count = 6,
+                    index = rowIdx++,
+                    count = totalPrivacyRows,
                     onClick = { onOpen(Routes.KEYBOX_EXCLUSIONS) },
                 )
                 ConnectedNavRow(
@@ -228,8 +305,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.changelog_summary),
                     icon = Icons.Rounded.NewReleases,
                     tone = ExpressiveTone.AMBER,
-                    index = 5,
-                    count = 6,
+                    index = rowIdx,
+                    count = totalPrivacyRows,
                     onClick = { onOpen(Routes.CHANGELOG) },
                 )
             }
