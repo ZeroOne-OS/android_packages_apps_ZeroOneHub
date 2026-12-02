@@ -73,6 +73,18 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
 
     HubPage(title = page?.let { FeatureSpec.text(context, it.title) } ?: "", onBack = onBack) {
         page ?: return@HubPage
+        if (pageId == "live_status") {
+            item(key = "live_status_theme_shortcut") {
+                SettingsCard(title = stringResource(R.string.di_theme_section), icon = Icons.Rounded.Palette) {
+                    NavRow(
+                        icon = Icons.Rounded.Palette,
+                        title = stringResource(R.string.di_theme_title),
+                        summary = stringResource(R.string.di_theme_summary),
+                        onClick = { onOpen("dynamic_island_style") },
+                    )
+                }
+            }
+        }
         page.sections.forEach { section ->
             item(key = "${section.title}-${section.items.firstOrNull()?.key}") {
                 @Suppress("UNUSED_EXPRESSION") version

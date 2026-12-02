@@ -346,4 +346,34 @@
     <string name="zeroone_qs_cc_behavior_title">Gestur Control Center</string>
     <string name="zeroone_qs_cc_split_pulldown_title">Tarik terpisah (gaya HyperOS)</string>
     <string name="zeroone_qs_cc_split_pulldown_summary">Geser ke bawah dari sisi kanan untuk Control Center, sisi kiri untuk notifikasi</string>
+
+    <!-- Dynamic Island Themes -->
+    <string name="di_theme_title">Tema Dynamic Island</string>
+    <string name="di_theme_summary">Ganti tampilan Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, atau Minimal Light</string>
+    <string name="di_theme_section">Tampilan pulau</string>
+    <string name="di_controls_section">Perilaku &amp; bentuk chip</string>
+    <string name="di_enable_title">Aktifkan Dynamic Island</string>
+    <string name="di_enable_summary">Tampilkan aktivitas langsung dan notifikasi di pil kamera atas</string>
+    <string name="di_chip_pill">Chip pil</string>
+    <string name="di_chip_pill_summary">Kapsul ringkas dengan ikon dan teks langsung</string>
+    <string name="di_chip_circle">Chip lingkaran</string>
+    <string name="di_chip_circle_summary">Lencana lingkaran minimalis dengan cincin progres</string>
+    <string name="di_manage_events_title">Aktivitas &amp; event langsung</string>
+    <string name="di_manage_events_summary">Pilih aplikasi, panggilan, timer, dan notifikasi yang tampil di pulau</string>
+    <string name="di_theme_obsidian">Obsidian</string>
+    <string name="di_theme_obsidian_summary">Kapsul hitam AMOLED pekat dengan aura radial lembut dan garis tipis</string>
+    <string name="di_theme_liquid_glass">Liquid Glass</string>
+    <string name="di_theme_liquid_glass_summary">Kaca buram transparan dengan live blur dan kilau tepi halus</string>
+    <string name="di_theme_material_you">Material You</string>
+    <string name="di_theme_material_you_summary">Warna Monet dinamis dari wallpaper, otomatis menyesuaikan tema terang &amp; gelap</string>
+    <string name="di_theme_hyperos">HyperOS</string>
+    <string name="di_theme_hyperos_summary">Kaca buram gelap tanpa border, serasi dengan Control Center &amp; folder HyperOS</string>
+    <string name="di_theme_neon_glow">Neon Glow</string>
+    <string name="di_theme_neon_glow_summary">Hitam pekat AMOLED dengan halo aksen terang dan bingkai gradien menyala</string>
+    <string name="di_theme_minimal_light">Minimal Light</string>
+    <string name="di_theme_minimal_light_summary">Kapsul putih bersih berkontras tinggi dengan teks gelap tajam</string>
+    <string name="di_preview_media">Media</string>
+    <string name="di_preview_notif">Notifikasi</string>
+    <string name="di_preview_notif_body">Tema Dynamic Island langsung diterapkan</string>
+    <string name="di_preview_reply">Balas</string>
 </resources>

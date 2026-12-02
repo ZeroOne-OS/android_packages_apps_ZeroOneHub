@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.DualAppsScreen
+import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.HeadsUpScreen
 import org.zeroone.hub.screens.LyricsScreen
@@ -70,6 +71,12 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
                     composable(Routes.QS_STYLE) { QsStyleScreen(onBack = back) }
                     composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
+                    composable(Routes.DYNAMIC_ISLAND_STYLE) {
+                        DynamicIslandStyleScreen(
+                            onOpenLiveStatus = { nav.navigate(Routes.feature("live_status")) },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
                     composable(Routes.MONET) { MonetEngineScreen(onBack = back) }
@@ -88,6 +95,7 @@ class HubActivity : ComponentActivity() {
                                     when (target) {
                                         "heads_up" -> nav.navigate(Routes.HEADS_UP)
                                         "monet" -> nav.navigate(Routes.MONET)
+                                        "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
                                         else -> nav.navigate(Routes.feature(target))
                                     }
                                 },

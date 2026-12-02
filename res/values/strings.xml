@@ -446,4 +446,34 @@
     <string name="zeroone_qs_cc_behavior_title">Control Center gestures</string>
     <string name="zeroone_qs_cc_split_pulldown_title">Split pull-down (HyperOS style)</string>
     <string name="zeroone_qs_cc_split_pulldown_summary">Swipe down from the right edge for Control Center, left edge for notifications</string>
+
+    <!-- Dynamic Island Themes -->
+    <string name="di_theme_title">Dynamic Island theme</string>
+    <string name="di_theme_summary">Switch between Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, and Minimal Light</string>
+    <string name="di_theme_section">Island appearance</string>
+    <string name="di_controls_section">Behavior &amp; chip shape</string>
+    <string name="di_enable_title">Enable Dynamic Island</string>
+    <string name="di_enable_summary">Show live activities and notifications around the top camera pill</string>
+    <string name="di_chip_pill">Pill chip</string>
+    <string name="di_chip_pill_summary">Compact capsule showing icon and live text</string>
+    <string name="di_chip_circle">Circle chip</string>
+    <string name="di_chip_circle_summary">Minimal circular badge with progress ring</string>
+    <string name="di_manage_events_title">Live activities &amp; events</string>
+    <string name="di_manage_events_summary">Choose which apps, calls, timers, and notifications appear in the island</string>
+    <string name="di_theme_obsidian">Obsidian</string>
+    <string name="di_theme_obsidian_summary">Pure AMOLED black capsule with subtle radial aura and specular hairline</string>
+    <string name="di_theme_liquid_glass">Liquid Glass</string>
+    <string name="di_theme_liquid_glass_summary">Translucent frosted backdrop blur with luminous specular glass rim</string>
+    <string name="di_theme_material_you">Material You</string>
+    <string name="di_theme_material_you_summary">Dynamic Monet wallpaper surface that adapts automatically to light and dark theme</string>
+    <string name="di_theme_hyperos">HyperOS</string>
+    <string name="di_theme_hyperos_summary">Borderless smoked frosted glass matching HyperOS Control Center &amp; folders</string>
+    <string name="di_theme_neon_glow">Neon Glow</string>
+    <string name="di_theme_neon_glow_summary">Pitch-black AMOLED capsule with vivid accent halo and luminous gradient rim</string>
+    <string name="di_theme_minimal_light">Minimal Light</string>
+    <string name="di_theme_minimal_light_summary">Clean frost-white high-contrast capsule with crisp dark typography</string>
+    <string name="di_preview_media">Media</string>
+    <string name="di_preview_notif">Notification</string>
+    <string name="di_preview_notif_body">Dynamic Island theme updated live</string>
+    <string name="di_preview_reply">Reply</string>
 </resources>
