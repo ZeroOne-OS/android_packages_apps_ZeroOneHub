@@ -215,32 +215,34 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 labelColor = Color.White.copy(alpha = 0.92f),
             )
         }
-        3 -> { // HyperOS 3
-            val darkCard = Color(0xFF1F2329).copy(alpha = 0.72f)
-            val hyperAccent = lerp(scheme.primary, blue, 0.35f)
+        3 -> { // HyperOS 3 (authentic POCO F7 OS3.0.303.0 frosted dark smoke + white active + semantic accents)
+            val smokedGlass = Color.Black.copy(alpha = 0.28f)
+            val activeWhite = Color(0xFFF7FFFFFF)
+            val hyperBlue = Color(0xFF3482FF)
+            val hyperSun = Color(0xFFFF9F05)
             PreviewPalette(
-                backdrop = listOf(Color(0xFF3E6C7A), Color(0xFF47372B)),
-                pillCorner = 16.dp,
-                mediaCorner = 16.dp,
-                sliderCorner = 15.dp,
+                backdrop = listOf(Color(0xFFC27248), Color(0xFF7B4845), Color(0xFF8A7A3A)),
+                pillCorner = 18.dp,
+                mediaCorner = 18.dp,
+                sliderCorner = 18.dp,
                 tileShape = CircleShape,
                 heroUsesDisc = false,
-                heroActiveBg = Color.White.copy(alpha = 0.96f),
-                heroInactiveBg = darkCard,
-                heroDiscActive = hyperAccent.copy(alpha = 0.14f),
-                heroIconActive = hyperAccent,
-                heroIconInactive = Color.White,
-                heroTitleActive = Color(0xFF14161A),
-                heroTitleInactive = Color.White,
-                sliderTrack = darkCard,
-                sliderFill = Color.White,
-                brightnessTint = amber,
-                volumeTint = hyperAccent,
-                tileActiveBg = Color.White.copy(alpha = 0.96f),
-                tileInactiveBg = darkCard,
-                tileActiveIcon = hyperAccent,
+                heroActiveBg = activeWhite,
+                heroInactiveBg = smokedGlass,
+                heroDiscActive = Color.Transparent,
+                heroIconActive = hyperBlue,
+                heroIconInactive = Color.White.copy(alpha = 0.56f),
+                heroTitleActive = Color(0xFF000000),
+                heroTitleInactive = Color.White.copy(alpha = 0.62f),
+                sliderTrack = smokedGlass,
+                sliderFill = activeWhite,
+                brightnessTint = hyperSun,
+                volumeTint = hyperBlue,
+                tileActiveBg = activeWhite,
+                tileInactiveBg = smokedGlass,
+                tileActiveIcon = hyperBlue,
                 tileInactiveIcon = Color.White,
-                borderBrush = SolidColor(Color.White.copy(alpha = 0.14f)),
+                borderBrush = null,
                 labelColor = Color.White.copy(alpha = 0.90f),
             )
         }
