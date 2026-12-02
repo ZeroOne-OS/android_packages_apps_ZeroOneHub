@@ -441,4 +441,9 @@
     <!-- Cloax / AppLocker shortcut -->
     <string name="cloax_title">Cloax &amp; App Lock</string>
     <string name="cloax_summary">App lock, hidden apps, and per-app privacy sandbox</string>
+
+    <!-- Control Center HyperOS behavior -->
+    <string name="zeroone_qs_cc_behavior_title">Control Center gestures</string>
+    <string name="zeroone_qs_cc_split_pulldown_title">Split pull-down (HyperOS style)</string>
+    <string name="zeroone_qs_cc_split_pulldown_summary">Swipe down from the right edge for Control Center, left edge for notifications</string>
 </resources>

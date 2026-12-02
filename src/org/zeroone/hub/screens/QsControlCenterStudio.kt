@@ -36,10 +36,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BrightnessHigh
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DevicesOther
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.NotificationsOff
@@ -702,6 +706,42 @@ internal fun ZeroOneCcInteractiveHeroPreview(
                             .fillMaxHeight(),
                         onFractionChange = { volume = it },
                     )
+                }
+            }
+
+            // 2.5. HyperOS 3 Smart Hub strip preview (Audio Output, Smart Home, Cast, More)
+            if (presetId == 3) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(palette.pillCorner))
+                        .background(palette.heroInactiveBg)
+                        .padding(horizontal = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(
+                        Icons.Rounded.DevicesOther,
+                        Icons.Rounded.Home,
+                        Icons.Rounded.Cast,
+                        Icons.Rounded.MoreHoriz,
+                    ).forEach { hubIcon ->
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.08f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = hubIcon,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(17.dp),
+                            )
+                        }
+                    }
                 }
             }
 
