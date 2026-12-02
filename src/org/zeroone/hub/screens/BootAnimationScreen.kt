@@ -245,7 +245,6 @@ private fun BootBackgroundSelectorCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -363,8 +362,10 @@ private fun BootPreviewCarouselItem(
             color = if (dark) Color.Black else Color.White,
             border = if (isFocused) {
                 BorderStroke(3.dp, colors.primary)
+            } else if (!dark) {
+                BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f))
             } else {
-                BorderStroke(1.5.dp, colors.outlineVariant.copy(alpha = 0.55f))
+                null
             },
             modifier = Modifier
                 .width(168.dp)

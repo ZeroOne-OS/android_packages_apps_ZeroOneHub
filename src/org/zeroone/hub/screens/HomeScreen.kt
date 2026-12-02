@@ -22,9 +22,11 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -172,7 +174,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
             }
         }
 
-        // 3. Look & Apps (QS Control Center Style, Dual apps, Exclusions, Changelog)
+        // 3. Look & Apps (QS Control Center Style, Custom Fonts, Settings Layout, Dual apps, Exclusions, Changelog)
         item(key = "hub_extras") {
             ConnectedGroup(label = stringResource(R.string.home_section_apps)) {
                 ConnectedNavRow(
@@ -181,16 +183,34 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.Dashboard,
                     tone = ExpressiveTone.PRIMARY,
                     index = 0,
-                    count = 4,
+                    count = 6,
                     onClick = { onOpen(Routes.QS_STYLE) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.fonts_title),
+                    summary = stringResource(R.string.fonts_summary),
+                    icon = Icons.Rounded.FontDownload,
+                    tone = ExpressiveTone.TERTIARY,
+                    index = 1,
+                    count = 6,
+                    onClick = { onOpen(Routes.FONTS) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.settings_style_title),
+                    summary = stringResource(R.string.settings_style_summary),
+                    icon = Icons.Rounded.Style,
+                    tone = ExpressiveTone.CORAL,
+                    index = 2,
+                    count = 6,
+                    onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.dual_apps_title),
                     summary = stringResource(R.string.dual_apps_summary),
                     icon = Icons.Rounded.ContentCopy,
                     tone = ExpressiveTone.TEAL,
-                    index = 1,
-                    count = 4,
+                    index = 3,
+                    count = 6,
                     onClick = { onOpen(Routes.DUAL_APPS) },
                 )
                 ConnectedNavRow(
@@ -199,8 +219,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.AppsOutage,
                     tone = ExpressiveTone.MINT,
                     badge = excludedCount.takeIf { it > 0 }?.toString(),
-                    index = 2,
-                    count = 4,
+                    index = 4,
+                    count = 6,
                     onClick = { onOpen(Routes.KEYBOX_EXCLUSIONS) },
                 )
                 ConnectedNavRow(
@@ -208,8 +228,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.changelog_summary),
                     icon = Icons.Rounded.NewReleases,
                     tone = ExpressiveTone.AMBER,
-                    index = 3,
-                    count = 4,
+                    index = 5,
+                    count = 6,
                     onClick = { onOpen(Routes.CHANGELOG) },
                 )
             }

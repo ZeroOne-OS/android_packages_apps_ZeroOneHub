@@ -16,7 +16,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.DualAppsScreen
+import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.QsStyleScreen
+import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
@@ -58,6 +60,8 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.ABOUT) { AboutScreen(onBack = back) }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
                     composable(Routes.QS_STYLE) { QsStyleScreen(onBack = back) }
+                    composable(Routes.FONTS) { FontsScreen(onBack = back) }
+                    composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(Routes.FEATURE) { entry ->
                         FeaturePageScreen(

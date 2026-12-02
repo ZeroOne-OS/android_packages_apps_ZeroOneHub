@@ -255,4 +255,49 @@
     <string name="hub_anim_speed">Animation speed</string>
     <string name="hub_about_built_on">Built on the work of</string>
     <string name="hub_about_version_line">Version %1$s · Android %2$s</string>
+
+    <!-- Custom fonts -->
+    <string name="fonts_title">System fonts</string>
+    <string name="fonts_summary">Import custom .ttf / .otf fonts or switch system styles</string>
+    <string name="fonts_subtitle">Change typography system-wide with live previews.</string>
+    <string name="fonts_active_label">Active font</string>
+    <string name="fonts_system_default">System default</string>
+    <string name="fonts_preview_headline">The quick brown fox jumps over 0123456789</string>
+    <string name="fonts_preview_body">ZeroOne OS 17 expressive typography adapts across Settings, Quick Settings, and apps.</string>
+    <string name="fonts_import_action">Import font</string>
+    <string name="fonts_restore_action">Reset</string>
+    <string name="fonts_section_imported">Imported fonts</string>
+    <string name="fonts_section_builtin">Built-in font styles</string>
+    <string name="fonts_sample_line">AaBbCc 0123456789 · ZeroOne OS</string>
+    <string name="fonts_imported_count">Imported %1$d font(s)</string>
+    <string name="fonts_applied_toast">Applied %1$s</string>
+    <string name="fonts_restored_default">Restored default system font</string>
+    <string name="fonts_error_unsupported">Unsupported file. Pick a .ttf, .otf, or .zip file.</string>
+    <string name="fonts_error_none">No valid font files found.</string>
+    <string name="fonts_error_archive">Invalid ZIP archive.</string>
+    <string name="fonts_error_too_large">Font file is too large.</string>
+    <string name="fonts_error_failed">Could not apply font.</string>
+
+    <!-- Settings layout & icon badge shape -->
+    <string name="settings_style_title">Settings layout &amp; icons</string>
+    <string name="settings_style_summary">Edit Settings homepage composition and icon shapes</string>
+    <string name="settings_style_subtitle">Customize how Settings and Hub look across the system.</string>
+    <string name="settings_style_icon_section">Icon background shape</string>
+    <string name="icon_shape_scallop">Star</string>
+    <string name="icon_shape_circle">Circle</string>
+    <string name="icon_shape_squircle">Squircle</string>
+    <string name="icon_shape_rounded">Rounded</string>
+    <string name="icon_shape_none">Clean</string>
+    <string name="settings_style_layout_section">Settings homepage composition</string>
+    <string name="settings_layout_bento">Bento</string>
+    <string name="settings_layout_compact">Compact</string>
+    <string name="settings_layout_list">List</string>
+    <string name="settings_cols_auto">Auto</string>
+    <string name="settings_cols_two">2 cols</string>
+    <string name="settings_cols_three">3 cols</string>
+    <string name="settings_style_cards_section">Header cards</string>
+    <string name="settings_show_hero_title">Device info card</string>
+    <string name="settings_show_hero_summary">Show the top device banner on Settings home</string>
+    <string name="settings_show_hub_title">ZeroOne Hub card</string>
+    <string name="settings_show_hub_summary">Show the ZeroOne Hub shortcut banner on Settings home</string>
 </resources>

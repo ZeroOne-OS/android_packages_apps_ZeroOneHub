@@ -46,6 +46,8 @@ object Routes {
     const val ABOUT = "about"
     const val DUAL_APPS = "dual_apps"
     const val QS_STYLE = "qs_style"
+    const val FONTS = "fonts"
+    const val SETTINGS_STYLE = "settings_style"
     const val CHANGELOG = "changelog"
     const val FEATURE = "feature/{id}"
     fun feature(id: String) = "feature/$id"

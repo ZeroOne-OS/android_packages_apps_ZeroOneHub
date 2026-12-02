@@ -18,6 +18,9 @@
     <!-- The dark theme quick control -->
     <uses-permission android:name="android.permission.MODIFY_DAY_NIGHT_MODE" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Custom fonts & built-in font overlay switching -->
+    <uses-permission android:name="android.permission.UPDATE_FONTS" />
+    <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
 
     <application
         android:label="@string/app_name"

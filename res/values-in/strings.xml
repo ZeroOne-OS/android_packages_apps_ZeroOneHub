@@ -155,4 +155,49 @@
     <string name="about_credits">Kredit</string>
     <string name="about_credits_intro">ZeroOne OS dibangun di atas karya proyek dan orang-orang berikut. Terima kasih.</string>
     <string name="zeroone_qs_cc_edit_pill">Ubah</string>
+
+    <!-- Custom fonts -->
+    <string name="fonts_title">Font sistem</string>
+    <string name="fonts_summary">Impor font .ttf / .otf kustom atau ganti gaya sistem</string>
+    <string name="fonts_subtitle">Ubah tipografi seluruh sistem dengan pratinjau langsung.</string>
+    <string name="fonts_active_label">Font aktif</string>
+    <string name="fonts_system_default">Bawaan sistem</string>
+    <string name="fonts_preview_headline">ZeroOne OS 17 cepat &amp; ekspresif 0123456789</string>
+    <string name="fonts_preview_body">Tipografi ZeroOne OS 17 diterapkan ke Pengaturan, Quick Settings, dan aplikasi.</string>
+    <string name="fonts_import_action">Impor font</string>
+    <string name="fonts_restore_action">Reset</string>
+    <string name="fonts_section_imported">Font yang diimpor</string>
+    <string name="fonts_section_builtin">Gaya font bawaan</string>
+    <string name="fonts_sample_line">AaBbCc 0123456789 · ZeroOne OS</string>
+    <string name="fonts_imported_count">%1$d font berhasil diimpor</string>
+    <string name="fonts_applied_toast">Menerapkan %1$s</string>
+    <string name="fonts_restored_default">Font bawaan sistem dipulihkan</string>
+    <string name="fonts_error_unsupported">File tidak didukung. Pilih file .ttf, .otf, atau .zip.</string>
+    <string name="fonts_error_none">Tidak ada file font valid yang ditemukan.</string>
+    <string name="fonts_error_archive">Arsip ZIP tidak valid.</string>
+    <string name="fonts_error_too_large">Ukuran file font terlalu besar.</string>
+    <string name="fonts_error_failed">Gagal menerapkan font.</string>
+
+    <!-- Settings layout & icon badge shape -->
+    <string name="settings_style_title">Tata letak Pengaturan &amp; ikon</string>
+    <string name="settings_style_summary">Ubah komposisi beranda Pengaturan dan bentuk latar ikon</string>
+    <string name="settings_style_subtitle">Sesuaikan tampilan Pengaturan dan Hub di seluruh sistem.</string>
+    <string name="settings_style_icon_section">Bentuk latar ikon</string>
+    <string name="icon_shape_scallop">Bintang</string>
+    <string name="icon_shape_circle">Lingkaran</string>
+    <string name="icon_shape_squircle">Squircle</string>
+    <string name="icon_shape_rounded">Kotak Tumpul</string>
+    <string name="icon_shape_none">Polos</string>
+    <string name="settings_style_layout_section">Komposisi beranda Pengaturan</string>
+    <string name="settings_layout_bento">Bento</string>
+    <string name="settings_layout_compact">Ringkas</string>
+    <string name="settings_layout_list">Daftar</string>
+    <string name="settings_cols_auto">Otomatis</string>
+    <string name="settings_cols_two">2 kolom</string>
+    <string name="settings_cols_three">3 kolom</string>
+    <string name="settings_style_cards_section">Kartu header</string>
+    <string name="settings_show_hero_title">Kartu info perangkat</string>
+    <string name="settings_show_hero_summary">Tampilkan banner perangkat di atas beranda Pengaturan</string>
+    <string name="settings_show_hub_title">Kartu ZeroOne Hub</string>
+    <string name="settings_show_hub_summary">Tampilkan pintasan ZeroOne Hub di beranda Pengaturan</string>
 </resources>
