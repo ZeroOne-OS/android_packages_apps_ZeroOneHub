@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +69,10 @@ private val CREDITS = listOf(
 )
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(
+    onOpenChangelog: () -> Unit = {},
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val version = SystemProperties.get("ro.zeroone.version").ifBlank { Build.VERSION.RELEASE }
@@ -115,7 +119,22 @@ fun AboutScreen(onBack: () -> Unit) {
             }
         }
 
-        // 2. Built on the work of — connected credits list
+        // 2. Release notes / Changelog
+        item(key = "about_changelog") {
+            ConnectedGroup(label = stringResource(R.string.about_changelog_section)) {
+                ConnectedNavRow(
+                    title = stringResource(R.string.changelog_title),
+                    summary = stringResource(R.string.changelog_summary),
+                    icon = Icons.Rounded.NewReleases,
+                    tone = ExpressiveTone.AMBER,
+                    index = 0,
+                    count = 1,
+                    onClick = onOpenChangelog,
+                )
+            }
+        }
+
+        // 3. Built on the work of — connected credits list
         item(key = "about_credits") {
             ConnectedGroup(label = stringResource(R.string.hub_about_built_on)) {
                 CREDITS.forEachIndexed { index, credit ->

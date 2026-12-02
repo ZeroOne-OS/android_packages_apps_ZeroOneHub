@@ -25,11 +25,24 @@
     <string name="exclusions_group_off">Using the keybox</string>
 
     <string name="app_name" translatable="false">ZeroOne Hub</string>
-    <string name="hub_settings_summary">Boot animation, Play Integrity, animations</string>
+    <string name="hub_settings_summary">Quick Settings, Dynamic Island, animations, Play Integrity</string>
     <string name="navigate_up">Navigate up</string>
 
     <!-- Home -->
     <string name="home_section_look">Look and feel</string>
+    <string name="home_section_interface">Interface &amp; look</string>
+    <string name="home_section_privacy_apps">Privacy &amp; apps</string>
+    <string name="home_section_system">System &amp; about</string>
+    <string name="home_lockscreen_title">Lock screen</string>
+    <string name="home_lockscreen_summary">Shortcuts, clock, media art &amp; pulse visualizer</string>
+    <string name="home_notifications_title">Notifications</string>
+    <string name="home_notifications_summary">Heads-up banners, compact mode, flash &amp; edge light</string>
+    <string name="home_theme_colors_title">Theme &amp; colors</string>
+    <string name="home_theme_colors_summary">Monet engine, custom accent, luminance &amp; UI gradients</string>
+    <string name="home_misc_title">Miscellaneous</string>
+    <string name="home_misc_summary">Extra system tweaks &amp; behavior</string>
+    <string name="home_about_changelog_title">About &amp; changelog</string>
+    <string name="home_about_changelog_summary">Version, release notes, device info &amp; credits</string>
 
     <!-- Boot animation -->
     <string name="bootanim_title">Boot animation</string>
@@ -167,6 +180,7 @@
     <!-- About -->
     <string name="about_title">About ZeroOne</string>
     <string name="about_summary">Version and credits</string>
+    <string name="about_changelog_section">Updates &amp; release notes</string>
     <string name="about_version">Version</string>
     <string name="about_build">Build</string>
     <string name="about_device">Device</string>
@@ -328,6 +342,9 @@
     <string name="monet_tint_bg_summary">Subtly tint dark &amp; light canvas surfaces with your accent</string>
     <string name="monet_section_bg">Background override</string>
     <string name="monet_custom_bg_title">Custom background tint</string>
+    <string name="monet_gradients_section">UI gradients</string>
+    <string name="monet_gradients_title">Gradient styling</string>
+    <string name="monet_gradients_summary">Accent gradients across tiles, sliders &amp; UI elements</string>
     <string name="monet_reset_action">Reset Monet to wallpaper</string>
     <string name="monet_reset_done">Monet reset to wallpaper default</string>
 
@@ -448,6 +465,7 @@
     <string name="zeroone_qs_cc_split_pulldown_summary">Swipe down from the right edge for Control Center, left edge for notifications</string>
 
     <!-- Dynamic Island Themes -->
+    <string name="di_nav_title">Dynamic Island</string>
     <string name="di_theme_title">Dynamic Island theme</string>
     <string name="di_theme_summary">Switch between Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, and Minimal Light</string>
     <string name="di_theme_section">Island appearance</string>

@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.FilledTonalButton
@@ -58,7 +59,9 @@ import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.support.expressive.ConnectedGroup
+import org.zeroone.support.expressive.ConnectedNavRow
 import org.zeroone.support.expressive.ExpressiveSwitch
+import org.zeroone.support.expressive.ExpressiveTone
 import org.zeroone.support.expressive.connectedItemShape
 
 private const val KEY_THEME_STYLE = "android.theme.customization.theme_style"
@@ -182,7 +185,10 @@ private fun colorToHex6(color: Color): String = String.format("%06X", color.toAr
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MonetEngineScreen(onBack: () -> Unit) {
+fun MonetEngineScreen(
+    onOpenGradients: () -> Unit = {},
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val userId = context.userId
@@ -199,7 +205,7 @@ fun MonetEngineScreen(onBack: () -> Unit) {
     }
 
     HubPage(
-        title = stringResource(R.string.monet_title),
+        title = stringResource(R.string.home_theme_colors_title),
         subtitle = stringResource(R.string.monet_subtitle),
         onBack = onBack,
     ) {
@@ -593,7 +599,22 @@ fun MonetEngineScreen(onBack: () -> Unit) {
             }
         }
 
-        // 6. Reset to Default
+        // 6. UI Gradients sub-page
+        item(key = "monet_gradients") {
+            ConnectedGroup(label = stringResource(R.string.monet_gradients_section)) {
+                ConnectedNavRow(
+                    title = stringResource(R.string.monet_gradients_title),
+                    summary = stringResource(R.string.monet_gradients_summary),
+                    icon = Icons.Rounded.Gradient,
+                    tone = ExpressiveTone.CORAL,
+                    index = 0,
+                    count = 1,
+                    onClick = onOpenGradients,
+                )
+            }
+        }
+
+        // 7. Reset to Default
         item(key = "monet_reset") {
             FilledTonalButton(
                 onClick = {

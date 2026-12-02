@@ -68,7 +68,12 @@ class HubActivity : ComponentActivity() {
                     }
                     composable(Routes.KEYBOX_EXCLUSIONS) { KeyboxExclusionsScreen(onBack = back) }
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
-                    composable(Routes.ABOUT) { AboutScreen(onBack = back) }
+                    composable(Routes.ABOUT) {
+                        AboutScreen(
+                            onOpenChangelog = { nav.navigate(Routes.CHANGELOG) },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
                     composable(Routes.QS_STYLE) {
                         QsStyleScreen(
@@ -88,13 +93,19 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
                             onOpenLiveStatus = { nav.navigate(Routes.feature("live_status")) },
+                            onOpenLyrics = { nav.navigate(Routes.LYRICS) },
                             onBack = back,
                         )
                     }
                     composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
-                    composable(Routes.MONET) { MonetEngineScreen(onBack = back) }
+                    composable(Routes.MONET) {
+                        MonetEngineScreen(
+                            onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.LYRICS) { LyricsScreen(onBack = back) }
                     composable(Routes.HEADS_UP) { HeadsUpScreen(onBack = back) }
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
@@ -103,7 +114,10 @@ class HubActivity : ComponentActivity() {
                         val id = entry.arguments?.getString("id").orEmpty()
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
-                            "monet" -> MonetEngineScreen(onBack = back)
+                            "monet" -> MonetEngineScreen(
+                                onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
+                                onBack = back,
+                            )
                             "qs" -> QsStyleScreen(
                                 onOpen = { target ->
                                     when (target) {

@@ -75,9 +75,9 @@ import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 
-private const val KEY_DYNAMIC_ISLAND_ENABLED = "status_bar_show_dynamic_island"
-private const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
-private const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
+internal const val KEY_DYNAMIC_ISLAND_ENABLED = "status_bar_show_dynamic_island"
+internal const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
+internal const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
 
 private data class IslandThemeOption(
@@ -96,9 +96,14 @@ private val ISLAND_THEMES = listOf(
     IslandThemeOption(5, R.string.di_theme_minimal_light, R.string.di_theme_minimal_light_summary, Icons.Rounded.LightMode),
 )
 
+@StringRes
+internal fun dynamicIslandThemeTitleRes(id: Int): Int =
+    ISLAND_THEMES.firstOrNull { it.id == id }?.title ?: R.string.di_theme_obsidian
+
 @Composable
 fun DynamicIslandStyleScreen(
     onOpenLiveStatus: () -> Unit,
+    onOpenLyrics: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val cr = LocalContext.current.contentResolver
@@ -139,7 +144,7 @@ fun DynamicIslandStyleScreen(
         ),
     )
 
-    HubPage(title = stringResource(R.string.di_theme_title), onBack = onBack) {
+    HubPage(title = stringResource(R.string.di_nav_title), onBack = onBack) {
         item(key = "di_preview") {
             DynamicIslandLivePreviewCard(
                 themeId = selectedTheme,
@@ -203,6 +208,12 @@ fun DynamicIslandStyleScreen(
                     title = stringResource(R.string.di_manage_events_title),
                     summary = stringResource(R.string.di_manage_events_summary),
                     onClick = onOpenLiveStatus,
+                )
+                NavRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.lyrics_title),
+                    summary = stringResource(R.string.lyrics_summary),
+                    onClick = onOpenLyrics,
                 )
             }
         }

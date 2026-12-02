@@ -6,6 +6,7 @@
 package org.zeroone.hub.screens
 
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,15 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.AppsOutage
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RadioButtonChecked
@@ -54,7 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
-import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.ui.HubPage
@@ -67,11 +65,6 @@ import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberExpressiveCardShape
 import org.zeroone.support.expressive.rememberHaptic
 import org.zeroone.support.expressive.rememberTonePair
-
-private val HOME_FEATURES = listOf(
-    "lockscreen", "notifications", "live_status", "edge_light", "pulse", "media_art",
-    "gradients", "monet", "buttons", "misc",
-)
 
 private data class HubToolCardModel(
     val route: String,
@@ -88,12 +81,23 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
     val cr = context.contentResolver
     val haptic = rememberHaptic()
 
+    val qsPreset = Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)
+    val qsChip = stringResource(zeroOneCcPresetTitleRes(qsPreset))
+
+    val islandEnabled = Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1
+    val barEnabled = Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1
+    val diTheme = Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 5)
+    val diChip = if (islandEnabled || barEnabled) {
+        stringResource(dynamicIslandThemeTitleRes(diTheme))
+    } else {
+        stringResource(R.string.state_off)
+    }
+
     val bootStyle = currentBootStyle()
     val animScale = HubSettings.animationScale(cr)
     val animPresetItem = animPreset(HubSettings.animationPreset(cr))
     val spoof = HubSettings.propSwitch(HubSettings.PROP_PI_SPOOF)
     val keybox = Integrity.storedKeybox(cr)
-    val excludedCount = Integrity.excludedPackages(cr).size
 
     val integrityChip = when {
         !spoof -> stringResource(R.string.state_off)
@@ -110,19 +114,19 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
     val primaryTools = listOf(
         HubToolCardModel(
-            route = Routes.BOOT_ANIMATION,
-            title = stringResource(R.string.bootanim_title),
-            chipLabel = stringResource(bootStyle.title),
-            icon = Icons.Rounded.RestartAlt,
-            tone = ExpressiveTone.TERTIARY,
+            route = Routes.QS_STYLE,
+            title = stringResource(R.string.qs_style_title),
+            chipLabel = qsChip,
+            icon = Icons.Rounded.Dashboard,
+            tone = ExpressiveTone.PRIMARY,
             lobes = 10,
         ),
         HubToolCardModel(
-            route = Routes.INTEGRITY,
-            title = stringResource(R.string.integrity_title),
-            chipLabel = integrityChip,
-            icon = Icons.Rounded.VerifiedUser,
-            tone = ExpressiveTone.MINT,
+            route = Routes.DYNAMIC_ISLAND_STYLE,
+            title = stringResource(R.string.di_nav_title),
+            chipLabel = diChip,
+            icon = Icons.Rounded.RadioButtonChecked,
+            tone = ExpressiveTone.CORAL,
             lobes = 9,
         ),
         HubToolCardModel(
@@ -130,22 +134,18 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
             title = stringResource(R.string.anim_title),
             chipLabel = animChip,
             icon = Icons.Rounded.Animation,
-            tone = ExpressiveTone.CORAL,
+            tone = ExpressiveTone.TERTIARY,
             lobes = 7,
         ),
         HubToolCardModel(
-            route = Routes.ABOUT,
-            title = stringResource(R.string.about_title),
-            chipLabel = versionChip,
-            icon = Icons.Rounded.Info,
-            tone = ExpressiveTone.TEAL,
+            route = Routes.INTEGRITY,
+            title = stringResource(R.string.integrity_title),
+            chipLabel = integrityChip,
+            icon = Icons.Rounded.VerifiedUser,
+            tone = ExpressiveTone.MINT,
             lobes = 6,
         ),
     )
-
-    val features = FeatureSpec.pages(context)
-        .filter { it.id in HOME_FEATURES }
-        .sortedBy { HOME_FEATURES.indexOf(it.id) }
 
     HubPage(title = "", onBack = onBack, showLargeTitle = false) {
         // 1. Expressive Hub Hero Card
@@ -183,26 +183,26 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
             }
         }
 
-        // 3. Look & Apps (QS Style, Dynamic Island Theme, Volume Panel Style, QS Advanced, Monet Engine, Fonts, Settings Layout, Lyrics, Heads-Up)
-        item(key = "hub_extras") {
-            ConnectedGroup(label = stringResource(R.string.home_section_look)) {
+        // 3. Interface & look
+        item(key = "hub_interface") {
+            ConnectedGroup(label = stringResource(R.string.home_section_interface)) {
                 ConnectedNavRow(
-                    title = stringResource(R.string.qs_style_title),
-                    summary = stringResource(R.string.qs_style_summary),
-                    icon = Icons.Rounded.Dashboard,
+                    title = stringResource(R.string.home_lockscreen_title),
+                    summary = stringResource(R.string.home_lockscreen_summary),
+                    icon = Icons.Rounded.Lock,
                     tone = ExpressiveTone.PRIMARY,
                     index = 0,
-                    count = 9,
-                    onClick = { onOpen(Routes.QS_STYLE) },
+                    count = 6,
+                    onClick = { onOpen(Routes.feature("lockscreen")) },
                 )
                 ConnectedNavRow(
-                    title = stringResource(R.string.di_theme_title),
-                    summary = stringResource(R.string.di_theme_summary),
-                    icon = Icons.Rounded.RadioButtonChecked,
+                    title = stringResource(R.string.home_notifications_title),
+                    summary = stringResource(R.string.home_notifications_summary),
+                    icon = Icons.Rounded.NotificationsActive,
                     tone = ExpressiveTone.CORAL,
                     index = 1,
-                    count = 9,
-                    onClick = { onOpen(Routes.DYNAMIC_ISLAND_STYLE) },
+                    count = 6,
+                    onClick = { onOpen(Routes.feature("notifications")) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.vol_style_title),
@@ -210,25 +210,16 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.VolumeUp,
                     tone = ExpressiveTone.MINT,
                     index = 2,
-                    count = 9,
+                    count = 6,
                     onClick = { onOpen(Routes.VOLUME_PANEL_STYLE) },
                 )
                 ConnectedNavRow(
-                    title = stringResource(R.string.qs_adv_title),
-                    summary = stringResource(R.string.qs_adv_summary),
-                    icon = Icons.Rounded.Tune,
-                    tone = ExpressiveTone.TEAL,
-                    index = 3,
-                    count = 9,
-                    onClick = { onOpen(Routes.QS_ADVANCED) },
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.monet_title),
-                    summary = stringResource(R.string.monet_summary),
+                    title = stringResource(R.string.home_theme_colors_title),
+                    summary = stringResource(R.string.home_theme_colors_summary),
                     icon = Icons.Rounded.Palette,
                     tone = ExpressiveTone.TERTIARY,
-                    index = 4,
-                    count = 9,
+                    index = 3,
+                    count = 6,
                     onClick = { onOpen(Routes.MONET) },
                 )
                 ConnectedNavRow(
@@ -236,41 +227,23 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.fonts_summary),
                     icon = Icons.Rounded.FontDownload,
                     tone = ExpressiveTone.AMBER,
-                    index = 5,
-                    count = 9,
+                    index = 4,
+                    count = 6,
                     onClick = { onOpen(Routes.FONTS) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.settings_style_title),
                     summary = stringResource(R.string.settings_style_summary),
                     icon = Icons.Rounded.Style,
-                    tone = ExpressiveTone.CORAL,
-                    index = 6,
-                    count = 9,
+                    tone = ExpressiveTone.TEAL,
+                    index = 5,
+                    count = 6,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.lyrics_title),
-                    summary = stringResource(R.string.lyrics_summary),
-                    icon = Icons.Rounded.MusicNote,
-                    tone = ExpressiveTone.MINT,
-                    index = 7,
-                    count = 9,
-                    onClick = { onOpen(Routes.LYRICS) },
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.headsup_title),
-                    summary = stringResource(R.string.headsup_summary),
-                    icon = Icons.Rounded.NotificationsActive,
-                    tone = ExpressiveTone.PRIMARY,
-                    index = 8,
-                    count = 9,
-                    onClick = { onOpen(Routes.HEADS_UP) },
                 )
             }
         }
 
-        // 4. Privacy, Apps & Spoofing (Cloax/AppLocker shortcut, Per-App Game Spoofing, Dual apps, Exclusions, Changelog)
+        // 4. Privacy & apps
         item(key = "hub_privacy_apps") {
             val cloaxIntent = remember(context) {
                 runCatching {
@@ -278,9 +251,9 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }.getOrNull()
             }
-            val totalPrivacyRows = if (cloaxIntent != null) 5 else 4
+            val totalPrivacyRows = if (cloaxIntent != null) 3 else 2
             var rowIdx = 0
-            ConnectedGroup(label = stringResource(R.string.home_section_apps)) {
+            ConnectedGroup(label = stringResource(R.string.home_section_privacy_apps)) {
                 if (cloaxIntent != null) {
                     ConnectedNavRow(
                         title = stringResource(R.string.cloax_title),
@@ -306,47 +279,45 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.dual_apps_summary),
                     icon = Icons.Rounded.ContentCopy,
                     tone = ExpressiveTone.TEAL,
-                    index = rowIdx++,
-                    count = totalPrivacyRows,
-                    onClick = { onOpen(Routes.DUAL_APPS) },
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.exclusions_title),
-                    summary = stringResource(R.string.exclusions_summary),
-                    icon = Icons.Rounded.AppsOutage,
-                    tone = ExpressiveTone.CORAL,
-                    badge = excludedCount.takeIf { it > 0 }?.toString(),
-                    index = rowIdx++,
-                    count = totalPrivacyRows,
-                    onClick = { onOpen(Routes.KEYBOX_EXCLUSIONS) },
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.changelog_title),
-                    summary = stringResource(R.string.changelog_summary),
-                    icon = Icons.Rounded.NewReleases,
-                    tone = ExpressiveTone.AMBER,
                     index = rowIdx,
                     count = totalPrivacyRows,
-                    onClick = { onOpen(Routes.CHANGELOG) },
+                    onClick = { onOpen(Routes.DUAL_APPS) },
                 )
             }
         }
 
-        // 4. Framework Feature Pages (status bar, lock screen, notifications, monet, etc.)
-        if (features.isNotEmpty()) {
-            item(key = "hub_features") {
-                ConnectedGroup(label = stringResource(R.string.home_section_features)) {
-                    features.forEachIndexed { index, page ->
-                        ConnectedNavRow(
-                            title = FeatureSpec.text(context, page.title).orEmpty(),
-                            icon = featureIcon(page.icon),
-                            tone = ExpressiveTone.forIndex(index),
-                            index = index,
-                            count = features.size,
-                            onClick = { onOpen(Routes.feature(page.id)) },
-                        )
-                    }
-                }
+        // 5. System & about
+        item(key = "hub_system") {
+            ConnectedGroup(label = stringResource(R.string.home_section_system)) {
+                ConnectedNavRow(
+                    title = stringResource(R.string.bootanim_title),
+                    summary = stringResource(R.string.hub_boot_subtitle),
+                    icon = Icons.Rounded.RestartAlt,
+                    tone = ExpressiveTone.TERTIARY,
+                    badge = stringResource(bootStyle.title),
+                    index = 0,
+                    count = 3,
+                    onClick = { onOpen(Routes.BOOT_ANIMATION) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.home_misc_title),
+                    summary = stringResource(R.string.home_misc_summary),
+                    icon = Icons.Rounded.Tune,
+                    tone = ExpressiveTone.AMBER,
+                    index = 1,
+                    count = 3,
+                    onClick = { onOpen(Routes.feature("misc")) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.home_about_changelog_title),
+                    summary = stringResource(R.string.home_about_changelog_summary),
+                    icon = Icons.Rounded.Info,
+                    tone = ExpressiveTone.TEAL,
+                    badge = versionChip,
+                    index = 2,
+                    count = 3,
+                    onClick = { onOpen(Routes.ABOUT) },
+                )
             }
         }
     }
