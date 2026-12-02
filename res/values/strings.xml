@@ -452,8 +452,10 @@
     <string name="di_theme_summary">Switch between Obsidian, Liquid Glass, Material You, HyperOS, Neon Glow, and Minimal Light</string>
     <string name="di_theme_section">Island appearance</string>
     <string name="di_controls_section">Behavior &amp; chip shape</string>
-    <string name="di_enable_title">Enable Dynamic Island</string>
-    <string name="di_enable_summary">Show live activities and notifications around the top camera pill</string>
+    <string name="di_enable_island_title">Dynamic Island (Center)</string>
+    <string name="di_enable_island_summary">Show centered live capsule around the top camera cutout</string>
+    <string name="di_enable_title">Dynamic Bar (Side chip)</string>
+    <string name="di_enable_summary">Show compact live chip next to the status bar clock (uses chip shape below)</string>
     <string name="di_chip_pill">Pill chip</string>
     <string name="di_chip_pill_summary">Compact capsule showing icon and live text</string>
     <string name="di_chip_circle">Circle chip</string>

@@ -75,6 +75,7 @@ import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 import org.zeroone.hub.ui.rememberHaptic
 
+private const val KEY_DYNAMIC_ISLAND_ENABLED = "status_bar_show_dynamic_island"
 private const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
 private const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
@@ -101,6 +102,9 @@ fun DynamicIslandStyleScreen(
     onBack: () -> Unit,
 ) {
     val cr = LocalContext.current.contentResolver
+    var islandEnabled by remember {
+        mutableStateOf(Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1)
+    }
     var enabled by remember {
         mutableStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1)
     }
@@ -166,6 +170,15 @@ fun DynamicIslandStyleScreen(
                 title = stringResource(R.string.di_controls_section),
                 icon = Icons.Rounded.Tune,
             ) {
+                SettingSwitch(
+                    title = stringResource(R.string.di_enable_island_title),
+                    subtitle = stringResource(R.string.di_enable_island_summary),
+                    checked = islandEnabled,
+                    onCheckedChange = { on ->
+                        islandEnabled = on
+                        Settings.System.putInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, if (on) 1 else 0)
+                    },
+                )
                 SettingSwitch(
                     title = stringResource(R.string.di_enable_title),
                     subtitle = stringResource(R.string.di_enable_summary),
