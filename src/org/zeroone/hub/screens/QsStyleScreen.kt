@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.LabelOff
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,19 +26,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
+import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.NavRow
 import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 
 // SystemUI's QSTileStyles reads it
 private const val KEY_QS_TILE_STYLE = "zeroone_qs_tile_style"
 
-/** The Control Center presets and tile styles, from ZeroOne Customizations. */
+/** Unified Quick Settings page: Control Center variants, tile styles, and all QS tweaks. */
 @Composable
-fun QsStyleScreen(onBack: () -> Unit) {
-    val cr = LocalContext.current.contentResolver
+fun QsStyleScreen(
+    onOpen: (String) -> Unit = {},
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    val qsFeaturePage = remember(context) { FeatureSpec.page(context, "qs") }
+    var featureVersion by remember { mutableIntStateOf(0) }
     var preset by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)) }
     var labels by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_SHOW_LABELS, -1)) }
     var tileStyle by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_TILE_STYLE, 0)) }
@@ -119,6 +128,25 @@ fun QsStyleScreen(onBack: () -> Unit) {
                     Settings.Secure.putInt(cr, KEY_QS_TILE_STYLE, it)
                 })
             }
+        }
+        item(key = "qs_advanced_shortcut") {
+            SettingsCard(title = stringResource(R.string.qs_adv_title), icon = Icons.Rounded.Tune) {
+                NavRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.qs_adv_title),
+                    summary = stringResource(R.string.qs_adv_summary),
+                    onClick = { onOpen(Routes.QS_ADVANCED) },
+                )
+            }
+        }
+        if (qsFeaturePage != null) {
+            featurePageSections(
+                context = context,
+                page = qsFeaturePage,
+                version = featureVersion,
+                onVersionBump = { featureVersion++ },
+                onOpen = onOpen,
+            )
         }
     }
 }

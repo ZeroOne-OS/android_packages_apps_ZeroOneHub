@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -65,11 +67,9 @@ import org.zeroone.hub.ui.squishable
 @Composable
 fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val cr = context.contentResolver
     val page = remember(pageId) { FeatureSpec.page(context, pageId) }
     // Bumped on every change, so dependent rows read their switch again
     var version by remember { mutableIntStateOf(0) }
-    val byKey = remember(page) { page?.sections?.flatMap { it.items }?.filter { it.key != null }?.associateBy { it.key!! }.orEmpty() }
 
     HubPage(title = page?.let { FeatureSpec.text(context, it.title) } ?: "", onBack = onBack) {
         page ?: return@HubPage
@@ -85,15 +85,37 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
                 }
             }
         }
-        page.sections.forEach { section ->
-            item(key = "${section.title}-${section.items.firstOrNull()?.key}") {
-                @Suppress("UNUSED_EXPRESSION") version
-                SettingsCard(title = FeatureSpec.text(context, section.title), icon = if (section.title != null) Icons.Rounded.Tune else null) {
-                    section.items.forEach { item ->
-                        val dep = item.dependency?.let { byKey[it] }
-                        val enabled = dep == null || FeatureSpec.switchValue(cr, dep)
-                        FeatureRow(item, enabled, onOpen) { version++ }
-                    }
+        featurePageSections(
+            context = context,
+            page = page,
+            version = version,
+            onVersionBump = { version++ },
+            onOpen = onOpen,
+        )
+    }
+}
+
+/** Appends all sections of a [FeatureSpec.Page] into a [HubPage] LazyColumn. */
+internal fun LazyListScope.featurePageSections(
+    context: Context,
+    page: FeatureSpec.Page,
+    version: Int,
+    onVersionBump: () -> Unit,
+    onOpen: (String) -> Unit,
+) {
+    val cr = context.contentResolver
+    val byKey = page.sections.flatMap { it.items }.filter { it.key != null }.associateBy { it.key!! }
+    page.sections.forEach { section ->
+        item(key = "spec-${page.id}-${section.title}-${section.items.firstOrNull()?.key}") {
+            @Suppress("UNUSED_EXPRESSION") version
+            SettingsCard(
+                title = FeatureSpec.text(context, section.title),
+                icon = if (section.title != null) Icons.Rounded.Tune else null,
+            ) {
+                section.items.forEach { item ->
+                    val dep = item.dependency?.let { byKey[it] }
+                    val enabled = dep == null || FeatureSpec.switchValue(cr, dep)
+                    FeatureRow(item, enabled, onOpen, onVersionBump)
                 }
             }
         }

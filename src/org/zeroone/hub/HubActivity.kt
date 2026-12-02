@@ -70,7 +70,20 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.ANIMATIONS) { AnimationsScreen(onBack = back) }
                     composable(Routes.ABOUT) { AboutScreen(onBack = back) }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
-                    composable(Routes.QS_STYLE) { QsStyleScreen(onBack = back) }
+                    composable(Routes.QS_STYLE) {
+                        QsStyleScreen(
+                            onOpen = { target ->
+                                when (target) {
+                                    Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
+                                    "heads_up" -> nav.navigate(Routes.HEADS_UP)
+                                    "monet" -> nav.navigate(Routes.MONET)
+                                    "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
+                                    else -> nav.navigate(Routes.feature(target))
+                                }
+                            },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
@@ -91,6 +104,18 @@ class HubActivity : ComponentActivity() {
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
                             "monet" -> MonetEngineScreen(onBack = back)
+                            "qs" -> QsStyleScreen(
+                                onOpen = { target ->
+                                    when (target) {
+                                        Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
+                                        "heads_up" -> nav.navigate(Routes.HEADS_UP)
+                                        "monet" -> nav.navigate(Routes.MONET)
+                                        "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
+                                        else -> nav.navigate(Routes.feature(target))
+                                    }
+                                },
+                                onBack = back,
+                            )
                             else -> FeaturePageScreen(
                                 pageId = id,
                                 onOpen = { target ->

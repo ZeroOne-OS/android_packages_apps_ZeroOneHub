@@ -69,7 +69,7 @@ import org.zeroone.support.expressive.rememberHaptic
 import org.zeroone.support.expressive.rememberTonePair
 
 private val HOME_FEATURES = listOf(
-    "qs", "lockscreen", "notifications", "live_status", "edge_light", "pulse", "media_art",
+    "lockscreen", "notifications", "live_status", "edge_light", "pulse", "media_art",
     "gradients", "monet", "buttons", "misc",
 )
 

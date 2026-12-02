@@ -227,8 +227,8 @@
     <string name="zeroone_qs_cc_labels_hide">Icon only</string>
     <string name="zeroone_qs_cc_active_banner_title">%1$s Control Center active</string>
     <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, full-bleed media card, and slender vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>
-    <string name="qs_style_summary">Prism, M3 Expressive, Soft Depth, OxygenOS, ColorOS, HyperOS, iOS and OriginOS</string>
-    <string name="qs_style_title">Quick Settings style</string>
+    <string name="qs_style_summary">Control Center styles, tile shapes, brightness slider, data usage &amp; footer</string>
+    <string name="qs_style_title">Quick Settings</string>
 
     <!-- Expressive Hub redesign -->
     <string name="hub_hero_subtitle">The parts of ZeroOne that are yours to tune.</string>
