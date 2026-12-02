@@ -25,6 +25,7 @@ import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
+import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
@@ -77,6 +78,7 @@ class HubActivity : ComponentActivity() {
                             onBack = back,
                         )
                     }
+                    composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
                     composable(Routes.MONET) { MonetEngineScreen(onBack = back) }

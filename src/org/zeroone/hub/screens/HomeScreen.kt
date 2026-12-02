@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -182,7 +183,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
             }
         }
 
-        // 3. Look & Apps (QS Style, Dynamic Island Theme, QS Advanced, Monet Engine, Fonts, Settings Layout, Lyrics, Heads-Up)
+        // 3. Look & Apps (QS Style, Dynamic Island Theme, Volume Panel Style, QS Advanced, Monet Engine, Fonts, Settings Layout, Lyrics, Heads-Up)
         item(key = "hub_extras") {
             ConnectedGroup(label = stringResource(R.string.home_section_look)) {
                 ConnectedNavRow(
@@ -191,7 +192,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.Dashboard,
                     tone = ExpressiveTone.PRIMARY,
                     index = 0,
-                    count = 8,
+                    count = 9,
                     onClick = { onOpen(Routes.QS_STYLE) },
                 )
                 ConnectedNavRow(
@@ -200,16 +201,25 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.RadioButtonChecked,
                     tone = ExpressiveTone.CORAL,
                     index = 1,
-                    count = 8,
+                    count = 9,
                     onClick = { onOpen(Routes.DYNAMIC_ISLAND_STYLE) },
+                )
+                ConnectedNavRow(
+                    title = stringResource(R.string.vol_style_title),
+                    summary = stringResource(R.string.vol_style_summary),
+                    icon = Icons.Rounded.VolumeUp,
+                    tone = ExpressiveTone.MINT,
+                    index = 2,
+                    count = 9,
+                    onClick = { onOpen(Routes.VOLUME_PANEL_STYLE) },
                 )
                 ConnectedNavRow(
                     title = stringResource(R.string.qs_adv_title),
                     summary = stringResource(R.string.qs_adv_summary),
                     icon = Icons.Rounded.Tune,
                     tone = ExpressiveTone.TEAL,
-                    index = 2,
-                    count = 8,
+                    index = 3,
+                    count = 9,
                     onClick = { onOpen(Routes.QS_ADVANCED) },
                 )
                 ConnectedNavRow(
@@ -217,8 +227,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.monet_summary),
                     icon = Icons.Rounded.Palette,
                     tone = ExpressiveTone.TERTIARY,
-                    index = 3,
-                    count = 8,
+                    index = 4,
+                    count = 9,
                     onClick = { onOpen(Routes.MONET) },
                 )
                 ConnectedNavRow(
@@ -226,8 +236,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.fonts_summary),
                     icon = Icons.Rounded.FontDownload,
                     tone = ExpressiveTone.AMBER,
-                    index = 4,
-                    count = 8,
+                    index = 5,
+                    count = 9,
                     onClick = { onOpen(Routes.FONTS) },
                 )
                 ConnectedNavRow(
@@ -235,8 +245,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.settings_style_summary),
                     icon = Icons.Rounded.Style,
                     tone = ExpressiveTone.CORAL,
-                    index = 5,
-                    count = 8,
+                    index = 6,
+                    count = 9,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
                 ConnectedNavRow(
@@ -244,8 +254,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.lyrics_summary),
                     icon = Icons.Rounded.MusicNote,
                     tone = ExpressiveTone.MINT,
-                    index = 6,
-                    count = 8,
+                    index = 7,
+                    count = 9,
                     onClick = { onOpen(Routes.LYRICS) },
                 )
                 ConnectedNavRow(
@@ -253,8 +263,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.headsup_summary),
                     icon = Icons.Rounded.NotificationsActive,
                     tone = ExpressiveTone.PRIMARY,
-                    index = 7,
-                    count = 8,
+                    index = 8,
+                    count = 9,
                     onClick = { onOpen(Routes.HEADS_UP) },
                 )
             }

@@ -48,6 +48,7 @@ object Routes {
     const val QS_STYLE = "qs_style"
     const val QS_ADVANCED = "qs_advanced"
     const val DYNAMIC_ISLAND_STYLE = "dynamic_island_style"
+    const val VOLUME_PANEL_STYLE = "volume_panel_style"
     const val FONTS = "fonts"
     const val SETTINGS_STYLE = "settings_style"
     const val MONET = "monet"

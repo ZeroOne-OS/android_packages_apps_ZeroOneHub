@@ -476,4 +476,25 @@
     <string name="di_preview_notif">Notification</string>
     <string name="di_preview_notif_body">Dynamic Island theme updated live</string>
     <string name="di_preview_reply">Reply</string>
+
+    <!-- Volume Panel Styles -->
+    <string name="vol_style_title">Volume panel style</string>
+    <string name="vol_style_summary">Switch between Stock, Expandable, One UI, MyUI, ColorOS, and HyperOS volume panels</string>
+    <string name="vol_style_stock">Stock</string>
+    <string name="vol_style_stock_summary">Default Material 3 expressive volume dialog</string>
+    <string name="vol_style_expandable">Expandable</string>
+    <string name="vol_style_expandable_summary">Side frosted capsule that widens into 4 Monet-accented vertical sliders</string>
+    <string name="vol_style_oneui">One UI</string>
+    <string name="vol_style_oneui_summary">Frosted side pill expanding into a centered 4-column glass card with live blur</string>
+    <string name="vol_style_myui">MyUI</string>
+    <string name="vol_style_myui_summary">Dark obsidian precision panel with slim vertical tracks and circular knobs</string>
+    <string name="vol_style_coloros">ColorOS</string>
+    <string name="vol_style_coloros_summary">Rounded-rectangle frosted sliders with detached circular controls below</string>
+    <string name="vol_style_hyperos">HyperOS</string>
+    <string name="vol_style_hyperos_summary">Borderless smoked frosted glass sliders with white fill and semantic icons</string>
+    <string name="vol_style_controls_title">Preview &amp; placement</string>
+    <string name="vol_style_test_title">Test volume panel</string>
+    <string name="vol_style_test_summary">Open the live volume dialog right now to try the selected style</string>
+    <string name="vol_style_left_title">Volume panel on left</string>
+    <string name="vol_style_left_summary">Anchor the collapsed volume slider to the left edge of the screen</string>
 </resources>

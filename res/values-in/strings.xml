@@ -376,4 +376,25 @@
     <string name="di_preview_notif">Notifikasi</string>
     <string name="di_preview_notif_body">Tema Dynamic Island langsung diterapkan</string>
     <string name="di_preview_reply">Balas</string>
+
+    <!-- Volume Panel Styles -->
+    <string name="vol_style_title">Gaya panel volume</string>
+    <string name="vol_style_summary">Ganti tampilan panel volume Stock, Expandable, One UI, MyUI, ColorOS, atau HyperOS</string>
+    <string name="vol_style_stock">Stock</string>
+    <string name="vol_style_stock_summary">Dialog volume bawaan Material 3 Expressive</string>
+    <string name="vol_style_expandable">Expandable</string>
+    <string name="vol_style_expandable_summary">Kapsul samping buram yang melebar menjadi 4 slider vertikal aksen Monet</string>
+    <string name="vol_style_oneui">One UI</string>
+    <string name="vol_style_oneui_summary">Pil kaca samping yang mengembang jadi kartu blur 4 kolom di tengah layar</string>
+    <string name="vol_style_myui">MyUI</string>
+    <string name="vol_style_myui_summary">Panel gelap presisi dengan jalur tipis vertikal dan knob melingkar</string>
+    <string name="vol_style_coloros">ColorOS</string>
+    <string name="vol_style_coloros_summary">Slider kotak membulat buram dengan tombol kontrol bulat terpisah di bawah</string>
+    <string name="vol_style_hyperos">HyperOS</string>
+    <string name="vol_style_hyperos_summary">Kaca buram gelap tanpa border dengan isian putih dan ikon warna semantik</string>
+    <string name="vol_style_controls_title">Pratinjau &amp; posisi</string>
+    <string name="vol_style_test_title">Uji panel volume</string>
+    <string name="vol_style_test_summary">Munculkan dialog volume langsung sekarang untuk mencoba gaya terpilih</string>
+    <string name="vol_style_left_title">Panel volume di kiri</string>
+    <string name="vol_style_left_summary">Posisikan slider volume ringkas di sisi kiri layar</string>
 </resources>
