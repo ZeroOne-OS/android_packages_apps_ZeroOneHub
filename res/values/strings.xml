@@ -218,12 +218,14 @@
     <string name="zeroone_qs_cc_live_hint">Interactive preview — tap tiles or drag sliders</string>
     <string name="zeroone_qs_cc_preset_default">ZeroOne</string>
     <string name="zeroone_qs_cc_preset_default_tag">Expressive AOSP</string>
-    <string name="zeroone_qs_cc_preset_oxygen">OxygenOS 15</string>
-    <string name="zeroone_qs_cc_preset_oxygen_tag">High-contrast matte</string>
+    <string name="zeroone_qs_cc_preset_oxygen">OxygenOS 16</string>
+    <string name="zeroone_qs_cc_preset_oxygen_tag">Modular glass</string>
     <string name="zeroone_qs_cc_preset_coloros">ColorOS 16</string>
     <string name="zeroone_qs_cc_preset_coloros_tag">Frosted glass</string>
     <string name="zeroone_qs_cc_preset_hyperos">HyperOS 3</string>
-    <string name="zeroone_qs_cc_preset_hyperos_tag">Bold minimal</string>
+    <string name="zeroone_qs_cc_preset_hyperos_tag">Smoked glass</string>
+    <string name="zeroone_qs_cc_preset_nothing">Nothing OS</string>
+    <string name="zeroone_qs_cc_preset_nothing_tag">Matte red</string>
     <string name="zeroone_qs_cc_preset_ios">iOS 26</string>
     <string name="zeroone_qs_cc_preset_ios_tag">Liquid Glass</string>
     <string name="zeroone_qs_cc_preset_originos">OriginOS 6</string>
@@ -458,6 +460,18 @@
     <!-- Cloax / AppLocker shortcut -->
     <string name="cloax_title">Cloax &amp; App Lock</string>
     <string name="cloax_summary">App lock, hidden apps, and per-app privacy sandbox</string>
+
+    <!-- Shade layout (Combined vs Split + Quick settings swipe zone) -->
+    <string name="zeroone_shade_layout_title">Shade layout</string>
+    <string name="zeroone_shade_layout_combined">Combined</string>
+    <string name="zeroone_shade_layout_split">Split</string>
+    <string name="zeroone_shade_layout_split_desc">Swipe down from the top right corner for quick settings, or from anywhere else at the top for notifications. Swipe sideways to switch between them.</string>
+    <string name="zeroone_shade_layout_combined_desc">Notifications and Quick Settings appear together in a single pull-down shade.</string>
+    <string name="zeroone_shade_swipe_zone_title">Quick settings swipe zone</string>
+    <string name="zeroone_shade_swipe_zone_summary">%1$d%% · How much of the status bar, from the right edge, opens quick settings</string>
+    <string name="zeroone_qs_cc_modular_reset_title">Reset modular cards</string>
+    <string name="zeroone_qs_cc_modular_reset_summary">Restore default Media, Sliders, Ringer pill, and Wide row (or tap Edit in Quick Settings to customize)</string>
+    <string name="zeroone_qs_cc_modular_reset_done">Modular cards reset to style defaults</string>
 
     <!-- Control Center HyperOS behavior -->
     <string name="zeroone_qs_cc_behavior_title">Control Center gestures</string>

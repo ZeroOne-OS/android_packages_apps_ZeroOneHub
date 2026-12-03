@@ -104,14 +104,15 @@ internal data class ZeroOneCcPresetMeta(
 
 internal val ZEROONE_CC_PRESETS = listOf(
     ZeroOneCcPresetMeta(0, R.string.zeroone_qs_cc_preset_default, R.string.zeroone_qs_cc_preset_default_tag, true),
+    ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
+    ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
+    ZeroOneCcPresetMeta(9, R.string.zeroone_qs_cc_preset_nothing, R.string.zeroone_qs_cc_preset_nothing_tag, false),
+    ZeroOneCcPresetMeta(2, R.string.zeroone_qs_cc_preset_coloros, R.string.zeroone_qs_cc_preset_coloros_tag, true),
+    ZeroOneCcPresetMeta(4, R.string.zeroone_qs_cc_preset_ios, R.string.zeroone_qs_cc_preset_ios_tag, false),
+    ZeroOneCcPresetMeta(5, R.string.zeroone_qs_cc_preset_originos, R.string.zeroone_qs_cc_preset_originos_tag, true),
     ZeroOneCcPresetMeta(6, R.string.zeroone_qs_cc_preset_prism, R.string.zeroone_qs_cc_preset_prism_tag, true),
     ZeroOneCcPresetMeta(7, R.string.zeroone_qs_cc_preset_m3_expressive, R.string.zeroone_qs_cc_preset_m3_expressive_tag, true),
     ZeroOneCcPresetMeta(8, R.string.zeroone_qs_cc_preset_soft_depth, R.string.zeroone_qs_cc_preset_soft_depth_tag, true),
-    ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
-    ZeroOneCcPresetMeta(2, R.string.zeroone_qs_cc_preset_coloros, R.string.zeroone_qs_cc_preset_coloros_tag, true),
-    ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
-    ZeroOneCcPresetMeta(4, R.string.zeroone_qs_cc_preset_ios, R.string.zeroone_qs_cc_preset_ios_tag, false),
-    ZeroOneCcPresetMeta(5, R.string.zeroone_qs_cc_preset_originos, R.string.zeroone_qs_cc_preset_originos_tag, true),
 )
 
 internal fun zeroOneCcPresetTitleRes(id: Int): Int =
@@ -155,35 +156,35 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
     val blue = Color(0xFF0A84FF)
 
     return when (presetId) {
-        1 -> { // OxygenOS 15
-            val card = if (isDark) Color(0xFF2B2C2F).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.86f)
-            val active = if (isDark) Color(0xFFF2F3F5) else Color(0xFF1A1C1E)
-            val onActive = if (isDark) Color(0xFF141517) else Color.White
+        1 -> { // OxygenOS 16 (frosted smoked glass + white semantic discs)
+            val card = if (isDark) Color(0x5C1B1E26) else Color.White.copy(alpha = 0.84f)
+            val active = if (isDark) Color(0xFFF7FFFFFF) else Color(0xFF1A1C1E)
+            val oxygenBlue = Color(0xFF2979FF)
             PreviewPalette(
-                backdrop = if (isDark) listOf(Color(0xFF1D1F22), Color(0xFF151618))
+                backdrop = if (isDark) listOf(Color(0xFF3E566E), Color(0xFF5A4E3C), Color(0xFF2A313D))
                 else listOf(Color(0xFFDCE3EB), Color(0xFFCAD5DF)),
                 pillCorner = 24.dp,
                 mediaCorner = 18.dp,
-                sliderCorner = 18.dp,
+                sliderCorner = 20.dp,
                 tileShape = CircleShape,
                 heroUsesDisc = true,
-                heroActiveBg = card,
+                heroActiveBg = if (isDark) Color(0x74242A36) else Color.White.copy(alpha = 0.92f),
                 heroInactiveBg = card,
                 heroDiscActive = active,
-                heroIconActive = onActive,
+                heroIconActive = if (isDark) oxygenBlue else Color.White,
                 heroIconInactive = if (isDark) Color.White else Color(0xFF1A1C1E),
                 heroTitleActive = if (isDark) Color.White else Color(0xFF141517),
-                heroTitleInactive = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF3A3E44),
-                sliderTrack = if (isDark) Color(0xFF232428) else Color(0xFFCFD6DE),
-                sliderFill = if (isDark) Color(0xFFDCDFE4) else Color.White,
+                heroTitleInactive = if (isDark) Color.White.copy(alpha = 0.84f) else Color(0xFF3A3E44),
+                sliderTrack = if (isDark) Color(0x5C1B1E26) else Color(0xFFCFD6DE),
+                sliderFill = if (isDark) Color(0xEBFFFFFF) else Color.White,
                 brightnessTint = amber,
-                volumeTint = Color(0xFF1C1E22),
+                volumeTint = oxygenBlue,
                 tileActiveBg = active,
                 tileInactiveBg = card,
-                tileActiveIcon = onActive,
+                tileActiveIcon = if (isDark) oxygenBlue else Color.White,
                 tileInactiveIcon = if (isDark) Color.White else Color(0xFF1E2024),
-                borderBrush = SolidColor(if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.06f)),
-                labelColor = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF1E2024),
+                borderBrush = SolidColor(if (isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.06f)),
+                labelColor = if (isDark) Color.White.copy(alpha = 0.90f) else Color(0xFF1E2024),
             )
         }
         2 -> { // ColorOS 16
@@ -422,6 +423,35 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                     ),
                 ),
                 labelColor = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155),
+            )
+        }
+        9 -> { // Nothing OS (Matte obsidian + bold Nothing Red #D71920)
+            val matte = Color(0xFF202124)
+            val nothingRed = Color(0xFFD71920)
+            PreviewPalette(
+                backdrop = listOf(Color(0xFF0E0F11), Color(0xFF181A1D)),
+                pillCorner = 24.dp,
+                mediaCorner = 18.dp,
+                sliderCorner = 20.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = false,
+                heroActiveBg = Color(0xFFF4F4F4),
+                heroInactiveBg = matte,
+                heroDiscActive = nothingRed,
+                heroIconActive = Color(0xFF141517),
+                heroIconInactive = Color.White,
+                heroTitleActive = Color(0xFF141517),
+                heroTitleInactive = Color.White,
+                sliderTrack = Color(0xFF151618),
+                sliderFill = Color(0xFF42454A),
+                brightnessTint = Color.White,
+                volumeTint = Color.White,
+                tileActiveBg = nothingRed,
+                tileInactiveBg = matte,
+                tileActiveIcon = Color.White,
+                tileInactiveIcon = Color.White,
+                borderBrush = SolidColor(Color.White.copy(alpha = 0.08f)),
+                labelColor = Color.White.copy(alpha = 0.86f),
             )
         }
         else -> { // Default

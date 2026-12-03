@@ -6,6 +6,7 @@
 package org.zeroone.hub.screens
 
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.LabelOff
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.runtime.Composable
@@ -24,20 +26,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
 import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.NavRow
-import org.zeroone.hub.ui.SettingSwitch
 import org.zeroone.hub.ui.SettingsCard
 
 // SystemUI's QSTileStyles reads it
 private const val KEY_QS_TILE_STYLE = "zeroone_qs_tile_style"
+private const val KEY_DUAL_SHADE = "dual_shade"
+private const val KEY_SHADE_SPLIT_PERCENT = "status_bar_shade_split_percentage"
+private const val DEFAULT_SHADE_SPLIT_PERCENT = 25
 
-/** Unified Quick Settings page: Control Center variants, tile styles, and all QS tweaks. */
+/** Unified Quick Settings page: Control Center variants, Shade layout, tile styles, and all QS tweaks. */
 @Composable
 fun QsStyleScreen(
     onOpen: (String) -> Unit = {},
@@ -50,15 +53,13 @@ fun QsStyleScreen(
     var preset by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)) }
     var labels by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_SHOW_LABELS, -1)) }
     var tileStyle by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_TILE_STYLE, 0)) }
-    var splitPullDown by remember {
-        mutableStateOf(
-            runCatching {
-                LineageSettings.System.getInt(
-                    cr,
-                    LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN,
-                    0,
-                ) == 1
-            }.getOrDefault(false),
+    var dualShade by remember {
+        mutableStateOf(Settings.Secure.getInt(cr, KEY_DUAL_SHADE, 1) == 1)
+    }
+    var splitPercent by remember {
+        mutableIntStateOf(
+            Settings.System.getInt(cr, KEY_SHADE_SPLIT_PERCENT, DEFAULT_SHADE_SPLIT_PERCENT)
+                .coerceIn(10, 90),
         )
     }
 
@@ -92,32 +93,52 @@ fun QsStyleScreen(
                 },
             )
         }
+        item(key = "qs_shade_layout") {
+            ZeroOneShadeLayoutCard(
+                isSplit = dualShade,
+                splitPercent = splitPercent,
+                onSplitChange = { split ->
+                    dualShade = split
+                    Settings.Secure.putInt(cr, KEY_DUAL_SHADE, if (split) 1 else 0)
+                },
+                onSplitPercentChange = { pct ->
+                    splitPercent = pct
+                    Settings.System.putInt(cr, KEY_SHADE_SPLIT_PERCENT, pct)
+                },
+                onResetSplitPercent = {
+                    splitPercent = DEFAULT_SHADE_SPLIT_PERCENT
+                    Settings.System.putInt(cr, KEY_SHADE_SPLIT_PERCENT, DEFAULT_SHADE_SPLIT_PERCENT)
+                },
+            )
+        }
         if (preset != 0) {
-            item {
-                SettingsCard(title = stringResource(R.string.zeroone_qs_cc_behavior_title)) {
-                    SettingSwitch(
-                        title = stringResource(R.string.zeroone_qs_cc_split_pulldown_title),
-                        subtitle = stringResource(R.string.zeroone_qs_cc_split_pulldown_summary),
-                        checked = splitPullDown,
-                        onCheckedChange = { enabled ->
-                            splitPullDown = enabled
-                            runCatching {
-                                LineageSettings.System.putInt(
-                                    cr,
-                                    LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN,
-                                    if (enabled) 1 else 0,
-                                )
-                            }
-                        },
-                    )
-                }
-            }
             item {
                 SettingsCard(title = stringResource(R.string.zeroone_qs_cc_labels_title)) {
                     ChoiceList(labelChoices, labels, onSelect = {
                         labels = it
                         Settings.Secure.putInt(cr, KEY_QS_CC_SHOW_LABELS, it)
                     })
+                    NavRow(
+                        icon = Icons.Rounded.RestartAlt,
+                        title = stringResource(R.string.zeroone_qs_cc_modular_reset_title),
+                        summary = stringResource(R.string.zeroone_qs_cc_modular_reset_summary),
+                        onClick = {
+                            for (key in listOf(
+                                "zeroone_qs_cc_show_media",
+                                "zeroone_qs_cc_show_sliders",
+                                "zeroone_qs_cc_show_ringer",
+                                "zeroone_qs_cc_show_wide_row",
+                                "zeroone_qs_cc_show_smarthub",
+                            )) {
+                                Settings.Secure.putInt(cr, key, -1)
+                            }
+                            Toast.makeText(
+                                context,
+                                R.string.zeroone_qs_cc_modular_reset_done,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                    )
                 }
             }
         }
