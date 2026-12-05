@@ -544,4 +544,5 @@
     <string name="weather_pin_current">Add current weather widget</string>
     <string name="weather_pin_forecast">Add forecast widget</string>
     <string name="weather_widget_help">Add a Weather widget from the launcher’s widget picker</string>
+    <string name="qs_preview_brightness">Brightness preview</string>
 </resources>

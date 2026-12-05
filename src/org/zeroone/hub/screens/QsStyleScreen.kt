@@ -141,7 +141,10 @@ fun QsStyleScreen(
                                 "zeroone_qs_cc_show_wide_row",
                                 "zeroone_qs_cc_show_smarthub",
                             )) {
-                                Settings.Secure.putInt(cr, key, -1)
+                                Settings.Secure.putString(cr, key, null)
+                                ZEROONE_CC_PRESETS.forEach { style ->
+                                    Settings.Secure.putString(cr, "$key.${style.id}", null)
+                                }
                             }
                             Toast.makeText(
                                 context,

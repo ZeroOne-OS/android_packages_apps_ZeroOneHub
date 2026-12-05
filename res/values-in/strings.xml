@@ -410,4 +410,5 @@
     <string name="weather_pin_current">Tambah widget cuaca saat ini</string>
     <string name="weather_pin_forecast">Tambah widget prakiraan cuaca</string>
     <string name="weather_widget_help">Tambah widget Cuaca dari pemilih widget launcher</string>
+    <string name="qs_preview_brightness">Pratinjau kecerahan</string>
 </resources>

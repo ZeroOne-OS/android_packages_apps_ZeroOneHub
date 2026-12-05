@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,6 +87,8 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -537,6 +540,7 @@ internal fun ZeroOneCcInteractiveHeroPreview(
         )
     }
 
+    val brightnessLabel = stringResource(R.string.qs_preview_brightness)
     val tileOrder = remember(presetId) { mutableStateListOf<Int>().apply { addAll(sampleTiles.indices) } }
     val tileBounds = remember(presetId) { mutableMapOf<Int, Rect>() }
     var draggedTile by remember(presetId) { mutableStateOf<Int?>(null) }
@@ -640,291 +644,332 @@ internal fun ZeroOneCcInteractiveHeroPreview(
                 }
             }
 
-            // 2. Signature 2x2 Media Card + 2 Live Vertical Capsule Sliders
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(114.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // Media card
-                val mediaShape = RoundedCornerShape(palette.mediaCorner)
-                Box(
-                    modifier = Modifier
-                        .weight(1.06f)
-                        .fillMaxHeight()
-                        .clip(mediaShape)
-                        .background(palette.heroInactiveBg)
-                        .then(
-                            if (palette.borderBrush != null) {
-                                Modifier.border(1.dp, palette.borderBrush, mediaShape)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .padding(10.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(30.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(colors.primary, colors.tertiary),
-                                        ),
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MusicNote,
-                                    contentDescription = null,
-                                    tint = colors.onPrimary,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (mediaPlaying) "Blinding Lights" else "Not playing",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = palette.labelColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = if (mediaPlaying) "The Weeknd" else "Tap play",
-                                    fontSize = 9.sp,
-                                    color = palette.labelColor.copy(alpha = 0.64f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.SkipPrevious,
-                                contentDescription = null,
-                                tint = palette.labelColor.copy(alpha = 0.72f),
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .background(palette.labelColor.copy(alpha = 0.14f))
-                                    .clickable {
-                                        haptic(Haptic.CLICK)
-                                        mediaPlaying = !mediaPlaying
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = if (mediaPlaying) Icons.Rounded.Pause
-                                    else Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    tint = palette.labelColor,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Rounded.SkipNext,
-                                contentDescription = null,
-                                tint = palette.labelColor.copy(alpha = 0.72f),
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    }
-                }
-
-                // Vertical Brightness + Volume Sliders (live draggable!)
-                Row(
-                    modifier = Modifier
-                        .weight(0.94f)
-                        .fillMaxHeight(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PreviewInteractiveVerticalSlider(
-                        fraction = brightness,
-                        icon = Icons.Rounded.BrightnessHigh,
-                        iconTintOnFill = palette.brightnessTint,
-                        fillColor = palette.sliderFill,
-                        palette = palette,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        onFractionChange = { brightness = it },
-                    )
-                    PreviewInteractiveVerticalSlider(
-                        fraction = volume,
-                        icon = Icons.Rounded.VolumeUp,
-                        iconTintOnFill = palette.volumeTint,
-                        fillColor = palette.volumeSliderFill,
-                        palette = palette,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        onFractionChange = { volume = it },
-                    )
-                }
-            }
-
-            // 2.5. HyperOS 3 Smart Hub strip preview (Audio Output, Smart Home, Cast, More)
-            if (presetId == 3) {
+            val controls: @Composable () -> Unit = {
+                // 2. Signature 2x2 Media Card + 2 Live Vertical Capsule Sliders
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(palette.pillCorner))
-                        .background(palette.heroInactiveBg)
-                        .padding(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                        .height(114.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf(
-                        Icons.Rounded.DevicesOther,
-                        Icons.Rounded.Home,
-                        Icons.Rounded.Cast,
-                        Icons.Rounded.MoreHoriz,
-                    ).forEach { hubIcon ->
+                    val media: @Composable () -> Unit = {
+                        // Media card
+                        val mediaShape = RoundedCornerShape(palette.mediaCorner)
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = hubIcon,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(17.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 3. 4x2 Interactive Circular / Squircle Tile Grid (flush left-to-right!)
-            tileOrder.chunked(4).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().zIndex(
-                        if (draggedTile?.let { it in row } == true) 1f else 0f,
-                    ),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    row.forEach { index ->
-                        key(index) {
-                            val (icon, label) = sampleTiles[index]
-                            val active = tileStates[index]
-                            val bg by animateColorAsState(
-                                if (active) palette.tileActiveBg else palette.tileInactiveBg,
-                                tween(160),
-                                label = "PreviewTileBg",
-                            )
-                            val tint by animateColorAsState(
-                                if (active) palette.tileActiveIcon else palette.tileInactiveIcon,
-                                tween(160),
-                                label = "PreviewTileIcon",
-                            )
-                            val tileShape = if (active) palette.activeTileShape else palette.tileShape
-                            Column(
-                                modifier = Modifier.width(50.dp)
-                                    .zIndex(if (draggedTile == index) 1f else 0f)
-                                    .onGloballyPositioned {
-                                        if (draggedTile != index) tileBounds[index] = it.boundsInRoot()
-                                    }
-                                    .graphicsLayer {
-                                        if (draggedTile == index) {
-                                            translationX = dragOffset.x
-                                            translationY = dragOffset.y
-                                        } else {
-                                            translationX = 0f
-                                            translationY = 0f
-                                        }
-                                    }
-                                    .pointerInput(index, presetId) {
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = {
-                                                draggedTile = index
-                                                dragOffset = Offset.Zero
-                                            },
-                                            onDragCancel = {
-                                                draggedTile = null
-                                                dragOffset = Offset.Zero
-                                            },
-                                            onDragEnd = {
-                                                val destination = tileBounds[index]?.center?.plus(dragOffset)
-                                                val target = tileBounds.entries.firstOrNull {
-                                                    it.key != index && destination != null &&
-                                                        it.value.contains(destination)
-                                                }?.key
-                                                val to = target?.let(tileOrder::indexOf) ?: -1
-                                                if (to >= 0) {
-                                                    tileOrder.remove(index)
-                                                    tileOrder.add(to, index)
-                                                }
-                                                draggedTile = null
-                                                dragOffset = Offset.Zero
-                                            },
-                                        ) { change, amount ->
-                                            change.consume()
-                                            dragOffset += amount
-                                        }
+                                .weight(1.06f)
+                                .fillMaxHeight()
+                                .clip(mediaShape)
+                                .background(palette.heroInactiveBg)
+                                .then(
+                                    if (palette.borderBrush != null) {
+                                        Modifier.border(1.dp, palette.borderBrush, mediaShape)
+                                    } else {
+                                        Modifier
                                     },
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                )
+                                .padding(10.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .squishable(scaleDown = 0.90f)
-                                        .clip(tileShape)
-                                        .background(bg)
-                                        .then(
-                                            if (palette.borderBrush != null) {
-                                                Modifier.border(0.9.dp, palette.borderBrush, tileShape)
-                                            } else {
-                                                Modifier
-                                            },
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(colors.primary, colors.tertiary),
+                                                ),
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.MusicNote,
+                                            contentDescription = null,
+                                            tint = colors.onPrimary,
+                                            modifier = Modifier.size(16.dp),
                                         )
-                                        .clickable {
-                                            haptic(Haptic.CLICK)
-                                            tileStates[index] = !active
-                                        },
-                                    contentAlignment = Alignment.Center,
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (mediaPlaying) "Blinding Lights" else "Not playing",
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = palette.labelColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = if (mediaPlaying) "The Weeknd" else "Tap play",
+                                            fontSize = 9.sp,
+                                            color = palette.labelColor.copy(alpha = 0.64f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        imageVector = icon,
+                                        imageVector = Icons.Rounded.SkipPrevious,
                                         contentDescription = null,
-                                        tint = tint,
-                                        modifier = Modifier.size(19.dp),
+                                        tint = palette.labelColor.copy(alpha = 0.72f),
+                                        modifier = Modifier.size(16.dp),
                                     )
-                                }
-                                if (showLabels) {
-                                    Text(
-                                        text = label,
-                                        fontSize = 9.5.sp,
-                                        color = palette.labelColor.copy(alpha = 0.88f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(CircleShape)
+                                            .background(palette.labelColor.copy(alpha = 0.14f))
+                                            .clickable {
+                                                haptic(Haptic.CLICK)
+                                                mediaPlaying = !mediaPlaying
+                                            },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = if (mediaPlaying) Icons.Rounded.Pause
+                                            else Icons.Rounded.PlayArrow,
+                                            contentDescription = null,
+                                            tint = palette.labelColor,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Rounded.SkipNext,
+                                        contentDescription = null,
+                                        tint = palette.labelColor.copy(alpha = 0.72f),
+                                        modifier = Modifier.size(16.dp),
                                     )
                                 }
                             }
                         }
                     }
+                    val sliders: @Composable () -> Unit = {
+                        // Vertical Brightness + Volume Sliders (live draggable!)
+                        Row(
+                            modifier = Modifier
+                                .weight(0.94f)
+                                .fillMaxHeight(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            PreviewInteractiveVerticalSlider(
+                                fraction = brightness,
+                                icon = Icons.Rounded.BrightnessHigh,
+                                iconTintOnFill = palette.brightnessTint,
+                                fillColor = palette.sliderFill,
+                                palette = palette,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                onFractionChange = { brightness = it },
+                            )
+                            PreviewInteractiveVerticalSlider(
+                                fraction = volume,
+                                icon = Icons.Rounded.VolumeUp,
+                                iconTintOnFill = palette.volumeTint,
+                                fillColor = palette.volumeSliderFill,
+                                palette = palette,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                onFractionChange = { volume = it },
+                            )
+                        }
+                    }
+                    when (presetId) {
+                        9 -> media() // Nothing's media card is full width.
+                        2, 4, 5 -> {
+                            sliders()
+                            media()
+                        }
+                        else -> {
+                            media()
+                            sliders()
+                        }
+                    }
+                }
+            }
+            val devices: @Composable () -> Unit = {
+                // 2.5. HyperOS 3 Smart Hub strip preview (Audio Output, Smart Home, Cast, More)
+                if (presetId == 3 || presetId == 6) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(palette.pillCorner))
+                            .background(palette.heroInactiveBg)
+                            .padding(horizontal = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        listOf(
+                            Icons.Rounded.DevicesOther,
+                            Icons.Rounded.Home,
+                            Icons.Rounded.Cast,
+                            Icons.Rounded.MoreHoriz,
+                        ).forEach { hubIcon ->
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.08f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = hubIcon,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val tiles: @Composable () -> Unit = {
+                // 3. 4x2 Interactive Circular / Squircle Tile Grid (flush left-to-right!)
+                tileOrder.chunked(4).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().zIndex(
+                            if (draggedTile?.let { it in row } == true) 1f else 0f,
+                        ),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        row.forEach { index ->
+                            key(index) {
+                                val (icon, label) = sampleTiles[index]
+                                val active = tileStates[index]
+                                val bg by animateColorAsState(
+                                    if (active) palette.tileActiveBg else palette.tileInactiveBg,
+                                    tween(160),
+                                    label = "PreviewTileBg",
+                                )
+                                val tint by animateColorAsState(
+                                    if (active) palette.tileActiveIcon else palette.tileInactiveIcon,
+                                    tween(160),
+                                    label = "PreviewTileIcon",
+                                )
+                                val tileShape = if (active) palette.activeTileShape else palette.tileShape
+                                Column(
+                                    modifier = Modifier.width(50.dp)
+                                        .zIndex(if (draggedTile == index) 1f else 0f)
+                                        .onGloballyPositioned {
+                                            if (draggedTile != index) tileBounds[index] = it.boundsInRoot()
+                                        }
+                                        .graphicsLayer {
+                                            if (draggedTile == index) {
+                                                translationX = dragOffset.x
+                                                translationY = dragOffset.y
+                                            } else {
+                                                translationX = 0f
+                                                translationY = 0f
+                                            }
+                                        }
+                                        .pointerInput(index, presetId) {
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = {
+                                                    draggedTile = index
+                                                    dragOffset = Offset.Zero
+                                                },
+                                                onDragCancel = {
+                                                    draggedTile = null
+                                                    dragOffset = Offset.Zero
+                                                },
+                                                onDragEnd = {
+                                                    val destination = tileBounds[index]?.center?.plus(dragOffset)
+                                                    val target = tileBounds.entries.firstOrNull {
+                                                        it.key != index && destination != null &&
+                                                            it.value.contains(destination)
+                                                    }?.key
+                                                    val to = target?.let(tileOrder::indexOf) ?: -1
+                                                    if (to >= 0) {
+                                                        tileOrder.remove(index)
+                                                        tileOrder.add(to, index)
+                                                    }
+                                                    draggedTile = null
+                                                    dragOffset = Offset.Zero
+                                                },
+                                            ) { change, amount ->
+                                                change.consume()
+                                                dragOffset += amount
+                                            }
+                                        },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(46.dp)
+                                            .squishable(scaleDown = 0.90f)
+                                            .clip(tileShape)
+                                            .background(bg)
+                                            .then(
+                                                if (palette.borderBrush != null) {
+                                                    Modifier.border(0.9.dp, palette.borderBrush, tileShape)
+                                                } else {
+                                                    Modifier
+                                                },
+                                            )
+                                            .clickable {
+                                                haptic(Haptic.CLICK)
+                                                tileStates[index] = !active
+                                            },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            tint = tint,
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                    }
+                                    if (showLabels) {
+                                        Text(
+                                            text = label,
+                                            fontSize = 9.5.sp,
+                                            color = palette.labelColor.copy(alpha = 0.88f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            when (presetId) {
+                9 -> {
+                    tiles()
+                    Slider(
+                        value = brightness,
+                        onValueChange = { brightness = it },
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            contentDescription = brightnessLabel
+                        },
+                    )
+                    controls()
+                }
+                7 -> {
+                    tiles()
+                    controls()
+                }
+                else -> {
+                    controls()
+                    devices()
+                    tiles()
                 }
             }
         }
