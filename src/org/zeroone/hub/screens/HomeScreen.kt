@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -112,6 +113,13 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
     }
     val versionChip = "v${android.os.SystemProperties.get("ro.zeroone.version").ifBlank { android.os.Build.VERSION.RELEASE }}"
 
+    val statusBarIntent = remember(context) {
+        Intent("com.android.settings.action.STATUS_BAR_TUNER").setPackage("com.android.systemui")
+    }
+    val hasStatusBarTuner = remember(context, statusBarIntent) {
+        statusBarIntent.resolveActivity(context.packageManager) != null
+    }
+
     val primaryTools = listOf(
         HubToolCardModel(
             route = Routes.QS_STYLE,
@@ -185,6 +193,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         // 3. Interface & look
         item(key = "hub_interface") {
+            val count = if (hasStatusBarTuner) 7 else 6
             ConnectedGroup(label = stringResource(R.string.home_section_interface)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.home_lockscreen_title),
@@ -192,7 +201,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.Lock,
                     tone = ExpressiveTone.PRIMARY,
                     index = 0,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.feature("lockscreen")) },
                 )
                 ConnectedNavRow(
@@ -201,7 +210,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.NotificationsActive,
                     tone = ExpressiveTone.CORAL,
                     index = 1,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.feature("notifications")) },
                 )
                 ConnectedNavRow(
@@ -210,7 +219,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.VolumeUp,
                     tone = ExpressiveTone.MINT,
                     index = 2,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.VOLUME_PANEL_STYLE) },
                 )
                 ConnectedNavRow(
@@ -219,7 +228,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.Palette,
                     tone = ExpressiveTone.TERTIARY,
                     index = 3,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.MONET) },
                 )
                 ConnectedNavRow(
@@ -228,7 +237,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.FontDownload,
                     tone = ExpressiveTone.AMBER,
                     index = 4,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.FONTS) },
                 )
                 ConnectedNavRow(
@@ -237,9 +246,20 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     icon = Icons.Rounded.Style,
                     tone = ExpressiveTone.TEAL,
                     index = 5,
-                    count = 6,
+                    count = count,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
+                if (hasStatusBarTuner) {
+                    ConnectedNavRow(
+                        title = stringResource(R.string.home_status_bar_title),
+                        summary = stringResource(R.string.home_status_bar_summary),
+                        icon = Icons.Rounded.SignalCellularAlt,
+                        tone = ExpressiveTone.PRIMARY,
+                        index = 6,
+                        count = count,
+                        onClick = { context.startActivity(statusBarIntent) },
+                    )
+                }
             }
         }
 

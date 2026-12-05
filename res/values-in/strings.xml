@@ -397,4 +397,6 @@
     <string name="vol_style_test_summary">Munculkan dialog volume langsung sekarang untuk mencoba gaya terpilih</string>
     <string name="vol_style_left_title">Panel volume di kiri</string>
     <string name="vol_style_left_summary">Posisikan slider volume ringkas di sisi kiri layar</string>
+    <string name="home_status_bar_title">Bilah status</string>
+    <string name="home_status_bar_summary">Ikon, jam, baterai, dan indikator jaringan</string>
 </resources>

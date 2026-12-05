@@ -531,4 +531,6 @@
     <string name="vol_style_test_summary">Open the live volume dialog right now to try the selected style</string>
     <string name="vol_style_left_title">Volume panel on left</string>
     <string name="vol_style_left_summary">Anchor the collapsed volume slider to the left edge of the screen</string>
+    <string name="home_status_bar_title">Status bar</string>
+    <string name="home_status_bar_summary">Icons, clock, battery and network indicators</string>
 </resources>
