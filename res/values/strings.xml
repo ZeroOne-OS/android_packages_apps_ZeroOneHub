@@ -533,4 +533,7 @@
     <string name="vol_style_left_summary">Anchor the collapsed volume slider to the left edge of the screen</string>
     <string name="home_status_bar_title">Status bar</string>
     <string name="home_status_bar_summary">Icons, clock, battery and network indicators</string>
+    <string name="qs_open_control_center">Open Control Center</string>
+    <string name="qs_open_control_center_summary">Use the edit button to rearrange your tiles</string>
+    <string name="qs_preview_drag_hint">Hold and drag to rearrange preview tiles</string>
 </resources>

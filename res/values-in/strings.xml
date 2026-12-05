@@ -399,4 +399,7 @@
     <string name="vol_style_left_summary">Posisikan slider volume ringkas di sisi kiri layar</string>
     <string name="home_status_bar_title">Bilah status</string>
     <string name="home_status_bar_summary">Ikon, jam, baterai, dan indikator jaringan</string>
+    <string name="qs_open_control_center">Buka Pusat Kontrol</string>
+    <string name="qs_open_control_center_summary">Pakai tombol edit untuk mengatur urutan ubin</string>
+    <string name="qs_preview_drag_hint">Tahan dan geser untuk mengurutkan ubin pratinjau</string>
 </resources>

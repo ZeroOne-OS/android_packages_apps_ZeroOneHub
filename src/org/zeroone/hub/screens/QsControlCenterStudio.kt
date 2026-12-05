@@ -12,6 +12,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -62,6 +63,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +72,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -77,6 +82,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +93,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.rememberHaptic
@@ -529,6 +537,11 @@ internal fun ZeroOneCcInteractiveHeroPreview(
         )
     }
 
+    val tileOrder = remember(presetId) { mutableStateListOf<Int>().apply { addAll(sampleTiles.indices) } }
+    val tileBounds = remember(presetId) { mutableMapOf<Int, Rect>() }
+    var draggedTile by remember(presetId) { mutableStateOf<Int?>(null) }
+    var dragOffset by remember(presetId) { mutableStateOf(Offset.Zero) }
+
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
@@ -559,7 +572,7 @@ internal fun ZeroOneCcInteractiveHeroPreview(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.zeroone_qs_cc_live_hint),
+                    text = stringResource(R.string.qs_preview_drag_hint),
                     fontSize = 10.sp,
                     color = palette.labelColor.copy(alpha = 0.72f),
                     maxLines = 1,
@@ -567,35 +580,64 @@ internal fun ZeroOneCcInteractiveHeroPreview(
                 )
             }
 
-            // 1. Two interactive hero connectivity pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PreviewHeroPill(
-                    icon = Icons.Rounded.Wifi,
-                    title = "Wi-Fi",
-                    subtitle = if (wifiOn) "ZeroOne 5G" else "Off",
-                    active = wifiOn,
-                    palette = palette,
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        wifiOn = !wifiOn
-                    },
-                )
-                PreviewHeroPill(
-                    icon = Icons.Rounded.Bluetooth,
-                    title = "Bluetooth",
-                    subtitle = if (btOn) "Buds Pro" else "Off",
-                    active = btOn,
-                    palette = palette,
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        btOn = !btOn
-                    },
-                )
+            if (presetId == 9) {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(palette.mediaCorner))
+                        .background(palette.heroInactiveBg)
+                        .padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PreviewHeroPill(
+                        icon = Icons.Rounded.Wifi,
+                        title = "Wi-Fi",
+                        subtitle = if (wifiOn) "Connected" else "Off",
+                        active = wifiOn,
+                        palette = palette,
+                        modifier = Modifier.weight(1f),
+                        onClick = { wifiOn = !wifiOn },
+                    )
+                    PreviewHeroPill(
+                        icon = Icons.Rounded.DevicesOther,
+                        title = "Devices",
+                        subtitle = if (btOn) "Audio connected" else "Disconnected",
+                        active = btOn,
+                        palette = palette,
+                        modifier = Modifier.weight(1f),
+                        onClick = { btOn = !btOn },
+                    )
+                }
+            } else {
+                // 1. Two interactive hero connectivity pills
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PreviewHeroPill(
+                        icon = Icons.Rounded.Wifi,
+                        title = "Wi-Fi",
+                        subtitle = if (wifiOn) "ZeroOne 5G" else "Off",
+                        active = wifiOn,
+                        palette = palette,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            wifiOn = !wifiOn
+                        },
+                    )
+                    PreviewHeroPill(
+                        icon = Icons.Rounded.Bluetooth,
+                        title = "Bluetooth",
+                        subtitle = if (btOn) "Buds Pro" else "Off",
+                        active = btOn,
+                        palette = palette,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            btOn = !btOn
+                        },
+                    )
+                }
             }
 
             // 2. Signature 2x2 Media Card + 2 Live Vertical Capsule Sliders
@@ -776,125 +818,112 @@ internal fun ZeroOneCcInteractiveHeroPreview(
             }
 
             // 3. 4x2 Interactive Circular / Squircle Tile Grid (flush left-to-right!)
-            sampleTiles.chunked(4).forEachIndexed { rowIdx, row ->
+            tileOrder.chunked(4).forEach { row ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().zIndex(
+                        if (draggedTile?.let { it in row } == true) 1f else 0f,
+                    ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    row.forEachIndexed { colIdx, (icon, label) ->
-                        val index = rowIdx * 4 + colIdx
-                        val active = tileStates[index]
-                        val bg by animateColorAsState(
-                            if (active) palette.tileActiveBg else palette.tileInactiveBg,
-                            tween(160),
-                            label = "PreviewTileBg",
-                        )
-                        val tint by animateColorAsState(
-                            if (active) palette.tileActiveIcon else palette.tileInactiveIcon,
-                            tween(160),
-                            label = "PreviewTileIcon",
-                        )
-                        val tileShape = if (active) palette.activeTileShape else palette.tileShape
-                        Column(
-                            modifier = Modifier.width(50.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .squishable(scaleDown = 0.90f)
-                                    .clip(tileShape)
-                                    .background(bg)
-                                    .then(
-                                        if (palette.borderBrush != null) {
-                                            Modifier.border(0.9.dp, palette.borderBrush, tileShape)
+                    row.forEach { index ->
+                        key(index) {
+                            val (icon, label) = sampleTiles[index]
+                            val active = tileStates[index]
+                            val bg by animateColorAsState(
+                                if (active) palette.tileActiveBg else palette.tileInactiveBg,
+                                tween(160),
+                                label = "PreviewTileBg",
+                            )
+                            val tint by animateColorAsState(
+                                if (active) palette.tileActiveIcon else palette.tileInactiveIcon,
+                                tween(160),
+                                label = "PreviewTileIcon",
+                            )
+                            val tileShape = if (active) palette.activeTileShape else palette.tileShape
+                            Column(
+                                modifier = Modifier.width(50.dp)
+                                    .zIndex(if (draggedTile == index) 1f else 0f)
+                                    .onGloballyPositioned {
+                                        if (draggedTile != index) tileBounds[index] = it.boundsInRoot()
+                                    }
+                                    .graphicsLayer {
+                                        if (draggedTile == index) {
+                                            translationX = dragOffset.x
+                                            translationY = dragOffset.y
                                         } else {
-                                            Modifier
-                                        },
-                                    )
-                                    .clickable {
-                                        haptic(Haptic.CLICK)
-                                        tileStates[index] = !active
+                                            translationX = 0f
+                                            translationY = 0f
+                                        }
+                                    }
+                                    .pointerInput(index, presetId) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = {
+                                                draggedTile = index
+                                                dragOffset = Offset.Zero
+                                            },
+                                            onDragCancel = {
+                                                draggedTile = null
+                                                dragOffset = Offset.Zero
+                                            },
+                                            onDragEnd = {
+                                                val destination = tileBounds[index]?.center?.plus(dragOffset)
+                                                val target = tileBounds.entries.firstOrNull {
+                                                    it.key != index && destination != null &&
+                                                        it.value.contains(destination)
+                                                }?.key
+                                                val to = target?.let(tileOrder::indexOf) ?: -1
+                                                if (to >= 0) {
+                                                    tileOrder.remove(index)
+                                                    tileOrder.add(to, index)
+                                                }
+                                                draggedTile = null
+                                                dragOffset = Offset.Zero
+                                            },
+                                        ) { change, amount ->
+                                            change.consume()
+                                            dragOffset += amount
+                                        }
                                     },
-                                contentAlignment = Alignment.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = tint,
-                                    modifier = Modifier.size(19.dp),
-                                )
-                            }
-                            if (showLabels) {
-                                Text(
-                                    text = label,
-                                    fontSize = 9.5.sp,
-                                    color = palette.labelColor.copy(alpha = 0.88f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .squishable(scaleDown = 0.90f)
+                                        .clip(tileShape)
+                                        .background(bg)
+                                        .then(
+                                            if (palette.borderBrush != null) {
+                                                Modifier.border(0.9.dp, palette.borderBrush, tileShape)
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                        .clickable {
+                                            haptic(Haptic.CLICK)
+                                            tileStates[index] = !active
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        tint = tint,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
+                                if (showLabels) {
+                                    Text(
+                                        text = label,
+                                        fontSize = 9.5.sp,
+                                        color = palette.labelColor.copy(alpha = 0.88f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
-                    }
-                }
-            }
-
-            // 4. Mini footer bar (centered page dots + right-aligned text-only "Edit" pill)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Spacer(Modifier.weight(1f))
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(palette.heroInactiveBg)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .width(12.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(palette.labelColor),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(4.dp)
-                            .clip(CircleShape)
-                            .background(palette.labelColor.copy(alpha = 0.35f)),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(4.dp)
-                            .clip(CircleShape)
-                            .background(palette.labelColor.copy(alpha = 0.35f)),
-                    )
-                }
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(palette.heroInactiveBg)
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.zeroone_qs_cc_edit_pill),
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = palette.labelColor,
-                            maxLines = 1,
-                        )
                     }
                 }
             }

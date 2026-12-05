@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.app.StatusBarManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
@@ -90,6 +91,16 @@ fun QsStyleScreen(
                 onSelectPreset = {
                     preset = it
                     Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, it)
+                },
+            )
+        }
+        item(key = "qs_open_control_center") {
+            NavRow(
+                icon = Icons.Rounded.ViewModule,
+                title = stringResource(R.string.qs_open_control_center),
+                summary = stringResource(R.string.qs_open_control_center_summary),
+                onClick = {
+                    context.getSystemService(StatusBarManager::class.java)?.expandSettingsPanel()
                 },
             )
         }

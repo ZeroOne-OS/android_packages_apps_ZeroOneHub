@@ -10,6 +10,7 @@
     <!-- Granted through the platform signature -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <!-- Fetching the certified fingerprint and Google's keybox revocation list -->
     <uses-permission android:name="android.permission.INTERNET" />
