@@ -34,6 +34,7 @@ import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.IntegrityScreen
 import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.Routes
+import org.zeroone.hub.screens.WeatherScreen
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
 class HubActivity : ComponentActivity() {
@@ -114,6 +115,7 @@ class HubActivity : ComponentActivity() {
                         val id = entry.arguments?.getString("id").orEmpty()
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
+                            "weather" -> WeatherScreen(onBack = back)
                             "monet" -> MonetEngineScreen(
                                 onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
                                 onBack = back,

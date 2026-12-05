@@ -536,4 +536,12 @@
     <string name="qs_open_control_center">Open Control Center</string>
     <string name="qs_open_control_center_summary">Use the edit button to rearrange your tiles</string>
     <string name="qs_preview_drag_hint">Hold and drag to rearrange preview tiles</string>
+    <string name="weather_title">Weather</string>
+    <string name="weather_page_summary">Lock screen weather and Home widgets</string>
+    <string name="weather_on_lockscreen">Show weather on the lock screen</string>
+    <string name="weather_lockscreen_summary">Uses the lock screen At a Glance provider</string>
+    <string name="weather_open_app">Open Weather</string>
+    <string name="weather_pin_current">Add current weather widget</string>
+    <string name="weather_pin_forecast">Add forecast widget</string>
+    <string name="weather_widget_help">Add a Weather widget from the launcher’s widget picker</string>
 </resources>

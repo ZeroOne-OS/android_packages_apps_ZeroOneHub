@@ -402,4 +402,12 @@
     <string name="qs_open_control_center">Buka Pusat Kontrol</string>
     <string name="qs_open_control_center_summary">Pakai tombol edit untuk mengatur urutan ubin</string>
     <string name="qs_preview_drag_hint">Tahan dan geser untuk mengurutkan ubin pratinjau</string>
+    <string name="weather_title">Cuaca</string>
+    <string name="weather_page_summary">Cuaca layar kunci dan widget layar utama</string>
+    <string name="weather_on_lockscreen">Tampilkan cuaca di layar kunci</string>
+    <string name="weather_lockscreen_summary">Pakai penyedia Sekilas di layar kunci</string>
+    <string name="weather_open_app">Buka Cuaca</string>
+    <string name="weather_pin_current">Tambah widget cuaca saat ini</string>
+    <string name="weather_pin_forecast">Tambah widget prakiraan cuaca</string>
+    <string name="weather_widget_help">Tambah widget Cuaca dari pemilih widget launcher</string>
 </resources>

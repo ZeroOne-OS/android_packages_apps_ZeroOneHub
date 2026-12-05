@@ -293,6 +293,7 @@
         <item>Flash</item>
         <item>Glow pulse</item>
         <item>Battery fill</item>
+        <item>Orbit</item>
     </string-array>
     <string-array name="fa_dynamic_bar_chip_style_entries">
         <item>Pill</item>

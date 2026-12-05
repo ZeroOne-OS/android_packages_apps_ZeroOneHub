@@ -136,6 +136,12 @@
      "title": "@f_general_category_title",
      "items": [
       {
+       "type": "page",
+       "page": "weather",
+       "title": "@weather_title",
+       "summary": "@weather_page_summary"
+      },
+      {
        "type": "switch",
        "ns": "system",
        "key": "hide_lockscreen_status_bar",
@@ -207,7 +213,8 @@
         "1",
         "2",
         "3",
-        "4"
+        "4",
+        "5"
        ],
        "default": "0"
       },
