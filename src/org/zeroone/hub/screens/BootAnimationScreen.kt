@@ -10,6 +10,8 @@ import android.graphics.BitmapFactory
 import android.os.SystemProperties
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,12 +37,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +75,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.io.File
+import java.util.Locale
 import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -95,6 +102,8 @@ fun BootAnimationScreen(onBack: () -> Unit) {
     var focused by remember { mutableStateOf(applied) }
     var themeMode by remember { mutableStateOf(HubSettings.bootAnimationTheme()) }
     var replayTick by remember { mutableIntStateOf(0) }
+    var customRevision by remember { mutableIntStateOf(0) }
+    var importing by remember { mutableStateOf(false) }
 
     val effectiveDark = when (themeMode) {
         HubSettings.BOOTANIM_THEME_DARK -> true
@@ -106,7 +115,54 @@ fun BootAnimationScreen(onBack: () -> Unit) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     val snapFling = rememberSnapFlingBehavior(lazyListState = listState)
 
-    val focusedInstalled = HubSettings.bootAnimationInstalled(focused.key)
+    val hasCustomZip = remember(customRevision) { HubSettings.hasCustomBootAnimation() }
+    val customSizeMb = remember(customRevision) {
+        if (hasCustomZip) HubSettings.CUSTOM_BOOTANIM_FILE.length() / (1024.0 * 1024.0) else 0.0
+    }
+    val focusedInstalled = remember(focused.key, customRevision) {
+        HubSettings.bootAnimationInstalled(focused.key)
+    }
+
+    val pickCustomZip = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importing = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                HubSettings.importCustomBootAnimation(context, uri)
+            }
+            importing = false
+            when (result) {
+                is HubSettings.BootAnimImportResult.Ok -> {
+                    customRevision++
+                    val customStyle = BOOT_STYLES.first { it.isCustom }
+                    val customIndex = BOOT_STYLES.indexOf(customStyle)
+                    focused = customStyle
+                    if (HubSettings.setBootAnimationStyle(HubSettings.BOOTANIM_CUSTOM)) {
+                        applied = customStyle
+                    }
+                    replayTick++
+                    if (customIndex >= 0) {
+                        listState.animateScrollToItem(customIndex)
+                    }
+                    Toast.makeText(
+                        context,
+                        context.getString(
+                            R.string.bootanim_custom_imported_toast,
+                            result.width,
+                            result.height,
+                            result.fps,
+                        ),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+                is HubSettings.BootAnimImportResult.Error -> {
+                    Toast.makeText(context, result.reasonRes, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     HubPage(
         title = stringResource(R.string.bootanim_title),
@@ -140,13 +196,14 @@ fun BootAnimationScreen(onBack: () -> Unit) {
                 itemsIndexed(BOOT_STYLES, key = { _, style -> style.key }) { index, style ->
                     val isFocused = style.key == focused.key
                     val isApplied = style.key == applied.key
-                    val installed = HubSettings.bootAnimationInstalled(style.key)
+                    val installed = if (style.isCustom) hasCustomZip else HubSettings.bootAnimationInstalled(style.key)
                     BootPreviewCarouselItem(
                         style = style,
-                        dark = effectiveDark,
+                        dark = if (style.isCustom) true else effectiveDark,
                         isFocused = isFocused,
                         isApplied = isApplied,
                         installed = installed,
+                        revision = if (style.isCustom) customRevision else 0,
                         replayTick = if (isFocused) replayTick else 0,
                         onSelect = {
                             haptic(Haptic.CLICK)
@@ -167,7 +224,11 @@ fun BootAnimationScreen(onBack: () -> Unit) {
             ) {
                 Text(
                     text = stringResource(
-                        if (focusedInstalled) focused.summary else R.string.bootanim_not_installed,
+                        when {
+                            focusedInstalled -> focused.summary
+                            focused.isCustom -> R.string.bootanim_custom_empty_summary
+                            else -> R.string.bootanim_not_installed
+                        },
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -223,6 +284,47 @@ fun BootAnimationScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        }
+
+        // Import / manage custom bootanimation.zip from any other ROM
+        item(key = "boot_custom_zip") {
+            CustomBootZipCard(
+                hasCustomZip = hasCustomZip,
+                sizeMb = customSizeMb,
+                importing = importing,
+                onImport = {
+                    haptic(Haptic.CLICK)
+                    pickCustomZip.launch(
+                        arrayOf(
+                            "application/zip",
+                            "application/x-zip-compressed",
+                            "application/octet-stream",
+                        ),
+                    )
+                },
+                onRemove = {
+                    haptic(Haptic.CLICK)
+                    scope.launch {
+                        val removed = withContext(Dispatchers.IO) {
+                            HubSettings.removeCustomBootAnimation()
+                        }
+                        if (removed) {
+                            customRevision++
+                            if (applied.isCustom) {
+                                applied = BOOT_STYLES.first()
+                            }
+                            if (focused.isCustom) {
+                                focused = applied
+                            }
+                            Toast.makeText(
+                                context,
+                                R.string.bootanim_custom_removed_toast,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                },
+            )
         }
 
         item(key = "boot_hint") {
@@ -299,6 +401,123 @@ private fun BootBackgroundSelectorCard(
     }
 }
 
+@Composable
+private fun CustomBootZipCard(
+    hasCustomZip: Boolean,
+    sizeMb: Double,
+    importing: Boolean,
+    onImport: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(colors.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FolderZip,
+                        contentDescription = null,
+                        tint = colors.onSecondaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.bootanim_custom_card_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface,
+                    )
+                    Text(
+                        text = if (hasCustomZip) {
+                            stringResource(R.string.bootanim_custom_installed_info, sizeMb)
+                        } else {
+                            stringResource(R.string.bootanim_custom_card_summary)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = onImport,
+                    enabled = !importing,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 46.dp)
+                        .squishable(!importing, 0.96f),
+                ) {
+                    if (importing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.UploadFile,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(
+                            if (importing) {
+                                R.string.bootanim_custom_importing
+                            } else if (hasCustomZip) {
+                                R.string.bootanim_custom_replace
+                            } else {
+                                R.string.bootanim_custom_import
+                            },
+                        ),
+                    )
+                }
+
+                if (hasCustomZip) {
+                    OutlinedButton(
+                        onClick = onRemove,
+                        enabled = !importing,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 46.dp)
+                            .squishable(!importing, 0.96f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.bootanim_custom_remove))
+                    }
+                }
+            }
+        }
+    }
+}
+
 private class PreviewFrames(val frames: List<ImageBitmap>, val introCount: Int, val fps: Int)
 
 @Composable
@@ -308,6 +527,7 @@ private fun BootPreviewCarouselItem(
     isFocused: Boolean,
     isApplied: Boolean,
     installed: Boolean,
+    revision: Int,
     replayTick: Int,
     onSelect: () -> Unit,
 ) {
@@ -322,13 +542,20 @@ private fun BootPreviewCarouselItem(
         SystemProperties.getInt("persist.bootanim.color2", 0).takeIf { it != 0 } ?: colors.tertiary.toArgb()
     }
 
-    val preview by produceState<PreviewFrames?>(null, style.key, dark, color0, color1, installed) {
+    val preview by produceState<PreviewFrames?>(null, style.key, dark, color0, color1, installed, revision) {
         if (!installed) {
             value = PreviewFrames(emptyList(), 0, 30)
             return@produceState
         }
         value = null
-        value = withContext(Dispatchers.IO) { loadPreviewFrames(style.file(dark), color0, color1) }
+        value = withContext(Dispatchers.IO) {
+            loadPreviewFrames(
+                file = style.file(dark),
+                color0 = color0,
+                color1 = color1,
+                applyMonetTint = !style.isCustom,
+            )
+        }
     }
 
     var frameIndex by remember { mutableIntStateOf(0) }
@@ -438,41 +665,77 @@ private fun BootPreviewCarouselItem(
     }
 }
 
-private fun loadPreviewFrames(file: File, color0: Int, color1: Int): PreviewFrames {
+private fun loadPreviewFrames(
+    file: File,
+    color0: Int,
+    color1: Int,
+    applyMonetTint: Boolean = true,
+): PreviewFrames {
     if (!file.canRead()) return PreviewFrames(emptyList(), 0, 30)
     return try {
         ZipFile(file).use { zip ->
             val desc = zip.getEntry("desc.txt")?.let { e ->
-                zip.getInputStream(e).bufferedReader().readLines()
+                zip.getInputStream(e).bufferedReader()
+                    .readLines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
             } ?: return PreviewFrames(emptyList(), 0, 30)
-            val header = desc.firstOrNull()?.trim()?.split(Regex("\\s+")).orEmpty()
+            val header = desc.firstOrNull()?.split(Regex("\\s+")).orEmpty()
+            val width = header.getOrNull(0)?.toIntOrNull() ?: 1080
             val fps = header.getOrNull(2)?.toIntOrNull()?.coerceIn(1, 120) ?: 30
             val parts = desc.drop(1)
-                .map { it.trim().split(Regex("\\s+")) }
+                .map { it.split(Regex("\\s+")) }
                 .filter { it.size >= 4 && (it[0] == "p" || it[0] == "c") }
-                .map { it[3] }
+                .map { it[3].trimEnd('/') }
+                .filter { it.isNotEmpty() }
                 .take(2)
-            val step = 2
-            val opts = BitmapFactory.Options().apply {
-                inSampleSize = 6
-                inPremultiplied = false
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-            val tint = Tint(color0, color1)
-            val frames = ArrayList<ImageBitmap>()
-            var introCount = 0
-            parts.forEachIndexed { partIndex, folder ->
-                val names = zip.entries().asSequence()
+
+            val allPartNames = parts.map { folder ->
+                zip.entries().asSequence()
                     .map { it.name }
-                    .filter { it.startsWith("$folder/") && it.endsWith(".png") }
+                    .filter { name ->
+                        val lower = name.lowercase(Locale.US)
+                        name.startsWith("$folder/") && (
+                            lower.endsWith(".png") ||
+                                (!applyMonetTint && (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".webp")))
+                        )
+                    }
                     .sorted()
                     .toList()
+            }
+            val totalCandidateFrames = allPartNames.sumOf { it.size }
+            val step = if (applyMonetTint) {
+                2
+            } else {
+                // Keep custom bootanimation previews smooth and OOM-free (~48 frames max).
+                (totalCandidateFrames / 48).coerceAtLeast(1)
+            }
+            val sampleSize = if (applyMonetTint) {
+                6
+            } else {
+                // Target ~240px wide preview thumbnail for any custom resolution.
+                (width / 240).coerceIn(1, 8)
+            }
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPremultiplied = !applyMonetTint
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val tint = if (applyMonetTint) Tint(color0, color1) else null
+            val frames = ArrayList<ImageBitmap>()
+            var introCount = 0
+            allPartNames.forEachIndexed { partIndex, names ->
                 names.filterIndexed { i, _ -> i % step == 0 }.forEach { name ->
-                    val raw = zip.getInputStream(zip.getEntry(name)).use {
+                    val entry = zip.getEntry(name) ?: return@forEach
+                    val raw = zip.getInputStream(entry).use {
                         BitmapFactory.decodeStream(it, null, opts)
                     } ?: return@forEach
-                    frames += tint.apply(raw).asImageBitmap()
-                    raw.recycle()
+                    if (tint != null) {
+                        frames += tint.apply(raw).asImageBitmap()
+                        raw.recycle()
+                    } else {
+                        frames += raw.asImageBitmap()
+                    }
                 }
                 if (partIndex == 0) introCount = frames.size
             }

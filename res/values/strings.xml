@@ -60,6 +60,25 @@
     <string name="bootanim_bloom_summary">Rotating expressive scallop aura framing the 01 monogram</string>
     <string name="bootanim_pulse">Obsidian Pulse</string>
     <string name="bootanim_pulse_summary">Minimalist sonar ignition with a Monet dot heartbeat</string>
+    <string name="bootanim_custom">Custom ZIP</string>
+    <string name="bootanim_custom_summary">Your imported bootanimation.zip from another ROM</string>
+    <string name="bootanim_custom_empty_summary">Import any standard Android bootanimation.zip from storage to preview and apply it</string>
+    <string name="bootanim_custom_card_title">Import bootanimation.zip</string>
+    <string name="bootanim_custom_card_summary">Use a boot animation ZIP from another ROM (with desc.txt and frames)</string>
+    <string name="bootanim_custom_installed_info">Imported custom ZIP (%.1f MB)</string>
+    <string name="bootanim_custom_import">Import .zip</string>
+    <string name="bootanim_custom_replace">Replace .zip</string>
+    <string name="bootanim_custom_importing">Importing…</string>
+    <string name="bootanim_custom_remove">Remove</string>
+    <string name="bootanim_custom_imported_toast">Imported custom boot animation (%1$dx%2$d · %3$d fps)</string>
+    <string name="bootanim_custom_removed_toast">Removed custom boot animation</string>
+    <string name="bootanim_custom_read_failed">Could not read the selected file</string>
+    <string name="bootanim_custom_too_large">ZIP is larger than 150 MB</string>
+    <string name="bootanim_custom_invalid_zip">Not a valid ZIP archive</string>
+    <string name="bootanim_custom_missing_desc">Missing desc.txt inside the ZIP</string>
+    <string name="bootanim_custom_invalid_desc">Invalid desc.txt format in the ZIP</string>
+    <string name="bootanim_custom_no_frames">No image frames found in the ZIP</string>
+    <string name="bootanim_custom_save_failed">Could not save the custom boot animation</string>
     <string name="bootanim_not_installed">Not installed in this build</string>
     <string name="bootanim_failed">Could not change the boot animation</string>
     <string name="bootanim_preview">Preview</string>
@@ -681,4 +700,30 @@
     <string name="net_speed_custom_slider_summary">Fine-tune when the meter hides automatically (0–200 KB/s)</string>
     <string name="net_speed_open_tuner_title">Status bar icons</string>
     <string name="net_speed_open_tuner_summary">Choose which other status bar icons are shown</string>
+
+    <!-- Floating apps Sidebar (LMOFreeformSidebar) -->
+    <string name="sidebar_title">Sidebar</string>
+    <string name="sidebar_summary">Edge dock for launching apps in floating windows</string>
+
+    <!-- ReVanced (YouTube & YouTube Music rootless bind-mount) -->
+    <string name="revanced_title" translatable="false">ReVanced</string>
+    <string name="revanced_home_summary">Rootless patched YouTube &amp; YouTube Music</string>
+    <string name="revanced_subtitle">System-level rootless patches for YouTube and YouTube Music</string>
+    <string name="revanced_hero_title" translatable="false">YouTube &amp; YT Music ReVanced</string>
+    <string name="revanced_hero_active">Patched APKs are bind-mounted automatically at boot</string>
+    <string name="revanced_hero_disabled">Stock YouTube &amp; YouTube Music will be used after reboot</string>
+    <string name="revanced_reboot_badge">Reboot to apply</string>
+    <string name="revanced_section_control">Activation</string>
+    <string name="revanced_enable_title">Enable ReVanced patches</string>
+    <string name="revanced_enable_summary">Bind-mount patched YouTube &amp; YouTube Music over stock on boot</string>
+    <string name="revanced_section_apps">Included modules</string>
+    <string name="revanced_app_youtube" translatable="false">YouTube ReVanced</string>
+    <string name="revanced_app_ytmusic" translatable="false">YouTube Music ReVanced</string>
+    <string name="revanced_module_ready">Installed in system product partition</string>
+    <string name="revanced_module_missing">Not included in this build</string>
+    <string name="revanced_playstore_guard_title">Play Store update guard</string>
+    <string name="revanced_playstore_guard_summary">Hides YouTube &amp; YT Music from Play Store updates while enabled</string>
+    <string name="revanced_reboot_toast">Saved. Restart your phone to apply the change.</string>
+    <string name="revanced_toggle_failed">Could not update ReVanced state</string>
+    <string name="revanced_hint">Restart your device after toggling ReVanced. While enabled, Play Store auto-updates for YouTube and YouTube Music are paused automatically so patches stay intact.</string>
 </resources>

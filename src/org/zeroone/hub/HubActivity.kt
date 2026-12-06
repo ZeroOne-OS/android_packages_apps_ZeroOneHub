@@ -26,6 +26,7 @@ import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
+import org.zeroone.hub.screens.ReVancedScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.AnimationsScreen
@@ -123,6 +124,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.LYRICS) { LyricsScreen(onBack = back) }
                     composable(Routes.HEADS_UP) { HeadsUpScreen(onBack = back) }
                     composable(Routes.NETWORK_SPEED) { NetworkSpeedScreen(onBack = back) }
+                    composable(Routes.REVANCED) { ReVancedScreen(onBack = back) }
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(Routes.FEATURE) { entry ->
@@ -130,6 +132,7 @@ class HubActivity : ComponentActivity() {
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
                             "network_speed" -> NetworkSpeedScreen(onBack = back)
+                            "revanced" -> ReVancedScreen(onBack = back)
                             "icon_packs" -> IconPacksScreen(onBack = back)
                             "weather" -> WeatherScreen(onBack = back)
                             "monet" -> MonetEngineScreen(

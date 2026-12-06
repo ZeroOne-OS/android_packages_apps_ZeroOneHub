@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.screens
 
+import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SignalCellularAlt
@@ -38,6 +40,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -290,15 +293,43 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         // 4. Privacy & apps
         item(key = "hub_privacy_apps") {
+            val sidebarIntent = remember(context) {
+                Intent().setComponent(
+                    ComponentName(
+                        "com.libremobileos.sidebar",
+                        "com.libremobileos.sidebar.ui.sidebar.SidebarSettingsActivity",
+                    ),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).takeIf {
+                    it.resolveActivity(context.packageManager) != null
+                }
+            }
             val cloaxIntent = remember(context) {
                 runCatching {
                     context.packageManager.getLaunchIntentForPackage("com.android.axion.sandbox")
                         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }.getOrNull()
             }
-            val totalPrivacyRows = if (cloaxIntent != null) 3 else 2
+            val hasRevanced = remember { HubSettings.revancedInstalled() }
+            val revancedBadge = stringResource(
+                if (HubSettings.revancedEnabled()) R.string.state_on else R.string.state_off,
+            )
+            val totalPrivacyRows = 2 +
+                (if (sidebarIntent != null) 1 else 0) +
+                (if (cloaxIntent != null) 1 else 0) +
+                (if (hasRevanced) 1 else 0)
             var rowIdx = 0
             ConnectedGroup(label = stringResource(R.string.home_section_privacy_apps)) {
+                if (sidebarIntent != null) {
+                    ConnectedNavRow(
+                        title = stringResource(R.string.sidebar_title),
+                        summary = stringResource(R.string.sidebar_summary),
+                        icon = Icons.Rounded.ViewSidebar,
+                        tone = ExpressiveTone.CORAL,
+                        index = rowIdx++,
+                        count = totalPrivacyRows,
+                        onClick = { runCatching { context.startActivity(sidebarIntent) } },
+                    )
+                }
                 if (cloaxIntent != null) {
                     ConnectedNavRow(
                         title = stringResource(R.string.cloax_title),
@@ -324,10 +355,22 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.dual_apps_summary),
                     icon = Icons.Rounded.ContentCopy,
                     tone = ExpressiveTone.TEAL,
-                    index = rowIdx,
+                    index = rowIdx++,
                     count = totalPrivacyRows,
                     onClick = { onOpen(Routes.DUAL_APPS) },
                 )
+                if (hasRevanced) {
+                    ConnectedNavRow(
+                        title = stringResource(R.string.revanced_title),
+                        summary = stringResource(R.string.revanced_home_summary),
+                        icon = Icons.Rounded.PlayCircle,
+                        tone = ExpressiveTone.AMBER,
+                        badge = revancedBadge,
+                        index = rowIdx,
+                        count = totalPrivacyRows,
+                        onClick = { onOpen(Routes.REVANCED) },
+                    )
+                }
             }
         }
 

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.DataArray
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Tune
@@ -56,6 +57,7 @@ object Routes {
     const val LYRICS = "lyrics"
     const val HEADS_UP = "heads_up"
     const val NETWORK_SPEED = "network_speed"
+    const val REVANCED = "revanced"
     const val APP_SPOOF = "app_spoof"
     const val CHANGELOG = "changelog"
     const val FEATURE = "feature/{id}"
@@ -70,8 +72,11 @@ data class BootStyle(
     @StringRes val summary: Int,
     val icon: ImageVector,
 ) {
+    val isCustom: Boolean get() = key == HubSettings.BOOTANIM_CUSTOM
+
     /** The zip bootanimation plays for this style in the light or dark theme. */
     fun file(dark: Boolean): File {
+        if (isCustom) return HubSettings.CUSTOM_BOOTANIM_FILE
         val stem = if (key == HubSettings.BOOTANIM_DEFAULT) "bootanimation" else "bootanimation-$key"
         val darkFile = File(MEDIA_DIR, "$stem-dark.zip")
         return if (dark && darkFile.exists()) darkFile else File(MEDIA_DIR, "$stem.zip")
@@ -79,11 +84,13 @@ data class BootStyle(
 }
 
 // The styles vendor/lineage/bootanimation/zeroone installs (ZEROONE_BOOTANIMATION_STYLES)
+// plus the user-imported custom ZIP slot.
 val BOOT_STYLES = listOf(
     BootStyle(HubSettings.BOOTANIM_DEFAULT, R.string.bootanim_default, R.string.bootanim_default_summary, Icons.Rounded.AutoAwesome),
     BootStyle("prism", R.string.bootanim_prism, R.string.bootanim_prism_summary, Icons.Rounded.Gradient),
     BootStyle("bloom", R.string.bootanim_bloom, R.string.bootanim_bloom_summary, Icons.Rounded.BlurOn),
     BootStyle("pulse", R.string.bootanim_pulse, R.string.bootanim_pulse_summary, Icons.Rounded.FavoriteBorder),
+    BootStyle(HubSettings.BOOTANIM_CUSTOM, R.string.bootanim_custom, R.string.bootanim_custom_summary, Icons.Rounded.FolderZip),
 )
 
 /** The style bootanimation plays: the chosen one, or the default when it is not installed. */

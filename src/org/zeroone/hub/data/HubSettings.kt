@@ -8,13 +8,18 @@ package org.zeroone.hub.data
 import android.app.ActivityManager
 import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
 import android.os.SystemProperties
 import android.provider.Settings
 import android.util.Log
+import androidx.annotation.StringRes
 import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.ZipFile
+import org.zeroone.hub.R
 
 private const val TAG = "ZeroOneHub"
 
@@ -23,14 +28,25 @@ object HubSettings {
 
     // --- Boot animation --------------------------------------------------------------------
     // bootanimation (frameworks/base cmds/bootanimation) plays
-    // /product/media/bootanimation-<style>[-dark].zip for these properties; sepolicy lets
-    // system_app set both (zeroone_bootanim_prop).
+    // /product/media/bootanimation-<style>[-dark].zip (or /data/misc/zeroone_bootanim/bootanimation.zip
+    // when style is "custom") for these properties; sepolicy lets system_app set both
+    // (zeroone_bootanim_prop) and manage /data/misc/zeroone_bootanim (zeroone_bootanim_data_file).
     const val PROP_BOOTANIM_STYLE = "persist.bootanim.zeroone.style"
     const val PROP_BOOTANIM_THEME = "persist.bootanim.zeroone.theme"
     const val BOOTANIM_DEFAULT = "default"
+    const val BOOTANIM_CUSTOM = "custom"
     const val BOOTANIM_THEME_AUTO = "auto"
     const val BOOTANIM_THEME_DARK = "dark"
     const val BOOTANIM_THEME_LIGHT = "light"
+
+    private const val MAX_CUSTOM_BOOTANIM_BYTES = 150L * 1024L * 1024L
+    val CUSTOM_BOOTANIM_DIR = File("/data/misc/zeroone_bootanim")
+    val CUSTOM_BOOTANIM_FILE = File(CUSTOM_BOOTANIM_DIR, "bootanimation.zip")
+
+    sealed class BootAnimImportResult {
+        data class Ok(val width: Int, val height: Int, val fps: Int, val frameCount: Int) : BootAnimImportResult()
+        data class Error(@StringRes val reasonRes: Int) : BootAnimImportResult()
+    }
 
     fun bootAnimationStyle(): String =
         SystemProperties.get(PROP_BOOTANIM_STYLE, BOOTANIM_DEFAULT).ifEmpty { BOOTANIM_DEFAULT }
@@ -42,9 +58,15 @@ object HubSettings {
             else -> BOOTANIM_THEME_AUTO
         }
 
-    /** Whether the style's animation is in this build (the default always is). */
-    fun bootAnimationInstalled(style: String): Boolean =
-        style == BOOTANIM_DEFAULT || File("/product/media/bootanimation-$style.zip").exists()
+    fun hasCustomBootAnimation(): Boolean =
+        CUSTOM_BOOTANIM_FILE.isFile && CUSTOM_BOOTANIM_FILE.length() > 0L
+
+    /** Whether the style's animation is available (the default always is). */
+    fun bootAnimationInstalled(style: String): Boolean = when (style) {
+        BOOTANIM_DEFAULT -> true
+        BOOTANIM_CUSTOM -> hasCustomBootAnimation()
+        else -> File("/product/media/bootanimation-$style.zip").exists()
+    }
 
     fun setBootAnimationStyle(style: String): Boolean =
         runCatching { SystemProperties.set(PROP_BOOTANIM_STYLE, style) }
@@ -60,6 +82,136 @@ object HubSettings {
             .onFailure { Log.e(TAG, "Cannot set $PROP_BOOTANIM_THEME", it) }
             .isSuccess && bootAnimationTheme() == normalized
     }
+
+    /**
+     * Validates a bootanimation.zip from another ROM and atomically installs it into
+     * /data/misc/zeroone_bootanim/bootanimation.zip with world-readable (0644) permissions
+     * so bootanim (uid graphics) can play it on the next boot.
+     */
+    fun importCustomBootAnimation(context: Context, uri: Uri): BootAnimImportResult {
+        if (!CUSTOM_BOOTANIM_DIR.exists()) {
+            CUSTOM_BOOTANIM_DIR.mkdirs()
+        }
+        CUSTOM_BOOTANIM_DIR.setReadable(true, false)
+        CUSTOM_BOOTANIM_DIR.setExecutable(true, false)
+
+        val tmpFile = File(CUSTOM_BOOTANIM_DIR, "bootanimation.zip.tmp")
+        try {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: return BootAnimImportResult.Error(R.string.bootanim_custom_read_failed)
+            var total = 0L
+            input.use { src ->
+                FileOutputStream(tmpFile).use { dst ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = src.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_CUSTOM_BOOTANIM_BYTES) {
+                            tmpFile.delete()
+                            return BootAnimImportResult.Error(R.string.bootanim_custom_too_large)
+                        }
+                        dst.write(buf, 0, n)
+                    }
+                    dst.fd.sync()
+                }
+            }
+            if (total == 0L) {
+                tmpFile.delete()
+                return BootAnimImportResult.Error(R.string.bootanim_custom_invalid_zip)
+            }
+
+            // Validate archive structure, desc.txt header, part folders, and image frames.
+            val (width, height, fps, frameCount) = ZipFile(tmpFile).use { zip ->
+                val descEntry = zip.getEntry("desc.txt")
+                    ?: return BootAnimImportResult.Error(R.string.bootanim_custom_missing_desc)
+                        .also { tmpFile.delete() }
+                val lines = zip.getInputStream(descEntry).bufferedReader()
+                    .readLines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
+                val header = lines.firstOrNull()?.split(Regex("\\s+")).orEmpty()
+                val w = header.getOrNull(0)?.toIntOrNull() ?: 0
+                val h = header.getOrNull(1)?.toIntOrNull() ?: 0
+                val f = header.getOrNull(2)?.toIntOrNull() ?: 0
+                if (w !in 64..4096 || h !in 64..4096 || f !in 1..120) {
+                    tmpFile.delete()
+                    return BootAnimImportResult.Error(R.string.bootanim_custom_invalid_desc)
+                }
+                val partFolders = lines.drop(1)
+                    .map { it.split(Regex("\\s+")) }
+                    .filter { it.size >= 4 && (it[0] == "p" || it[0] == "c") }
+                    .map { it[3].trimEnd('/') }
+                    .filter { it.isNotEmpty() && !it.contains("..") && !it.startsWith("/") }
+                    .toSet()
+                if (partFolders.isEmpty()) {
+                    tmpFile.delete()
+                    return BootAnimImportResult.Error(R.string.bootanim_custom_invalid_desc)
+                }
+
+                var frames = 0
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val name = entries.nextElement().name
+                    if (name.contains("..") || name.startsWith("/")) {
+                        tmpFile.delete()
+                        return BootAnimImportResult.Error(R.string.bootanim_custom_invalid_zip)
+                    }
+                    val lower = name.lowercase(Locale.US)
+                    val isImg = lower.endsWith(".png") || lower.endsWith(".jpg") ||
+                        lower.endsWith(".jpeg") || lower.endsWith(".webp")
+                    if (isImg && partFolders.any { folder -> name.startsWith("$folder/") }) {
+                        frames++
+                    }
+                }
+                if (frames == 0) {
+                    tmpFile.delete()
+                    return BootAnimImportResult.Error(R.string.bootanim_custom_no_frames)
+                }
+                intArrayOf(w, h, f, frames)
+            }
+
+            tmpFile.setReadable(true, false)
+            if (CUSTOM_BOOTANIM_FILE.exists()) {
+                CUSTOM_BOOTANIM_FILE.delete()
+            }
+            if (!tmpFile.renameTo(CUSTOM_BOOTANIM_FILE)) {
+                tmpFile.delete()
+                return BootAnimImportResult.Error(R.string.bootanim_custom_save_failed)
+            }
+            CUSTOM_BOOTANIM_FILE.setReadable(true, false)
+            return BootAnimImportResult.Ok(width, height, fps, frameCount)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to import custom boot animation", e)
+            tmpFile.delete()
+            return BootAnimImportResult.Error(R.string.bootanim_custom_invalid_zip)
+        }
+    }
+
+    fun removeCustomBootAnimation(): Boolean {
+        File(CUSTOM_BOOTANIM_DIR, "bootanimation.zip.tmp").delete()
+        val deleted = !CUSTOM_BOOTANIM_FILE.exists() || CUSTOM_BOOTANIM_FILE.delete()
+        if (deleted && bootAnimationStyle() == BOOTANIM_CUSTOM) {
+            setBootAnimationStyle(BOOTANIM_DEFAULT)
+        }
+        return deleted
+    }
+
+    // --- ReVanced (vendor/revanced rootless bind-mount) -------------------------------------
+    const val PROP_REVANCED = "persist.sys.revan.mod"
+    private val REVANCED_YT_APK = File("/product/etc/rv/YTPatched.apk")
+    private val REVANCED_YTM_APK = File("/product/etc/rv/YTMusicPatched.apk")
+
+    fun revancedYouTubeInstalled(): Boolean = REVANCED_YT_APK.isFile
+    fun revancedMusicInstalled(): Boolean = REVANCED_YTM_APK.isFile
+    fun revancedInstalled(): Boolean = revancedYouTubeInstalled() || revancedMusicInstalled()
+
+    fun revancedEnabled(): Boolean = SystemProperties.getBoolean(PROP_REVANCED, true)
+
+    fun setRevancedEnabled(enabled: Boolean): Boolean =
+        runCatching { SystemProperties.set(PROP_REVANCED, if (enabled) "true" else "false") }
+            .onFailure { Log.e(TAG, "Cannot set $PROP_REVANCED", it) }
+            .isSuccess && revancedEnabled() == enabled
 
     // --- Play Integrity (PropImitationHooks) ------------------------------------------------
     // PropImitationHooks reads both with default true.

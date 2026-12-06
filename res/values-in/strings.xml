@@ -46,6 +46,25 @@
     <string name="bootanim_bloom_summary">Aura scallop ekspresif berputar membingkai monogram 01</string>
     <string name="bootanim_pulse">Obsidian Pulse</string>
     <string name="bootanim_pulse_summary">Gelombang sonar minimalis dengan denyut titik Monet</string>
+    <string name="bootanim_custom">ZIP Kustom</string>
+    <string name="bootanim_custom_summary">File bootanimation.zip yang kamu impor dari ROM lain</string>
+    <string name="bootanim_custom_empty_summary">Impor file bootanimation.zip standar Android dari penyimpanan untuk pratinjau dan terapkan</string>
+    <string name="bootanim_custom_card_title">Impor bootanimation.zip</string>
+    <string name="bootanim_custom_card_summary">Pakai ZIP animasi boot dari ROM lain (berisi desc.txt dan frame)</string>
+    <string name="bootanim_custom_installed_info">ZIP kustom terpasang (%.1f MB)</string>
+    <string name="bootanim_custom_import">Impor .zip</string>
+    <string name="bootanim_custom_replace">Ganti .zip</string>
+    <string name="bootanim_custom_importing">Mengimpor…</string>
+    <string name="bootanim_custom_remove">Hapus</string>
+    <string name="bootanim_custom_imported_toast">Animasi boot kustom diimpor (%1$dx%2$d · %3$d fps)</string>
+    <string name="bootanim_custom_removed_toast">Animasi boot kustom dihapus</string>
+    <string name="bootanim_custom_read_failed">Gagal membaca file yang dipilih</string>
+    <string name="bootanim_custom_too_large">Ukuran ZIP melebihi 150 MB</string>
+    <string name="bootanim_custom_invalid_zip">Bukan arsip ZIP yang valid</string>
+    <string name="bootanim_custom_missing_desc">File desc.txt tidak ditemukan di dalam ZIP</string>
+    <string name="bootanim_custom_invalid_desc">Format desc.txt di dalam ZIP tidak valid</string>
+    <string name="bootanim_custom_no_frames">Tidak ada frame gambar yang ditemukan di dalam ZIP</string>
+    <string name="bootanim_custom_save_failed">Gagal menyimpan animasi boot kustom</string>
     <string name="bootanim_not_installed">Tidak terpasang di build ini</string>
     <string name="bootanim_failed">Gagal mengganti animasi boot</string>
     <string name="bootanim_preview">Pratinjau</string>
@@ -518,4 +537,26 @@
     <string name="net_speed_custom_slider_summary">Atur persis kapan indikator disembunyikan otomatis (0–200 KB/s)</string>
     <string name="net_speed_open_tuner_title">Ikon bilah status</string>
     <string name="net_speed_open_tuner_summary">Atur ikon bilah status lain yang ditampilkan</string>
+
+    <!-- Floating apps Sidebar (LMOFreeformSidebar) -->
+    <string name="sidebar_title">Sidebar</string>
+    <string name="sidebar_summary">Bilah sisi untuk membuka aplikasi dalam jendela mengambang</string>
+
+    <!-- ReVanced (YouTube & YouTube Music rootless bind-mount) -->
+    <string name="revanced_home_summary">YouTube &amp; YouTube Music patched tanpa root</string>
+    <string name="revanced_subtitle">Patch sistem tanpa root untuk YouTube dan YouTube Music</string>
+    <string name="revanced_hero_active">APK patch di-mount otomatis saat perangkat menyala</string>
+    <string name="revanced_hero_disabled">YouTube &amp; YouTube Music standar akan dipakai setelah restart</string>
+    <string name="revanced_reboot_badge">Restart untuk menerapkan</string>
+    <string name="revanced_section_control">Aktivasi</string>
+    <string name="revanced_enable_title">Aktifkan patch ReVanced</string>
+    <string name="revanced_enable_summary">Bind-mount YouTube &amp; YouTube Music patched di atas versi standar saat boot</string>
+    <string name="revanced_section_apps">Modul terpasang</string>
+    <string name="revanced_module_ready">Terpasang di partisi product sistem</string>
+    <string name="revanced_module_missing">Tidak disertakan di build ini</string>
+    <string name="revanced_playstore_guard_title">Pelindung update Play Store</string>
+    <string name="revanced_playstore_guard_summary">Sembunyikan YouTube &amp; YT Music dari update otomatis Play Store saat aktif</string>
+    <string name="revanced_reboot_toast">Tersimpan. Restart perangkat untuk menerapkan perubahan.</string>
+    <string name="revanced_toggle_failed">Gagal mengubah status ReVanced</string>
+    <string name="revanced_hint">Restart perangkat setelah mengubah tombol ReVanced. Saat aktif, pembaruan otomatis Play Store untuk YouTube dan YouTube Music otomatis dijeda agar patch tidak tertimpa.</string>
 </resources>
