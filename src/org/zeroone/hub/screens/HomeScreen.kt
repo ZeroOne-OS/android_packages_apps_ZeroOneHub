@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -198,7 +199,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         // 3. Interface & look
         item(key = "hub_interface") {
-            val count = if (hasStatusBarTuner) 8 else 7
+            val count = if (hasStatusBarTuner) 9 else 8
             ConnectedGroup(label = stringResource(R.string.home_section_interface)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.home_lockscreen_title),
@@ -264,13 +265,22 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     count = count,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
+                ConnectedNavRow(
+                    title = stringResource(R.string.net_speed_title),
+                    summary = stringResource(R.string.net_speed_home_summary),
+                    icon = Icons.Rounded.Speed,
+                    tone = ExpressiveTone.AMBER,
+                    index = 7,
+                    count = count,
+                    onClick = { onOpen(Routes.NETWORK_SPEED) },
+                )
                 if (hasStatusBarTuner) {
                     ConnectedNavRow(
                         title = stringResource(R.string.home_status_bar_title),
                         summary = stringResource(R.string.home_status_bar_summary),
                         icon = Icons.Rounded.SignalCellularAlt,
                         tone = ExpressiveTone.CORAL,
-                        index = 7,
+                        index = 8,
                         count = count,
                         onClick = { context.startActivity(statusBarIntent) },
                     )

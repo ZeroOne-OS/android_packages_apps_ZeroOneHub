@@ -651,4 +651,34 @@
     <string name="theme_store_scope_signal">Signal icon only</string>
     <string name="theme_store_scope_signal_summary">Keep your current Wi-Fi &amp; system icons</string>
     <string name="theme_store_source_footer">Online catalog powered by AxionAOSP Themes Repository. Built-in ZeroOne packs work completely offline.</string>
+
+    <!-- Network speed indicator -->
+    <string name="net_speed_title">Network speed indicator</string>
+    <string name="net_speed_subtitle">Real-time transfer rate in the status bar</string>
+    <string name="net_speed_home_summary">Status bar traffic meter &amp; auto-hide threshold</string>
+    <string name="net_speed_preview_label">Status bar preview</string>
+    <string name="net_speed_state_off">Disabled</string>
+    <string name="net_speed_state_auto">Hide ≤ %1$d KB/s</string>
+    <string name="net_speed_section_display">Display</string>
+    <string name="net_speed_enable_title">Show network speed</string>
+    <string name="net_speed_enable_summary">Display live download and upload speed in the status bar</string>
+    <string name="net_speed_section_threshold">Auto-hide threshold</string>
+    <string name="net_speed_badge_always">Always show</string>
+    <string name="net_speed_badge_kb">%1$d KB/s</string>
+    <string name="net_speed_threshold_always_title">Always show</string>
+    <string name="net_speed_threshold_always_summary">Keep the speed meter visible even when idle (0 KB/s)</string>
+    <string name="net_speed_threshold_1_title">1 KB/s (Default)</string>
+    <string name="net_speed_threshold_1_summary">Hide when network traffic drops to 1 KB/s or lower</string>
+    <string name="net_speed_threshold_5_title">5 KB/s</string>
+    <string name="net_speed_threshold_5_summary">Hide background ping chatter below 5 KB/s</string>
+    <string name="net_speed_threshold_10_title">10 KB/s</string>
+    <string name="net_speed_threshold_10_summary">Show only during light browsing or messaging</string>
+    <string name="net_speed_threshold_50_title">50 KB/s</string>
+    <string name="net_speed_threshold_50_summary">Show during active streaming or syncing</string>
+    <string name="net_speed_threshold_100_title">100 KB/s</string>
+    <string name="net_speed_threshold_100_summary">Show only during heavier downloads or video</string>
+    <string name="net_speed_custom_slider_title">Custom threshold</string>
+    <string name="net_speed_custom_slider_summary">Fine-tune when the meter hides automatically (0–200 KB/s)</string>
+    <string name="net_speed_open_tuner_title">Status bar icons</string>
+    <string name="net_speed_open_tuner_summary">Choose which other status bar icons are shown</string>
 </resources>

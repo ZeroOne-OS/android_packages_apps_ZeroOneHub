@@ -55,6 +55,7 @@ object Routes {
     const val MONET = "monet"
     const val LYRICS = "lyrics"
     const val HEADS_UP = "heads_up"
+    const val NETWORK_SPEED = "network_speed"
     const val APP_SPOOF = "app_spoof"
     const val CHANGELOG = "changelog"
     const val FEATURE = "feature/{id}"

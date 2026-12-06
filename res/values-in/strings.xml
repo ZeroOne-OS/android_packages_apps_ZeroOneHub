@@ -488,4 +488,34 @@
     <string name="theme_store_scope_signal">Ikon Sinyal saja</string>
     <string name="theme_store_scope_signal_summary">Pertahankan ikon Wi-Fi &amp; sistem sekarang</string>
     <string name="theme_store_source_footer">Katalog online diambil dari AxionAOSP Themes Repository. 5 paket bawaan ZeroOne bekerja penuh tanpa internet.</string>
+
+    <!-- Network speed indicator -->
+    <string name="net_speed_title">Indikator kecepatan jaringan</string>
+    <string name="net_speed_subtitle">Kecepatan transfer real-time di bilah status</string>
+    <string name="net_speed_home_summary">Meteran trafik bilah status &amp; batas sembunyi otomatis</string>
+    <string name="net_speed_preview_label">Pratinjau bilah status</string>
+    <string name="net_speed_state_off">Nonaktif</string>
+    <string name="net_speed_state_auto">Sembunyi ≤ %1$d KB/s</string>
+    <string name="net_speed_section_display">Tampilan</string>
+    <string name="net_speed_enable_title">Tampilkan kecepatan jaringan</string>
+    <string name="net_speed_enable_summary">Tampilkan kecepatan unduh dan unggah langsung di bilah status</string>
+    <string name="net_speed_section_threshold">Batas sembunyi otomatis</string>
+    <string name="net_speed_badge_always">Selalu tampil</string>
+    <string name="net_speed_badge_kb">%1$d KB/s</string>
+    <string name="net_speed_threshold_always_title">Selalu tampilkan</string>
+    <string name="net_speed_threshold_always_summary">Tetap tampilkan meteran meski jaringan sedang diam (0 KB/s)</string>
+    <string name="net_speed_threshold_1_title">1 KB/s (Bawaan)</string>
+    <string name="net_speed_threshold_1_summary">Sembunyikan saat trafik jaringan 1 KB/s atau lebih rendah</string>
+    <string name="net_speed_threshold_5_title">5 KB/s</string>
+    <string name="net_speed_threshold_5_summary">Sembunyikan trafik latar kecil di bawah 5 KB/s</string>
+    <string name="net_speed_threshold_10_title">10 KB/s</string>
+    <string name="net_speed_threshold_10_summary">Tampilkan saat browsing ringan atau chat</string>
+    <string name="net_speed_threshold_50_title">50 KB/s</string>
+    <string name="net_speed_threshold_50_summary">Tampilkan saat streaming atau sinkronisasi aktif</string>
+    <string name="net_speed_threshold_100_title">100 KB/s</string>
+    <string name="net_speed_threshold_100_summary">Tampilkan hanya saat unduhan besar atau video</string>
+    <string name="net_speed_custom_slider_title">Batas kustom</string>
+    <string name="net_speed_custom_slider_summary">Atur persis kapan indikator disembunyikan otomatis (0–200 KB/s)</string>
+    <string name="net_speed_open_tuner_title">Ikon bilah status</string>
+    <string name="net_speed_open_tuner_summary">Atur ikon bilah status lain yang ditampilkan</string>
 </resources>
