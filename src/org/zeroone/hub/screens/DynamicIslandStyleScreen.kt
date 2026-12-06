@@ -16,6 +16,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,13 +39,18 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -65,6 +73,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.ChoiceItem
 import org.zeroone.hub.ui.ChoiceList
@@ -79,6 +91,42 @@ internal const val KEY_DYNAMIC_ISLAND_ENABLED = "status_bar_show_dynamic_island"
 internal const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
 internal const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
+private const val KEY_DYNAMIC_BAR_EVENTS = "ax_dynamic_bar_events"
+private const val KEY_DYNAMIC_BAR_COMPACT_NOTIFS = "ax_dynamic_bar_compact_notifications"
+private const val KEY_DYNAMIC_BAR_KEYGUARD = "ax_dynamic_bar_keyguard_enabled"
+private const val KEY_DYNAMIC_BAR_EXCLUDED_APPS = "ax_dynamic_bar_excluded_apps"
+private const val KEY_DYNAMIC_BAR_ALERT_TIMEOUT = "ax_dynamic_bar_alert_timeout"
+private const val KEY_DI_ONGOING = "status_bar_dynamic_island_ongoing_activities"
+private const val KEY_DI_WIDTH = "status_bar_dynamic_island_width"
+private const val KEY_DI_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
+private const val KEY_DI_VERTICAL_OFFSET = "status_bar_dynamic_island_vertical_offset"
+
+private const val DEFAULT_DI_WIDTH = 110
+private const val DEFAULT_DI_HEIGHT_SCALE = 100
+private const val DEFAULT_DI_VERTICAL_OFFSET = 0
+
+private val ALERT_TIMEOUT_OPTIONS = listOf(
+    2500 to "2.5s",
+    3500 to "3.5s",
+    4500 to "4.5s",
+    6000 to "6s",
+    8000 to "8s",
+)
+
+private fun readDisabledIslandEvents(cr: android.content.ContentResolver): Set<String> {
+    val raw = runCatching { Settings.Secure.getString(cr, KEY_DYNAMIC_BAR_EVENTS) }.getOrNull().orEmpty()
+    if (raw.isBlank()) return emptySet()
+    return runCatching {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).mapNotNull { arr.optString(it) }.filter { it.isNotBlank() }.toSet()
+    }.getOrDefault(emptySet())
+}
+
+private fun writeDisabledIslandEvents(cr: android.content.ContentResolver, disabled: Set<String>) {
+    val arr = JSONArray()
+    disabled.sorted().forEach { arr.put(it) }
+    runCatching { Settings.Secure.putString(cr, KEY_DYNAMIC_BAR_EVENTS, arr.toString()) }
+}
 
 private data class IslandThemeOption(
     val id: Int,
@@ -100,13 +148,17 @@ private val ISLAND_THEMES = listOf(
 internal fun dynamicIslandThemeTitleRes(id: Int): Int =
     ISLAND_THEMES.firstOrNull { it.id == id }?.title ?: R.string.di_theme_obsidian
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DynamicIslandStyleScreen(
     onOpenLiveStatus: () -> Unit,
     onOpenLyrics: () -> Unit = {},
     onBack: () -> Unit,
 ) {
-    val cr = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
     var islandEnabled by remember {
         mutableStateOf(Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1)
     }
@@ -119,7 +171,82 @@ fun DynamicIslandStyleScreen(
     var chipStyle by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_CHIP_STYLE, 0).coerceIn(0, 1))
     }
+    var islandWidth by remember {
+        mutableIntStateOf(
+            runCatching { Settings.System.getInt(cr, KEY_DI_WIDTH, DEFAULT_DI_WIDTH) }
+                .getOrDefault(DEFAULT_DI_WIDTH)
+                .coerceIn(80, 200),
+        )
+    }
+    var islandHeightScale by remember {
+        mutableIntStateOf(
+            runCatching { Settings.System.getInt(cr, KEY_DI_HEIGHT_SCALE, DEFAULT_DI_HEIGHT_SCALE) }
+                .getOrDefault(DEFAULT_DI_HEIGHT_SCALE)
+                .coerceIn(70, 140),
+        )
+    }
+    var islandVerticalOffset by remember {
+        mutableIntStateOf(
+            runCatching { Settings.System.getInt(cr, KEY_DI_VERTICAL_OFFSET, DEFAULT_DI_VERTICAL_OFFSET) }
+                .getOrDefault(DEFAULT_DI_VERTICAL_OFFSET)
+                .coerceIn(-100, 100),
+        )
+    }
+    var disabledEvents by remember { mutableStateOf(readDisabledIslandEvents(cr)) }
+    var notifAlertsEnabled by remember { mutableStateOf("notification" !in disabledEvents) }
+    var ongoingEnabled by remember {
+        mutableStateOf(
+            "promoted_ongoing" !in disabledEvents &&
+                runCatching { Settings.System.getInt(cr, KEY_DI_ONGOING, 1) == 1 }.getOrDefault(true),
+        )
+    }
+    var compactNotifs by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_COMPACT_NOTIFS, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var keyguardEnabled by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_KEYGUARD, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var alertTimeoutMs by remember {
+        mutableIntStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ALERT_TIMEOUT, 4500) }
+                .getOrDefault(4500)
+                .coerceIn(2000, 10000),
+        )
+    }
+    var excludedApps by remember {
+        mutableStateOf(
+            parsePipeList(
+                runCatching { Settings.Secure.getString(cr, KEY_DYNAMIC_BAR_EXCLUDED_APPS) }.getOrNull(),
+            ),
+        )
+    }
+    var allApps by remember { mutableStateOf<List<SimpleAppInfo>>(emptyList()) }
+    var showExcludedPicker by remember { mutableStateOf(false) }
     var previewMode by remember { mutableIntStateOf(0) } // 0 = Media, 1 = Notification
+
+    LaunchedEffect(Unit) {
+        allApps = withContext(Dispatchers.IO) { loadInstalledUserApps(context) }
+    }
+    val labelByPkg = remember(allApps) { allApps.associate { it.packageName to it.label } }
+
+    fun updateExcludedApps(next: Set<String>) {
+        excludedApps = next
+        runCatching {
+            Settings.Secure.putString(cr, KEY_DYNAMIC_BAR_EXCLUDED_APPS, serializePipeList(next))
+        }
+    }
+
+    val anyActive = islandEnabled || enabled
+    val hasCustomDimensions =
+        islandWidth != DEFAULT_DI_WIDTH ||
+            islandHeightScale != DEFAULT_DI_HEIGHT_SCALE ||
+            islandVerticalOffset != DEFAULT_DI_VERTICAL_OFFSET
 
     val themeChoices = ISLAND_THEMES.map { opt ->
         ChoiceItem(
@@ -217,6 +344,276 @@ fun DynamicIslandStyleScreen(
                 )
             }
         }
+
+        // Size & Position customization for Center Dynamic Island
+        item(key = "di_dimensions") {
+            SettingsCard(
+                title = stringResource(R.string.di_dimensions_section),
+                icon = Icons.Rounded.Straighten,
+                trailing = if (islandEnabled && hasCustomDimensions) {
+                    {
+                        Surface(
+                            onClick = {
+                                haptic(Haptic.CLICK)
+                                islandWidth = DEFAULT_DI_WIDTH
+                                islandHeightScale = DEFAULT_DI_HEIGHT_SCALE
+                                islandVerticalOffset = DEFAULT_DI_VERTICAL_OFFSET
+                                runCatching {
+                                    Settings.System.putInt(cr, KEY_DI_WIDTH, DEFAULT_DI_WIDTH)
+                                    Settings.System.putInt(cr, KEY_DI_HEIGHT_SCALE, DEFAULT_DI_HEIGHT_SCALE)
+                                    Settings.System.putInt(cr, KEY_DI_VERTICAL_OFFSET, DEFAULT_DI_VERTICAL_OFFSET)
+                                }
+                            },
+                            shape = CircleShape,
+                            color = colors.secondaryContainer,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    tint = colors.onSecondaryContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.di_reset_dimensions),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
+                } else null,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(if (islandEnabled) 1f else 0.48f)
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.di_width_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = "${islandWidth} dp",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                        )
+                    }
+                    Slider(
+                        value = islandWidth.toFloat(),
+                        onValueChange = { raw ->
+                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 200)
+                        },
+                        onValueChangeFinished = {
+                            runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
+                        },
+                        valueRange = 80f..200f,
+                        enabled = islandEnabled,
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.di_height_scale_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = "${islandHeightScale}%",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                        )
+                    }
+                    Slider(
+                        value = islandHeightScale.toFloat(),
+                        onValueChange = { raw ->
+                            islandHeightScale = ((raw / 5f).roundToInt() * 5).coerceIn(70, 140)
+                        },
+                        onValueChangeFinished = {
+                            runCatching {
+                                Settings.System.putInt(cr, KEY_DI_HEIGHT_SCALE, islandHeightScale)
+                            }
+                        },
+                        valueRange = 70f..140f,
+                        enabled = islandEnabled,
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.di_vertical_offset_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = if (islandVerticalOffset > 0) "+${islandVerticalOffset}%" else "${islandVerticalOffset}%",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                        )
+                    }
+                    Slider(
+                        value = islandVerticalOffset.toFloat(),
+                        onValueChange = { raw ->
+                            islandVerticalOffset = ((raw / 5f).roundToInt() * 5).coerceIn(-100, 100)
+                        },
+                        onValueChangeFinished = {
+                            runCatching {
+                                Settings.System.putInt(cr, KEY_DI_VERTICAL_OFFSET, islandVerticalOffset)
+                            }
+                        },
+                        valueRange = -100f..100f,
+                        enabled = islandEnabled,
+                    )
+                }
+            }
+        }
+
+        // Notifications & Behavior customization
+        item(key = "di_behavior") {
+            SettingsCard(
+                title = stringResource(R.string.di_behavior_section),
+                icon = Icons.Rounded.NotificationsActive,
+            ) {
+                SettingSwitch(
+                    title = stringResource(R.string.di_notif_alerts_title),
+                    subtitle = stringResource(R.string.di_notif_alerts_summary),
+                    checked = notifAlertsEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        notifAlertsEnabled = on
+                        val next = if (on) disabledEvents - "notification" else disabledEvents + "notification"
+                        disabledEvents = next
+                        writeDisabledIslandEvents(cr, next)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_compact_notif_title),
+                    subtitle = stringResource(R.string.di_compact_notif_summary),
+                    checked = compactNotifs,
+                    enabled = anyActive && notifAlertsEnabled,
+                    onCheckedChange = { on ->
+                        compactNotifs = on
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_COMPACT_NOTIFS, if (on) 1 else 0)
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_ongoing_title),
+                    subtitle = stringResource(R.string.di_ongoing_summary),
+                    checked = ongoingEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        ongoingEnabled = on
+                        val next = if (on) disabledEvents - "promoted_ongoing" else disabledEvents + "promoted_ongoing"
+                        disabledEvents = next
+                        writeDisabledIslandEvents(cr, next)
+                        runCatching { Settings.System.putInt(cr, KEY_DI_ONGOING, if (on) 1 else 0) }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_lockscreen_title),
+                    subtitle = stringResource(R.string.di_lockscreen_summary),
+                    checked = keyguardEnabled,
+                    enabled = enabled,
+                    onCheckedChange = { on ->
+                        keyguardEnabled = on
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_KEYGUARD, if (on) 1 else 0)
+                        }
+                    },
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(if (anyActive && notifAlertsEnabled) 1f else 0.48f)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.di_alert_timeout_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.onSurface,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ALERT_TIMEOUT_OPTIONS.forEach { (ms, label) ->
+                            val selected = alertTimeoutMs == ms
+                            Surface(
+                                enabled = anyActive && notifAlertsEnabled,
+                                onClick = {
+                                    haptic(Haptic.CLICK)
+                                    alertTimeoutMs = ms
+                                    runCatching {
+                                        Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_TIMEOUT, ms)
+                                    }
+                                },
+                                shape = CircleShape,
+                                color = if (selected) colors.primary else colors.surfaceContainerHighest,
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Per-App Exclusion List (e.g. Franco Kernel Manager, background monitors)
+        item(key = "di_excluded_apps") {
+            AppPackageFilterCard(
+                sectionLabel = stringResource(R.string.di_excluded_apps_title),
+                description = stringResource(R.string.di_excluded_apps_summary),
+                packages = excludedApps,
+                labelByPkg = labelByPkg,
+                enabled = anyActive,
+                onAddClick = { showExcludedPicker = true },
+                onRemove = { pkg -> updateExcludedApps(excludedApps - pkg) },
+            )
+        }
+    }
+
+    if (showExcludedPicker) {
+        MultiAppPickerDialog(
+            title = stringResource(R.string.di_excluded_apps_title),
+            apps = allApps,
+            selected = excludedApps,
+            onToggle = { pkg ->
+                val next = if (pkg in excludedApps) excludedApps - pkg else excludedApps + pkg
+                updateExcludedApps(next)
+            },
+            onDismiss = { showExcludedPicker = false },
+        )
     }
 }
 
