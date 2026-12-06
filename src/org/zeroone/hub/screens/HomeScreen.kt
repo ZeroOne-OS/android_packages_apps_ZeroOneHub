@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
+import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.support.expressive.ConnectedGroup
@@ -118,6 +120,9 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
     }
     val hasStatusBarTuner = remember(context, statusBarIntent) {
         statusBarIntent.resolveActivity(context.packageManager) != null
+    }
+    val activeIconPackBadge = remember(context) {
+        IconPackController(context).activePackLabel()
     }
 
     val primaryTools = listOf(
@@ -193,7 +198,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
 
         // 3. Interface & look
         item(key = "hub_interface") {
-            val count = if (hasStatusBarTuner) 7 else 6
+            val count = if (hasStatusBarTuner) 8 else 7
             ConnectedGroup(label = stringResource(R.string.home_section_interface)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.home_lockscreen_title),
@@ -232,11 +237,21 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     onClick = { onOpen(Routes.MONET) },
                 )
                 ConnectedNavRow(
+                    title = stringResource(R.string.icon_packs_title),
+                    summary = stringResource(R.string.icon_packs_home_summary),
+                    icon = Icons.Rounded.GridView,
+                    tone = ExpressiveTone.PRIMARY,
+                    badge = activeIconPackBadge,
+                    index = 4,
+                    count = count,
+                    onClick = { onOpen(Routes.ICON_PACKS) },
+                )
+                ConnectedNavRow(
                     title = stringResource(R.string.fonts_title),
                     summary = stringResource(R.string.fonts_summary),
                     icon = Icons.Rounded.FontDownload,
                     tone = ExpressiveTone.AMBER,
-                    index = 4,
+                    index = 5,
                     count = count,
                     onClick = { onOpen(Routes.FONTS) },
                 )
@@ -245,7 +260,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                     summary = stringResource(R.string.settings_style_summary),
                     icon = Icons.Rounded.Style,
                     tone = ExpressiveTone.TEAL,
-                    index = 5,
+                    index = 6,
                     count = count,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
@@ -254,8 +269,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
                         title = stringResource(R.string.home_status_bar_title),
                         summary = stringResource(R.string.home_status_bar_summary),
                         icon = Icons.Rounded.SignalCellularAlt,
-                        tone = ExpressiveTone.PRIMARY,
-                        index = 6,
+                        tone = ExpressiveTone.CORAL,
+                        index = 7,
                         count = count,
                         onClick = { context.startActivity(statusBarIntent) },
                     )

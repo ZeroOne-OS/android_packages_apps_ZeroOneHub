@@ -20,6 +20,7 @@ import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.HeadsUpScreen
+import org.zeroone.hub.screens.IconPacksScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
@@ -53,10 +54,15 @@ class HubActivity : ComponentActivity() {
                 // Settings opens a page directly (ZeroOneHubLink: org.zeroone.hub.extra.PAGE),
                 // e.g. "feature/qs" or "integrity"; back from it returns to the Hub's home
                 val page = remember { intent?.getStringExtra(EXTRA_PAGE) }
+                // Direct deep-link from StatusBarTuner -> Icon Packs starts straight on IconPacksScreen
+                // so Back returns cleanly to StatusBarTuner without stacking a duplicate Hub Home.
+                val startRoute = if (page == Routes.ICON_PACKS) Routes.ICON_PACKS else Routes.HOME
                 LaunchedEffect(page) {
-                    if (page != null && page != Routes.HOME) runCatching { nav.navigate(page) }
+                    if (page != null && page != Routes.HOME && page != startRoute) {
+                        runCatching { nav.navigate(page) }
+                    }
                 }
-                NavHost(navController = nav, startDestination = Routes.HOME) {
+                NavHost(navController = nav, startDestination = startRoute) {
                     // Opened from Settings: the arrow goes back there
                     composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
                     composable(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
@@ -100,6 +106,7 @@ class HubActivity : ComponentActivity() {
                     }
                     composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
+                    composable(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
                     composable(Routes.MONET) {
                         MonetEngineScreen(
@@ -115,6 +122,7 @@ class HubActivity : ComponentActivity() {
                         val id = entry.arguments?.getString("id").orEmpty()
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
+                            "icon_packs" -> IconPacksScreen(onBack = back)
                             "weather" -> WeatherScreen(onBack = back)
                             "monet" -> MonetEngineScreen(
                                 onOpenGradients = { nav.navigate(Routes.feature("gradients")) },

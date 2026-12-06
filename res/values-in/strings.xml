@@ -411,4 +411,22 @@
     <string name="weather_pin_forecast">Tambah widget prakiraan cuaca</string>
     <string name="weather_widget_help">Tambah widget Cuaca dari pemilih widget launcher</string>
     <string name="qs_preview_brightness">Pratinjau kecerahan</string>
+
+    <!-- System Icon Packs -->
+    <string name="icon_packs_title">Paket ikon sistem</string>
+    <string name="icon_packs_home_summary">Ubah gaya ikon sistem, bilah status, Setelan &amp; peluncur</string>
+    <string name="icon_packs_subtitle">Pratinjau dan ganti paket ikon sistem di bilah status, Quick Settings, dan Setelan.</string>
+    <string name="icon_packs_active_label">Paket ikon aktif</string>
+    <string name="icon_packs_default_name">Bawaan sistem</string>
+    <string name="icon_packs_default_summary">Ikon Material standar</string>
+    <string name="icon_packs_reset_action">Reset</string>
+    <string name="icon_packs_section_gallery">Paket tersedia (%1$d)</string>
+    <string name="icon_packs_scope_system">Sistem</string>
+    <string name="icon_packs_scope_status_bar">Bilah status</string>
+    <string name="icon_packs_scope_settings">Setelan</string>
+    <string name="icon_packs_scope_launcher">Peluncur</string>
+    <string name="icon_packs_applied">Paket ikon %1$s diterapkan</string>
+    <string name="icon_packs_reset_done">Ikon sistem dikembalikan ke bawaan</string>
+    <string name="icon_packs_failed">Gagal menerapkan paket ikon</string>
+    <string name="icon_packs_footer">Perubahan langsung diterapkan ke System UI, Quick Settings, Setelan, dan ikon sistem tanpa perlu mulai ulang.</string>
 </resources>

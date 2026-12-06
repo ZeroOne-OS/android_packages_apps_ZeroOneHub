@@ -574,4 +574,22 @@
     <string name="weather_pin_forecast">Add forecast widget</string>
     <string name="weather_widget_help">Add a Weather widget from the launcher’s widget picker</string>
     <string name="qs_preview_brightness">Brightness preview</string>
+
+    <!-- System Icon Packs -->
+    <string name="icon_packs_title">System icon packs</string>
+    <string name="icon_packs_home_summary">Style system, status bar, Settings &amp; launcher icons</string>
+    <string name="icon_packs_subtitle">Preview and switch system icon packs across the status bar, Quick Settings, and Settings.</string>
+    <string name="icon_packs_active_label">Active icon pack</string>
+    <string name="icon_packs_default_name">System default</string>
+    <string name="icon_packs_default_summary">Stock Material glyphs</string>
+    <string name="icon_packs_reset_action">Reset</string>
+    <string name="icon_packs_section_gallery">Available packs (%1$d)</string>
+    <string name="icon_packs_scope_system">System</string>
+    <string name="icon_packs_scope_status_bar">Status bar</string>
+    <string name="icon_packs_scope_settings">Settings</string>
+    <string name="icon_packs_scope_launcher">Launcher</string>
+    <string name="icon_packs_applied">Applied %1$s icon pack</string>
+    <string name="icon_packs_reset_done">Restored system default icons</string>
+    <string name="icon_packs_failed">Could not apply icon pack</string>
+    <string name="icon_packs_footer">Changes apply immediately across System UI, Quick Settings, Settings, and Android framework icons without rebooting.</string>
 </resources>
