@@ -351,6 +351,8 @@
     <string name="cloax_summary">Kunci aplikasi, sembunyikan aplikasi, dan sandbox privasi</string>
 
     <!-- Control Center HyperOS behavior -->
+    <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
+    <string name="zeroone_qs_cc_preset_glass_tag">Kaca buram</string>
     <string name="zeroone_qs_cc_behavior_title">Gestur Control Center</string>
     <string name="zeroone_qs_cc_split_pulldown_title">Tarik terpisah (gaya HyperOS)</string>
     <string name="zeroone_qs_cc_split_pulldown_summary">Geser ke bawah dari sisi kanan untuk Control Center, sisi kiri untuk notifikasi</string>

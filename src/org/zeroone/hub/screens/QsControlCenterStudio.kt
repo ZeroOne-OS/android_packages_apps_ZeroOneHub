@@ -115,6 +115,7 @@ internal data class ZeroOneCcPresetMeta(
 
 internal val ZEROONE_CC_PRESETS = listOf(
     ZeroOneCcPresetMeta(0, R.string.zeroone_qs_cc_preset_default, R.string.zeroone_qs_cc_preset_default_tag, true),
+    ZeroOneCcPresetMeta(10, R.string.zeroone_qs_cc_preset_glass, R.string.zeroone_qs_cc_preset_glass_tag, true),
     ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
     ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
     ZeroOneCcPresetMeta(9, R.string.zeroone_qs_cc_preset_nothing, R.string.zeroone_qs_cc_preset_nothing_tag, false),
@@ -463,6 +464,46 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 tileInactiveIcon = Color.White,
                 borderBrush = SolidColor(Color.White.copy(alpha = 0.08f)),
                 labelColor = Color.White.copy(alpha = 0.86f),
+            )
+        }
+        10 -> { // ZeroOne Glass (Frosted charcoal glass + lavender hero pills + horizontal glass deck)
+            val glassCard = if (isDark) Color(0x661C222B) else Color(0xCCF4F7FC)
+            val lavender = lerp(scheme.primaryContainer, Color(0xFFC2C0FF), 0.42f)
+            val activePlate = if (isDark) lerp(Color(0xFFF0EEFF), scheme.primaryContainer, 0.30f) else lavender
+            val darkInk = Color(0xFF141728)
+            val lightInk = if (isDark) Color(0xFFF3F6FC) else Color(0xFF1A1F2B)
+            PreviewPalette(
+                backdrop = if (isDark) listOf(Color(0xFF1A252C), Color(0xFF222A36), Color(0xFF151C22))
+                else listOf(Color(0xFFE7ECF6), Color(0xFFD9E1F2)),
+                pillCorner = 22.dp,
+                mediaCorner = 20.dp,
+                sliderCorner = 22.dp,
+                tileShape = RoundedCornerShape(16.dp),
+                activeTileShape = RoundedCornerShape(16.dp),
+                heroUsesDisc = false,
+                heroActiveBg = lavender,
+                heroInactiveBg = glassCard,
+                heroDiscActive = Color.White.copy(alpha = 0.24f),
+                heroIconActive = darkInk,
+                heroIconInactive = lightInk,
+                heroTitleActive = darkInk,
+                heroTitleInactive = lightInk,
+                sliderTrack = if (isDark) Color(0x70565978) else Color(0x528A8CB5),
+                sliderFill = activePlate,
+                volumeSliderFill = activePlate,
+                brightnessTint = darkInk,
+                volumeTint = darkInk,
+                tileActiveBg = activePlate,
+                tileInactiveBg = glassCard,
+                tileActiveIcon = darkInk,
+                tileInactiveIcon = lightInk,
+                borderBrush = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (isDark) 0.30f else 0.90f),
+                        Color.White.copy(alpha = if (isDark) 0.08f else 0.16f),
+                    ),
+                ),
+                labelColor = lightInk.copy(alpha = 0.90f),
             )
         }
         else -> { // Default
@@ -951,6 +992,68 @@ internal fun ZeroOneCcInteractiveHeroPreview(
             }
 
             when (presetId) {
+                10 -> {
+                    // ZeroOne Glass: Unified frosted horizontal Brightness + Volume slider deck
+                    val deckShape = RoundedCornerShape(18.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(deckShape)
+                            .background(palette.heroInactiveBg, deckShape)
+                            .then(
+                                if (palette.borderBrush != null) {
+                                    Modifier.border(0.85.dp, palette.borderBrush, deckShape)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            PreviewHorizontalGlassSlider(
+                                fraction = brightness,
+                                icon = Icons.Rounded.BrightnessHigh,
+                                palette = palette,
+                                modifier = Modifier.weight(1f),
+                                onFractionChange = { brightness = it },
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.heroInactiveBg, CircleShape)
+                                    .then(
+                                        if (palette.borderBrush != null) {
+                                            Modifier.border(0.85.dp, palette.borderBrush, CircleShape)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "A",
+                                    color = palette.labelColor,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        PreviewHorizontalGlassSlider(
+                            fraction = volume,
+                            icon = Icons.Rounded.VolumeUp,
+                            palette = palette,
+                            modifier = Modifier.fillMaxWidth(),
+                            onFractionChange = { volume = it },
+                        )
+                    }
+                    tiles()
+                }
                 9 -> {
                     tiles()
                     Slider(
@@ -973,6 +1076,52 @@ internal fun ZeroOneCcInteractiveHeroPreview(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PreviewHorizontalGlassSlider(
+    fraction: Float,
+    icon: ImageVector,
+    palette: PreviewPalette,
+    modifier: Modifier = Modifier,
+    onFractionChange: (Float) -> Unit,
+) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    val shape = CircleShape
+    Box(
+        modifier = modifier
+            .height(34.dp)
+            .clip(shape)
+            .background(palette.sliderTrack, shape)
+            .then(
+                if (palette.borderBrush != null) {
+                    Modifier.border(0.85.dp, palette.borderBrush, shape)
+                } else {
+                    Modifier
+                },
+            )
+            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    onFractionChange((offset.x / widthPx).coerceIn(0.15f, 1f))
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(fraction.coerceIn(0.22f, 1f))
+                .clip(shape)
+                .background(palette.sliderFill, shape),
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = palette.brightnessTint,
+            modifier = Modifier.padding(start = 10.dp).size(16.dp),
+        )
     }
 }
 

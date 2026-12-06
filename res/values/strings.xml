@@ -218,6 +218,8 @@
     <string name="zeroone_qs_cc_live_hint">Interactive preview — tap tiles or drag sliders</string>
     <string name="zeroone_qs_cc_preset_default">ZeroOne</string>
     <string name="zeroone_qs_cc_preset_default_tag">Expressive AOSP</string>
+    <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
+    <string name="zeroone_qs_cc_preset_glass_tag">Frosted glass</string>
     <string name="zeroone_qs_cc_preset_oxygen">OxygenOS 16</string>
     <string name="zeroone_qs_cc_preset_oxygen_tag">Modular glass</string>
     <string name="zeroone_qs_cc_preset_coloros">ColorOS 16</string>
