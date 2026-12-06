@@ -6,7 +6,9 @@
 <permissions>
     <privapp-permissions package="org.zeroone.hub">
         <permission name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+        <permission name="android.permission.DELETE_PACKAGES" />
         <permission name="android.permission.FORCE_STOP_PACKAGES" />
+        <permission name="android.permission.INSTALL_PACKAGES" />
         <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
         <permission name="android.permission.UPDATE_FONTS" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />

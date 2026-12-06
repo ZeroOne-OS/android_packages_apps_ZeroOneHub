@@ -195,6 +195,14 @@
     <string name="settings_cols_auto">Otomatis</string>
     <string name="settings_cols_two">2 kolom</string>
     <string name="settings_cols_three">3 kolom</string>
+    <string name="settings_size_compact">Ringkas</string>
+    <string name="settings_size_medium">Sedang</string>
+    <string name="settings_size_large">Besar</string>
+    <string name="settings_style_color_section">Warna kartu</string>
+    <string name="settings_color_dynamic">Dinamis</string>
+    <string name="settings_color_monet">Monet</string>
+    <string name="settings_color_neutral">Netral</string>
+    <string name="settings_color_custom">Kustom</string>
     <string name="settings_style_cards_section">Kartu header</string>
     <string name="settings_show_hero_title">Kartu info perangkat</string>
     <string name="settings_show_hero_summary">Tampilkan banner perangkat di atas beranda Pengaturan</string>
@@ -428,5 +436,39 @@
     <string name="icon_packs_applied">Paket ikon %1$s diterapkan</string>
     <string name="icon_packs_reset_done">Ikon sistem dikembalikan ke bawaan</string>
     <string name="icon_packs_failed">Gagal menerapkan paket ikon</string>
-    <string name="icon_packs_footer">Perubahan langsung diterapkan ke System UI, Quick Settings, Setelan, dan ikon sistem tanpa perlu mulai ulang.</string>
+    <string name="icon_packs_footer">Ketuk paket mana saja untuk memilih terapkan ke semua (sistem, bilah status, Setelan) atau khusus ikon Wi-Fi &amp; Sinyal di bilah status.</string>
+
+    <!-- ZeroOne Theme Store -->
+    <string name="theme_store_tab_installed">Terpasang</string>
+    <string name="theme_store_tab_online">Toko tema</string>
+    <string name="theme_store_section_zeroone_statusbar">Eksklusif bilah status ZeroOne</string>
+    <string name="theme_store_section_downloaded">Diunduh dari toko (%1$d)</string>
+    <string name="theme_store_slot_system">Sistem: %1$s</string>
+    <string name="theme_store_slot_wifi">Wi-Fi: %1$s</string>
+    <string name="theme_store_slot_signal">Sinyal: %1$s</string>
+    <string name="theme_store_tag_signal">Sinyal</string>
+    <string name="theme_store_search_hint">Cari katalog tema Axion…</string>
+    <string name="theme_store_filter_all">Semua</string>
+    <string name="theme_store_filter_full">Paket lengkap</string>
+    <string name="theme_store_filter_statusbar">Bilah status</string>
+    <string name="theme_store_filter_installed">Terpasang</string>
+    <string name="theme_store_get_btn">Unduh</string>
+    <string name="theme_store_apply_btn">Pakai</string>
+    <string name="theme_store_uninstall_btn">Hapus</string>
+    <string name="theme_store_error_title">Gagal memuat toko tema</string>
+    <string name="theme_store_retry">Coba lagi</string>
+    <string name="theme_store_empty">Paket ikon tidak ditemukan</string>
+    <string name="theme_store_installed_toast">%1$s terpasang</string>
+    <string name="theme_store_install_failed">Gagal memasang: %1$s</string>
+    <string name="theme_store_uninstalled_toast">%1$s dihapus</string>
+    <string name="theme_store_scope_prompt">Pilih tempat menerapkan paket ikon ini:</string>
+    <string name="theme_store_scope_everywhere">Terapkan ke semua</string>
+    <string name="theme_store_scope_everywhere_summary">Sistem, bilah status, Quick Settings &amp; Setelan</string>
+    <string name="theme_store_scope_statusbar">Bilah status saja</string>
+    <string name="theme_store_scope_statusbar_summary">Ubah ikon Wi-Fi &amp; Sinyal saja</string>
+    <string name="theme_store_scope_wifi">Ikon Wi-Fi saja</string>
+    <string name="theme_store_scope_wifi_summary">Pertahankan ikon Sinyal &amp; sistem sekarang</string>
+    <string name="theme_store_scope_signal">Ikon Sinyal saja</string>
+    <string name="theme_store_scope_signal_summary">Pertahankan ikon Wi-Fi &amp; sistem sekarang</string>
+    <string name="theme_store_source_footer">Katalog online diambil dari AxionAOSP Themes Repository. 5 paket bawaan ZeroOne bekerja penuh tanpa internet.</string>
 </resources>

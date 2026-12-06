@@ -107,7 +107,12 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
-                    composable(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
+                    composable(Routes.SETTINGS_STYLE) {
+                        SettingsStyleScreen(
+                            onOpenIconPacks = { nav.navigate(Routes.ICON_PACKS) },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.MONET) {
                         MonetEngineScreen(
                             onOpenGradients = { nav.navigate(Routes.feature("gradients")) },

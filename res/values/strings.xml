@@ -311,6 +311,14 @@
     <string name="settings_cols_auto">Auto</string>
     <string name="settings_cols_two">2 cols</string>
     <string name="settings_cols_three">3 cols</string>
+    <string name="settings_size_compact">Compact</string>
+    <string name="settings_size_medium">Medium</string>
+    <string name="settings_size_large">Large</string>
+    <string name="settings_style_color_section">Card color style</string>
+    <string name="settings_color_dynamic">Dynamic</string>
+    <string name="settings_color_monet">Monet</string>
+    <string name="settings_color_neutral">Neutral</string>
+    <string name="settings_color_custom">Custom</string>
     <string name="settings_style_cards_section">Header cards</string>
     <string name="settings_show_hero_title">Device info card</string>
     <string name="settings_show_hero_summary">Show the top device banner on Settings home</string>
@@ -591,5 +599,39 @@
     <string name="icon_packs_applied">Applied %1$s icon pack</string>
     <string name="icon_packs_reset_done">Restored system default icons</string>
     <string name="icon_packs_failed">Could not apply icon pack</string>
-    <string name="icon_packs_footer">Changes apply immediately across System UI, Quick Settings, Settings, and Android framework icons without rebooting.</string>
+    <string name="icon_packs_footer">Tap any pack to choose whether to apply it everywhere (system, status bar, Settings) or only to Wi-Fi and Signal status bar icons.</string>
+
+    <!-- ZeroOne Theme Store -->
+    <string name="theme_store_tab_installed">Installed</string>
+    <string name="theme_store_tab_online">Theme store</string>
+    <string name="theme_store_section_zeroone_statusbar">ZeroOne status bar exclusives</string>
+    <string name="theme_store_section_downloaded">Downloaded from store (%1$d)</string>
+    <string name="theme_store_slot_system">System: %1$s</string>
+    <string name="theme_store_slot_wifi">Wi-Fi: %1$s</string>
+    <string name="theme_store_slot_signal">Signal: %1$s</string>
+    <string name="theme_store_tag_signal">Signal</string>
+    <string name="theme_store_search_hint">Search Axion theme catalog…</string>
+    <string name="theme_store_filter_all">All</string>
+    <string name="theme_store_filter_full">Full packs</string>
+    <string name="theme_store_filter_statusbar">Status bar</string>
+    <string name="theme_store_filter_installed">Installed</string>
+    <string name="theme_store_get_btn">Get</string>
+    <string name="theme_store_apply_btn">Apply</string>
+    <string name="theme_store_uninstall_btn">Uninstall</string>
+    <string name="theme_store_error_title">Could not load theme store</string>
+    <string name="theme_store_retry">Retry</string>
+    <string name="theme_store_empty">No matching icon packs found</string>
+    <string name="theme_store_installed_toast">Installed %1$s</string>
+    <string name="theme_store_install_failed">Install failed: %1$s</string>
+    <string name="theme_store_uninstalled_toast">Removed %1$s</string>
+    <string name="theme_store_scope_prompt">Choose where to apply this icon pack:</string>
+    <string name="theme_store_scope_everywhere">Apply everywhere</string>
+    <string name="theme_store_scope_everywhere_summary">System, status bar, Quick Settings &amp; Settings</string>
+    <string name="theme_store_scope_statusbar">Status bar only</string>
+    <string name="theme_store_scope_statusbar_summary">Replace Wi-Fi &amp; Signal icons only</string>
+    <string name="theme_store_scope_wifi">Wi-Fi icon only</string>
+    <string name="theme_store_scope_wifi_summary">Keep your current Signal &amp; system icons</string>
+    <string name="theme_store_scope_signal">Signal icon only</string>
+    <string name="theme_store_scope_signal_summary">Keep your current Wi-Fi &amp; system icons</string>
+    <string name="theme_store_source_footer">Online catalog powered by AxionAOSP Themes Repository. Built-in ZeroOne packs work completely offline.</string>
 </resources>
