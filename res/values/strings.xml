@@ -220,6 +220,21 @@
     <string name="zeroone_qs_cc_preset_default_tag">Expressive AOSP</string>
     <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
     <string name="zeroone_qs_cc_preset_glass_tag">Frosted glass</string>
+
+    <!-- Notification Shade Styles -->
+    <string name="notif_style_section_title">Notification shade style</string>
+    <string name="notif_style_m3_title">Material 3 Expressive</string>
+    <string name="notif_style_m3_summary">Clean Monet tonal cards with native elevation and no borders</string>
+    <string name="notif_style_glass_title">Frosted Glass</string>
+    <string name="notif_style_glass_summary">Translucent smoked glass cards with crisp specular rims</string>
+    <string name="notif_style_hyperos_title">HyperOS Clean</string>
+    <string name="notif_style_hyperos_summary">Borderless translucent smoked surfaces with high contrast</string>
+    <string name="notif_style_outline_title">Monet Outline</string>
+    <string name="notif_style_outline_summary">Airy translucent cards framed with dynamic accent outlines</string>
+    <string name="notif_style_preview_title">ZeroOne Chats · 2m</string>
+    <string name="notif_style_preview_body">Dual Shade notification design updates live</string>
+    <string name="notif_style_preview_silent_title">Silent notification</string>
+    <string name="notif_style_preview_silent_body">Matches both Light and Dark themes</string>
     <string name="zeroone_qs_cc_preset_oxygen">OxygenOS 16</string>
     <string name="zeroone_qs_cc_preset_oxygen_tag">Modular glass</string>
     <string name="zeroone_qs_cc_preset_coloros">ColorOS 16</string>

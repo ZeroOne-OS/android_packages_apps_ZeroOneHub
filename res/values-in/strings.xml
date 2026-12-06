@@ -353,6 +353,21 @@
     <!-- Control Center HyperOS behavior -->
     <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
     <string name="zeroone_qs_cc_preset_glass_tag">Kaca buram</string>
+
+    <!-- Notification Shade Styles -->
+    <string name="notif_style_section_title">Gaya panel notifikasi</string>
+    <string name="notif_style_m3_title">Material 3 Expressive</string>
+    <string name="notif_style_m3_summary">Kartu tonal Monet bersih tanpa border kaca</string>
+    <string name="notif_style_glass_title">Frosted Glass</string>
+    <string name="notif_style_glass_summary">Kartu kaca buram transparan dengan kilau tepi halus</string>
+    <string name="notif_style_hyperos_title">HyperOS Clean</string>
+    <string name="notif_style_hyperos_summary">Kaca buram transparan tanpa garis tepi berkontras tajam</string>
+    <string name="notif_style_outline_title">Monet Outline</string>
+    <string name="notif_style_outline_summary">Kartu transparan ringan dengan garis tepi aksen dinamis</string>
+    <string name="notif_style_preview_title">ZeroOne Chats · 2m</string>
+    <string name="notif_style_preview_body">Desain notifikasi Dual Shade langsung berubah live</string>
+    <string name="notif_style_preview_silent_title">Notifikasi senyap</string>
+    <string name="notif_style_preview_silent_body">Otomatis menyesuaikan tema Terang &amp; Gelap</string>
     <string name="zeroone_qs_cc_behavior_title">Gestur Control Center</string>
     <string name="zeroone_qs_cc_split_pulldown_title">Tarik terpisah (gaya HyperOS)</string>
     <string name="zeroone_qs_cc_split_pulldown_summary">Geser ke bawah dari sisi kanan untuk Control Center, sisi kiri untuk notifikasi</string>

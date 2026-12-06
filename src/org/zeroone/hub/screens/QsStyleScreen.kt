@@ -122,6 +122,9 @@ fun QsStyleScreen(
                 },
             )
         }
+        item(key = "qs_notif_shade_style") {
+            NotificationShadeStyleCard()
+        }
         if (preset != 0) {
             item {
                 SettingsCard(title = stringResource(R.string.zeroone_qs_cc_labels_title)) {

@@ -73,6 +73,11 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
 
     HubPage(title = page?.let { FeatureSpec.text(context, it.title) } ?: "", onBack = onBack) {
         page ?: return@HubPage
+        if (pageId == "notifications") {
+            item(key = "notifications_shade_style_card") {
+                NotificationShadeStyleCard()
+            }
+        }
         if (pageId == "live_status") {
             item(key = "live_status_theme_shortcut") {
                 SettingsCard(title = stringResource(R.string.di_theme_section), icon = Icons.Rounded.Palette) {
