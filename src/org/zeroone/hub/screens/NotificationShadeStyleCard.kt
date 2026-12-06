@@ -105,7 +105,7 @@ fun NotificationShadeStyleCard() {
         NotificationShadeLivePreview(style = style)
         Spacer(Modifier.height(10.dp))
         ChoiceList(
-            items = choices,
+            choices = choices,
             selected = style,
             onSelect = { next ->
                 style = next
