@@ -173,7 +173,7 @@ class IconPackController(private val context: Context) {
                 val previews = loadPreviews(orderedPkgs, previewSizePx)
 
                 val statusBarPkg = pkgByCat[CAT_ANDROID] ?: pkgByCat[CAT_SYSTEMUI]
-                val teTargets = statusBarPkg?.let { inspectThemeEngineTargets(it, requireArray = true) }.orEmpty()
+                val teTargets = statusBarPkg?.let { inspectThemeEngineTargets(it, requireArray = false) }.orEmpty()
                 val hasWifi = "wifi" in teTargets
                 val hasSignal = "signal" in teTargets
 
