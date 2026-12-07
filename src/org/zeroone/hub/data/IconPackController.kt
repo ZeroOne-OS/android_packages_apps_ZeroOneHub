@@ -258,10 +258,22 @@ class IconPackController(private val context: Context) {
                     when (pack.source) {
                         IconPackSource.SYSTEM_RRO -> {
                             applyRroOverlays(pack.overlaysByCategory)
-                            // Clear conflicting ThemeEngine statusbar/system overrides so the RRO shows cleanly
+                            val wifiPkg = if (pack.supportsWifi) resolveStatusBarPkg(pack, forWifi = true) else null
+                            val signalPkg = if (pack.supportsSignal) resolveStatusBarPkg(pack, forWifi = false) else null
+                            // Under Android 17 newStatusBarIcons(), Wi-Fi & Signal status bar glyphs are
+                            // driven by ThemeIconController/ThemeEngine rather than framework RRO drawables,
+                            // so bind the RRO pack to statusbar_wifi/statusbar_signal too.
                             updateThemeEngineData { cfg ->
-                                removeThemeCategory(cfg, TE_CAT_WIFI)
-                                removeThemeCategory(cfg, TE_CAT_SIGNAL)
+                                if (wifiPkg != null) {
+                                    setThemeCategory(cfg, TE_CAT_WIFI, wifiPkg)
+                                } else {
+                                    removeThemeCategory(cfg, TE_CAT_WIFI)
+                                }
+                                if (signalPkg != null) {
+                                    setThemeCategory(cfg, TE_CAT_SIGNAL, signalPkg)
+                                } else {
+                                    removeThemeCategory(cfg, TE_CAT_SIGNAL)
+                                }
                                 removeThemeCategory(cfg, TE_CAT_SYSTEMUI)
                                 removeThemeCategory(cfg, TE_CAT_ANDROID)
                                 removeThemeCategory(cfg, TE_CAT_SETTINGS)
