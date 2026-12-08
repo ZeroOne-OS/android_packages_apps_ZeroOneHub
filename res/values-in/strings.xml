@@ -459,6 +459,8 @@
     <!-- System Icon Packs -->
     <string name="icon_packs_title">Paket ikon sistem</string>
     <string name="icon_packs_home_summary">Ubah gaya ikon sistem, bilah status, Setelan &amp; peluncur</string>
+    <string name="colored_notif_icons_title">Ikon notifikasi berwarna</string>
+    <string name="colored_notif_icons_summary">Tampilkan ikon aplikasi berwarna penuh di bilah status, seperti HyperOS</string>
     <string name="icon_packs_subtitle">Pratinjau dan ganti paket ikon sistem di bilah status, Quick Settings, dan Setelan.</string>
     <string name="icon_packs_active_label">Paket ikon aktif</string>
     <string name="icon_packs_default_name">Bawaan sistem</string>

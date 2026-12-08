@@ -622,6 +622,8 @@
     <!-- System Icon Packs -->
     <string name="icon_packs_title">System icon packs</string>
     <string name="icon_packs_home_summary">Style system, status bar, Settings &amp; launcher icons</string>
+    <string name="colored_notif_icons_title">Colored notification icons</string>
+    <string name="colored_notif_icons_summary">Show app icons in full color in the status bar, like HyperOS</string>
     <string name="icon_packs_subtitle">Preview and switch system icon packs across the status bar, Quick Settings, and Settings.</string>
     <string name="icon_packs_active_label">Active icon pack</string>
     <string name="icon_packs_default_name">System default</string>
