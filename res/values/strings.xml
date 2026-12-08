@@ -145,6 +145,22 @@
 
     <!-- Keybox -->
     <string name="keybox_section">Attestation keybox</string>
+    <string name="duck_rkp_section">Device RKP (Duck)</string>
+    <string name="duck_rkp_switch_title">Auto-provision RKP keybox</string>
+    <string name="duck_rkp_switch_summary">Generate and auto-renew a Google RKP attestation keybox using this device\'s Qualcomm TEE</string>
+    <string name="duck_rkp_unavailable">Not supported on this device</string>
+    <string name="duck_rkp_generate">Generate now</string>
+    <string name="duck_rkp_renew">Renew now</string>
+    <string name="duck_rkp_busy">Provisioning…</string>
+    <string name="duck_rkp_stage">Stage</string>
+    <string name="duck_rkp_status">Status</string>
+    <string name="duck_rkp_status_active">Active</string>
+    <string name="duck_rkp_status_waiting_network">Waiting for network</string>
+    <string name="duck_rkp_status_paused">Paused</string>
+    <string name="duck_rkp_status_idle">Idle</string>
+    <string name="duck_rkp_error">Last error</string>
+    <string name="duck_rkp_started">Started on-device RKP provisioning</string>
+    <string name="duck_rkp_ready">RKP keybox generated and applied</string>
     <string name="keybox_stored_invalid">The stored keybox cannot be used. Import it again.</string>
     <string name="keybox_algorithms">Keys</string>
     <string name="keybox_certificates">Certificates</string>

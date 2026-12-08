@@ -52,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,9 +64,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
+import org.zeroone.hub.data.DuckRkp
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.data.PifProfiles
@@ -123,6 +126,7 @@ fun IntegrityScreen(
     var picking by remember { mutableStateOf(false) }
     var keyboxStored by remember { mutableStateOf(HubSettings.keyboxData(cr)) }
     var keybox by remember { mutableStateOf(Integrity.storedKeybox(cr)) }
+    var rkpState by remember { mutableStateOf(DuckRkp.state()) }
     var revocation by remember { mutableStateOf<Integrity.Revocation?>(null) }
     var fetching by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
@@ -149,7 +153,23 @@ fun IntegrityScreen(
     fun refreshKeybox() {
         keyboxStored = HubSettings.keyboxData(cr)
         keybox = Integrity.storedKeybox(cr)
+        rkpState = DuckRkp.state()
         revocation = null
+    }
+
+    LaunchedEffect(rkpState.busy, rkpState.enabled) {
+        if (!rkpState.busy) return@LaunchedEffect
+        val startRev = rkpState.revision
+        while (true) {
+            delay(800L)
+            val next = withContext(Dispatchers.IO) { DuckRkp.state() }
+            rkpState = next
+            if (next.revision != startRev) {
+                refreshKeybox()
+                toast(R.string.duck_rkp_ready)
+            }
+            if (!next.busy) break
+        }
     }
 
     val pickPif = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -173,6 +193,7 @@ fun IntegrityScreen(
         }
         when (val result = HubSettings.storeKeybox(context, text)) {
             is Integrity.KeyboxParse.Ok -> {
+                if (rkpState.enabled) DuckRkp.setEnabled(false)
                 refreshKeybox()
                 toast(R.string.integrity_loaded)
             }
@@ -457,6 +478,95 @@ fun IntegrityScreen(
             }
         }
 
+        // 5b. Device RKP (Duck) on-device keybox provisioning
+        item(key = "integrity_duck_rkp") {
+            SettingsCard(
+                title = stringResource(R.string.duck_rkp_section),
+                trailing = {
+                    Pill(
+                        stringResource(
+                            when {
+                                rkpState.busy -> R.string.duck_rkp_busy
+                                rkpState.active -> R.string.duck_rkp_status_active
+                                rkpState.enabled -> R.string.state_on
+                                else -> R.string.state_off
+                            },
+                        ),
+                        container = if (rkpState.active || rkpState.busy) colors.primaryContainer else colors.surfaceContainerHighest,
+                        content = if (rkpState.active || rkpState.busy) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    )
+                },
+            ) {
+                SettingSwitch(
+                    stringResource(R.string.duck_rkp_switch_title),
+                    stringResource(
+                        if (rkpState.available) R.string.duck_rkp_switch_summary
+                        else R.string.duck_rkp_unavailable,
+                    ),
+                    rkpState.enabled,
+                    enabled = rkpState.available,
+                    icon = Icons.Rounded.Key,
+                ) { on ->
+                    scope.launch {
+                        val err = withContext(Dispatchers.IO) { DuckRkp.setEnabled(on) }
+                        if (err != null) {
+                            Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                        }
+                        refreshKeybox()
+                    }
+                }
+                if (rkpState.busy) {
+                    InfoRow(stringResource(R.string.duck_rkp_stage), rkpState.stage)
+                } else if (rkpState.enabled || rkpState.error.isNotEmpty()) {
+                    val statusText = when {
+                        rkpState.active -> stringResource(R.string.duck_rkp_status_active)
+                        rkpState.waitingForNetwork -> stringResource(R.string.duck_rkp_status_waiting_network)
+                        rkpState.automaticPaused -> stringResource(R.string.duck_rkp_status_paused)
+                        else -> stringResource(R.string.duck_rkp_status_idle)
+                    }
+                    InfoRow(stringResource(R.string.duck_rkp_status), statusText)
+                }
+                if (rkpState.error.isNotEmpty()) {
+                    val errText = if (rkpState.detail != 0) "${rkpState.error} (${rkpState.detail})" else rkpState.error
+                    InfoRow(stringResource(R.string.duck_rkp_error), errText, mono = true)
+                }
+                if (rkpState.available) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilledTonalButton(
+                            enabled = !rkpState.busy,
+                            onClick = {
+                                scope.launch {
+                                    val err = withContext(Dispatchers.IO) { DuckRkp.provision() }
+                                    if (err != null) {
+                                        Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        toast(R.string.duck_rkp_started)
+                                    }
+                                    rkpState = withContext(Dispatchers.IO) { DuckRkp.state() }
+                                }
+                            },
+                        ) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                stringResource(
+                                    when {
+                                        rkpState.busy -> R.string.duck_rkp_busy
+                                        rkpState.hasGenerated -> R.string.duck_rkp_renew
+                                        else -> R.string.duck_rkp_generate
+                                    },
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // 6. Attestation Keybox controls
         item(key = "integrity_keybox") {
             val info = keybox
@@ -512,6 +622,7 @@ fun IntegrityScreen(
                                     downloading = false
                                     when (result) {
                                         is Integrity.Download.Stored -> {
+                                            if (rkpState.enabled) DuckRkp.setEnabled(false)
                                             refreshKeybox()
                                             revocation = result.revocation
                                             toast(R.string.keybox_download_done)
@@ -533,6 +644,7 @@ fun IntegrityScreen(
                     }) { Text(stringResource(R.string.integrity_import)) }
                     if (keyboxStored.present) {
                         TextButton(onClick = {
+                            if (rkpState.enabled) DuckRkp.setEnabled(false)
                             HubSettings.clearKeybox(context)
                             refreshKeybox()
                             toast(R.string.integrity_removed)
