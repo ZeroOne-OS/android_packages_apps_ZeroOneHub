@@ -146,7 +146,7 @@ object PifProfiles {
     /**
      * The refresh button. Blocking: call off the main thread.
      * - PIXEL: fetches the Pixel list again and moves to that Pixel's newest build.
-     * - AUTO / CUSTOM: downloads config_pifUpdateUrl into fetched_pif, as AttestationService
+     * - AUTO / CUSTOM: downloads the PIF update URL into fetched_pif, as AttestationService
      *   does; with an imported JSON the download's values are copied onto it (keys the download
      *   does not have stay), as ZeroOne Customizations' refresh did. "Unchanged" compares with
      *   the fingerprint really in use, the built-in one included.
@@ -161,7 +161,7 @@ object PifProfiles {
             return if (applyPixel(context, profile, restart = true)) Refresh.UPDATED else Refresh.FAILED
         }
 
-        val url = Integrity.pifUpdateUrl() ?: return Refresh.FAILED
+        val url = Integrity.pifUpdateUrl()
         val body = Integrity.httpGetPublic(url) ?: return Refresh.FAILED
         val update = Integrity.parsePif(body) ?: return Refresh.FAILED
         val cr = context.contentResolver

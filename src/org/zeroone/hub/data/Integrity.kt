@@ -7,7 +7,6 @@ package org.zeroone.hub.data
 
 import android.content.ContentResolver
 import android.content.Context
-import android.content.res.Resources
 import android.provider.Settings
 import android.util.Log
 import java.io.ByteArrayInputStream
@@ -30,7 +29,7 @@ private const val TAG = "ZeroOneHub"
  * Hub never stores data the framework then ignores without a word.
  *
  * - PropImitationHooks: Settings.Secure pif_data, else fetched_pif (AttestationService writes it
- *   from config_pifUpdateUrl every 8 hours), else config_certifiedBuildProperties. A JSON object;
+ *   from PIF_UPDATE_URL every 8 hours), else the built-in certified fallback. A JSON object;
  *   values that are objects, arrays or null are skipped.
  * - KeyProviderManager: Settings.Secure keybox_data, an attestation keybox XML with
  *   NumberOfKeyboxes 1 and an EC or RSA Key holding a PEM PrivateKey and PEM Certificates.
@@ -107,22 +106,30 @@ object Integrity {
             map.takeIf { it.isNotEmpty() }
         }.getOrNull()
 
-    private fun builtInPif(): Map<String, String> {
-        val res = Resources.getSystem()
-        val id = res.getIdentifier("config_certifiedBuildProperties", "array", "android")
-        if (id == 0) return emptyMap()
-        return res.getStringArray(id).mapNotNull { entry ->
-            val parts = entry.split(":", limit = 2)
-            if (parts.size == 2 && parts[0].isNotEmpty()) parts[0] to parts[1] else null
-        }.toMap()
-    }
+    private const val PIF_UPDATE_URL =
+        "https://raw.githubusercontent.com/DerpFest-AOSP/android_vendor_certification/refs/heads/17/gms_certified_props.json"
+
+    private val BUILT_IN_PIF: Map<String, String> = mapOf(
+        "MANUFACTURER" to "Google",
+        "MODEL" to "Pixel 10 Pro XL",
+        "FINGERPRINT" to "google/mustang/mustang:17/CP3A.260905.009/16091614:user/release-keys",
+        "BRAND" to "google",
+        "PRODUCT" to "mustang",
+        "DEVICE" to "mustang",
+        "HARDWARE" to "mustang",
+        "VERSION.RELEASE" to "17",
+        "ID" to "CP3A.260905.009",
+        "VERSION.INCREMENTAL" to "16091614",
+        "TYPE" to "user",
+        "TAGS" to "release-keys",
+        "VERSION.SECURITY_PATCH" to "2026-09-05",
+        "VERSION.DEVICE_INITIAL_SDK_INT" to "36",
+    )
+
+    private fun builtInPif(): Map<String, String> = BUILT_IN_PIF
 
     /** The URL AttestationService fetches the fingerprint from. */
-    fun pifUpdateUrl(): String? {
-        val res = Resources.getSystem()
-        val id = res.getIdentifier("config_pifUpdateUrl", "string", "android")
-        return if (id == 0) null else res.getString(id).ifEmpty { null }
-    }
+    fun pifUpdateUrl(): String = PIF_UPDATE_URL
 
     // --- Keybox -------------------------------------------------------------------------------
 
