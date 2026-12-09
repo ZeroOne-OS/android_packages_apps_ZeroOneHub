@@ -196,6 +196,10 @@
     <string name="fonts_error_archive">Arsip ZIP tidak valid.</string>
     <string name="fonts_error_too_large">Ukuran file font terlalu besar.</string>
     <string name="fonts_error_failed">Gagal menerapkan font.</string>
+    <string name="fonts_restart_title">Mulai ulang untuk menerapkan</string>
+    <string name="fonts_restart_message">Font sudah diganti. App yang dibuka setelah ini langsung memakainya, tapi status bar, layar utama, dan app yang sedang berjalan baru berubah setelah ponsel dimulai ulang.</string>
+    <string name="fonts_restart_now">Mulai ulang sekarang</string>
+    <string name="fonts_restart_later">Nanti</string>
 
     <!-- Settings layout & icon badge shape -->
     <string name="settings_style_title">Tata letak Pengaturan &amp; ikon</string>

@@ -6,6 +6,8 @@
 package org.zeroone.hub.screens
 
 import android.graphics.fonts.FontManager
+import android.os.PowerManager
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -36,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,6 +84,9 @@ fun FontsScreen(onBack: () -> Unit) {
     var preparedFonts by remember { mutableStateOf<List<FontCandidate>>(emptyList()) }
     var fontOverlays by remember { mutableStateOf<List<FontOverlayOption>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
+    // A font file only reaches processes started after it is installed or removed, so running
+    // apps, SystemUI and the launcher keep the old one until the phone restarts.
+    var askRestart by remember { mutableStateOf(false) }
 
     suspend fun reload() {
         val (custom, prepared, overlays) = withContext(Dispatchers.IO) {
@@ -135,6 +142,29 @@ fun FontsScreen(onBack: () -> Unit) {
         ?: activeOverlay?.label
         ?: stringResource(R.string.fonts_system_default)
     val isDefaultActive = activeCustomFont == null && activeOverlay == null
+
+    if (askRestart) {
+        AlertDialog(
+            onDismissRequest = { askRestart = false },
+            shape = RoundedCornerShape(28.dp),
+            title = { Text(stringResource(R.string.fonts_restart_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.fonts_restart_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askRestart = false
+                    scope.launch(Dispatchers.IO) {
+                        runCatching { context.getSystemService(PowerManager::class.java).reboot(null) }
+                            .onFailure { Log.e("FontsScreen", "reboot failed", it) }
+                    }
+                }) { Text(stringResource(R.string.fonts_restart_now)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askRestart = false }) {
+                    Text(stringResource(R.string.fonts_restart_later))
+                }
+            },
+        )
+    }
 
     HubPage(
         title = stringResource(R.string.fonts_title),
@@ -236,6 +266,7 @@ fun FontsScreen(onBack: () -> Unit) {
                                 val code = withContext(Dispatchers.IO) { controller.restoreDefault() }
                                 reload()
                                 busy = false
+                                if (code == FontManager.RESULT_SUCCESS) askRestart = true
                                 val msg = if (code == FontManager.RESULT_SUCCESS) {
                                     R.string.fonts_restored_default
                                 } else {
@@ -275,11 +306,7 @@ fun FontsScreen(onBack: () -> Unit) {
                                     reload()
                                     busy = false
                                     when (res) {
-                                        is FontOperationResult.Success -> Toast.makeText(
-                                            context,
-                                            context.getString(R.string.fonts_applied_toast, res.displayName),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
+                                        is FontOperationResult.Success -> { askRestart = true }
                                         else -> Toast.makeText(
                                             context,
                                             R.string.fonts_error_failed,
@@ -366,12 +393,14 @@ fun FontsScreen(onBack: () -> Unit) {
                     onClick = {
                         if (busy) return@FontOverlayRow
                         haptic(Haptic.CLICK)
+                        val hadCustomFont = activeCustomFont != null
                         scope.launch {
                             busy = true
                             withContext(Dispatchers.IO) {
                                 controller.restoreDefault()
                                 controller.applyFontOverlay(null)
                             }
+                            if (hadCustomFont) askRestart = true
                             reload()
                             busy = false
                         }
@@ -387,11 +416,13 @@ fun FontsScreen(onBack: () -> Unit) {
                         onClick = {
                             if (busy) return@FontOverlayRow
                             haptic(Haptic.CLICK)
+                            val hadCustomFont = activeCustomFont != null
                             scope.launch {
                                 busy = true
                                 val ok = withContext(Dispatchers.IO) {
                                     controller.applyFontOverlay(overlay.packageName)
                                 }
+                                if (ok && hadCustomFont) askRestart = true
                                 reload()
                                 busy = false
                                 if (ok) {

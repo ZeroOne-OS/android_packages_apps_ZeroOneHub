@@ -345,6 +345,10 @@
     <string name="fonts_error_archive">Invalid ZIP archive.</string>
     <string name="fonts_error_too_large">Font file is too large.</string>
     <string name="fonts_error_failed">Could not apply font.</string>
+    <string name="fonts_restart_title">Restart to apply everywhere</string>
+    <string name="fonts_restart_message">Font changed. Apps opened from now on use it, but the status bar, home screen and apps that are already running keep the old font until the phone restarts.</string>
+    <string name="fonts_restart_now">Restart now</string>
+    <string name="fonts_restart_later">Later</string>
 
     <!-- Settings layout & icon badge shape -->
     <string name="settings_style_title">Settings layout &amp; icons</string>
