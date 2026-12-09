@@ -83,6 +83,11 @@ class CustomFontController(private val context: Context) {
         val om = overlayManager ?: return emptyList()
         val pm = context.packageManager
         val user = UserHandle.of(context.userId)
+        // SystemUI applies the theme setting a moment after it is written, so the setting, not
+        // the overlay state, says which font is selected right after a change
+        val selected = readThemeOverlays()?.let { json ->
+            if (json.has(OVERLAY_CATEGORY_FONT)) json.optString(OVERLAY_CATEGORY_FONT) else ""
+        }
         return runCatching {
             om.getOverlayInfosForTarget(ANDROID_PACKAGE, user)
                 .filter { it.category == OVERLAY_CATEGORY_FONT }
@@ -95,7 +100,7 @@ class CustomFontController(private val context: Context) {
                     FontOverlayOption(
                         packageName = info.packageName,
                         label = label,
-                        isEnabled = info.isEnabled,
+                        isEnabled = selected?.let { it == info.packageName } ?: info.isEnabled,
                     )
                 }
                 .sortedBy { it.label.lowercase(Locale.ROOT) }
@@ -103,25 +108,31 @@ class CustomFontController(private val context: Context) {
     }
 
     fun applyFontOverlay(packageName: String?): Boolean {
-        val om = overlayManager ?: return false
-        val user = UserHandle.of(context.userId)
         return runCatching {
             // Clear any custom TTF first so the overlay takes clean precedence
             if (fontManager?.getCustomFontName() != null) {
                 fontManager.clearCustomFont()
                 preferences.edit().remove(KEY_DISPLAY_NAME).apply()
             }
-            val current = Settings.Secure.getStringForUser(
-                context.contentResolver,
-                Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
-                context.userId,
-            )
-            val json = try {
-                if (current.isNullOrBlank()) JSONObject() else JSONObject(current)
-            } catch (_: JSONException) {
-                JSONObject()
-            }
-            if (packageName.isNullOrBlank()) {
+            setFontOverlay(packageName.takeUnless { it.isNullOrBlank() })
+            true
+        }.onFailure { Log.e(TAG, "applyFontOverlay failed", it) }.getOrDefault(false)
+    }
+
+    /**
+     * Selects the font overlay through the theme setting. SystemUI (ThemeOverlayController)
+     * applies it together with the other theme overlays in one transaction. Enabling the
+     * overlays here as well changed the configuration several times in a row while SystemUI
+     * was reloading its resources, and SystemUI crashed reading a font attribute.
+     *
+     * The overlays are only changed here when the setting already says so but the overlay
+     * state does not match it, as SystemUI does not react to an unchanged setting.
+     */
+    private fun setFontOverlay(packageName: String?) {
+        val json = readThemeOverlays() ?: JSONObject()
+        val current = if (json.has(OVERLAY_CATEGORY_FONT)) json.optString(OVERLAY_CATEGORY_FONT) else null
+        if (current != packageName) {
+            if (packageName == null) {
                 json.remove(OVERLAY_CATEGORY_FONT)
             } else {
                 json.put(OVERLAY_CATEGORY_FONT, packageName)
@@ -132,16 +143,32 @@ class CustomFontController(private val context: Context) {
                 json.toString(),
                 context.userId,
             )
-            val infos = om.getOverlayInfosForTarget(ANDROID_PACKAGE, user)
-                .filter { it.category == OVERLAY_CATEGORY_FONT }
-            for (info in infos) {
-                val shouldEnable = packageName != null && info.packageName == packageName
+            return
+        }
+        val om = overlayManager ?: return
+        val user = UserHandle.of(context.userId)
+        om.getOverlayInfosForTarget(ANDROID_PACKAGE, user)
+            .filter { it.category == OVERLAY_CATEGORY_FONT }
+            .forEach { info ->
+                val shouldEnable = info.packageName == packageName
                 if (info.isEnabled != shouldEnable) {
                     om.setEnabled(info.packageName, shouldEnable, user)
                 }
             }
-            true
-        }.onFailure { Log.e(TAG, "applyFontOverlay failed", it) }.getOrDefault(false)
+    }
+
+    private fun readThemeOverlays(): JSONObject? {
+        val current = Settings.Secure.getStringForUser(
+            context.contentResolver,
+            Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
+            context.userId,
+        )
+        if (current.isNullOrBlank()) return null
+        return try {
+            JSONObject(current)
+        } catch (_: JSONException) {
+            null
+        }
     }
 
     fun preparedFonts(): List<FontCandidate> {
@@ -295,34 +322,8 @@ class CustomFontController(private val context: Context) {
     }
 
     private fun resetFontOverlayToDefault() {
-        runCatching {
-            val current = Settings.Secure.getStringForUser(
-                context.contentResolver,
-                Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
-                context.userId,
-            )
-            if (!current.isNullOrEmpty()) {
-                val json = try {
-                    JSONObject(current)
-                } catch (_: JSONException) {
-                    null
-                }
-                if (json != null && json.has(OVERLAY_CATEGORY_FONT)) {
-                    json.remove(OVERLAY_CATEGORY_FONT)
-                    Settings.Secure.putStringForUser(
-                        context.contentResolver,
-                        Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
-                        json.toString(),
-                        context.userId,
-                    )
-                }
-            }
-            val om = overlayManager ?: return@runCatching
-            val user = UserHandle.of(context.userId)
-            om.getOverlayInfosForTarget(ANDROID_PACKAGE, user)
-                .filter { it.category == OVERLAY_CATEGORY_FONT && it.isEnabled }
-                .forEach { om.setEnabled(it.packageName, false, user) }
-        }.onFailure { Log.e(TAG, "resetFontOverlayToDefault failed", it) }
+        runCatching { setFontOverlay(null) }
+            .onFailure { Log.e(TAG, "resetFontOverlayToDefault failed", it) }
     }
 
     private fun isPreparedFont(file: File): Boolean {

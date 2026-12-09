@@ -397,7 +397,7 @@ fun FontsScreen(onBack: () -> Unit) {
                         scope.launch {
                             busy = true
                             withContext(Dispatchers.IO) {
-                                controller.restoreDefault()
+                                if (hadCustomFont) controller.restoreDefault()
                                 controller.applyFontOverlay(null)
                             }
                             if (hadCustomFont) askRestart = true
