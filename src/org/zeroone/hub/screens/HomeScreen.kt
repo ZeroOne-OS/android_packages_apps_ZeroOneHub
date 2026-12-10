@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewSidebar
@@ -131,6 +132,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
     val activeIconPackBadge = remember(context) {
         IconPackController(context).activePackLabel()
     }
+    val backArrowStyleId = runCatching { Settings.Secure.getInt(cr, KEY_BACK_ARROW_STYLE, 0) }.getOrDefault(0)
+    val activeBackArrowBadge = stringResource(backArrowStyleTitleRes(backArrowStyleId))
 
     val primaryTools = listOf(
         HubToolCardModel(
@@ -217,7 +220,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
 
         // 3. Interface & look
         item(key = "hub_interface") {
-            val count = if (hasStatusBarTuner) 9 else 8
+            val count = if (hasStatusBarTuner) 10 else 9
             ConnectedGroup(label = stringResource(R.string.home_section_interface)) {
                 ConnectedNavRow(
                     title = stringResource(R.string.home_lockscreen_title),
@@ -247,11 +250,21 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                     onClick = { onOpen(Routes.VOLUME_PANEL_STYLE) },
                 )
                 ConnectedNavRow(
+                    title = stringResource(R.string.back_arrow_title),
+                    summary = stringResource(R.string.back_arrow_home_summary),
+                    icon = Icons.Rounded.SwipeLeft,
+                    tone = ExpressiveTone.CORAL,
+                    badge = activeBackArrowBadge,
+                    index = 3,
+                    count = count,
+                    onClick = { onOpen(Routes.BACK_ARROW_STYLE) },
+                )
+                ConnectedNavRow(
                     title = stringResource(R.string.home_theme_colors_title),
                     summary = stringResource(R.string.home_theme_colors_summary),
                     icon = Icons.Rounded.Palette,
                     tone = ExpressiveTone.TERTIARY,
-                    index = 3,
+                    index = 4,
                     count = count,
                     onClick = { onOpen(Routes.MONET) },
                 )
@@ -261,7 +274,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                     icon = Icons.Rounded.GridView,
                     tone = ExpressiveTone.PRIMARY,
                     badge = activeIconPackBadge,
-                    index = 4,
+                    index = 5,
                     count = count,
                     onClick = { onOpen(Routes.ICON_PACKS) },
                 )
@@ -270,7 +283,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                     summary = stringResource(R.string.fonts_summary),
                     icon = Icons.Rounded.FontDownload,
                     tone = ExpressiveTone.AMBER,
-                    index = 5,
+                    index = 6,
                     count = count,
                     onClick = { onOpen(Routes.FONTS) },
                 )
@@ -279,7 +292,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                     summary = stringResource(R.string.settings_style_summary),
                     icon = Icons.Rounded.Style,
                     tone = ExpressiveTone.TEAL,
-                    index = 6,
+                    index = 7,
                     count = count,
                     onClick = { onOpen(Routes.SETTINGS_STYLE) },
                 )
@@ -288,7 +301,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                     summary = stringResource(R.string.net_speed_home_summary),
                     icon = Icons.Rounded.Speed,
                     tone = ExpressiveTone.AMBER,
-                    index = 7,
+                    index = 8,
                     count = count,
                     onClick = { onOpen(Routes.NETWORK_SPEED) },
                 )
@@ -298,7 +311,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
                         summary = stringResource(R.string.home_status_bar_summary),
                         icon = Icons.Rounded.SignalCellularAlt,
                         tone = ExpressiveTone.CORAL,
-                        index = 8,
+                        index = 9,
                         count = count,
                         onClick = { context.startActivity(statusBarIntent) },
                     )

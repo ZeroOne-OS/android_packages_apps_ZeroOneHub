@@ -19,6 +19,7 @@ import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AppSpoofScreen
+import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
@@ -130,6 +131,7 @@ class HubActivity : ComponentActivity() {
                         )
                     }
                     composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
+                    composable(Routes.BACK_ARROW_STYLE) { BackArrowStyleScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) {
