@@ -391,4 +391,7 @@
         <item>Transparent background / Plain foreground</item>
         <item>Transparent background / Accent foreground</item>
     </string-array>
+    <string name="f_battery_saver_category_title">Battery saver</string>
+    <string name="f_low_power_rr_switch_title">Limit to 60 Hz in battery saver</string>
+    <string name="f_low_power_rr_switch_summary">Turn off to keep the full refresh rate while battery saver is on. Uses more battery</string>
 </resources>

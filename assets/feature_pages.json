@@ -690,6 +690,19 @@
      ]
     },
     {
+     "title": "@f_battery_saver_category_title",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "global",
+       "key": "low_power_rr_switch",
+       "title": "@f_low_power_rr_switch_title",
+       "summary": "@f_low_power_rr_switch_summary",
+       "default": true
+      }
+     ]
+    },
+    {
      "title": "@f_dashboard_category_title",
      "items": [
       {

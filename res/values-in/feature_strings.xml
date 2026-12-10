@@ -391,4 +391,7 @@
         <item>Latar transparan / depan polos</item>
         <item>Latar transparan / depan aksen</item>
     </string-array>
+    <string name="f_battery_saver_category_title">Penghemat baterai</string>
+    <string name="f_low_power_rr_switch_title">Batasi ke 60 Hz saat penghemat baterai</string>
+    <string name="f_low_power_rr_switch_summary">Matikan untuk tetap memakai refresh rate penuh saat penghemat baterai aktif. Lebih boros baterai</string>
 </resources>
