@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
@@ -42,6 +43,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -83,7 +86,7 @@ private data class HubToolCardModel(
 )
 
 @Composable
-fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
+fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val haptic = rememberHaptic()
@@ -164,7 +167,19 @@ fun HomeScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)?) {
         ),
     )
 
-    HubPage(title = "", onBack = onBack, showLargeTitle = false) {
+    HubPage(
+        title = "",
+        onBack = onBack,
+        showLargeTitle = false,
+        actions = {
+            IconButton(onClick = {
+                haptic(Haptic.CLICK)
+                onSearch()
+            }) {
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search_title))
+            }
+        },
+    ) {
         // 1. Expressive Hub Hero Card
         item(key = "hub_hero") {
             HubHeroCard(

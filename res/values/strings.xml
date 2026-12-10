@@ -748,4 +748,12 @@
     <string name="revanced_reboot_toast">Saved. Restart your phone to apply the change.</string>
     <string name="revanced_toggle_failed">Could not update ReVanced state</string>
     <string name="revanced_hint">Restart your device after toggling ReVanced. While enabled, Play Store auto-updates for YouTube and YouTube Music are paused automatically so patches stay intact.</string>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+    <string name="search_hint">Search ZeroOne Hub</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_empty_hint">Find any setting, switch or page in the Hub</string>
+    <string name="search_no_results">Nothing found for “%1$s”</string>
+    <string name="search_pages">Pages</string>
 </resources>

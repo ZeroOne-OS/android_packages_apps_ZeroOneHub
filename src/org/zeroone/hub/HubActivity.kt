@@ -5,14 +5,17 @@
 
 package org.zeroone.hub
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AppSpoofScreen
@@ -37,6 +40,7 @@ import org.zeroone.hub.screens.HomeScreen
 import org.zeroone.hub.screens.IntegrityScreen
 import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.Routes
+import org.zeroone.hub.screens.SearchScreen
 import org.zeroone.hub.screens.WeatherScreen
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
@@ -66,7 +70,26 @@ class HubActivity : ComponentActivity() {
                 }
                 NavHost(navController = nav, startDestination = startRoute) {
                     // Opened from Settings: the arrow goes back there
-                    composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigate(it) }, onBack = { finish() }) }
+                    composable(Routes.HOME) {
+                        HomeScreen(
+                            onOpen = { nav.navigate(it) },
+                            onSearch = { nav.navigate(Routes.SEARCH) },
+                            onBack = { finish() },
+                        )
+                    }
+                    composable(Routes.SEARCH) {
+                        SearchScreen(
+                            onOpen = { route, focus ->
+                                val target = if (focus != null && route.startsWith("feature/")) {
+                                    "$route?focus=${Uri.encode(focus)}"
+                                } else {
+                                    route
+                                }
+                                runCatching { nav.navigate(target) }
+                            },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
                     composable(Routes.INTEGRITY) {
                         IntegrityScreen(
@@ -127,8 +150,19 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.REVANCED) { ReVancedScreen(onBack = back) }
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
-                    composable(Routes.FEATURE) { entry ->
+                    composable(
+                        Routes.FEATURE,
+                        arguments = listOf(
+                            navArgument("id") { type = NavType.StringType },
+                            navArgument("focus") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                        ),
+                    ) { entry ->
                         val id = entry.arguments?.getString("id").orEmpty()
+                        val focus = entry.arguments?.getString("focus")
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
                             "network_speed" -> NetworkSpeedScreen(onBack = back)
@@ -153,6 +187,7 @@ class HubActivity : ComponentActivity() {
                             )
                             else -> FeaturePageScreen(
                                 pageId = id,
+                                focus = focus,
                                 onOpen = { target ->
                                     when (target) {
                                         "heads_up" -> nav.navigate(Routes.HEADS_UP)

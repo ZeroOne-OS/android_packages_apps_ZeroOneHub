@@ -565,4 +565,12 @@
     <string name="revanced_reboot_toast">Tersimpan. Restart perangkat untuk menerapkan perubahan.</string>
     <string name="revanced_toggle_failed">Gagal mengubah status ReVanced</string>
     <string name="revanced_hint">Restart perangkat setelah mengubah tombol ReVanced. Saat aktif, pembaruan otomatis Play Store untuk YouTube dan YouTube Music otomatis dijeda agar patch tidak tertimpa.</string>
+
+    <!-- Search -->
+    <string name="search_title">Cari</string>
+    <string name="search_hint">Cari di ZeroOne Hub</string>
+    <string name="search_clear">Hapus</string>
+    <string name="search_empty_hint">Temukan pengaturan, sakelar, atau halaman apa pun di Hub</string>
+    <string name="search_no_results">Tidak ada hasil untuk “%1$s”</string>
+    <string name="search_pages">Halaman</string>
 </resources>

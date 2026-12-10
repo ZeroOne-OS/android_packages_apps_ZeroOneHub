@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -34,10 +35,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,13 +68,28 @@ import org.zeroone.hub.ui.squishable
 
 /** A feature page from FeatureSpec: its sections as cards, each setting in our row styles. */
 @Composable
-fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Unit) {
+fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Unit, focus: String? = null) {
     val context = LocalContext.current
     val page = remember(pageId) { FeatureSpec.page(context, pageId) }
     // Bumped on every change, so dependent rows read their switch again
     var version by remember { mutableIntStateOf(0) }
+    val title = page?.let { FeatureSpec.text(context, it.title) } ?: ""
+    val listState = rememberLazyListState()
 
-    HubPage(title = page?.let { FeatureSpec.text(context, it.title) } ?: "", onBack = onBack) {
+    // Opened from search: bring the setting's card into view (once, not again on rotation)
+    var scrolled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(page, focus) {
+        if (scrolled || page == null || focus == null) return@LaunchedEffect
+        val section = page.sections.indexOfFirst { s -> s.items.any { focusId(it) == focus } }
+        if (section < 0) return@LaunchedEffect
+        // Items before the sections: the large title, then the page's extra card
+        val before = (if (title.isNotBlank()) 1 else 0) +
+            (if (pageId == "notifications" || pageId == "live_status") 1 else 0)
+        scrolled = true
+        listState.animateScrollToItem(before + section)
+    }
+
+    HubPage(title = title, onBack = onBack, listState = listState) {
         page ?: return@HubPage
         if (pageId == "notifications") {
             item(key = "notifications_shade_style_card") {
@@ -99,6 +117,9 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         )
     }
 }
+
+/** How search names a setting: its key, and for FLAG items "key#flag". */
+internal fun focusId(item: Item): String? = item.key?.let { k -> item.flag?.let { "$k#$it" } ?: k }
 
 /** Appends all sections of a [FeatureSpec.Page] into a [HubPage] LazyColumn. */
 internal fun LazyListScope.featurePageSections(

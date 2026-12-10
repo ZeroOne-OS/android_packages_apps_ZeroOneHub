@@ -60,7 +60,9 @@ object Routes {
     const val REVANCED = "revanced"
     const val APP_SPOOF = "app_spoof"
     const val CHANGELOG = "changelog"
-    const val FEATURE = "feature/{id}"
+    const val SEARCH = "search"
+    // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches
+    const val FEATURE = "feature/{id}?focus={focus}"
     fun feature(id: String) = "feature/$id"
 }
 
