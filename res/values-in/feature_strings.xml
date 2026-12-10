@@ -122,4 +122,273 @@
     <string name="f_volume_slider_gradient_title">Gradien penggeser volume</string>
     <string name="f_capture_all_audio_summary">Rekam layar juga menangkap audio dari aplikasi yang memblokirnya dan dari game yang memakai audio latensi rendah. Audio game bisa terputus sebentar saat perekaman dimulai. Aplikasi lain yang kamu izinkan merekam layar juga mendapat audio ini.</string>
     <string name="f_capture_all_audio_title">Rekam audio dari semua aplikasi</string>
+    <string name="f_accesscard_summary">Aktifkan AccessCard dan entrinya di Setelan Cepat. Dukungan kartu berbeda tiap perangkat.</string>
+    <string name="f_accesscard_title">Kartu akses</string>
+    <string name="f_bouncer_user_switcher_summary">Tampilkan pengalih pengguna di layar sandi keyguard (layar besar)</string>
+    <string name="f_bouncer_user_switcher_title">Pengalih pengguna di layar kunci</string>
+    <string name="f_dashboard_category_title">Dasbor</string>
+    <string name="f_dynamic_bar_chip_style_title">Gaya chip bilah status</string>
+    <string name="f_dynamic_bar_event_alarm">Alarm</string>
+    <string name="f_dynamic_bar_event_bluetooth">Bluetooth</string>
+    <string name="f_dynamic_bar_event_hotspot">Hotspot</string>
+    <string name="f_dynamic_bar_event_stopwatch">Stopwatch</string>
+    <string name="f_dynamic_bar_event_timer">Timer</string>
+    <string name="f_dynamic_bar_event_vpn">VPN</string>
+    <string name="f_dynamic_bar_lockscreen_media">Musik di layar kunci</string>
+    <string name="f_dynamic_bar_lockscreen_media_lyrics">Lirik di layar kunci</string>
+    <string name="f_dynamic_bar_lockscreen_media_lyrics_summary">Tampilkan lirik di bawah chip musik layar kunci jika tersedia</string>
+    <string name="f_dynamic_bar_lockscreen_media_summary">Tampilkan pemutar musik di layar kunci walaupun Dynamic Bar mati</string>
+    <string name="f_dynamic_bar_lyric_settings_summary">Bahasa, waktu per kata, dan sumber lirik</string>
+    <string name="f_dynamic_bar_lyric_settings_title">Terjemahan dan sumber</string>
+    <string name="f_dynamic_island_alarms_summary">Tampilkan alarm berikutnya di island</string>
+    <string name="f_dynamic_island_alarms_title">Alarm</string>
+    <string name="f_dynamic_island_calls_summary">Tampilkan status panggilan yang berlangsung dengan durasi dan kontrol cepat</string>
+    <string name="f_dynamic_island_calls_title">Panggilan berlangsung</string>
+    <string name="f_dynamic_island_customization_title">Kustomisasi Dynamic Island</string>
+    <string name="f_dynamic_island_features_title">Fitur</string>
+    <string name="f_dynamic_island_flashlight_summary">Kontrol senter dari island</string>
+    <string name="f_dynamic_island_footer_title">Tentang Dynamic Island</string>
+    <string name="f_dynamic_island_height_scale_summary">Atur skala tinggi chip Dynamic Island</string>
+    <string name="f_dynamic_island_height_scale_title">Skala tinggi</string>
+    <string name="f_dynamic_island_intro">Dynamic Island menampilkan aktivitas yang sedang berjalan di sekitar lubang kamera.\n\nKontrol musik, pantau rekaman layar, atur senter, ikuti skor live, dan pantau panggilan serta unduhan di bagian atas layar tanpa mengganggu.</string>
+    <string name="f_dynamic_island_live_scores_summary">Ikuti skor dan kabar olahraga live dari aplikasi yang didukung</string>
+    <string name="f_dynamic_island_live_scores_title">Skor live</string>
+    <string name="f_dynamic_island_lyrics_summary">Ikuti lirik di bawah kartu musik jika tersedia</string>
+    <string name="f_dynamic_island_lyrics_title">Lirik musik</string>
+    <string name="f_dynamic_island_media_controls_summary">Musik selalu dekat dengan kontrol pemutaran, sampul, dan aktivitas live</string>
+    <string name="f_dynamic_island_media_controls_title">Kontrol media</string>
+    <string name="f_dynamic_island_ongoing_activities_summary">Tampilkan tugas latar seperti unduhan, cadangan, atau ekstrak file di island</string>
+    <string name="f_dynamic_island_screen_recording_summary">Pantau rekaman kamu dengan durasi live dan kontrol cepat</string>
+    <string name="f_dynamic_island_screen_recording_title">Rekam layar</string>
+    <string name="f_dynamic_island_stopwatch_summary">Tampilkan stopwatch yang berjalan di island</string>
+    <string name="f_dynamic_island_stopwatch_title">Stopwatch</string>
+    <string name="f_dynamic_island_vertical_offset_summary">Geser chip ke atas atau bawah, dalam persen tinggi bilah status</string>
+    <string name="f_dynamic_island_vertical_offset_title">Posisi vertikal</string>
+    <string name="f_dynamic_island_width_summary">Atur panjang horizontal chip Dynamic Island</string>
+    <string name="f_dynamic_island_width_title">Lebar Dynamic Island</string>
+    <string name="f_edge_light_in_game_summary">Ganti banner heads-up dengan cahaya tepi saat bermain game</string>
+    <string name="f_edge_light_in_game_title">Edge lighting saat main game</string>
+    <string name="f_enable_fingerprint_ripple_effect_title">Animasi buka kunci</string>
+    <string name="f_flashlight_category_title">Senter</string>
+    <string name="f_flashlight_on_call_ignore_dnd_summary">Tetap berkedip saat Jangan Ganggu untuk mode senyap dan selalu. Panggilan yang benar-benar berdering tetap berkedip.</string>
+    <string name="f_flashlight_on_call_ignore_dnd_title">Abaikan Jangan Ganggu</string>
+    <string name="f_flashlight_on_call_rate_title">Kecepatan kedip</string>
+    <string name="f_flashlight_on_call_title">Kedipkan senter saat ada panggilan</string>
+    <string name="f_footer_category_title">Item footer</string>
+    <string name="f_gradient_colors_category_title">Warna kustom</string>
+    <string name="f_gradient_end_color_summary">Isi 0 atau reset untuk memakai bawaan. Berlaku jika salah satu gradien di atas aktif.</string>
+    <string name="f_gradient_start_color_summary">Isi 0 atau reset untuk memakai bawaan. Berlaku jika salah satu gradien di atas aktif.</string>
+    <string name="f_gradient_toggles_category_title">Sakelar gradien</string>
+    <string name="f_gradients_title">Gradien</string>
+    <string name="f_heads_up_blacklist_summary">Matikan semua notifikasi heads-up dari aplikasi tertentu</string>
+    <string name="f_heads_up_blacklist_title">Aplikasi diblokir</string>
+    <string name="f_heads_up_notifications_enable">Aktifkan heads-up</string>
+    <string name="f_heads_up_notifications_summary">Atur setelan notifikasi heads-up</string>
+    <string name="f_heads_up_snooze_title">Timer tunda</string>
+    <string name="f_heads_up_stoplist_summary">Matikan semua notifikasi heads-up saat aplikasi tertentu dibuka</string>
+    <string name="f_heads_up_stoplist_title">Aplikasi penghenti</string>
+    <string name="f_hide_screen_capture_status_summary">Sembunyikan status tangkapan/rekam layar dari aplikasi. Berguna tapi bisa berisiko untuk privasi. Mulai ulang aplikasi untuk menerapkan.</string>
+    <string name="f_hide_screen_capture_status_title">Sembunyikan status tangkapan layar</string>
+    <string name="f_ignore_window_secure_summary">Hapus batasan screenshot dan rekam layar untuk semua aplikasi. Praktis dalam beberapa kasus, tapi bisa membocorkan privasi.</string>
+    <string name="f_ignore_window_secure_title">Abaikan flag jendela aman</string>
+    <string name="f_less_boring_heads_up_summary">Tampilkan heads-up hanya untuk aplikasi telepon atau pesan jika tidak sedang dibuka</string>
+    <string name="f_less_boring_heads_up_title">Kurangi gangguan heads-up</string>
+    <string name="f_live_status_title">Status live</string>
+    <string name="f_lockscreen_battery_info_summary">Tampilkan arus charger, tegangan, dan suhu baterai di layar kunci saat mengisi daya</string>
+    <string name="f_lockscreen_battery_info_title">Info pengisian di layar kunci</string>
+    <string name="f_lockscreen_hide_status_bar_summary">Jika aktif, bilah status disembunyikan di layar kunci</string>
+    <string name="f_lockscreen_hide_status_bar_title">Sembunyikan bilah status</string>
+    <string name="f_lockscreen_show_lunar_calendar_summary">Tampilkan kalender lunar pada tanggal di layar kunci</string>
+    <string name="f_lockscreen_show_lunar_calendar_title">Kalender Lunar Tionghoa</string>
+    <string name="f_lockscreen_title">Layar kunci</string>
+    <string name="f_monet_engine_wallpaper_color_summary">Pemilih warna wallpaper</string>
+    <string name="f_monet_engine_wallpaper_color_title">Pilih warna aksen lain dari wallpaper kamu</string>
+    <string name="f_monet_settings_title">Personalisasi Monet</string>
+    <string name="f_now_playing_enabled_summary">Dengarkan musik di sekitar HP dan tampilkan judul lagunya di layar kunci. Mati secara bawaan.</string>
+    <string name="f_now_playing_enabled_title">Kenali lagu yang diputar di sekitar</string>
+    <string name="f_now_playing_on_demand_summary">Tampilkan ikon cari di layar kunci. Tekan lama untuk mulai mencari.</string>
+    <string name="f_now_playing_on_demand_title">Pintasan sesuai permintaan</string>
+    <string name="f_now_playing_title">Now Playing</string>
+    <string name="f_pulse_bar_count_units">bar</string>
+    <string name="f_pulse_height_multiplier_summary">Atur tinggi visualizer yang ditampilkan</string>
+    <string name="f_pulse_height_multiplier_title">Tinggi pulse</string>
+    <string name="f_pulse_settings_summary">Tampilkan visualizer musik di layar kunci dan Ambient Display</string>
+    <string name="f_pulse_visualizer_category_title">Visualizer pulse</string>
+    <string name="f_qqs_classic_layout_columns_landscape_summary">Setelan Cepat yang diciutkan dalam mode lanskap</string>
+    <string name="f_qqs_classic_layout_columns_landscape_title">Kolom QQS (lanskap)</string>
+    <string name="f_qqs_classic_layout_columns_summary">Baris Setelan Cepat yang diciutkan saat memakai gaya lingkaran</string>
+    <string name="f_qqs_classic_layout_columns_title">Kolom QQS (potret)</string>
+    <string name="f_qqs_classic_layout_rows_landscape_summary">Baris Setelan Cepat yang diciutkan dalam mode lanskap</string>
+    <string name="f_qqs_classic_layout_rows_landscape_title">Baris QQS (lanskap)</string>
+    <string name="f_qqs_classic_layout_rows_summary">Baris di Setelan Cepat yang diciutkan (gaya lingkaran)</string>
+    <string name="f_qqs_classic_layout_rows_title">Baris QQS (potret)</string>
+    <string name="f_qqs_layout_category_title">Tata letak Setelan Cepat ringkas</string>
+    <string name="f_qqs_layout_rows_landscape_summary">baris untuk orientasi lanskap</string>
+    <string name="f_qqs_layout_rows_landscape_title">Baris (lanskap)</string>
+    <string name="f_qqs_layout_rows_summary">baris</string>
+    <string name="f_qqs_layout_rows_title">Baris</string>
+    <string name="f_qs_appearance_category_title">Tampilan</string>
+    <string name="f_qs_bouncy_motion_mechanics_summary">Pakai fisika pegas yang memantul saat membuka Setelan Cepat</string>
+    <string name="f_qs_bouncy_motion_mechanics_title">Gerakan memantul</string>
+    <string name="f_qs_brightness_gradient_enabled_summary">Aktifkan gaya gradien untuk slider kecerahan</string>
+    <string name="f_qs_brightness_gradient_enabled_title">Latar slider gradien</string>
+    <string name="f_qs_brightness_use_new_tint_summary">Pakai warna aksen untuk jalur slider kecerahan</string>
+    <string name="f_qs_brightness_use_new_tint_title">Warna aksen slider kecerahan</string>
+    <string name="f_qs_chip_gradient_enabled_summary">Aktifkan gaya gradien untuk chip sinyal dan baterai di Setelan Cepat terpisah</string>
+    <string name="f_qs_chip_gradient_enabled_title">Chip status gradien</string>
+    <string name="f_qs_classic_layout_columns_landscape_summary">Grid Setelan Cepat yang dibuka penuh dalam mode lanskap</string>
+    <string name="f_qs_classic_layout_columns_landscape_title">Kolom QS (lanskap)</string>
+    <string name="f_qs_classic_layout_columns_summary">Grid Setelan Cepat yang dibuka penuh saat memakai gaya lingkaran</string>
+    <string name="f_qs_classic_layout_columns_title">Kolom QS (potret)</string>
+    <string name="f_qs_classic_layout_rows_landscape_summary">Baris per halaman di Setelan Cepat yang dibuka penuh dalam mode lanskap</string>
+    <string name="f_qs_classic_layout_rows_landscape_title">Baris QS (lanskap)</string>
+    <string name="f_qs_classic_layout_rows_summary">Baris per halaman di Setelan Cepat yang dibuka penuh (gaya lingkaran)</string>
+    <string name="f_qs_classic_layout_rows_title">Baris QS (potret)</string>
+    <string name="f_qs_data_usage_cycle_type_summary">Pilih tampilan pemakaian data harian atau mingguan</string>
+    <string name="f_qs_data_usage_cycle_type_title">Siklus pemakaian data</string>
+    <string name="f_qs_header_image_title">Gambar header QS</string>
+    <string name="f_qs_layout_category_summary">Atur tata letak panel Setelan Cepat</string>
+    <string name="f_qs_layout_category_title">Tata letak Setelan Cepat</string>
+    <string name="f_qs_layout_columns_landscape_summary">kolom untuk orientasi lanskap (berlaku untuk panel QS dan QQS)</string>
+    <string name="f_qs_layout_columns_landscape_title">Kolom (lanskap)</string>
+    <string name="f_qs_layout_columns_summary">kolom (berlaku untuk panel QS dan QQS)</string>
+    <string name="f_qs_layout_columns_title">Kolom</string>
+    <string name="f_qs_layout_dual_shade_banner_classic_summary">Dengan panel terpisah, baris per halaman dan Setelan Cepat yang diciutkan tidak dipakai. Jumlah kolom tetap mengubah grid Setelan Cepat.</string>
+    <string name="f_qs_layout_dual_shade_banner_classic_title">Sebagian opsi tata letak tidak berlaku</string>
+    <string name="f_qs_layout_dual_shade_banner_summary">Baris dan kolom hanya berlaku saat Notifikasi dan Setelan Cepat berada di panel Gabung. Panel terpisah memakai grid yang bisa digulir.</string>
+    <string name="f_qs_layout_dual_shade_banner_title">Panel terpisah aktif</string>
+    <string name="f_qs_layout_rows_landscape_summary">baris untuk orientasi lanskap</string>
+    <string name="f_qs_layout_rows_landscape_title">Baris (lanskap)</string>
+    <string name="f_qs_layout_rows_summary">baris</string>
+    <string name="f_qs_layout_rows_title">Baris</string>
+    <string name="f_qs_layout_settings_summary">Atur baris dan kolom Setelan Cepat</string>
+    <string name="f_qs_layout_settings_title">Tata letak QS</string>
+    <string name="f_qs_panel_bg_use_new_tint_summary">Pakai warna aksen untuk tile aktif dan label yang lebih tebal</string>
+    <string name="f_qs_panel_bg_use_new_tint_title">Warna aksen tile QS</string>
+    <string name="f_qs_panel_style_summary">Pilih gaya visual panel Setelan Cepat</string>
+    <string name="f_qs_panel_style_title">Gaya panel QS</string>
+    <string name="f_qs_show_edit_button_summary">Tampilkan tombol edit di panel Setelan Cepat</string>
+    <string name="f_qs_show_edit_button_title">Tampilkan tombol edit</string>
+    <string name="f_qs_show_lunar_calendar_summary">Tampilkan kalender lunar di Setelan Cepat</string>
+    <string name="f_qs_show_lunar_calendar_title">Kalender Lunar Tionghoa</string>
+    <string name="f_qs_show_power_menu_icon_summary">Tampilkan ikon menu daya di footer Setelan Cepat</string>
+    <string name="f_qs_show_power_menu_icon_title">Tampilkan ikon menu daya</string>
+    <string name="f_qs_show_settings_icon_summary">Tampilkan ikon setelan di footer Setelan Cepat</string>
+    <string name="f_qs_show_settings_icon_title">Tampilkan ikon setelan</string>
+    <string name="f_qs_tile_animation_style_title">Animasi sakelar tile</string>
+    <string name="f_qs_tile_gradient_enabled_summary">Aktifkan latar gradien untuk tile Setelan Cepat</string>
+    <string name="f_qs_tile_gradient_enabled_title">Latar tile gradien</string>
+    <string name="f_qs_tile_icon_shape_title">Bentuk ikon tile klasik</string>
+    <string name="f_qs_tile_label_hide_summary">Tampilkan ikon saja tanpa label pada gaya lingkaran</string>
+    <string name="f_qs_tile_label_hide_title">Sembunyikan label tile</string>
+    <string name="f_qs_tiles_classic_random_accent_summary">Bikin tile QS kamu warna-warni</string>
+    <string name="f_qs_tiles_classic_random_accent_title">QS Tile Disco</string>
+    <string name="f_security_category_title">Keamanan</string>
+    <string name="f_status_bar_dynamic_island_summary">Tampilkan aktivitas live, kontrol, dan pembaruan di sekitar lubang kamera</string>
+    <string name="f_status_bar_dynamic_island_title">Dynamic Island</string>
+    <string name="f_theming_settings_dashboard_icons_title">Ikon dasbor Setelan</string>
+    <string name="f_unit_hz">Hz</string>
+    <string name="f_volume_slider_gradient_summary">Tampilkan gaya gradien pada slider volume di dialog volume</string>
+    <string-array name="fa_charging_animation_style_entries">
+        <item>Tidak ada</item>
+        <item>Riak</item>
+        <item>Kilat</item>
+        <item>Denyut cahaya</item>
+        <item>Isi baterai</item>
+        <item>Orbit</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_chip_style_entries">
+        <item>Pill</item>
+        <item>Lingkaran</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_keyguard_battery_chip_entries">
+        <item>Jangan tampilkan</item>
+        <item>Hanya saat mengisi daya</item>
+        <item>Selalu tampilkan</item>
+    </string-array>
+    <string-array name="fa_edge_light_animation_entries">
+        <item>Standar</item>
+        <item>Bernapas</item>
+        <item>Gelombang</item>
+        <item>Kilau</item>
+        <item>Kejar</item>
+        <item>Komet</item>
+    </string-array>
+    <string-array name="fa_edge_light_color_mode_entries">
+        <item>Warna aksen</item>
+        <item>Warna notifikasi</item>
+        <item>Warna wallpaper</item>
+        <item>Warna pelangi</item>
+        <item>Warna kustom</item>
+    </string-array>
+    <string-array name="fa_edge_light_style_entries">
+        <item>Bawaan (kiri/kanan)</item>
+        <item>Bingkai (semua sisi)</item>
+    </string-array>
+    <string-array name="fa_flashlight_on_call_entries">
+        <item>Mati</item>
+        <item>Saat berdering</item>
+        <item>Saat nada dering senyap</item>
+        <item>Saat benar-benar senyap (tanpa dering atau getar)</item>
+        <item>Selalu</item>
+    </string-array>
+    <string-array name="fa_ls_media_art_filter_entries">
+        <item>Tidak ada</item>
+        <item>Blur</item>
+        <item>Hitam putih</item>
+        <item>Sepia</item>
+        <item>Warna aksen</item>
+        <item>Negatif</item>
+        <item>Hitam putih dan blur</item>
+    </string-array>
+    <string-array name="fa_pulse_color_entries">
+        <item>Lavalamp</item>
+        <item>Sampul album</item>
+        <item>Warna aksen</item>
+        <item>Warna kustom</item>
+    </string-array>
+    <string-array name="fa_pulse_haptics_mode_entries">
+        <item>Tanpa getaran halus saat bass menghentak</item>
+        <item>Hanya saat pulse tampil</item>
+        <item>Setiap kali media diputar</item>
+    </string-array>
+    <string-array name="fa_pulse_renderer_entries">
+        <item>Garis solid</item>
+        <item>Blok memudar</item>
+        <item>Pendar neon</item>
+        <item>VU meter retro</item>
+        <item>Gelombang minimal</item>
+        <item>Kilau</item>
+        <item>Matrix</item>
+        <item>Sistem partikel</item>
+        <item>Bentuk gelombang</item>
+        <item>Gelombang titik</item>
+    </string-array>
+    <string-array name="fa_qs_brightness_slider_shape_entries">
+        <item>Bawaan</item>
+        <item>Lingkaran</item>
+        <item>Kotak membulat</item>
+    </string-array>
+    <string-array name="fa_qs_data_usage_cycle_type_entries">
+        <item>Harian</item>
+        <item>Mingguan</item>
+    </string-array>
+    <string-array name="fa_qs_tile_shape_entries">
+        <item>Dinamis</item>
+        <item>Kotak membulat (halus)</item>
+        <item>Kotak membulat</item>
+        <item>Lingkaran</item>
+    </string-array>
+    <string-array name="fa_screen_off_animation_entries">
+        <item>Bawaan</item>
+        <item>CRT</item>
+        <item>Skala</item>
+    </string-array>
+    <string-array name="fa_theming_settings_dashboard_icons_entries">
+        <item>Bawaan AOSP (tema alami)</item>
+        <item>Latar sistem / depan putih</item>
+        <item>Latar aksen / depan transparan</item>
+        <item>Latar transparan / depan polos</item>
+        <item>Latar transparan / depan aksen</item>
+    </string-array>
 </resources>
