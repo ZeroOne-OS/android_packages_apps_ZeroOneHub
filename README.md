@@ -11,8 +11,11 @@ ZeroOne OS's own settings, opened from the Settings homepage:
   `system_animation_preset`).
 - **About**: the build and the credits of the projects ZeroOne OS is built on.
 
-It runs as the system user (platform certificate, `android.uid.system`) and is installed by
-`vendor/lineage/config/zeroone.mk`.
+It is part of the Settings app: this repository builds the `ZeroOneHub-lib` Android library,
+which `packages/apps/Settings` builds in (Settings' `static_libs`). Its activity, job, boot
+receiver and permissions are merged into Settings' manifest, so it runs in Settings' process
+(system uid, platform certificate) and opens in the Settings task. Privileged permissions are
+allowlisted for Settings in `frameworks/base/data/etc/com.android.settings.xml`.
 
 Translations: see [TRANSLATING.md](TRANSLATING.md); `tools/translations.py status` shows each
 language's progress.

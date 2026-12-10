@@ -183,7 +183,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
         // 1. Expressive Hub Hero Card
         item(key = "hub_hero") {
             HubHeroCard(
-                title = stringResource(R.string.app_name),
+                title = stringResource(R.string.hub_app_name),
                 subtitle = stringResource(R.string.hub_hero_subtitle),
             )
         }

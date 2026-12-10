@@ -24,7 +24,7 @@
     <string name="exclusions_group_on">Excluded (%1$d)</string>
     <string name="exclusions_group_off">Using the keybox</string>
 
-    <string name="app_name" translatable="false">ZeroOne Hub</string>
+    <string name="hub_app_name" translatable="false">ZeroOne Hub</string>
     <string name="hub_settings_summary">Quick Settings, Dynamic Island, animations, Play Integrity</string>
     <string name="navigate_up">Navigate up</string>
 

@@ -4,11 +4,12 @@
 //
 
 // ZeroOne Hub: ZeroOne OS's own settings (boot animation, Play Integrity, system animations,
-// credits). Runs as the system user (sharedUserId android.uid.system, platform certificate) so it
-// can set its system properties and secure settings; Settings shows it on its homepage through
-// the EXTRA_SETTINGS tile in the manifest.
-android_app {
-    name: "ZeroOneHub",
+// feature pages, credits). A library built into Settings (packages/apps/Settings: Settings'
+// static_libs), so the Hub is part of the Settings app: same package (com.android.settings),
+// process, task and Recents card. Its manifest (activity, job, boot receiver, permissions) is
+// merged into Settings'; its resources and assets are merged into Settings' APK.
+android_library {
+    name: "ZeroOneHub-lib",
     srcs: [
         "src/**/*.kt",
         "src/**/*.java",
@@ -16,14 +17,8 @@ android_app {
     resource_dirs: ["res"],
     asset_dirs: ["assets"],
     manifest: "AndroidManifest.xml",
-    certificate: "platform",
     platform_apis: true,
-    system_ext_specific: true,
-    privileged: true,
-    required: ["privapp-permissions-zeroonehub.xml"],
-    optimize: {
-        enabled: false,
-    },
+    use_resource_processor: true,
     static_libs: [
         "androidx.activity_activity-compose",
         "androidx.compose.animation_animation",
@@ -40,11 +35,4 @@ android_app {
         // LineageSettings, for the feature pages
         "org.lineageos.platform.internal",
     ],
-}
-
-prebuilt_etc {
-    name: "privapp-permissions-zeroonehub.xml",
-    src: "privapp-permissions-zeroonehub.xml",
-    sub_dir: "permissions",
-    system_ext_specific: true,
 }
