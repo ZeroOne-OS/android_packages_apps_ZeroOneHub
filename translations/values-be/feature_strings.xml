@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ZeroOne Hub translation template: feature_strings.xml for values-be (248 texts still in English).
+    Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
+    Delete an entry you do not want to translate. Then run:  tools/translations.py merge be
+    See TRANSLATING.md.
+-->
+<resources>
+    <string name="f_accesscard_summary">Enable AccessCard and its Quick Settings entry. Card support varies by device.</string>
+    <string name="f_accesscard_title">Access cards</string>
+    <string name="f_ambient_media_art_summary">Display media cover art on Ambient display when available</string>
+    <string name="f_ambient_media_art_title">Ambient media cover art</string>
+    <string name="f_ambient_pulse_enabled_summary">Show visualizer on Ambient Display</string>
+    <string name="f_bouncer_user_switcher_summary">Show user switcher on the keyguard bouncer (large screens)</string>
+    <string name="f_bouncer_user_switcher_title">User switcher on lockscreen</string>
+    <string name="f_dashboard_category_title">Dashboard</string>
+    <string name="f_dynamic_bar">Dynamic Bar</string>
+    <string name="f_dynamic_bar_chip_style_title">Status bar chip style</string>
+    <string name="f_dynamic_bar_compact_notifications">Compact notifications</string>
+    <string name="f_dynamic_bar_compact_notifications_summary">Show notifications as a small chip first, tap to expand</string>
+    <string name="f_dynamic_bar_enable">Enable Dynamic Bar</string>
+    <string name="f_dynamic_bar_enable_summary">Show a dynamic chip on the status bar for live events</string>
+    <string name="f_dynamic_bar_event_alarm">Alarm</string>
+    <string name="f_dynamic_bar_event_alarm_summary">Ringing and upcoming alarms</string>
+    <string name="f_dynamic_bar_event_app_switch">Recent app switch</string>
+    <string name="f_dynamic_bar_event_app_switch_summary">Show chip when switching between recent apps</string>
+    <string name="f_dynamic_bar_event_audio_recording">Audio recording</string>
+    <string name="f_dynamic_bar_event_audio_recording_summary">Voice recorder and audio capture</string>
+    <string name="f_dynamic_bar_event_biometric">Biometric unlock</string>
+    <string name="f_dynamic_bar_event_biometric_summary">Show chip on fingerprint or face unlock</string>
+    <string name="f_dynamic_bar_event_bluetooth">Bluetooth</string>
+    <string name="f_dynamic_bar_event_bluetooth_summary">Device connection status</string>
+    <string name="f_dynamic_bar_event_call">Ongoing call</string>
+    <string name="f_dynamic_bar_event_call_summary">Incoming and active calls</string>
+    <string name="f_dynamic_bar_event_charging">Charging started</string>
+    <string name="f_dynamic_bar_event_charging_summary">Battery level when plugged in</string>
+    <string name="f_dynamic_bar_event_clipboard">Clipboard</string>
+    <string name="f_dynamic_bar_event_clipboard_summary">Copied text and image preview</string>
+    <string name="f_dynamic_bar_event_hotspot">Hotspot</string>
+    <string name="f_dynamic_bar_event_hotspot_summary">Mobile hotspot active indicator</string>
+    <string name="f_dynamic_bar_event_media">Media playback</string>
+    <string name="f_dynamic_bar_event_media_summary">Now playing music and audio controls</string>
+    <string name="f_dynamic_bar_event_notification_summary">Incoming notification alerts</string>
+    <string name="f_dynamic_bar_event_ongoing">Ongoing activities</string>
+    <string name="f_dynamic_bar_event_ongoing_summary">Navigation, deliveries, and other live activities</string>
+    <string name="f_dynamic_bar_event_ringer">Ringer Mode</string>
+    <string name="f_dynamic_bar_event_ringer_summary">Silent, vibrate, and ring mode changes</string>
+    <string name="f_dynamic_bar_event_sports">Sports</string>
+    <string name="f_dynamic_bar_event_sports_summary">Live scores and game updates</string>
+    <string name="f_dynamic_bar_event_stopwatch">Stopwatch</string>
+    <string name="f_dynamic_bar_event_stopwatch_summary">Running stopwatch from clock app</string>
+    <string name="f_dynamic_bar_event_timer">Timer</string>
+    <string name="f_dynamic_bar_event_timer_summary">Countdown timer from clock app</string>
+    <string name="f_dynamic_bar_event_torch_summary">Flashlight toggle and brightness</string>
+    <string name="f_dynamic_bar_event_vpn">VPN</string>
+    <string name="f_dynamic_bar_event_vpn_summary">Active VPN connection indicator</string>
+    <string name="f_dynamic_bar_events">Events</string>
+    <string name="f_dynamic_bar_footer_body">Dynamic Bar transforms your status bar into an interactive hub. Status chips appear and animate based on system events, giving you at-a-glance information without interrupting your workflow.\n\nEach event type has its own accent color and expanded card with quick actions.</string>
+    <string name="f_dynamic_bar_footer_title">About Dynamic Bar</string>
+    <string name="f_dynamic_bar_guide_chip">Events appear in the status bar showing active events like recording, media playback, and timers</string>
+    <string name="f_dynamic_bar_guide_title">How to use Dynamic Bar</string>
+    <string name="f_dynamic_bar_keyguard_battery_chip">Battery info on lock screen</string>
+    <string name="f_dynamic_bar_keyguard_enable">Dynamic bar on lock screen</string>
+    <string name="f_dynamic_bar_keyguard_enable_summary">Replace keyguard indication with dynamic bar chip on the lock screen with controls and quick actions</string>
+    <string name="f_dynamic_bar_lockscreen_media">Music on lock screen</string>
+    <string name="f_dynamic_bar_lockscreen_media_lyrics">Lyrics on lock screen</string>
+    <string name="f_dynamic_bar_lockscreen_media_lyrics_summary">Show lyrics under the lock screen music chip when available</string>
+    <string name="f_dynamic_bar_lockscreen_media_summary">Show the music player on the lock screen even when Dynamic Bar is off</string>
+    <string name="f_dynamic_bar_lyric_settings_summary">Language, word timing, and where lyrics are fetched from</string>
+    <string name="f_dynamic_bar_lyric_settings_title">Translation and sources</string>
+    <string name="f_dynamic_island_alarms_summary">Show the next alarm in the island</string>
+    <string name="f_dynamic_island_alarms_title">Alarms</string>
+    <string name="f_dynamic_island_calls_summary">Show your ongoing call status with duration and quick controls</string>
+    <string name="f_dynamic_island_calls_title">Ongoing calls</string>
+    <string name="f_dynamic_island_customization_title">Dynamic Island customization</string>
+    <string name="f_dynamic_island_features_title">Features</string>
+    <string name="f_dynamic_island_flashlight_summary">Control your flashlight from the island</string>
+    <string name="f_dynamic_island_footer_title">About Dynamic Island</string>
+    <string name="f_dynamic_island_height_scale_summary">Scale the vertical size of the Dynamic Island chip</string>
+    <string name="f_dynamic_island_height_scale_title">Height scale</string>
+    <string name="f_dynamic_island_intro">Dynamic Island brings ongoing activities to the camera cutout.\n\nControl music, follow screen recordings, manage the flashlight, track live scores, and keep calls and downloads at the top of the screen without getting in the way.</string>
+    <string name="f_dynamic_island_live_scores_summary">Follow live sports scores and updates from supported apps</string>
+    <string name="f_dynamic_island_live_scores_title">Live scores</string>
+    <string name="f_dynamic_island_lyrics_summary">Follow along with lyrics below the music card when available</string>
+    <string name="f_dynamic_island_lyrics_title">Music lyrics</string>
+    <string name="f_dynamic_island_media_controls_summary">Keep your music close with playback controls, artwork, and live activity</string>
+    <string name="f_dynamic_island_media_controls_title">Media control</string>
+    <string name="f_dynamic_island_ongoing_activities_summary">Show background tasks like downloads, backups, or unzipping in the island</string>
+    <string name="f_dynamic_island_ongoing_activities_title">Ongoing activities</string>
+    <string name="f_dynamic_island_screen_recording_summary">Keep track of your recording with live time and quick controls</string>
+    <string name="f_dynamic_island_screen_recording_title">Screen recording</string>
+    <string name="f_dynamic_island_stopwatch_summary">Keep a running stopwatch visible in the island</string>
+    <string name="f_dynamic_island_stopwatch_title">Stopwatch</string>
+    <string name="f_dynamic_island_vertical_offset_summary">Move the chip up or down as a percentage of the status bar height</string>
+    <string name="f_dynamic_island_vertical_offset_title">Vertical position</string>
+    <string name="f_dynamic_island_width_summary">Modify the horizontal length of the Dynamic Island chip</string>
+    <string name="f_dynamic_island_width_title">Dynamic Island width</string>
+    <string name="f_edge_light_in_game_summary">Replace heads-up banners with an edge glow while playing games</string>
+    <string name="f_edge_light_in_game_title">Edge lighting in games</string>
+    <string name="f_enable_fingerprint_ripple_effect_title">Unlock animation</string>
+    <string name="f_flashlight_category_title">Flashlight</string>
+    <string name="f_flashlight_on_call_ignore_dnd_summary">Blink during Do Not Disturb for the silent and always modes. A call that is actually ringing blinks either way.</string>
+    <string name="f_flashlight_on_call_ignore_dnd_title">Ignore DND</string>
+    <string name="f_flashlight_on_call_rate_title">Blink rate</string>
+    <string name="f_flashlight_on_call_title">Blink flashlight for call</string>
+    <string name="f_footer_category_title">Footer items</string>
+    <string name="f_gradient_colors_category_title">Custom colors</string>
+    <string name="f_gradient_end_color_summary">Set to 0 or reset to use default. Applied when any gradient above is enabled.</string>
+    <string name="f_gradient_end_color_title">Gradient end color</string>
+    <string name="f_gradient_start_color_summary">Set to 0 or reset to use default. Applied when any gradient above is enabled.</string>
+    <string name="f_gradient_start_color_title">Gradient start color</string>
+    <string name="f_gradient_toggles_category_title">Gradient toggles</string>
+    <string name="f_gradients_title">Gradients</string>
+    <string name="f_heads_up_blacklist_summary">Disable all heads up notifications from specific applications</string>
+    <string name="f_heads_up_blacklist_title">Blacklist apps</string>
+    <string name="f_heads_up_notifications_enable">Enable Heads up</string>
+    <string name="f_heads_up_notifications_summary">Customise heads up notifications settings</string>
+    <string name="f_heads_up_snooze_title">Snooze timer</string>
+    <string name="f_heads_up_stoplist_summary">Disable all heads up notifications in specific applications</string>
+    <string name="f_heads_up_stoplist_title">Stoplist apps</string>
+    <string name="f_hide_screen_capture_status_summary">Hide screen capture/record status from apps. Useful but may risk privacy. Restart apps to apply.</string>
+    <string name="f_hide_screen_capture_status_title">Hide screen capture status</string>
+    <string name="f_ignore_window_secure_summary">Remove screenshot and screenrecord limits for all apps. This can be convenient in some cases but may lead to privacy leaks.</string>
+    <string name="f_ignore_window_secure_title">Ignore window secure flags</string>
+    <string name="f_capture_all_audio_summary">Screen recording also captures audio from apps that block it, and from games that use low-latency audio. Game audio may cut out for a moment when recording starts. Any app you allow to record the screen gets this audio too.</string>
+    <string name="f_capture_all_audio_title">Record audio from all apps</string>
+    <string name="f_less_boring_heads_up_summary">Show heads up only for dialer or messaging app if they are not in foreground</string>
+    <string name="f_less_boring_heads_up_title">Make heads up less annoying</string>
+    <string name="f_live_status_title">Live status</string>
+    <string name="f_lockscreen_battery_info_summary">Show charger current, voltage, and battery temperature on the lockscreen while charging</string>
+    <string name="f_lockscreen_battery_info_title">Lockscreen charging info</string>
+    <string name="f_lockscreen_hide_status_bar_summary">When enabled, statusbar will be hidden on lockscreen</string>
+    <string name="f_lockscreen_hide_status_bar_title">Hide Statusbar</string>
+    <string name="f_lockscreen_show_lunar_calendar_summary">Show lunar calendar on the lockscreen date</string>
+    <string name="f_lockscreen_show_lunar_calendar_title">Chinese Lunar Calendar</string>
+    <string name="f_lockscreen_title">Lockscreen</string>
+    <string name="f_ls_media_art_blur_level_summary">Blur intensity when blur filter is applied</string>
+    <string name="f_ls_media_art_blur_level_title">Media art blur level</string>
+    <string name="f_ls_media_art_fade_level_summary">Set media cover art fade level</string>
+    <string name="f_ls_media_art_fade_level_title">Media cover art fade level</string>
+    <string name="f_monet_engine_style_title">Theme style</string>
+    <string name="f_monet_engine_wallpaper_color_summary">Wallpaper color selector</string>
+    <string name="f_monet_engine_wallpaper_color_title">Select a different accent color from your wallpaper</string>
+    <string name="f_monet_settings_title">Monet Personalization</string>
+    <string name="f_now_playing_enabled_summary">Listen for music near the phone and show the song on the lock screen. Off by default.</string>
+    <string name="f_now_playing_enabled_title">Identify songs playing nearby</string>
+    <string name="f_now_playing_on_demand_summary">Show a search icon on the lock screen. A long press starts a search.</string>
+    <string name="f_now_playing_on_demand_title">On-demand shortcut</string>
+    <string name="f_now_playing_title">Now Playing</string>
+    <string name="f_pulse_bar_count_summary">Set how many bars are shown in the visualizer</string>
+    <string name="f_pulse_bar_count_title">Number of bars</string>
+    <string name="f_pulse_bar_count_units">bars</string>
+    <string name="f_pulse_color">Visualizer color</string>
+    <string name="f_pulse_haptics_title">Bass haptics</string>
+    <string name="f_pulse_height_multiplier_summary">Adjust height for the visualizer shown</string>
+    <string name="f_pulse_height_multiplier_title">Pulse height</string>
+    <string name="f_pulse_renderer">Visualizer style</string>
+    <string name="f_pulse_rounded_bars_summary">Display visualizer bars with rounded corners</string>
+    <string name="f_pulse_rounded_bars_title">Rounded bars</string>
+    <string name="f_pulse_settings_summary">Show a music visualizer on the lock screen and Ambient Display</string>
+    <string name="f_pulse_settings_title">Pulse Visualizer</string>
+    <string name="f_pulse_visualizer_category_title">Pulse visualizer</string>
+    <string name="f_qqs_classic_layout_columns_landscape_summary">Collapsed Quick Settings in landscape</string>
+    <string name="f_qqs_classic_layout_columns_landscape_title">QQS columns (landscape)</string>
+    <string name="f_qqs_classic_layout_columns_summary">Collapsed Quick Settings row when using circular style</string>
+    <string name="f_qqs_classic_layout_columns_title">QQS columns (portrait)</string>
+    <string name="f_qqs_classic_layout_rows_landscape_summary">Collapsed Quick Settings rows in landscape</string>
+    <string name="f_qqs_classic_layout_rows_landscape_title">QQS rows (landscape)</string>
+    <string name="f_qqs_classic_layout_rows_summary">Rows in collapsed Quick Settings (circular style)</string>
+    <string name="f_qqs_classic_layout_rows_title">QQS rows (portrait)</string>
+    <string name="f_qqs_layout_category_title">Quick Quick Settings Layout</string>
+    <string name="f_qqs_layout_rows_landscape_summary">rows for landscape orientation</string>
+    <string name="f_qqs_layout_rows_landscape_title">Rows (Landscape)</string>
+    <string name="f_qqs_layout_rows_summary">rows</string>
+    <string name="f_qqs_layout_rows_title">Rows</string>
+    <string name="f_qs_appearance_category_title">Appearance</string>
+    <string name="f_qs_bouncy_motion_mechanics_summary">Allow bouncy spring physics when expanding Quick Settings</string>
+    <string name="f_qs_bouncy_motion_mechanics_title">Bouncy motion mechanics</string>
+    <string name="f_qs_brightness_gradient_enabled_summary">Enable gradient styling for the brightness slider</string>
+    <string name="f_qs_brightness_gradient_enabled_title">Gradient slider background</string>
+    <string name="f_qs_brightness_slider_shape_title">Brightness slider shape</string>
+    <string name="f_qs_brightness_use_new_tint_summary">Use accent color for the brightness slider track</string>
+    <string name="f_qs_brightness_use_new_tint_title">Accent tint for brightness slider</string>
+    <string name="f_qs_chip_gradient_enabled_summary">Enable gradient styling for the signal and battery chip in Separate Quick Settings</string>
+    <string name="f_qs_chip_gradient_enabled_title">Gradient status chip</string>
+    <string name="f_qs_classic_layout_columns_landscape_summary">Expanded Quick Settings grid in landscape</string>
+    <string name="f_qs_classic_layout_columns_landscape_title">QS columns (landscape)</string>
+    <string name="f_qs_classic_layout_columns_summary">Expanded Quick Settings grid when using circular style</string>
+    <string name="f_qs_classic_layout_columns_title">QS columns (portrait)</string>
+    <string name="f_qs_classic_layout_rows_landscape_summary">Rows per page in expanded Quick Settings in landscape</string>
+    <string name="f_qs_classic_layout_rows_landscape_title">QS rows (landscape)</string>
+    <string name="f_qs_classic_layout_rows_summary">Rows per page in expanded Quick Settings (circular style)</string>
+    <string name="f_qs_classic_layout_rows_title">QS rows (portrait)</string>
+    <string name="f_qs_data_usage_cycle_type_summary">Choose between daily or weekly data usage display</string>
+    <string name="f_qs_data_usage_cycle_type_title">Data usage cycle</string>
+    <string name="f_qs_header_image_title">QS header image</string>
+    <string name="f_qs_layout_category_summary">Configure the layout of the quick settings panel</string>
+    <string name="f_qs_layout_category_title">Quick Settings Layout</string>
+    <string name="f_qs_layout_columns_landscape_summary">columns for landscape orientation (affects both QS and QQS panels)</string>
+    <string name="f_qs_layout_columns_landscape_title">Columns (Landscape)</string>
+    <string name="f_qs_layout_columns_summary">columns (affects both QS and QQS panels)</string>
+    <string name="f_qs_layout_columns_title">Columns</string>
+    <string name="f_qs_layout_dual_shade_banner_classic_summary">With Separate panels, rows per page and collapsed Quick Settings aren\u2019t used. Column count still changes the Quick Settings grid.</string>
+    <string name="f_qs_layout_dual_shade_banner_classic_title">Some layout options don\u2019t apply</string>
+    <string name="f_qs_layout_dual_shade_banner_summary">Rows and columns apply only when Notifications and Quick Settings share the Combined shade. Separate panels use a scrolling grid instead.</string>
+    <string name="f_qs_layout_dual_shade_banner_title">Separate panels are on</string>
+    <string name="f_qs_layout_rows_landscape_summary">rows for landscape orientation</string>
+    <string name="f_qs_layout_rows_landscape_title">Rows (Landscape)</string>
+    <string name="f_qs_layout_rows_summary">rows</string>
+    <string name="f_qs_layout_rows_title">Rows</string>
+    <string name="f_qs_layout_settings_summary">Configure rows and columns for Quick Settings</string>
+    <string name="f_qs_layout_settings_title">QS Layout</string>
+    <string name="f_qs_panel_bg_use_new_tint_summary">Use accent color for active tiles and bolder labels</string>
+    <string name="f_qs_panel_bg_use_new_tint_title">Accent tint for QS tiles</string>
+    <string name="f_qs_panel_style_summary">Choose the visual style for your Quick Settings panel</string>
+    <string name="f_qs_panel_style_title">QS panel style</string>
+    <string name="f_qs_show_edit_button_summary">Show the edit button in the quick settings panel</string>
+    <string name="f_qs_show_edit_button_title">Show edit button</string>
+    <string name="f_qs_show_lunar_calendar_summary">Show lunar calendar in Quick Settings</string>
+    <string name="f_qs_show_lunar_calendar_title">Chinese Lunar Calendar</string>
+    <string name="f_qs_show_power_menu_icon_summary">Show the power menu icon in the quick settings footer</string>
+    <string name="f_qs_show_power_menu_icon_title">Show power menu icon</string>
+    <string name="f_qs_show_settings_icon_summary">Show the settings icon in the quick settings footer</string>
+    <string name="f_qs_show_settings_icon_title">Show settings icon</string>
+    <string name="f_qs_tile_animation_style_title">Tile toggle animation</string>
+    <string name="f_qs_tile_gradient_enabled_summary">Enable gradient backgrounds for Quick Settings tiles</string>
+    <string name="f_qs_tile_gradient_enabled_title">Gradient tile backgrounds</string>
+    <string name="f_qs_tile_icon_shape_title">Classic tile icon shape</string>
+    <string name="f_qs_tile_label_hide_summary">Show only icons without labels in circular style</string>
+    <string name="f_qs_tile_label_hide_title">Hide tile labels</string>
+    <string name="f_qs_tile_shape_title">QS tiles shape</string>
+    <string name="f_qs_tiles_classic_random_accent_summary">Make your QS Tiles colorful!</string>
+    <string name="f_qs_tiles_classic_random_accent_title">QS Tile Disco</string>
+    <string name="f_security_category_title">Security</string>
+    <string name="f_status_bar_dynamic_island_summary">Bring live activities, controls, and updates to the camera cutout</string>
+    <string name="f_status_bar_dynamic_island_title">Dynamic Island</string>
+    <string name="f_theming_settings_dashboard_icons_title">Settings dashboard icons</string>
+    <string name="f_unit_hz">Hz</string>
+    <string name="f_volume_slider_gradient_summary">Show gradient styling on the volume slider in the volume dialog</string>
+    <string name="f_volume_slider_gradient_title">Volume slider gradient</string>
+    <string-array name="fa_charging_animation_style_entries">
+        <item>None</item>
+        <item>Ripple</item>
+        <item>Flash</item>
+        <item>Glow pulse</item>
+        <item>Battery fill</item>
+        <item>Orbit</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_chip_style_entries">
+        <item>Pill</item>
+        <item>Circle</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_keyguard_battery_chip_entries">
+        <item>Never show</item>
+        <item>Only when charging</item>
+        <item>Always show</item>
+    </string-array>
+    <string-array name="fa_edge_light_animation_entries">
+        <item>Standard</item>
+        <item>Breathing</item>
+        <item>Wave</item>
+        <item>Sparkle</item>
+        <item>Chase</item>
+        <item>Comet</item>
+    </string-array>
+    <string-array name="fa_edge_light_color_mode_entries">
+        <item>Accent color</item>
+        <item>Notification color</item>
+        <item>Wallpaper color</item>
+        <item>Rainbow color</item>
+        <item>Custom color</item>
+    </string-array>
+    <string-array name="fa_edge_light_style_entries">
+        <item>Default (left/right)</item>
+        <item>Frame (all sides)</item>
+    </string-array>
+    <string-array name="fa_flashlight_on_call_entries">
+        <item>Disabled</item>
+        <item>When ringing</item>
+        <item>When ringer is silent</item>
+        <item>When entirely silent (no ringer or vibrator)</item>
+        <item>Always</item>
+    </string-array>
+    <string-array name="fa_ls_media_art_filter_entries">
+        <item>None</item>
+        <item>Blur</item>
+        <item>Grayscale</item>
+        <item>Sepia</item>
+        <item>Accent tinted</item>
+        <item>Invert</item>
+        <item>Grayscale and blur</item>
+    </string-array>
+    <string-array name="fa_pulse_color_entries">
+        <item>Lavalamp</item>
+        <item>Album art</item>
+        <item>Accent color</item>
+        <item>Custom color</item>
+    </string-array>
+    <string-array name="fa_pulse_haptics_mode_entries">
+        <item>No subtle vibration on sharp bass spikes</item>
+        <item>Only when pulse is showing</item>
+        <item>Whenever media playback is active</item>
+    </string-array>
+    <string-array name="fa_pulse_renderer_entries">
+        <item>Solid lines</item>
+        <item>Fading blocks</item>
+        <item>Neon glow</item>
+        <item>Retro VU meter</item>
+        <item>Minimal wave</item>
+        <item>Sparkle</item>
+        <item>Matrix</item>
+        <item>Particle system</item>
+        <item>Waveform</item>
+        <item>Dot wave</item>
+    </string-array>
+    <string-array name="fa_qs_brightness_slider_shape_entries">
+        <item>Default</item>
+        <item>Circle</item>
+        <item>Rounded square</item>
+    </string-array>
+    <string-array name="fa_qs_data_usage_cycle_type_entries">
+        <item>Daily</item>
+        <item>Weekly</item>
+    </string-array>
+    <string-array name="fa_qs_tile_shape_entries">
+        <item>Dynamic</item>
+        <item>Rounded square (smooth)</item>
+        <item>Rounded square</item>
+        <item>Circle</item>
+    </string-array>
+    <string-array name="fa_screen_off_animation_entries">
+        <item>Default</item>
+        <item>CRT</item>
+        <item>Scale</item>
+    </string-array>
+    <string-array name="fa_theming_settings_dashboard_icons_entries">
+        <item>AOSP default (natural theming)</item>
+        <item>System background / White foreground</item>
+        <item>Accent background / Transparent foreground</item>
+        <item>Transparent background / Plain foreground</item>
+        <item>Transparent background / Accent foreground</item>
+    </string-array>
+</resources>

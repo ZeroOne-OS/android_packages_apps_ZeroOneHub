@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ZeroOne Hub translation template: feature_strings.xml for values-zh-rTW (32 texts still in English).
+    Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
+    Delete an entry you do not want to translate. Then run:  tools/translations.py merge zh-rTW
+    See TRANSLATING.md.
+-->
+<resources>
+    <string name="f_dynamic_bar_event_vpn">VPN</string>
+    <string name="f_edge_light_in_game_summary">Replace heads-up banners with an edge glow while playing games</string>
+    <string name="f_edge_light_in_game_title">Edge lighting in games</string>
+    <string name="f_flashlight_category_title">Flashlight</string>
+    <string name="f_flashlight_on_call_ignore_dnd_summary">Blink during Do Not Disturb for the silent and always modes. A call that is actually ringing blinks either way.</string>
+    <string name="f_flashlight_on_call_ignore_dnd_title">Ignore DND</string>
+    <string name="f_flashlight_on_call_rate_title">Blink rate</string>
+    <string name="f_flashlight_on_call_title">Blink flashlight for call</string>
+    <string name="f_capture_all_audio_summary">Screen recording also captures audio from apps that block it, and from games that use low-latency audio. Game audio may cut out for a moment when recording starts. Any app you allow to record the screen gets this audio too.</string>
+    <string name="f_capture_all_audio_title">Record audio from all apps</string>
+    <string name="f_now_playing_enabled_summary">Listen for music near the phone and show the song on the lock screen. Off by default.</string>
+    <string name="f_now_playing_enabled_title">Identify songs playing nearby</string>
+    <string name="f_now_playing_on_demand_summary">Show a search icon on the lock screen. A long press starts a search.</string>
+    <string name="f_now_playing_on_demand_title">On-demand shortcut</string>
+    <string name="f_now_playing_title">Now Playing</string>
+    <string name="f_unit_hz">Hz</string>
+    <string-array name="fa_charging_animation_style_entries">
+        <item>None</item>
+        <item>Ripple</item>
+        <item>Flash</item>
+        <item>Glow pulse</item>
+        <item>Battery fill</item>
+        <item>Orbit</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_chip_style_entries">
+        <item>Pill</item>
+        <item>Circle</item>
+    </string-array>
+    <string-array name="fa_dynamic_bar_keyguard_battery_chip_entries">
+        <item>Never show</item>
+        <item>Only when charging</item>
+        <item>Always show</item>
+    </string-array>
+    <string-array name="fa_edge_light_animation_entries">
+        <item>Standard</item>
+        <item>Breathing</item>
+        <item>Wave</item>
+        <item>Sparkle</item>
+        <item>Chase</item>
+        <item>Comet</item>
+    </string-array>
+    <string-array name="fa_edge_light_color_mode_entries">
+        <item>Accent color</item>
+        <item>Notification color</item>
+        <item>Wallpaper color</item>
+        <item>Rainbow color</item>
+        <item>Custom color</item>
+    </string-array>
+    <string-array name="fa_edge_light_style_entries">
+        <item>Default (left/right)</item>
+        <item>Frame (all sides)</item>
+    </string-array>
+    <string-array name="fa_flashlight_on_call_entries">
+        <item>Disabled</item>
+        <item>When ringing</item>
+        <item>When ringer is silent</item>
+        <item>When entirely silent (no ringer or vibrator)</item>
+        <item>Always</item>
+    </string-array>
+    <string-array name="fa_ls_media_art_filter_entries">
+        <item>None</item>
+        <item>Blur</item>
+        <item>Grayscale</item>
+        <item>Sepia</item>
+        <item>Accent tinted</item>
+        <item>Invert</item>
+        <item>Grayscale and blur</item>
+    </string-array>
+    <string-array name="fa_pulse_color_entries">
+        <item>Lavalamp</item>
+        <item>Album art</item>
+        <item>Accent color</item>
+        <item>Custom color</item>
+    </string-array>
+    <string-array name="fa_pulse_haptics_mode_entries">
+        <item>No subtle vibration on sharp bass spikes</item>
+        <item>Only when pulse is showing</item>
+        <item>Whenever media playback is active</item>
+    </string-array>
+    <string-array name="fa_pulse_renderer_entries">
+        <item>Solid lines</item>
+        <item>Fading blocks</item>
+        <item>Neon glow</item>
+        <item>Retro VU meter</item>
+        <item>Minimal wave</item>
+        <item>Sparkle</item>
+        <item>Matrix</item>
+        <item>Particle system</item>
+        <item>Waveform</item>
+        <item>Dot wave</item>
+    </string-array>
+    <string-array name="fa_qs_brightness_slider_shape_entries">
+        <item>Default</item>
+        <item>Circle</item>
+        <item>Rounded square</item>
+    </string-array>
+    <string-array name="fa_qs_data_usage_cycle_type_entries">
+        <item>Daily</item>
+        <item>Weekly</item>
+    </string-array>
+    <string-array name="fa_qs_tile_shape_entries">
+        <item>Dynamic</item>
+        <item>Rounded square (smooth)</item>
+        <item>Rounded square</item>
+        <item>Circle</item>
+    </string-array>
+    <string-array name="fa_screen_off_animation_entries">
+        <item>Default</item>
+        <item>CRT</item>
+        <item>Scale</item>
+    </string-array>
+    <string-array name="fa_theming_settings_dashboard_icons_entries">
+        <item>AOSP default (natural theming)</item>
+        <item>System background / White foreground</item>
+        <item>Accent background / Transparent foreground</item>
+        <item>Transparent background / Plain foreground</item>
+        <item>Transparent background / Accent foreground</item>
+    </string-array>
+</resources>

@@ -14,4 +14,7 @@ ZeroOne OS's own settings, opened from the Settings homepage:
 It runs as the system user (platform certificate, `android.uid.system`) and is installed by
 `vendor/lineage/config/zeroone.mk`.
 
+Translations: see [TRANSLATING.md](TRANSLATING.md); `tools/translations.py status` shows each
+language's progress.
+
 SPDX-License-Identifier: Apache-2.0
