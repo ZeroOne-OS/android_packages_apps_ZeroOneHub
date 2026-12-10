@@ -120,4 +120,6 @@
     <string name="f_qs_title">Setelan Cepat</string>
     <string name="f_screen_off_animation_title">Animasi layar mati</string>
     <string name="f_volume_slider_gradient_title">Gradien penggeser volume</string>
+    <string name="f_capture_all_audio_summary">Rekam layar juga menangkap audio dari aplikasi yang memblokirnya dan dari game yang memakai audio latensi rendah. Audio game bisa terputus sebentar saat perekaman dimulai. Aplikasi lain yang kamu izinkan merekam layar juga mendapat audio ini.</string>
+    <string name="f_capture_all_audio_title">Rekam audio dari semua aplikasi</string>
 </resources>

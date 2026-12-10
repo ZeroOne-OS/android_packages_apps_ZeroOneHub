@@ -148,6 +148,8 @@
     <string name="f_hide_screen_capture_status_title">Hide screen capture status</string>
     <string name="f_ignore_window_secure_summary">Remove screenshot and screenrecord limits for all apps. This can be convenient in some cases but may lead to privacy leaks.</string>
     <string name="f_ignore_window_secure_title">Ignore window secure flags</string>
+    <string name="f_capture_all_audio_summary">Screen recording also captures audio from apps that block it, and from games that use low-latency audio. Game audio may cut out for a moment when recording starts. Any app you allow to record the screen gets this audio too.</string>
+    <string name="f_capture_all_audio_title">Record audio from all apps</string>
     <string name="f_less_boring_heads_up_summary">Show heads up only for dialer or messaging app if they are not in foreground</string>
     <string name="f_less_boring_heads_up_title">Make heads up less annoying</string>
     <string name="f_live_status_title">Live status</string>

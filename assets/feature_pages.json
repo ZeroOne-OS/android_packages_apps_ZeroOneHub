@@ -678,6 +678,14 @@
        "title": "@f_hide_screen_capture_status_title",
        "summary": "@f_hide_screen_capture_status_summary",
        "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "prop",
+       "key": "persist.sys.zeroone.capture_all_audio",
+       "title": "@f_capture_all_audio_title",
+       "summary": "@f_capture_all_audio_summary",
+       "default": false
       }
      ]
     },
