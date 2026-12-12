@@ -159,6 +159,7 @@
     <string name="duck_rkp_status_paused">Paused</string>
     <string name="duck_rkp_status_idle">Idle</string>
     <string name="duck_rkp_error">Last error</string>
+    <string name="duck_rkp_error_444">Device TEE is not registered with Google RKP (HTTP 444). Use manual Keybox XML import instead.</string>
     <string name="duck_rkp_started">Started on-device RKP provisioning</string>
     <string name="duck_rkp_ready">RKP keybox generated and applied</string>
     <string name="keybox_stored_invalid">The stored keybox cannot be used. Import it again.</string>

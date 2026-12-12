@@ -620,6 +620,7 @@
     <string name="duck_rkp_status_paused">Dijeda</string>
     <string name="duck_rkp_status_idle">Siaga</string>
     <string name="duck_rkp_error">Error terakhir</string>
+    <string name="duck_rkp_error_444">TEE perangkat tidak terdaftar di server RKP Google (HTTP 444). Gunakan impor Keybox XML manual.</string>
     <string name="duck_rkp_started">Penyiapan RKP di perangkat dimulai</string>
     <string name="duck_rkp_ready">Keybox RKP dibuat dan diterapkan</string>
     <string name="anim_coloros">ColorOS</string>

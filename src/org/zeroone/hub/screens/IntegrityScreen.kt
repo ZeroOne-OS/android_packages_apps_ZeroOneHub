@@ -527,8 +527,13 @@ fun IntegrityScreen(
                     InfoRow(stringResource(R.string.duck_rkp_status), statusText)
                 }
                 if (rkpState.error.isNotEmpty()) {
-                    val errText = if (rkpState.detail != 0) "${rkpState.error} (${rkpState.detail})" else rkpState.error
-                    InfoRow(stringResource(R.string.duck_rkp_error), errText, mono = true)
+                    val isTeeNotRegistered = rkpState.error == "http_error" && rkpState.detail == 444
+                    val errText = when {
+                        isTeeNotRegistered -> stringResource(R.string.duck_rkp_error_444)
+                        rkpState.detail != 0 -> "${rkpState.error} (${rkpState.detail})"
+                        else -> rkpState.error
+                    }
+                    InfoRow(stringResource(R.string.duck_rkp_error), errText, mono = !isTeeNotRegistered)
                 }
                 if (rkpState.available) {
                     FlowRow(
