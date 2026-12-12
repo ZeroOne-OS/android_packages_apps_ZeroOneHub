@@ -233,25 +233,25 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 labelColor = Color.White.copy(alpha = 0.92f),
             )
         }
-        3 -> { // HyperOS 3 (authentic POCO F7 OS3.0.303.0 frosted dark smoke + white active + semantic accents)
-            val smokedGlass = Color.Black.copy(alpha = 0.28f)
-            val activeWhite = Color(0xFFF7FFFFFF)
+        3 -> { // HyperOS 3 (authentic smoky dark squircle cards + pure white active + semantic accents)
+            val smokedGlass = Color(0x52121318)
+            val activeWhite = Color(0xF5F4F6FA)
             val hyperBlue = Color(0xFF3482FF)
             val hyperSun = Color(0xFFFF9F05)
             PreviewPalette(
                 backdrop = listOf(Color(0xFFC27248), Color(0xFF7B4845), Color(0xFF8A7A3A)),
-                pillCorner = 18.dp,
-                mediaCorner = 18.dp,
-                sliderCorner = 18.dp,
+                pillCorner = 20.dp,
+                mediaCorner = 20.dp,
+                sliderCorner = 20.dp,
                 tileShape = CircleShape,
                 heroUsesDisc = false,
                 heroActiveBg = activeWhite,
                 heroInactiveBg = smokedGlass,
                 heroDiscActive = Color.Transparent,
                 heroIconActive = hyperBlue,
-                heroIconInactive = Color.White.copy(alpha = 0.56f),
+                heroIconInactive = Color.White.copy(alpha = 0.92f),
                 heroTitleActive = Color(0xFF000000),
-                heroTitleInactive = Color.White.copy(alpha = 0.62f),
+                heroTitleInactive = Color.White.copy(alpha = 0.92f),
                 sliderTrack = smokedGlass,
                 sliderFill = activeWhite,
                 brightnessTint = hyperSun,
