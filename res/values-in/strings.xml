@@ -376,6 +376,8 @@
     <!-- Control Center HyperOS behavior -->
     <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
     <string name="zeroone_qs_cc_preset_glass_tag">Kaca buram</string>
+    <string name="zeroone_qs_cc_preset_liquid_acrylic">Liquid Acrylic</string>
+    <string name="zeroone_qs_cc_preset_liquid_acrylic_tag">ColorOS 17</string>
 
     <!-- Notification Shade Styles -->
     <string name="notif_style_section_title">Gaya panel notifikasi</string>
@@ -387,6 +389,8 @@
     <string name="notif_style_hyperos_summary">Kaca buram transparan tanpa garis tepi berkontras tajam</string>
     <string name="notif_style_outline_title">Monet Outline</string>
     <string name="notif_style_outline_summary">Kartu transparan ringan dengan garis tepi aksen dinamis</string>
+    <string name="notif_style_liquid_acrylic_title">Liquid Acrylic</string>
+    <string name="notif_style_liquid_acrylic_summary">Kartu akrilik buram bergaya ColorOS 17 dengan tepi Contour Glow dan bias warna wallpaper lembut</string>
     <string name="notif_style_preview_title">ZeroOne Chats · 2m</string>
     <string name="notif_style_preview_body">Desain notifikasi Dual Shade langsung berubah live</string>
     <string name="notif_style_preview_silent_title">Notifikasi senyap</string>
@@ -420,6 +424,18 @@
     <string name="di_theme_neon_glow_summary">Hitam pekat AMOLED dengan halo aksen terang dan bingkai gradien menyala</string>
     <string name="di_theme_minimal_light">Minimal Light</string>
     <string name="di_theme_minimal_light_summary">Kapsul putih bersih berkontras tinggi dengan teks gelap tajam</string>
+    <string name="di_theme_liquid_acrylic">Liquid Acrylic</string>
+    <string name="di_theme_liquid_acrylic_summary">Kapsul akrilik gelap bergaya ColorOS 17 dengan underglow adaptif, Contour Glow, progress komet &amp; kapsul media lockscreen</string>
+
+    <!-- Hub Master Style quick preset -->
+    <string name="hub_master_style_title">Gaya sistem</string>
+    <string name="hub_master_style_subtitle">Terapkan satu gaya seragam ke Control Center, notifikasi, Dynamic Island &amp; lockscreen</string>
+    <string name="hub_master_style_m3">M3 Expressive</string>
+    <string name="hub_master_style_m3_tag">Tonal Monet</string>
+    <string name="hub_master_style_glass">Liquid Glass</string>
+    <string name="hub_master_style_glass_tag">Kaca buram</string>
+    <string name="hub_master_style_acrylic">Liquid Acrylic</string>
+    <string name="hub_master_style_acrylic_tag">ColorOS 17</string>
     <string name="di_preview_media">Media</string>
     <string name="di_preview_notif">Notifikasi</string>
     <string name="di_preview_notif_body">Tema Dynamic Island langsung diterapkan</string>

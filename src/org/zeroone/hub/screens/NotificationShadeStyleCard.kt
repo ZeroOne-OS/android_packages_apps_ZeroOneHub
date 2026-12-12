@@ -67,7 +67,7 @@ fun NotificationShadeStyleCard() {
         mutableIntStateOf(
             runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }
                 .getOrDefault(0)
-                .coerceIn(0, 3),
+                .coerceIn(0, 4),
         )
     }
 
@@ -95,6 +95,12 @@ fun NotificationShadeStyleCard() {
             stringResource(R.string.notif_style_outline_title),
             stringResource(R.string.notif_style_outline_summary),
             Icons.Rounded.CropSquare,
+        ),
+        ChoiceItem(
+            4,
+            stringResource(R.string.notif_style_liquid_acrylic_title),
+            stringResource(R.string.notif_style_liquid_acrylic_summary),
+            Icons.Rounded.WaterDrop,
         ),
     )
 
@@ -136,6 +142,7 @@ private fun NotificationShadeLivePreview(style: Int) {
         1 -> if (isDark) Color(0xAA1C222B) else Color(0xCCF5F7FC)
         2 -> if (isDark) Color(0x9E191E26) else Color(0xD8F2F5FA)
         3 -> if (isDark) Color(0x82181C24) else Color(0xB8F5F7FC)
+        4 -> if (isDark) Color(0x7A211F33) else Color(0xC6FFFFFF)
         else -> colors.surfaceContainerHigh
     }
     val cardBorder: Brush? = when (style) {
@@ -144,6 +151,17 @@ private fun NotificationShadeLivePreview(style: Int) {
             else listOf(Color.White.copy(alpha = 0.90f), Color.Black.copy(alpha = 0.08f)),
         )
         3 -> SolidColor(colors.primary.copy(alpha = if (isDark) 0.58f else 0.48f))
+        4 -> Brush.verticalGradient(
+            if (isDark) listOf(
+                Color.White.copy(alpha = 0.56f),
+                Color.White.copy(alpha = 0.14f),
+                Color.White.copy(alpha = 0.36f),
+            ) else listOf(
+                Color.White.copy(alpha = 0.96f),
+                Color.White.copy(alpha = 0.38f),
+                Color.White.copy(alpha = 0.72f),
+            ),
+        )
         else -> null
     }
     val cardShape = RoundedCornerShape(22.dp)

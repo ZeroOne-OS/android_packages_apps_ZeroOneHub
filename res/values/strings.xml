@@ -255,6 +255,8 @@
     <string name="zeroone_qs_cc_preset_default_tag">Expressive AOSP</string>
     <string name="zeroone_qs_cc_preset_glass">ZeroOne Glass</string>
     <string name="zeroone_qs_cc_preset_glass_tag">Frosted glass</string>
+    <string name="zeroone_qs_cc_preset_liquid_acrylic">Liquid Acrylic</string>
+    <string name="zeroone_qs_cc_preset_liquid_acrylic_tag">ColorOS 17</string>
 
     <!-- Notification Shade Styles -->
     <string name="notif_style_section_title">Notification shade style</string>
@@ -266,6 +268,8 @@
     <string name="notif_style_hyperos_summary">Borderless translucent smoked surfaces with high contrast</string>
     <string name="notif_style_outline_title">Monet Outline</string>
     <string name="notif_style_outline_summary">Airy translucent cards framed with dynamic accent outlines</string>
+    <string name="notif_style_liquid_acrylic_title">Liquid Acrylic</string>
+    <string name="notif_style_liquid_acrylic_summary">ColorOS 17 frosted acrylic cards with luminous Contour Glow rims and soft wallpaper tint bleed</string>
     <string name="notif_style_preview_title">ZeroOne Chats · 2m</string>
     <string name="notif_style_preview_body">Dual Shade notification design updates live</string>
     <string name="notif_style_preview_silent_title">Silent notification</string>
@@ -599,6 +603,18 @@
     <string name="di_theme_neon_glow_summary">Pitch-black AMOLED capsule with vivid accent halo and luminous gradient rim</string>
     <string name="di_theme_minimal_light">Minimal Light</string>
     <string name="di_theme_minimal_light_summary">Clean frost-white high-contrast capsule with crisp dark typography</string>
+    <string name="di_theme_liquid_acrylic">Liquid Acrylic</string>
+    <string name="di_theme_liquid_acrylic_summary">ColorOS 17 frosted dark acrylic with ambient bottom underglow, Contour Glow rim, comet media bar &amp; lock screen capsule</string>
+
+    <!-- Hub Master Style quick preset -->
+    <string name="hub_master_style_title">System look</string>
+    <string name="hub_master_style_subtitle">Apply one cohesive look across Control Center, notifications, Dynamic Island &amp; lock screen</string>
+    <string name="hub_master_style_m3">M3 Expressive</string>
+    <string name="hub_master_style_m3_tag">Monet tonal</string>
+    <string name="hub_master_style_glass">Liquid Glass</string>
+    <string name="hub_master_style_glass_tag">Frosted glass</string>
+    <string name="hub_master_style_acrylic">Liquid Acrylic</string>
+    <string name="hub_master_style_acrylic_tag">ColorOS 17</string>
     <string name="di_preview_media">Media</string>
     <string name="di_preview_notif">Notification</string>
     <string name="di_preview_notif_body">Dynamic Island theme updated live</string>

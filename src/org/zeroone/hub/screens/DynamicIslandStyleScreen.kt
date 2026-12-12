@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -142,6 +143,7 @@ private val ISLAND_THEMES = listOf(
     IslandThemeOption(3, R.string.di_theme_hyperos, R.string.di_theme_hyperos_summary, Icons.Rounded.Layers),
     IslandThemeOption(4, R.string.di_theme_neon_glow, R.string.di_theme_neon_glow_summary, Icons.Rounded.Bolt),
     IslandThemeOption(5, R.string.di_theme_minimal_light, R.string.di_theme_minimal_light_summary, Icons.Rounded.LightMode),
+    IslandThemeOption(6, R.string.di_theme_liquid_acrylic, R.string.di_theme_liquid_acrylic_summary, Icons.Rounded.WaterDrop),
 )
 
 @StringRes
@@ -166,7 +168,7 @@ fun DynamicIslandStyleScreen(
         mutableStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1)
     }
     var selectedTheme by remember {
-        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 5))
+        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
     }
     var chipStyle by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_CHIP_STYLE, 0).coerceIn(0, 1))
@@ -740,6 +742,20 @@ private fun previewPaletteFor(themeId: Int, accent: Color): PreviewIslandPalette
             chipFill = lerp(Color(0xFFF8F9FC), accent, 0.10f),
             chipBorder = Color.Black.copy(alpha = 0.08f),
             chipContent = Color(0xFF141720),
+        )
+        6 -> PreviewIslandPalette(
+            bg = Color(0xD80B0D16),
+            onCard = Color(0xFFF8FAFF),
+            secondary = Color(0xB8F0F4FF),
+            pillBg = Color.White.copy(alpha = 0.14f),
+            btnBg = Color.White.copy(alpha = 0.14f),
+            borderColor = Color.White.copy(alpha = 0.46f),
+            borderWidth = 1.15.dp,
+            auraAlpha = 0.42f,
+            cornerRadius = 30.dp,
+            chipFill = lerp(Color(0xD60C0E16), accent, 0.22f),
+            chipBorder = Color.White.copy(alpha = 0.44f),
+            chipContent = Color.White,
         )
         else -> PreviewIslandPalette(
             bg = Color(0xFF06070A),

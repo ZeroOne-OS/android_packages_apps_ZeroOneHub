@@ -115,6 +115,7 @@ internal data class ZeroOneCcPresetMeta(
 
 internal val ZEROONE_CC_PRESETS = listOf(
     ZeroOneCcPresetMeta(0, R.string.zeroone_qs_cc_preset_default, R.string.zeroone_qs_cc_preset_default_tag, true),
+    ZeroOneCcPresetMeta(11, R.string.zeroone_qs_cc_preset_liquid_acrylic, R.string.zeroone_qs_cc_preset_liquid_acrylic_tag, true),
     ZeroOneCcPresetMeta(10, R.string.zeroone_qs_cc_preset_glass, R.string.zeroone_qs_cc_preset_glass_tag, true),
     ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
     ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
@@ -504,6 +505,45 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                     ),
                 ),
                 labelColor = lightInk.copy(alpha = 0.90f),
+            )
+        }
+        11 -> { // Liquid Acrylic (ColorOS 17 Living Flow + Contour Glow)
+            val colorOsBlue = Color(0xFF0A84FF)
+            val card = if (isDark) Color(0x541B2030) else Color(0xC2FFFFFF)
+            val activeCard = if (isDark) Color(0x6E252D42) else Color(0xDCFFFFFF)
+            val whitePlate = if (isDark) Color(0xFAFFFFFF) else Color(0xFF151822)
+            PreviewPalette(
+                backdrop = if (isDark) listOf(Color(0xFF281D52), Color(0xFF5D2F5E), Color(0xFF8B4229))
+                else listOf(Color(0xFFE5ECFA), Color(0xFFF3E7F7), Color(0xFFFCE9DD)),
+                pillCorner = 30.dp,
+                mediaCorner = 24.dp,
+                sliderCorner = 24.dp,
+                tileShape = CircleShape,
+                heroUsesDisc = true,
+                heroActiveBg = activeCard,
+                heroInactiveBg = card,
+                heroDiscActive = whitePlate,
+                heroIconActive = if (isDark) colorOsBlue else Color.White,
+                heroIconInactive = if (isDark) Color.White.copy(alpha = 0.92f) else Color(0xFF191D26),
+                heroTitleActive = if (isDark) Color.White else Color(0xFF12151E),
+                heroTitleInactive = if (isDark) Color.White.copy(alpha = 0.88f) else Color(0xFF2B303C),
+                sliderTrack = if (isDark) Color(0x4A181D2B) else Color(0x42000000),
+                sliderFill = Color(0xFAFFFFFF),
+                volumeSliderFill = Color(0xFAFFFFFF),
+                brightnessTint = Color(0xFFFFA000),
+                volumeTint = colorOsBlue,
+                tileActiveBg = whitePlate,
+                tileInactiveBg = card,
+                tileActiveIcon = if (isDark) colorOsBlue else Color.White,
+                tileInactiveIcon = if (isDark) Color.White.copy(alpha = 0.92f) else Color(0xFF191D26),
+                borderBrush = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (isDark) 0.56f else 0.96f),
+                        Color.White.copy(alpha = if (isDark) 0.14f else 0.36f),
+                        Color.White.copy(alpha = if (isDark) 0.38f else 0.68f),
+                    ),
+                ),
+                labelColor = if (isDark) Color.White.copy(alpha = 0.92f) else Color(0xFF191D26),
             )
         }
         else -> { // Default

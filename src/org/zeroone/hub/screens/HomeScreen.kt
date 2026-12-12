@@ -8,6 +8,7 @@ package org.zeroone.hub.screens
 import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +21,12 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
@@ -44,13 +49,18 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -92,16 +102,68 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
     val cr = context.contentResolver
     val haptic = rememberHaptic()
 
-    val qsPreset = Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)
+    var qsPreset by remember { mutableIntStateOf(Settings.Secure.getInt(cr, KEY_QS_CC_STYLE, 0)) }
     val qsChip = stringResource(zeroOneCcPresetTitleRes(qsPreset))
 
     val islandEnabled = Settings.System.getInt(cr, KEY_DYNAMIC_ISLAND_ENABLED, 0) == 1
     val barEnabled = Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ENABLED, 0) == 1
-    val diTheme = Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 5)
+    var diTheme by remember {
+        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
+    }
     val diChip = if (islandEnabled || barEnabled) {
         stringResource(dynamicIslandThemeTitleRes(diTheme))
     } else {
         stringResource(R.string.state_off)
+    }
+    var notifStyle by remember {
+        mutableIntStateOf(runCatching { Settings.Secure.getInt(cr, KEY_NOTIF_SHADE_STYLE, 0) }.getOrDefault(0))
+    }
+    val activeMasterStyle = when {
+        qsPreset == 11 && notifStyle == 4 && diTheme == 6 -> 2 // Liquid Acrylic
+        qsPreset == 10 && notifStyle == 1 && diTheme == 1 -> 1 // Liquid Glass
+        (qsPreset == 7 || qsPreset == 0) && notifStyle == 0 && diTheme == 2 -> 0 // M3 Expressive
+        else -> -1
+    }
+    fun applyMasterStyle(styleId: Int) {
+        haptic(Haptic.CLICK)
+        when (styleId) {
+            0 -> { // M3 Expressive
+                qsPreset = 7
+                notifStyle = 0
+                diTheme = 2
+                runCatching {
+                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 7)
+                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 0)
+                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 2)
+                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 0)
+                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 0)
+                }
+            }
+            1 -> { // Liquid Glass
+                qsPreset = 10
+                notifStyle = 1
+                diTheme = 1
+                runCatching {
+                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 10)
+                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 1)
+                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 1)
+                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 1)
+                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 1)
+                }
+            }
+            2 -> { // Liquid Acrylic (ColorOS 17)
+                qsPreset = 11
+                notifStyle = 4
+                diTheme = 6
+                runCatching {
+                    Settings.Secure.putInt(cr, KEY_QS_CC_STYLE, 11)
+                    Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, 4)
+                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_THEME, 6)
+                    Settings.Secure.putInt(cr, "zeroone_volume_panel_style", 4)
+                    Settings.Secure.putInt(cr, "ax_dynamic_bar_lockscreen_media_enabled", 1)
+                }
+            }
+        }
     }
 
     val bootStyle = currentBootStyle()
@@ -188,6 +250,14 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
             HubHeroCard(
                 title = stringResource(R.string.hub_app_name),
                 subtitle = stringResource(R.string.hub_hero_subtitle),
+            )
+        }
+
+        // 1b. 1-Tap System Look Master Style Switcher (M3 Expressive / Liquid Glass / Liquid Acrylic)
+        item(key = "hub_master_style") {
+            MasterSystemStyleCard(
+                activeStyle = activeMasterStyle,
+                onSelect = ::applyMasterStyle,
             )
         }
 
@@ -536,6 +606,127 @@ private fun HubToolCard(
                     containerColor = tone.badge,
                     contentColor = tone.onBadge,
                 )
+            }
+        }
+    }
+}
+
+private data class MasterStyleChoice(
+    val id: Int,
+    val titleRes: Int,
+    val tagRes: Int,
+    val icon: ImageVector,
+    val tone: ExpressiveTone,
+)
+
+@Composable
+private fun MasterSystemStyleCard(
+    activeStyle: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val choices = listOf(
+        MasterStyleChoice(
+            id = 0,
+            titleRes = R.string.hub_master_style_m3,
+            tagRes = R.string.hub_master_style_m3_tag,
+            icon = Icons.Rounded.AutoAwesome,
+            tone = ExpressiveTone.PRIMARY,
+        ),
+        MasterStyleChoice(
+            id = 1,
+            titleRes = R.string.hub_master_style_glass,
+            tagRes = R.string.hub_master_style_glass_tag,
+            icon = Icons.Rounded.BlurOn,
+            tone = ExpressiveTone.TEAL,
+        ),
+        MasterStyleChoice(
+            id = 2,
+            titleRes = R.string.hub_master_style_acrylic,
+            tagRes = R.string.hub_master_style_acrylic_tag,
+            icon = Icons.Rounded.WaterDrop,
+            tone = ExpressiveTone.TERTIARY,
+        ),
+    )
+
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = colors.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(R.string.hub_master_style_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.hub_master_style_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                choices.forEach { choice ->
+                    val selected = activeStyle == choice.id
+                    val tone = rememberTonePair(choice.tone)
+                    Surface(
+                        onClick = { onSelect(choice.id) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (selected) tone.container else colors.surfaceContainerHighest,
+                        border = if (selected) {
+                            BorderStroke(1.5.dp, tone.badge)
+                        } else null,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (selected) tone.badge else colors.surfaceContainerLow,
+                                modifier = Modifier.size(34.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = choice.icon,
+                                        contentDescription = null,
+                                        tint = if (selected) tone.onBadge else colors.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                            Text(
+                                text = stringResource(choice.titleRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                color = if (selected) tone.onContainer else colors.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = stringResource(choice.tagRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) tone.onContainer.copy(alpha = 0.78f) else colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
