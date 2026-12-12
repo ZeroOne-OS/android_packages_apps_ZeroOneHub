@@ -438,33 +438,36 @@ private fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 labelColor = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155),
             )
         }
-        9 -> { // Nothing OS (Matte obsidian + bold Nothing Red #D71920)
-            val matte = Color(0xFF202124)
-            val nothingRed = Color(0xFFD71920)
+        9 -> { // Nothing OS 3.0 (Monochrome matte obsidian/concrete + selective Nothing Red #D71920)
+            val matteInactive = if (isDark) Color(0xFF1F2124) else Color(0xFFC8CACD)
+            val matteActive = if (isDark) Color(0xFF3E4147) else Color(0xFFFFFFFF)
+            val onActive = if (isDark) Color.White else Color(0xFF141517)
+            val onInactive = if (isDark) Color.White.copy(alpha = 0.88f) else Color(0xFF1E2023)
             PreviewPalette(
-                backdrop = listOf(Color(0xFF0E0F11), Color(0xFF181A1D)),
-                pillCorner = 24.dp,
-                mediaCorner = 18.dp,
-                sliderCorner = 20.dp,
+                backdrop = if (isDark) listOf(Color(0xFF0A0B0D), Color(0xFF131417))
+                else listOf(Color(0xFFE5E6E8), Color(0xFFDADCDF)),
+                pillCorner = 28.dp,
+                mediaCorner = 20.dp,
+                sliderCorner = 24.dp,
                 tileShape = CircleShape,
                 heroUsesDisc = false,
-                heroActiveBg = Color(0xFFF4F4F4),
-                heroInactiveBg = matte,
-                heroDiscActive = nothingRed,
-                heroIconActive = Color(0xFF141517),
-                heroIconInactive = Color.White,
-                heroTitleActive = Color(0xFF141517),
-                heroTitleInactive = Color.White,
-                sliderTrack = Color(0xFF151618),
-                sliderFill = Color(0xFF42454A),
-                brightnessTint = Color.White,
-                volumeTint = Color.White,
-                tileActiveBg = nothingRed,
-                tileInactiveBg = matte,
-                tileActiveIcon = Color.White,
-                tileInactiveIcon = Color.White,
-                borderBrush = SolidColor(Color.White.copy(alpha = 0.08f)),
-                labelColor = Color.White.copy(alpha = 0.86f),
+                heroActiveBg = matteActive,
+                heroInactiveBg = matteInactive,
+                heroDiscActive = Color.Transparent,
+                heroIconActive = onActive,
+                heroIconInactive = onInactive,
+                heroTitleActive = onActive,
+                heroTitleInactive = onInactive,
+                sliderTrack = if (isDark) Color(0xFF1B1D20) else Color(0xFFC8CACD),
+                sliderFill = if (isDark) Color(0xFF4A4D53) else Color(0xFFFFFFFF),
+                brightnessTint = onActive,
+                volumeTint = onActive,
+                tileActiveBg = matteActive,
+                tileInactiveBg = matteInactive,
+                tileActiveIcon = onActive,
+                tileInactiveIcon = onInactive,
+                borderBrush = null,
+                labelColor = onInactive,
             )
         }
         10 -> { // ZeroOne Glass (Frosted charcoal glass + lavender hero pills + horizontal glass deck)
