@@ -405,4 +405,36 @@
     <string name="f_low_power_rr_switch_summary">Turn off to keep the full refresh rate while battery saver is on. Uses more battery</string>
     <string name="f_lockscreen_show_emergency_button_title">Show emergency button</string>
     <string name="f_lockscreen_show_emergency_button_summary">Display the Emergency call button on the lock screen unlock prompt</string>
+    <string name="f_lockscreen_security_category_title">Lock screen security</string>
+    <string name="f_secure_lockscreen_qs_disabled_title">Disable Quick Settings on lock screen</string>
+    <string name="f_secure_lockscreen_qs_disabled_summary">Block pulling down Quick Settings and Control Center while the device is securely locked</string>
+    <string name="f_lockscreen_enable_power_menu_title">Power menu on lock screen</string>
+    <string name="f_lockscreen_enable_power_menu_summary">Allow accessing the power and restart menu while the device is locked</string>
+    <string name="f_lockscreen_scramble_pin_title">Scramble PIN layout</string>
+    <string name="f_lockscreen_scramble_pin_summary">Randomize PIN keypad digit positions every time you unlock</string>
+    <string name="f_lockscreen_quick_unlock_title">Quick PIN unlock</string>
+    <string name="f_lockscreen_quick_unlock_summary">Unlock automatically as soon as the correct PIN is entered without pressing Enter</string>
+    <string name="f_gestures_category_title">Gestures &amp; quick actions</string>
+    <string name="f_three_finger_gesture_title">Three-finger swipe screenshot</string>
+    <string name="f_three_finger_gesture_summary">Swipe down anywhere with three fingers to capture a screenshot</string>
+    <string name="f_double_tap_sleep_title">Double-tap to sleep</string>
+    <string name="f_double_tap_sleep_summary">Double-tap the status bar or lock screen to turn off the display</string>
+    <string name="f_torch_power_gesture_title">Long-press power for torch</string>
+    <string name="f_torch_power_gesture_summary">Hold the power button while the screen is off to toggle the flashlight</string>
+    <string name="f_torch_power_timeout_title">Torch auto-off timeout</string>
+    <string name="f_torch_power_timeout_summary">Automatically turn off the flashlight after the selected duration</string>
+    <string-array name="fa_torch_power_timeout_entries">
+        <item>Never</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+    </string-array>
+    <string name="f_navbar_pill_category_title">Gesture navigation bar</string>
+    <string name="f_gesture_pill_hidden_title">Hide gesture pill</string>
+    <string name="f_gesture_pill_hidden_summary">Hide the bottom gesture indicator bar while keeping swipe gestures active</string>
+    <string name="f_gesture_pill_width_title">Gesture pill width</string>
+    <string name="f_gesture_pill_width_summary">Adjust the horizontal length of the bottom gesture handle</string>
+    <string name="f_gesture_pill_thickness_title">Gesture pill thickness</string>
+    <string name="f_gesture_pill_thickness_summary">Adjust the vertical thickness of the bottom gesture handle</string>
 </resources>

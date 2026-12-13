@@ -502,6 +502,8 @@
     <string name="vol_style_test_summary">Munculkan dialog volume langsung sekarang untuk mencoba gaya terpilih</string>
     <string name="vol_style_left_title">Panel volume di kiri</string>
     <string name="vol_style_left_summary">Posisikan slider volume ringkas di sisi kiri layar</string>
+    <string name="vol_app_volume_title">Kontrol volume per aplikasi</string>
+    <string name="vol_app_volume_summary">Atur level audio tiap aplikasi aktif secara terpisah di panel volume</string>
     <string name="home_status_bar_title">Bilah status</string>
     <string name="home_status_bar_summary">Ikon, jam, baterai, dan indikator jaringan</string>
     <string name="qs_open_control_center">Buka Pusat Kontrol</string>

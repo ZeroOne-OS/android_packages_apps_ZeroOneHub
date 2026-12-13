@@ -64,7 +64,8 @@ object HubSearch {
         Screen("heads_up", "headsup_title", "headsup_summary", "NotificationsActive",
             listOf("headsup_enable_title", "headsup_less_boring_title", "headsup_compact_title", "headsup_blur_title",
                 "headsup_corner_radius_title", "headsup_timeout_title", "headsup_snooze_title", "headsup_blacklist_title", "headsup_stoplist_title")),
-        Screen("volume_panel_style", "vol_style_title", "vol_style_summary", "VolumeUp", listOf("vol_style_left_title")),
+        Screen("volume_panel_style", "vol_style_title", "vol_style_summary", "VolumeUp",
+            listOf("vol_style_left_title", "vol_app_volume_title")),
         Screen("back_arrow_style", "back_arrow_title", "back_arrow_home_summary", "Tune",
             listOf("back_arrow_color_title", "back_arrow_style_hyperos", "back_arrow_style_oneui",
                 "back_arrow_style_coloros", "back_arrow_style_nothing", "back_arrow_style_ios_glass")),
@@ -89,7 +90,7 @@ object HubSearch {
         Screen("changelog", "changelog_title", "changelog_summary", "Info"),
     )
 
-    private val SCREEN_PAGES = setOf("qs", "heads_up")
+    private val SCREEN_PAGES = setOf("qs", "heads_up", "live_status", "dynamic_island")
 
     private const val SEP = " · "
 
@@ -133,7 +134,7 @@ object HubSearch {
         // Every setting on the feature pages
         FeatureSpec.pages(context).forEach { page ->
             val pageTitle = FeatureSpec.text(context, page.title) ?: return@forEach
-            val route = "feature/${page.id}"
+            val route = if (page.id == "qs") "qs_style" else "feature/${page.id}"
             // qs and heads_up open their hand-built screens, already listed above
             if (page.id !in SCREEN_PAGES) add(pageTitle, null, "", route, null, page.icon, listOf(FeatureSpec.text(en, page.title)))
             page.sections.forEach { section ->
@@ -145,9 +146,13 @@ object HubSearch {
                     val extra = listOf(FeatureSpec.text(en, item.title), FeatureSpec.text(en, item.summary), FeatureSpec.text(en, section.title)) +
                         FeatureSpec.array(context, item.entries) + FeatureSpec.array(en, item.entries)
                     if (item.type == FeatureSpec.Type.PAGE) {
-                        item.page?.let { add(title, summary, path, "feature/$it", null, page.icon, extra) }
+                        item.page?.let { target ->
+                            val targetRoute = if (target == "heads_up") "heads_up" else "feature/$target"
+                            add(title, summary, path, targetRoute, null, page.icon, extra)
+                        }
                     } else {
-                        add(title, summary, path, route, item.key?.let { k -> item.flag?.let { "$k#$it" } ?: k }, page.icon, extra)
+                        val focusKey = if (page.id == "qs") null else item.key?.let { k -> item.flag?.let { "$k#$it" } ?: k }
+                        add(title, summary, path, route, focusKey, page.icon, extra)
                     }
                 }
             }

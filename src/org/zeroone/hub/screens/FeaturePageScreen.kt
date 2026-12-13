@@ -84,7 +84,7 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         if (section < 0) return@LaunchedEffect
         // Items before the sections: the large title, then the page's extra card
         val before = (if (title.isNotBlank()) 1 else 0) +
-            (if (pageId == "notifications" || pageId == "live_status") 1 else 0)
+            (if (pageId == "notifications") 1 else 0)
         scrolled = true
         listState.animateScrollToItem(before + section)
     }
@@ -94,18 +94,6 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         if (pageId == "notifications") {
             item(key = "notifications_shade_style_card") {
                 NotificationShadeStyleCard()
-            }
-        }
-        if (pageId == "live_status") {
-            item(key = "live_status_theme_shortcut") {
-                SettingsCard(title = stringResource(R.string.di_theme_section), icon = Icons.Rounded.Palette) {
-                    NavRow(
-                        icon = Icons.Rounded.Palette,
-                        title = stringResource(R.string.di_theme_title),
-                        summary = stringResource(R.string.di_theme_summary),
-                        onClick = { onOpen("dynamic_island_style") },
-                    )
-                }
             }
         }
         featurePageSections(

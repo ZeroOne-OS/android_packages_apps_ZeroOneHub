@@ -125,7 +125,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
-                            onOpenLiveStatus = { nav.navigate(Routes.feature("live_status")) },
+                            onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
                             onOpenLyrics = { nav.navigate(Routes.LYRICS) },
                             onBack = back,
                         )
@@ -167,6 +167,11 @@ class HubActivity : ComponentActivity() {
                         val focus = entry.arguments?.getString("focus")
                         when (id) {
                             "heads_up" -> HeadsUpScreen(onBack = back)
+                            "live_status", "dynamic_island" -> DynamicIslandStyleScreen(
+                                onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
+                                onOpenLyrics = { nav.navigate(Routes.LYRICS) },
+                                onBack = back,
+                            )
                             "network_speed" -> NetworkSpeedScreen(onBack = back)
                             "revanced" -> ReVancedScreen(onBack = back)
                             "icon_packs" -> IconPacksScreen(onBack = back)

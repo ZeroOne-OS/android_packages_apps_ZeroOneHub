@@ -405,4 +405,36 @@
     <string name="f_low_power_rr_switch_summary">Matikan untuk tetap memakai refresh rate penuh saat penghemat baterai aktif. Lebih boros baterai</string>
     <string name="f_lockscreen_show_emergency_button_title">Tampilkan tombol darurat</string>
     <string name="f_lockscreen_show_emergency_button_summary">Tampilkan tombol panggilan Darurat pada layar kunci pola/PIN</string>
+    <string name="f_lockscreen_security_category_title">Keamanan layar kunci</string>
+    <string name="f_secure_lockscreen_qs_disabled_title">Nonaktifkan Setelan Cepat di layar kunci</string>
+    <string name="f_secure_lockscreen_qs_disabled_summary">Cegah menarik Setelan Cepat dan Pusat Kontrol saat perangkat terkunci aman</string>
+    <string name="f_lockscreen_enable_power_menu_title">Menu daya di layar kunci</string>
+    <string name="f_lockscreen_enable_power_menu_summary">Izinkan membuka menu daya dan mulai ulang saat perangkat terkunci</string>
+    <string name="f_lockscreen_scramble_pin_title">Acak tata letak PIN</string>
+    <string name="f_lockscreen_scramble_pin_summary">Acak posisi angka keypad PIN setiap kali membuka kunci</string>
+    <string name="f_lockscreen_quick_unlock_title">Buka cepat PIN</string>
+    <string name="f_lockscreen_quick_unlock_summary">Langsung buka kunci otomatis begitu PIN benar dimasukkan tanpa tekan Enter</string>
+    <string name="f_gestures_category_title">Gestur &amp; aksi cepat</string>
+    <string name="f_three_finger_gesture_title">Screenshot gesek 3 jari</string>
+    <string name="f_three_finger_gesture_summary">Gesek ke bawah dengan tiga jari di mana saja untuk mengambil tangkapan layar</string>
+    <string name="f_double_tap_sleep_title">Ketuk dua kali untuk matikan layar</string>
+    <string name="f_double_tap_sleep_summary">Ketuk dua kali bilah status atau layar kunci untuk mematikan layar</string>
+    <string name="f_torch_power_gesture_title">Tekan tahan tombol daya untuk senter</string>
+    <string name="f_torch_power_gesture_summary">Tahan tombol daya saat layar mati untuk menyalakan atau mematikan senter</string>
+    <string name="f_torch_power_timeout_title">Batas waktu mati otomatis senter</string>
+    <string name="f_torch_power_timeout_summary">Matikan senter secara otomatis setelah durasi yang dipilih</string>
+    <string-array name="fa_torch_power_timeout_entries">
+        <item>Jangan pernah</item>
+        <item>1 menit</item>
+        <item>2 menit</item>
+        <item>5 menit</item>
+        <item>10 menit</item>
+    </string-array>
+    <string name="f_navbar_pill_category_title">Bilah navigasi gestur</string>
+    <string name="f_gesture_pill_hidden_title">Sembunyikan pil gestur</string>
+    <string name="f_gesture_pill_hidden_summary">Sembunyikan indikator bar gestur bawah sementara gestur gesek tetap aktif</string>
+    <string name="f_gesture_pill_width_title">Lebar pil gestur</string>
+    <string name="f_gesture_pill_width_summary">Atur panjang horizontal bilah indikator gestur bawah</string>
+    <string name="f_gesture_pill_thickness_title">Ketebalan pil gestur</string>
+    <string name="f_gesture_pill_thickness_summary">Atur ketebalan vertikal bilah indikator gestur bawah</string>
 </resources>

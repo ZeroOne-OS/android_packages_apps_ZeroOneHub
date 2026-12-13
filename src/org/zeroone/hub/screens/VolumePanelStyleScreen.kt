@@ -117,6 +117,13 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
             }.getOrDefault(false),
         )
     }
+    var appVolumeEnabled by remember {
+        mutableStateOf(
+            runCatching {
+                Settings.System.getInt(cr, Settings.System.SHOW_APP_VOLUME, 0) != 0
+            }.getOrDefault(false),
+        )
+    }
 
     val activeOption = VOLUME_STYLES.firstOrNull { it.id == selectedStyle } ?: VOLUME_STYLES.first()
 
@@ -257,6 +264,21 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                             LineageSettings.Secure.putInt(
                                 cr,
                                 LineageSettings.Secure.VOLUME_PANEL_ON_LEFT,
+                                if (on) 1 else 0,
+                            )
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.vol_app_volume_title),
+                    subtitle = stringResource(R.string.vol_app_volume_summary),
+                    checked = appVolumeEnabled,
+                    onCheckedChange = { on ->
+                        appVolumeEnabled = on
+                        runCatching {
+                            Settings.System.putInt(
+                                cr,
+                                Settings.System.SHOW_APP_VOLUME,
                                 if (on) 1 else 0,
                             )
                         }
