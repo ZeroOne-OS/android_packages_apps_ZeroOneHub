@@ -380,9 +380,18 @@
         <item>Circle</item>
     </string-array>
     <string-array name="fa_screen_off_animation_entries">
-        <item>Default</item>
-        <item>CRT</item>
-        <item>Scale</item>
+        <item>Smooth Fade</item>
+        <item>CRT TV Horizontal</item>
+        <item>Scale Down</item>
+        <item>CRT Vertical</item>
+        <item>Iris / Black Hole</item>
+        <item>Curtains</item>
+        <item>Shutters</item>
+        <item>Split Doors</item>
+        <item>Venetian Blinds</item>
+        <item>Vortex Swirl</item>
+        <item>Diamond Collapse</item>
+        <item>Matrix Glitch</item>
     </string-array>
     <string-array name="fa_theming_settings_dashboard_icons_entries">
         <item>AOSP default (natural theming)</item>

@@ -5,13 +5,17 @@
 
 package org.zeroone.hub.screens
 
+import android.graphics.Typeface
 import android.graphics.fonts.FontManager
 import android.os.PowerManager
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,17 +27,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,12 +56,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,6 +82,30 @@ import org.zeroone.support.expressive.ExpressiveTone
 import org.zeroone.support.expressive.connectedItemShape
 import org.zeroone.support.expressive.rememberTonePair
 
+private sealed interface FontPreviewTarget {
+    val label: String
+    val bodyFamily: FontFamily
+    val headlineFamily: FontFamily
+
+    data class SystemDefault(override val label: String) : FontPreviewTarget {
+        override val bodyFamily: FontFamily = FontFamily.Default
+        override val headlineFamily: FontFamily = FontFamily.Default
+    }
+
+    data class Overlay(val option: FontOverlayOption) : FontPreviewTarget {
+        override val label: String = option.label
+        override val bodyFamily: FontFamily = option.typeface?.let { FontFamily(it) } ?: FontFamily.Default
+        override val headlineFamily: FontFamily =
+            option.headlineTypeface?.let { FontFamily(it) } ?: bodyFamily
+    }
+
+    data class Imported(val candidate: FontCandidate) : FontPreviewTarget {
+        override val label: String = candidate.displayName
+        override val bodyFamily: FontFamily = FontFamily(candidate.typeface)
+        override val headlineFamily: FontFamily = bodyFamily
+    }
+}
+
 @Composable
 fun FontsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -83,6 +116,8 @@ fun FontsScreen(onBack: () -> Unit) {
     var activeCustomFont by remember { mutableStateOf<String?>(null) }
     var preparedFonts by remember { mutableStateOf<List<FontCandidate>>(emptyList()) }
     var fontOverlays by remember { mutableStateOf<List<FontOverlayOption>>(emptyList()) }
+    var previewTarget by remember { mutableStateOf<FontPreviewTarget?>(null) }
+    var filterQuery by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     // A font file only reaches processes started after it is installed or removed, so running
     // apps, SystemUI and the launcher keep the old one until the phone restarts.
@@ -111,6 +146,7 @@ fun FontsScreen(onBack: () -> Unit) {
             when (result) {
                 is FontImportResult.Success -> {
                     preparedFonts = result.fonts
+                    result.fonts.firstOrNull()?.let { previewTarget = FontPreviewTarget.Imported(it) }
                     Toast.makeText(
                         context,
                         context.getString(R.string.fonts_imported_count, result.fonts.size),
@@ -137,11 +173,98 @@ fun FontsScreen(onBack: () -> Unit) {
         }
     }
 
+    val defaultLabel = stringResource(R.string.fonts_system_default)
     val activeOverlay = fontOverlays.firstOrNull { it.isEnabled }
-    val activeLabel = activeCustomFont
-        ?: activeOverlay?.label
-        ?: stringResource(R.string.fonts_system_default)
+    val activeImported = activeCustomFont?.let { active ->
+        preparedFonts.firstOrNull { it.displayName == active || it.postScriptName == active }
+    }
+    val activeLabel = activeCustomFont ?: activeOverlay?.label ?: defaultLabel
     val isDefaultActive = activeCustomFont == null && activeOverlay == null
+
+    val specimenLabel = previewTarget?.label ?: activeLabel
+    val specimenHeadlineFamily = previewTarget?.headlineFamily
+        ?: activeImported?.let { FontFamily(it.typeface) }
+        ?: activeOverlay?.headlineTypeface?.let { FontFamily(it) }
+        ?: activeOverlay?.typeface?.let { FontFamily(it) }
+        ?: FontFamily.Default
+    val specimenBodyFamily = previewTarget?.bodyFamily
+        ?: activeImported?.let { FontFamily(it.typeface) }
+        ?: activeOverlay?.typeface?.let { FontFamily(it) }
+        ?: FontFamily.Default
+    val isPreviewingDifferent = when (val target = previewTarget) {
+        null -> false
+        is FontPreviewTarget.SystemDefault -> !isDefaultActive
+        is FontPreviewTarget.Overlay -> activeCustomFont != null || !target.option.isEnabled
+        is FontPreviewTarget.Imported -> activeCustomFont == null ||
+            (activeCustomFont != target.candidate.displayName && activeCustomFont != target.candidate.postScriptName)
+    }
+
+    fun applyTarget(target: FontPreviewTarget) {
+        if (busy) return
+        haptic(Haptic.CLICK)
+        when (target) {
+            is FontPreviewTarget.SystemDefault -> {
+                val hadCustomFont = activeCustomFont != null
+                scope.launch {
+                    busy = true
+                    withContext(Dispatchers.IO) {
+                        if (hadCustomFont) controller.restoreDefault()
+                        controller.applyFontOverlay(null)
+                    }
+                    previewTarget = null
+                    if (hadCustomFont) askRestart = true
+                    reload()
+                    busy = false
+                    Toast.makeText(context, R.string.fonts_restored_default, Toast.LENGTH_SHORT).show()
+                }
+            }
+            is FontPreviewTarget.Overlay -> {
+                val hadCustomFont = activeCustomFont != null
+                scope.launch {
+                    busy = true
+                    val ok = withContext(Dispatchers.IO) {
+                        controller.applyFontOverlay(target.option.packageName)
+                    }
+                    if (ok) previewTarget = null
+                    if (ok && hadCustomFont) askRestart = true
+                    reload()
+                    busy = false
+                    if (ok) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.fonts_applied_toast, target.option.label),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            }
+            is FontPreviewTarget.Imported -> {
+                scope.launch {
+                    busy = true
+                    val res = withContext(Dispatchers.IO) { controller.install(target.candidate) }
+                    reload()
+                    busy = false
+                    when (res) {
+                        is FontOperationResult.Success -> {
+                            previewTarget = null
+                            askRestart = true
+                        }
+                        else -> Toast.makeText(
+                            context,
+                            R.string.fonts_error_failed,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    val filteredOverlays = remember(fontOverlays, filterQuery) {
+        val q = filterQuery.trim()
+        if (q.isEmpty()) fontOverlays
+        else fontOverlays.filter { it.label.contains(q, ignoreCase = true) }
+    }
 
     if (askRestart) {
         AlertDialog(
@@ -171,9 +294,9 @@ fun FontsScreen(onBack: () -> Unit) {
         subtitle = stringResource(R.string.fonts_subtitle),
         onBack = onBack,
     ) {
-        // 1. Live Font Preview Card
+        // 1. Live Font Specimen Preview Card
         item(key = "font_preview") {
-            val tone = rememberTonePair(ExpressiveTone.TERTIARY)
+            val tone = rememberTonePair(if (isPreviewingDifferent) ExpressiveTone.PRIMARY else ExpressiveTone.TERTIARY)
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = tone.container,
@@ -181,7 +304,7 @@ fun FontsScreen(onBack: () -> Unit) {
             ) {
                 Column(
                     modifier = Modifier.padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -197,31 +320,114 @@ fun FontsScreen(onBack: () -> Unit) {
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.fonts_active_label),
+                                text = stringResource(
+                                    if (isPreviewingDifferent) R.string.fonts_previewing_label
+                                    else R.string.fonts_active_label,
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = tone.supporting,
                             )
                             Text(
-                                text = activeLabel,
-                                style = MaterialTheme.typography.titleLarge,
+                                text = specimenLabel,
+                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = specimenHeadlineFamily),
                                 fontWeight = FontWeight.Bold,
                                 color = tone.onContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
+                        if (isPreviewingDifferent && previewTarget != null) {
+                            IconButton(onClick = { previewTarget = null }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = null,
+                                    tint = tone.supporting,
+                                )
+                            }
+                        }
                     }
+
+                    // Lockscreen clock + date specimen in real typeface
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = tone.onContainer.copy(alpha = 0.07f),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column {
+                                Text(
+                                    text = "17:45",
+                                    fontFamily = specimenHeadlineFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 34.sp,
+                                    lineHeight = 38.sp,
+                                    color = tone.onContainer,
+                                )
+                                Text(
+                                    text = stringResource(R.string.fonts_preview_date),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = specimenBodyFamily),
+                                    color = tone.supporting,
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "Aa Bb Cc",
+                                    fontFamily = specimenHeadlineFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 20.sp,
+                                    color = tone.onContainer,
+                                )
+                                Text(
+                                    text = "0123456789",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = specimenBodyFamily),
+                                    color = tone.supporting,
+                                )
+                            }
+                        }
+                    }
+
                     Text(
                         text = stringResource(R.string.fonts_preview_headline),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = specimenHeadlineFamily),
                         fontWeight = FontWeight.Bold,
                         color = tone.onContainer,
                     )
                     Text(
                         text = stringResource(R.string.fonts_preview_body),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = specimenBodyFamily),
                         color = tone.supporting,
                     )
+
+                    AnimatedVisibility(visible = isPreviewingDifferent && previewTarget != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HorizontalDivider(color = tone.onContainer.copy(alpha = 0.12f))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.fonts_preview_tap_apply_hint),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = tone.supporting,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Button(
+                                    enabled = !busy,
+                                    onClick = { previewTarget?.let(::applyTarget) },
+                                    shape = CircleShape,
+                                ) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.fonts_apply_action))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -264,6 +470,7 @@ fun FontsScreen(onBack: () -> Unit) {
                             scope.launch {
                                 busy = true
                                 val code = withContext(Dispatchers.IO) { controller.restoreDefault() }
+                                previewTarget = null
                                 reload()
                                 busy = false
                                 if (code == FontManager.RESULT_SUCCESS) askRestart = true
@@ -295,37 +502,39 @@ fun FontsScreen(onBack: () -> Unit) {
                     preparedFonts.forEachIndexed { index, candidate ->
                         val isApplied = activeCustomFont != null &&
                             (activeCustomFont == candidate.displayName || activeCustomFont == candidate.postScriptName)
+                        val isPreviewed = (previewTarget as? FontPreviewTarget.Imported)?.candidate?.id == candidate.id
                         val fontFamily = remember(candidate.id) { FontFamily(candidate.typeface) }
                         Surface(
                             onClick = {
                                 if (busy) return@Surface
                                 haptic(Haptic.CLICK)
-                                scope.launch {
-                                    busy = true
-                                    val res = withContext(Dispatchers.IO) { controller.install(candidate) }
-                                    reload()
-                                    busy = false
-                                    when (res) {
-                                        is FontOperationResult.Success -> { askRestart = true }
-                                        else -> Toast.makeText(
-                                            context,
-                                            R.string.fonts_error_failed,
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                }
+                                previewTarget = FontPreviewTarget.Imported(candidate)
                             },
                             shape = connectedItemShape(index, preparedFonts.size),
-                            color = if (isApplied) colors.primaryContainer else colors.surfaceContainerHigh,
+                            color = when {
+                                isApplied -> colors.primaryContainer
+                                isPreviewed -> colors.secondaryContainer
+                                else -> colors.surfaceContainerHigh
+                            },
+                            border = if (isPreviewed && !isApplied) {
+                                BorderStroke(1.5.dp, colors.primary)
+                            } else {
+                                null
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .defaultMinSize(minHeight = 68.dp)
-                                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                                    .defaultMinSize(minHeight = 72.dp)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
+                                FontMonogramBadge(
+                                    fontFamily = fontFamily,
+                                    highlighted = isApplied || isPreviewed,
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = candidate.displayName,
@@ -354,6 +563,14 @@ fun FontsScreen(onBack: () -> Unit) {
                                         tint = colors.onPrimaryContainer,
                                         modifier = Modifier.size(20.dp),
                                     )
+                                } else if (isPreviewed) {
+                                    FilledTonalButton(
+                                        enabled = !busy,
+                                        onClick = { applyTarget(FontPreviewTarget.Imported(candidate)) },
+                                        shape = CircleShape,
+                                    ) {
+                                        Text(stringResource(R.string.fonts_apply_action))
+                                    }
                                 } else {
                                     IconButton(
                                         onClick = {
@@ -379,61 +596,100 @@ fun FontsScreen(onBack: () -> Unit) {
             }
         }
 
-        // 4. Built-in System Font Overlays
-        item(key = "font_overlays") {
-            val colors = MaterialTheme.colorScheme
-            val totalRows = 1 + fontOverlays.size
-            ConnectedGroup(label = stringResource(R.string.fonts_section_builtin)) {
-                // System Default row
-                FontOverlayRow(
-                    label = stringResource(R.string.fonts_system_default),
-                    selected = isDefaultActive,
-                    index = 0,
-                    count = totalRows,
-                    onClick = {
-                        if (busy) return@FontOverlayRow
-                        haptic(Haptic.CLICK)
-                        val hadCustomFont = activeCustomFont != null
-                        scope.launch {
-                            busy = true
-                            withContext(Dispatchers.IO) {
-                                if (hadCustomFont) controller.restoreDefault()
-                                controller.applyFontOverlay(null)
+        // 4. Filter Bar for Built-in Fonts
+        if (fontOverlays.size > 8) {
+            item(key = "font_filter") {
+                val colors = MaterialTheme.colorScheme
+                Surface(
+                    shape = CircleShape,
+                    color = colors.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (filterQuery.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.fonts_search_hint, fontOverlays.size),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            if (hadCustomFont) askRestart = true
-                            reload()
-                            busy = false
+                            BasicTextField(
+                                value = filterQuery,
+                                onValueChange = { filterQuery = it },
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                                cursorBrush = SolidColor(colors.primary),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                         }
-                    },
-                )
-                fontOverlays.forEachIndexed { idx, overlay ->
+                        if (filterQuery.isNotEmpty()) {
+                            IconButton(onClick = { filterQuery = "" }, modifier = Modifier.size(32.dp)) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = null,
+                                    tint = colors.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Built-in System Font Overlays (with real live typeface on every row!)
+        item(key = "font_overlays") {
+            val showDefaultRow = filterQuery.isBlank() ||
+                defaultLabel.contains(filterQuery.trim(), ignoreCase = true)
+            val totalRows = (if (showDefaultRow) 1 else 0) + filteredOverlays.size
+            ConnectedGroup(label = stringResource(R.string.fonts_section_builtin)) {
+                var rowIdx = 0
+                if (showDefaultRow) {
+                    val isPreviewed = previewTarget is FontPreviewTarget.SystemDefault
+                    FontOverlayRow(
+                        label = defaultLabel,
+                        typeface = null,
+                        selected = isDefaultActive,
+                        previewed = isPreviewed,
+                        busy = busy,
+                        index = rowIdx++,
+                        count = totalRows,
+                        onPreview = {
+                            haptic(Haptic.CLICK)
+                            previewTarget = if (isDefaultActive) null else FontPreviewTarget.SystemDefault(defaultLabel)
+                        },
+                        onApply = { applyTarget(FontPreviewTarget.SystemDefault(defaultLabel)) },
+                    )
+                }
+                filteredOverlays.forEach { overlay ->
                     val selected = activeCustomFont == null && overlay.isEnabled
+                    val isPreviewed = (previewTarget as? FontPreviewTarget.Overlay)?.option?.packageName == overlay.packageName
                     FontOverlayRow(
                         label = overlay.label,
+                        typeface = overlay.typeface,
                         selected = selected,
-                        index = idx + 1,
+                        previewed = isPreviewed,
+                        busy = busy,
+                        index = rowIdx++,
                         count = totalRows,
-                        onClick = {
-                            if (busy) return@FontOverlayRow
+                        onPreview = {
                             haptic(Haptic.CLICK)
-                            val hadCustomFont = activeCustomFont != null
-                            scope.launch {
-                                busy = true
-                                val ok = withContext(Dispatchers.IO) {
-                                    controller.applyFontOverlay(overlay.packageName)
-                                }
-                                if (ok && hadCustomFont) askRestart = true
-                                reload()
-                                busy = false
-                                if (ok) {
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.fonts_applied_toast, overlay.label),
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                }
-                            }
+                            previewTarget = FontPreviewTarget.Overlay(overlay)
                         },
+                        onApply = { applyTarget(FontPreviewTarget.Overlay(overlay)) },
                     )
                 }
             }
@@ -442,42 +698,88 @@ fun FontsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun FontOverlayRow(
-    label: String,
-    selected: Boolean,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit,
-) {
+private fun FontMonogramBadge(fontFamily: FontFamily, highlighted: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = if (highlighted) colors.primary else colors.surfaceContainerHighest,
+        modifier = Modifier.size(44.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = "Aa",
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = if (highlighted) colors.onPrimary else colors.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FontOverlayRow(
+    label: String,
+    typeface: Typeface?,
+    selected: Boolean,
+    previewed: Boolean,
+    busy: Boolean,
+    index: Int,
+    count: Int,
+    onPreview: () -> Unit,
+    onApply: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val fontFamily = remember(typeface) { typeface?.let { FontFamily(it) } ?: FontFamily.Default }
+    Surface(
+        onClick = onPreview,
         shape = connectedItemShape(index, count),
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+        color = when {
+            selected -> colors.primaryContainer
+            previewed -> colors.secondaryContainer
+            else -> colors.surfaceContainerHigh
+        },
+        border = if (previewed && !selected) {
+            BorderStroke(1.5.dp, colors.primary)
+        } else {
+            null
+        },
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 58.dp)
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .defaultMinSize(minHeight = 72.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = Icons.Rounded.TextFields,
-                contentDescription = null,
-                tint = if (selected) colors.onPrimaryContainer else colors.primary,
-                modifier = Modifier.size(20.dp),
+            FontMonogramBadge(
+                fontFamily = fontFamily,
+                highlighted = selected || previewed,
             )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (selected) colors.onPrimaryContainer else colors.onSurface,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = fontFamily),
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.fonts_sample_line),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = fontFamily),
+                    color = if (selected) {
+                        colors.onPrimaryContainer.copy(alpha = 0.82f)
+                    } else {
+                        colors.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (selected) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
@@ -485,6 +787,14 @@ private fun FontOverlayRow(
                     tint = colors.onPrimaryContainer,
                     modifier = Modifier.size(20.dp),
                 )
+            } else if (previewed) {
+                FilledTonalButton(
+                    enabled = !busy,
+                    onClick = onApply,
+                    shape = CircleShape,
+                ) {
+                    Text(stringResource(R.string.fonts_apply_action))
+                }
             }
         }
     }

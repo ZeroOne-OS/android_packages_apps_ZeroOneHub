@@ -866,4 +866,148 @@
     <string name="search_empty_hint">Find any setting, switch or page in the Hub</string>
     <string name="search_no_results">Nothing found for “%1$s”</string>
     <string name="search_pages">Pages</string>
+
+    <!-- Font Live Preview Studio -->
+    <string name="fonts_previewing_label">Previewing font</string>
+    <string name="fonts_preview_date">Sunday, 13 December</string>
+    <string name="fonts_preview_tap_apply_hint">Like how this looks?</string>
+    <string name="fonts_apply_action">Apply</string>
+    <string name="fonts_search_hint">Search %1$d built-in fonts</string>
+
+    <!-- Animation & Sound Studio -->
+    <string name="hub_anim_studio_subtitle">Screen-off, screen-on, OEM app transitions, scrolling &amp; lock sounds with live preview</string>
+    <string name="anim_tap_replay">Tap to replay</string>
+    <string name="anim_tab_screen">Screen</string>
+    <string name="anim_tab_apps">Apps</string>
+    <string name="anim_tab_scrolling">Scrolling</string>
+    <string name="anim_tab_sounds">Sounds</string>
+    <string name="anim_tab_speed">Speed</string>
+    <string name="anim_screen_off_tab">Screen off</string>
+    <string name="anim_screen_on_tab">Screen on</string>
+    <string name="anim_screen_off_title">Screen-off animation (12)</string>
+    <string name="anim_screen_on_title">Screen-on reveal (12)</string>
+    <string name="anim_screen_hint">GPU-accelerated shaders apply immediately when locking or waking your display.</string>
+
+    <!-- 12 Screen-Off Variants -->
+    <string name="screen_off_anim_fade">Smooth Fade</string>
+    <string name="screen_off_anim_crt_h">CRT TV Horizontal</string>
+    <string name="screen_off_anim_scale">Scale Down</string>
+    <string name="screen_off_anim_crt_v">CRT Vertical</string>
+    <string name="screen_off_anim_iris">Iris / Black Hole</string>
+    <string name="screen_off_anim_curtains">Curtains</string>
+    <string name="screen_off_anim_shutters">Shutters</string>
+    <string name="screen_off_anim_split">Split Doors</string>
+    <string name="screen_off_anim_blinds">Venetian Blinds</string>
+    <string name="screen_off_anim_vortex">Vortex Swirl</string>
+    <string name="screen_off_anim_diamond">Diamond Collapse</string>
+    <string name="screen_off_anim_glitch">Matrix Glitch</string>
+
+    <!-- 12 Screen-On Variants -->
+    <string name="screen_on_anim_off">Instant (Off)</string>
+    <string name="screen_on_anim_fade">Soft Fade In</string>
+    <string name="screen_on_anim_crt">CRT Warm-Up</string>
+    <string name="screen_on_anim_iris">Iris Reveal</string>
+    <string name="screen_on_anim_bloom">Radial Bloom</string>
+    <string name="screen_on_anim_curtains">Curtains Open</string>
+    <string name="screen_on_anim_shutters">Shutters Open</string>
+    <string name="screen_on_anim_diamond">Diamond Reveal</string>
+    <string name="screen_on_anim_blinds">Venetian Blinds</string>
+    <string name="screen_on_anim_diagonal">Diagonal Sweep</string>
+    <string name="screen_on_anim_ripple">Ripple Ring</string>
+    <string name="screen_on_anim_waterfall">Waterfall</string>
+
+    <!-- App Open / Close / Activity Transitions -->
+    <string name="anim_apps_open_tab">Open</string>
+    <string name="anim_apps_close_tab">Close</string>
+    <string name="anim_apps_activity_tab">Activity</string>
+    <string name="anim_apps_open_title">App opening animation (12)</string>
+    <string name="anim_apps_close_title">App closing animation (12)</string>
+    <string name="anim_apps_activity_title">Activity transition (10)</string>
+    <string name="anim_apps_hint">Mix and match OEM opening, closing, and in-app activity curves inspired by ColorOS 17, iOS, HyperOS, OneUI, OriginOS, Pixel &amp; Nothing OS.</string>
+    <string name="anim_opt_default">System Default</string>
+    <string name="anim_oem_coloros">ColorOS 17</string>
+    <string name="anim_oem_ios">iOS</string>
+    <string name="anim_oem_hyperos">HyperOS</string>
+    <string name="anim_oem_oneui">One UI</string>
+    <string name="anim_oem_originos">OriginOS</string>
+    <string name="anim_oem_pixel">Pixel Expressive</string>
+    <string name="anim_oem_nothing">Nothing OS</string>
+    <string name="anim_open_slide_up">Slide Up</string>
+    <string name="anim_open_slide_left">Slide Left</string>
+    <string name="anim_open_pop_bounce">Pop Bounce</string>
+    <string name="anim_open_depth_rise">Depth Rise</string>
+    <string name="anim_close_slide_down">Slide Down</string>
+    <string name="anim_close_slide_right">Slide Right</string>
+    <string name="anim_close_shrink_fade">Shrink Fade</string>
+    <string name="anim_close_depth_sink">Depth Sink</string>
+    <string name="anim_act_coloros">ColorOS Fluid</string>
+    <string name="anim_act_ios">iOS Parallax</string>
+    <string name="anim_act_hyperos">HyperOS Glide</string>
+    <string name="anim_act_oneui">One UI Slide</string>
+    <string name="anim_act_vertical">Slide Vertical</string>
+    <string name="anim_act_cross_zoom">Cross Zoom</string>
+    <string name="anim_act_fade">Fade</string>
+    <string name="anim_act_push_depth">Push Depth</string>
+    <string name="anim_act_fly_in">Fly In</string>
+
+    <!-- Resurrection Remix 8 Scrolling Animations -->
+    <string name="scroll_anim_title">List scrolling animation (12)</string>
+    <string name="scroll_interp_title">Scrolling interpolator (8)</string>
+    <string name="scroll_anim_hint">Classic Resurrection Remix 8 list scrolling motion for ListView &amp; GridView menus across Android.</string>
+    <string name="scroll_anim_off">Off</string>
+    <string name="scroll_anim_wave_left">Wave (Left)</string>
+    <string name="scroll_anim_wave_right">Wave (Right)</string>
+    <string name="scroll_anim_scale">Scale</string>
+    <string name="scroll_anim_alpha">Alpha Fade</string>
+    <string name="scroll_anim_stack_top">Stack (Top)</string>
+    <string name="scroll_anim_stack_bottom">Stack (Bottom)</string>
+    <string name="scroll_anim_unfold">Unfold</string>
+    <string name="scroll_anim_fold">Fold</string>
+    <string name="scroll_anim_translate_left">Slide (Left)</string>
+    <string name="scroll_anim_translate_right">Slide (Right)</string>
+    <string name="scroll_anim_rotate">Rotate</string>
+    <string name="scroll_interp_default">Default</string>
+    <string name="scroll_interp_accelerate">Accelerate</string>
+    <string name="scroll_interp_decelerate">Decelerate</string>
+    <string name="scroll_interp_accel_decel">Accel / Decel</string>
+    <string name="scroll_interp_anticipate">Anticipate</string>
+    <string name="scroll_interp_overshoot">Overshoot</string>
+    <string name="scroll_interp_anticipate_overshoot">Anticipate + Overshoot</string>
+    <string name="scroll_interp_bounce">Bounce</string>
+
+    <!-- Lock & Unlock Sounds -->
+    <string name="sound_section_control">Screen locking sounds</string>
+    <string name="sound_enable_title">Play lock &amp; unlock sounds</string>
+    <string name="sound_enable_summary">Hear sound effects when locking or unlocking your device</string>
+    <string name="sound_section_presets">Lock &amp; unlock sound pack (11)</string>
+    <string name="sound_preview_lock">Preview Lock</string>
+    <string name="sound_preview_unlock">Preview Unlock</string>
+    <string name="sound_hint">Reloads live in SystemUI — no reboot required. Tap any pack to apply and preview its unlock tone, or use the lock/unlock icons to audition.</string>
+    <string name="sound_preset_default">System Default</string>
+    <string name="sound_preset_default_desc">Standard ZeroOne / Android lock &amp; unlock</string>
+    <string name="sound_preset_crystal">Crystal Chime</string>
+    <string name="sound_preset_crystal_desc">Clean crystalline harmonic bell</string>
+    <string name="sound_preset_water">Water Drop</string>
+    <string name="sound_preset_water_desc">Organic droplet ripple plink</string>
+    <string name="sound_preset_scifi">Sci-Fi Pulse</string>
+    <string name="sound_preset_scifi_desc">Futuristic synth lock/unlock sweep</string>
+    <string name="sound_preset_mech">Mechanical Click</string>
+    <string name="sound_preset_mech_desc">Tactile switch click &amp; release</string>
+    <string name="sound_preset_zen">Zen Bell</string>
+    <string name="sound_preset_zen_desc">Warm meditative acoustic chime</string>
+    <string name="sound_preset_glass">Glass Tap</string>
+    <string name="sound_preset_glass_desc">Delicate frosted glass resonance</string>
+    <string name="sound_preset_bubble">Bubble Pop</string>
+    <string name="sound_preset_bubble_desc">Playful soft rising pop</string>
+    <string name="sound_preset_digital">Digital Chirp</string>
+    <string name="sound_preset_digital_desc">Crisp dual-tone telemetry beep</string>
+    <string name="sound_preset_wood">Soft Wood</string>
+    <string name="sound_preset_wood_desc">Warm marimba woodblock tap</string>
+    <string name="sound_preset_cyber">Cyber Latch</string>
+    <string name="sound_preset_cyber_desc">Sharp metallic sci-fi deadbolt</string>
+
+    <!-- Granular Scales -->
+    <string name="anim_scale_window">Window animation scale</string>
+    <string name="anim_scale_transition">Transition animation scale</string>
+    <string name="anim_scale_animator">Animator duration scale</string>
 </resources>

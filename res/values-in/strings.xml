@@ -792,4 +792,148 @@
     <string name="di_alert_timeout_title">Durasi tampil peringatan</string>
     <string name="di_excluded_apps_title">Aplikasi dikecualikan</string>
     <string name="di_excluded_apps_summary">Blokir aplikasi pilihan (misalnya monitor kernel/sistem) agar tidak muncul di Dynamic Island</string>
+
+    <!-- Font Live Preview Studio -->
+    <string name="fonts_previewing_label">Pratinjau font</string>
+    <string name="fonts_preview_date">Minggu, 13 Desember</string>
+    <string name="fonts_preview_tap_apply_hint">Cocok dengan tampilan ini?</string>
+    <string name="fonts_apply_action">Terapkan</string>
+    <string name="fonts_search_hint">Cari %1$d font bawaan</string>
+
+    <!-- Animation & Sound Studio -->
+    <string name="hub_anim_studio_subtitle">Animasi layar mati/nyala, transisi app OEM, scrolling &amp; suara kunci dengan pratinjau langsung</string>
+    <string name="anim_tap_replay">Ketuk untuk ulang</string>
+    <string name="anim_tab_screen">Layar</string>
+    <string name="anim_tab_apps">Aplikasi</string>
+    <string name="anim_tab_scrolling">Scrolling</string>
+    <string name="anim_tab_sounds">Suara</string>
+    <string name="anim_tab_speed">Kecepatan</string>
+    <string name="anim_screen_off_tab">Layar mati</string>
+    <string name="anim_screen_on_tab">Layar nyala</string>
+    <string name="anim_screen_off_title">Animasi layar mati (12)</string>
+    <string name="anim_screen_on_title">Animasi layar nyala (12)</string>
+    <string name="anim_screen_hint">Shader GPU langsung aktif saat mengunci atau menyalakan layar tanpa restart.</string>
+
+    <!-- 12 Screen-Off Variants -->
+    <string name="screen_off_anim_fade">Pudar Halus</string>
+    <string name="screen_off_anim_crt_h">TV CRT Horizontal</string>
+    <string name="screen_off_anim_scale">Perkecil</string>
+    <string name="screen_off_anim_crt_v">CRT Vertikal</string>
+    <string name="screen_off_anim_iris">Iris / Lubang Hitam</string>
+    <string name="screen_off_anim_curtains">Tirai</string>
+    <string name="screen_off_anim_shutters">Rana</string>
+    <string name="screen_off_anim_split">Pintu Belah</string>
+    <string name="screen_off_anim_blinds">Kisi Venetian</string>
+    <string name="screen_off_anim_vortex">Pusaran Vortex</string>
+    <string name="screen_off_anim_diamond">Berlian Menutup</string>
+    <string name="screen_off_anim_glitch">Glitch Matrix</string>
+
+    <!-- 12 Screen-On Variants -->
+    <string name="screen_on_anim_off">Instan (Mati)</string>
+    <string name="screen_on_anim_fade">Muncul Halus</string>
+    <string name="screen_on_anim_crt">CRT Menyala</string>
+    <string name="screen_on_anim_iris">Iris Terbuka</string>
+    <string name="screen_on_anim_bloom">Kilau Radial</string>
+    <string name="screen_on_anim_curtains">Tirai Terbuka</string>
+    <string name="screen_on_anim_shutters">Rana Terbuka</string>
+    <string name="screen_on_anim_diamond">Berlian Terbuka</string>
+    <string name="screen_on_anim_blinds">Kisi Venetian</string>
+    <string name="screen_on_anim_diagonal">Sapu Diagonal</string>
+    <string name="screen_on_anim_ripple">Gelombang Riak</string>
+    <string name="screen_on_anim_waterfall">Air Terjun</string>
+
+    <!-- App Open / Close / Activity Transitions -->
+    <string name="anim_apps_open_tab">Buka</string>
+    <string name="anim_apps_close_tab">Tutup</string>
+    <string name="anim_apps_activity_tab">Aktivitas</string>
+    <string name="anim_apps_open_title">Animasi buka aplikasi (12)</string>
+    <string name="anim_apps_close_title">Animasi tutup aplikasi (12)</string>
+    <string name="anim_apps_activity_title">Transisi aktivitas (10)</string>
+    <string name="anim_apps_hint">Padukan kurva buka, tutup, dan transisi halaman dari ColorOS 17, iOS, HyperOS, One UI, OriginOS, Pixel &amp; Nothing OS.</string>
+    <string name="anim_opt_default">Bawaan Sistem</string>
+    <string name="anim_oem_coloros">ColorOS 17</string>
+    <string name="anim_oem_ios">iOS</string>
+    <string name="anim_oem_hyperos">HyperOS</string>
+    <string name="anim_oem_oneui">One UI</string>
+    <string name="anim_oem_originos">OriginOS</string>
+    <string name="anim_oem_pixel">Pixel Expressive</string>
+    <string name="anim_oem_nothing">Nothing OS</string>
+    <string name="anim_open_slide_up">Geser Atas</string>
+    <string name="anim_open_slide_left">Geser Kiri</string>
+    <string name="anim_open_pop_bounce">Pop Memantul</string>
+    <string name="anim_open_depth_rise">Naik Kedalaman</string>
+    <string name="anim_close_slide_down">Geser Bawah</string>
+    <string name="anim_close_slide_right">Geser Kanan</string>
+    <string name="anim_close_shrink_fade">Menciut Pudar</string>
+    <string name="anim_close_depth_sink">Turun Kedalaman</string>
+    <string name="anim_act_coloros">ColorOS Fluid</string>
+    <string name="anim_act_ios">iOS Parallax</string>
+    <string name="anim_act_hyperos">HyperOS Glide</string>
+    <string name="anim_act_oneui">One UI Slide</string>
+    <string name="anim_act_vertical">Geser Vertikal</string>
+    <string name="anim_act_cross_zoom">Cross Zoom</string>
+    <string name="anim_act_fade">Pudar</string>
+    <string name="anim_act_push_depth">Dorong Kedalaman</string>
+    <string name="anim_act_fly_in">Terbang Masuk</string>
+
+    <!-- Resurrection Remix 8 Scrolling Animations -->
+    <string name="scroll_anim_title">Animasi scrolling daftar (12)</string>
+    <string name="scroll_interp_title">Interpolator scrolling (8)</string>
+    <string name="scroll_anim_hint">Animasi scrolling klasik ala Resurrection Remix 8 untuk daftar ListView &amp; GridView di Android.</string>
+    <string name="scroll_anim_off">Mati</string>
+    <string name="scroll_anim_wave_left">Gelombang (Kiri)</string>
+    <string name="scroll_anim_wave_right">Gelombang (Kanan)</string>
+    <string name="scroll_anim_scale">Skala</string>
+    <string name="scroll_anim_alpha">Pudar Alpha</string>
+    <string name="scroll_anim_stack_top">Tumpuk (Atas)</string>
+    <string name="scroll_anim_stack_bottom">Tumpuk (Bawah)</string>
+    <string name="scroll_anim_unfold">Buka Lipatan</string>
+    <string name="scroll_anim_fold">Lipat</string>
+    <string name="scroll_anim_translate_left">Geser (Kiri)</string>
+    <string name="scroll_anim_translate_right">Geser (Kanan)</string>
+    <string name="scroll_anim_rotate">Putar</string>
+    <string name="scroll_interp_default">Bawaan</string>
+    <string name="scroll_interp_accelerate">Percepat</string>
+    <string name="scroll_interp_decelerate">Perlambat</string>
+    <string name="scroll_interp_accel_decel">Percepat / Perlambat</string>
+    <string name="scroll_interp_anticipate">Antisipasi</string>
+    <string name="scroll_interp_overshoot">Overshoot</string>
+    <string name="scroll_interp_anticipate_overshoot">Antisipasi + Overshoot</string>
+    <string name="scroll_interp_bounce">Memantul</string>
+
+    <!-- Lock & Unlock Sounds -->
+    <string name="sound_section_control">Suara kunci layar</string>
+    <string name="sound_enable_title">Aktifkan suara kunci &amp; buka kunci</string>
+    <string name="sound_enable_summary">Putar efek suara saat layar dikunci atau dibuka</string>
+    <string name="sound_section_presets">Paket suara kunci &amp; buka (11)</string>
+    <string name="sound_preview_lock">Tes Kunci</string>
+    <string name="sound_preview_unlock">Tes Buka</string>
+    <string name="sound_hint">Langsung dimuat ulang di SystemUI tanpa reboot. Ketuk paket suara untuk menerapkan sekaligus mendengar contohnya.</string>
+    <string name="sound_preset_default">Bawaan Sistem</string>
+    <string name="sound_preset_default_desc">Suara kunci &amp; buka standar ZeroOne / Android</string>
+    <string name="sound_preset_crystal">Lonceng Kristal</string>
+    <string name="sound_preset_crystal_desc">Dentingan harmonis kristal yang jernih</string>
+    <string name="sound_preset_water">Tetesan Air</string>
+    <string name="sound_preset_water_desc">Suara tetesan air organik yang lembut</string>
+    <string name="sound_preset_scifi">Pulsa Sci-Fi</string>
+    <string name="sound_preset_scifi_desc">Efek synth futuristik saat kunci/buka</string>
+    <string name="sound_preset_mech">Klik Mekanikal</string>
+    <string name="sound_preset_mech_desc">Klik tombol taktil yang tegas</string>
+    <string name="sound_preset_zen">Lonceng Zen</string>
+    <string name="sound_preset_zen_desc">Dentingan akustik hangat menenangkan</string>
+    <string name="sound_preset_glass">Ketukan Kaca</string>
+    <string name="sound_preset_glass_desc">Resonansi kaca halus</string>
+    <string name="sound_preset_bubble">Gelembung Pop</string>
+    <string name="sound_preset_bubble_desc">Suara gelembung lembut yang ceria</string>
+    <string name="sound_preset_digital">Kicau Digital</string>
+    <string name="sound_preset_digital_desc">Nada ganda digital yang tajam</string>
+    <string name="sound_preset_wood">Kayu Lembut</string>
+    <string name="sound_preset_wood_desc">Ketukan marimba kayu yang hangat</string>
+    <string name="sound_preset_cyber">Kunci Cyber</string>
+    <string name="sound_preset_cyber_desc">Suara pengunci metalik sci-fi</string>
+
+    <!-- Granular Scales -->
+    <string name="anim_scale_window">Skala animasi jendela</string>
+    <string name="anim_scale_transition">Skala animasi transisi</string>
+    <string name="anim_scale_animator">Skala durasi animator</string>
 </resources>

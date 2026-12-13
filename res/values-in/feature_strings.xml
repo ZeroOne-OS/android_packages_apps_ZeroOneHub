@@ -380,9 +380,18 @@
         <item>Lingkaran</item>
     </string-array>
     <string-array name="fa_screen_off_animation_entries">
-        <item>Bawaan</item>
-        <item>CRT</item>
-        <item>Skala</item>
+        <item>Pudar Halus</item>
+        <item>TV CRT Horizontal</item>
+        <item>Perkecil</item>
+        <item>CRT Vertikal</item>
+        <item>Iris / Lubang Hitam</item>
+        <item>Tirai</item>
+        <item>Rana</item>
+        <item>Pintu Belah</item>
+        <item>Kisi Venetian</item>
+        <item>Pusaran Vortex</item>
+        <item>Berlian Menutup</item>
+        <item>Glitch Matrix</item>
     </string-array>
     <string-array name="fa_theming_settings_dashboard_icons_entries">
         <item>Bawaan AOSP (tema alami)</item>

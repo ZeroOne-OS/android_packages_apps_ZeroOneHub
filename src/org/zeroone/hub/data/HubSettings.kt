@@ -300,11 +300,42 @@ object HubSettings {
             .onFailure { Log.e(TAG, "Cannot stop $pkg", it) }
     }
 
-    // --- System animations -----------------------------------------------------------------
-    // WMShell's DefaultTransitionHandler reads Settings.System.SYSTEM_ANIMATION_PRESET,
-    // and Android's WindowManager/Animator scale lives in Settings.Global.
+    // --- System animations & lock/unlock sounds --------------------------------------------
+    // WMShell's DefaultTransitionHandler reads SYSTEM_ANIMATION_PRESET and the granular
+    // ZEROONE_ANIM_* keys; ColorFade/DisplayPowerController read SCREEN_OFF/ON_ANIMATION;
+    // AbsListView reads LISTVIEW_ANIMATION/INTERPOLATOR; KeyguardViewMediator live-reloads
+    // Settings.Global.LOCK_SOUND and UNLOCK_SOUND.
     private const val SYSTEM_ANIMATION_PRESET = "system_animation_preset"
+    private const val KEY_SCREEN_OFF_ANIMATION = "screen_off_animation"
+    private const val KEY_SCREEN_ON_ANIMATION = "screen_on_animation"
+    private const val KEY_APP_OPEN_ANIM = "zeroone_anim_app_open"
+    private const val KEY_APP_CLOSE_ANIM = "zeroone_anim_app_close"
+    private const val KEY_ACTIVITY_ANIM = "zeroone_anim_activity"
+    private const val KEY_LISTVIEW_ANIM = "listview_animation"
+    private const val KEY_LISTVIEW_INTERP = "listview_interpolator"
     const val PRESET_DEFAULT = "default"
+    const val DEFAULT_LOCK_SOUND = "/product/media/audio/ui/Lock.ogg"
+    const val DEFAULT_UNLOCK_SOUND = "/product/media/audio/ui/Unlock.ogg"
+
+    data class SoundPreset(
+        val key: String,
+        val lockPath: String,
+        val unlockPath: String,
+    )
+
+    val LOCK_SOUND_PRESETS = listOf(
+        SoundPreset("default", DEFAULT_LOCK_SOUND, DEFAULT_UNLOCK_SOUND),
+        SoundPreset("crystal", "/product/media/audio/ui/ZeroOne_Lock_Crystal.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Crystal.ogg"),
+        SoundPreset("water", "/product/media/audio/ui/ZeroOne_Lock_Water.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Water.ogg"),
+        SoundPreset("scifi", "/product/media/audio/ui/ZeroOne_Lock_SciFi.ogg", "/product/media/audio/ui/ZeroOne_Unlock_SciFi.ogg"),
+        SoundPreset("mech", "/product/media/audio/ui/ZeroOne_Lock_Mech.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Mech.ogg"),
+        SoundPreset("zen", "/product/media/audio/ui/ZeroOne_Lock_Zen.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Zen.ogg"),
+        SoundPreset("glass", "/product/media/audio/ui/ZeroOne_Lock_Glass.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Glass.ogg"),
+        SoundPreset("bubble", "/product/media/audio/ui/ZeroOne_Lock_Bubble.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Bubble.ogg"),
+        SoundPreset("digital", "/product/media/audio/ui/ZeroOne_Lock_Digital.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Digital.ogg"),
+        SoundPreset("wood", "/product/media/audio/ui/ZeroOne_Lock_Wood.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Wood.ogg"),
+        SoundPreset("cyber", "/product/media/audio/ui/ZeroOne_Lock_Cyber.ogg", "/product/media/audio/ui/ZeroOne_Unlock_Cyber.ogg"),
+    )
 
     fun animationPreset(cr: ContentResolver): String =
         Settings.System.getString(cr, SYSTEM_ANIMATION_PRESET).orEmpty().ifEmpty { PRESET_DEFAULT }
@@ -312,9 +343,92 @@ object HubSettings {
     fun setAnimationPreset(cr: ContentResolver, preset: String): Boolean =
         Settings.System.putString(cr, SYSTEM_ANIMATION_PRESET, preset)
 
+    fun screenOffAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_SCREEN_OFF_ANIMATION, 0).coerceIn(0, 11)
+
+    fun setScreenOffAnimation(cr: ContentResolver, style: Int): Boolean =
+        Settings.System.putInt(cr, KEY_SCREEN_OFF_ANIMATION, style.coerceIn(0, 11))
+
+    fun screenOnAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_SCREEN_ON_ANIMATION, 0).coerceIn(0, 11)
+
+    fun setScreenOnAnimation(cr: ContentResolver, style: Int): Boolean =
+        Settings.System.putInt(cr, KEY_SCREEN_ON_ANIMATION, style.coerceIn(0, 11))
+
+    fun appOpenAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_APP_OPEN_ANIM, 0).coerceIn(0, 11)
+
+    fun setAppOpenAnimation(cr: ContentResolver, style: Int): Boolean =
+        Settings.System.putInt(cr, KEY_APP_OPEN_ANIM, style.coerceIn(0, 11))
+
+    fun appCloseAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_APP_CLOSE_ANIM, 0).coerceIn(0, 11)
+
+    fun setAppCloseAnimation(cr: ContentResolver, style: Int): Boolean =
+        Settings.System.putInt(cr, KEY_APP_CLOSE_ANIM, style.coerceIn(0, 11))
+
+    fun activityAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_ACTIVITY_ANIM, 0).coerceIn(0, 9)
+
+    fun setActivityAnimation(cr: ContentResolver, style: Int): Boolean =
+        Settings.System.putInt(cr, KEY_ACTIVITY_ANIM, style.coerceIn(0, 9))
+
+    fun listViewAnimation(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_LISTVIEW_ANIM, 0).coerceIn(0, 11)
+
+    fun setListViewAnimation(cr: ContentResolver, mode: Int): Boolean =
+        Settings.System.putInt(cr, KEY_LISTVIEW_ANIM, mode.coerceIn(0, 11))
+
+    fun listViewInterpolator(cr: ContentResolver): Int =
+        Settings.System.getInt(cr, KEY_LISTVIEW_INTERP, 0).coerceIn(0, 7)
+
+    fun setListViewInterpolator(cr: ContentResolver, interp: Int): Boolean =
+        Settings.System.putInt(cr, KEY_LISTVIEW_INTERP, interp.coerceIn(0, 7))
+
+    fun lockscreenSoundsEnabled(cr: ContentResolver): Boolean =
+        Settings.System.getInt(cr, Settings.System.LOCKSCREEN_SOUNDS_ENABLED, 1) == 1
+
+    fun setLockscreenSoundsEnabled(cr: ContentResolver, enabled: Boolean): Boolean =
+        Settings.System.putInt(cr, Settings.System.LOCKSCREEN_SOUNDS_ENABLED, if (enabled) 1 else 0)
+
+    fun lockSound(cr: ContentResolver): String =
+        Settings.Global.getString(cr, Settings.Global.LOCK_SOUND).orEmpty().ifEmpty { DEFAULT_LOCK_SOUND }
+
+    fun unlockSound(cr: ContentResolver): String =
+        Settings.Global.getString(cr, Settings.Global.UNLOCK_SOUND).orEmpty().ifEmpty { DEFAULT_UNLOCK_SOUND }
+
+    fun activeSoundPresetKey(cr: ContentResolver): String {
+        val lock = lockSound(cr)
+        val unlock = unlockSound(cr)
+        return LOCK_SOUND_PRESETS.firstOrNull { it.lockPath == lock || it.unlockPath == unlock }?.key ?: "default"
+    }
+
+    fun applySoundPreset(cr: ContentResolver, preset: SoundPreset): Boolean {
+        val ok1 = Settings.Global.putString(cr, Settings.Global.LOCK_SOUND, preset.lockPath)
+        val ok2 = Settings.Global.putString(cr, Settings.Global.UNLOCK_SOUND, preset.unlockPath)
+        return ok1 && ok2
+    }
+
     fun animationScale(cr: ContentResolver): Float = runCatching {
         Settings.Global.getFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)
     }.getOrDefault(1.0f).coerceIn(0f, 2.0f)
+
+    fun windowAnimationScale(cr: ContentResolver): Float = runCatching {
+        Settings.Global.getFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, 1.0f)
+    }.getOrDefault(1.0f).coerceIn(0f, 2.0f)
+
+    fun transitionAnimationScale(cr: ContentResolver): Float = runCatching {
+        Settings.Global.getFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, 1.0f)
+    }.getOrDefault(1.0f).coerceIn(0f, 2.0f)
+
+    fun setWindowAnimationScale(cr: ContentResolver, scale: Float): Boolean =
+        Settings.Global.putFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, scale.coerceIn(0f, 2.0f))
+
+    fun setTransitionAnimationScale(cr: ContentResolver, scale: Float): Boolean =
+        Settings.Global.putFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, scale.coerceIn(0f, 2.0f))
+
+    fun setAnimatorDurationScale(cr: ContentResolver, scale: Float): Boolean =
+        Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, scale.coerceIn(0f, 2.0f))
 
     fun setAnimationScale(cr: ContentResolver, scale: Float): Boolean {
         val clamped = scale.coerceIn(0f, 2.0f)

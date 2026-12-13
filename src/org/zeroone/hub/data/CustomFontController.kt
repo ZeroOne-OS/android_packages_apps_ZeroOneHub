@@ -47,6 +47,9 @@ data class FontOverlayOption(
     val packageName: String,
     val label: String,
     val isEnabled: Boolean,
+    val fontFamilyName: String? = null,
+    val typeface: Typeface? = null,
+    val headlineTypeface: Typeface? = null,
 )
 
 sealed interface FontImportResult {
@@ -97,15 +100,41 @@ class CustomFontController(private val context: Context) {
                     }.getOrElse {
                         info.packageName.substringAfterLast('.').replaceFirstChar { c -> c.uppercase() }
                     }
+                    val (bodyFamily, headlineFamily) = resolveOverlayFontFamilies(pm, info.packageName)
+                    val bodyTypeface = bodyFamily?.let { family ->
+                        runCatching { Typeface.create(family, Typeface.NORMAL) }.getOrNull()
+                    }
+                    val headlineTypeface = headlineFamily?.let { family ->
+                        runCatching { Typeface.create(family, Typeface.NORMAL) }.getOrNull()
+                    } ?: bodyTypeface
                     FontOverlayOption(
                         packageName = info.packageName,
                         label = label,
                         isEnabled = selected?.let { it == info.packageName } ?: info.isEnabled,
+                        fontFamilyName = bodyFamily,
+                        typeface = bodyTypeface,
+                        headlineTypeface = headlineTypeface,
                     )
                 }
                 .sortedBy { it.label.lowercase(Locale.ROOT) }
         }.getOrDefault(emptyList())
     }
+
+    private fun resolveOverlayFontFamilies(
+        pm: android.content.pm.PackageManager,
+        packageName: String,
+    ): Pair<String?, String?> = runCatching {
+        val res = pm.getResourcesForApplication(packageName)
+        fun readStr(name: String): String? {
+            val id = res.getIdentifier(name, "string", packageName).takeIf { it != 0 }
+                ?: res.getIdentifier(name, "string", ANDROID_PACKAGE).takeIf { it != 0 }
+                ?: return null
+            return runCatching { res.getString(id) }.getOrNull()?.takeIf { it.isNotBlank() }
+        }
+        val body = readStr("config_bodyFontFamily")
+        val headline = readStr("config_headlineFontFamily") ?: body
+        body to headline
+    }.getOrDefault(null to null)
 
     fun applyFontOverlay(packageName: String?): Boolean {
         return runCatching {
