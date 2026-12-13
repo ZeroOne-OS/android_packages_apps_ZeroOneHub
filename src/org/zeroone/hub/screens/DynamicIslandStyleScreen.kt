@@ -28,10 +28,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Crop169
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicNote
@@ -40,9 +44,11 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.ShortText
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
@@ -97,6 +103,14 @@ private const val KEY_DYNAMIC_BAR_COMPACT_NOTIFS = "ax_dynamic_bar_compact_notif
 private const val KEY_DYNAMIC_BAR_KEYGUARD = "ax_dynamic_bar_keyguard_enabled"
 private const val KEY_DYNAMIC_BAR_EXCLUDED_APPS = "ax_dynamic_bar_excluded_apps"
 private const val KEY_DYNAMIC_BAR_ALERT_TIMEOUT = "ax_dynamic_bar_alert_timeout"
+private const val KEY_DYNAMIC_BAR_NOTIF_STYLE = "ax_dynamic_bar_notif_style"
+private const val KEY_DYNAMIC_BAR_OPEN_ANIM = "ax_dynamic_bar_open_anim"
+private const val KEY_DYNAMIC_BAR_MEDIA_GESTURES = "ax_dynamic_bar_media_gestures"
+private const val KEY_DYNAMIC_BAR_TORCH_SWIPE = "ax_dynamic_bar_torch_swipe"
+private const val KEY_DYNAMIC_BAR_EXPRESSIVE_MEDIA = "ax_dynamic_bar_expressive_media"
+private const val KEY_DYNAMIC_BAR_ALERT_CORNER = "ax_dynamic_bar_alert_corner_dp"
+private const val KEY_DYNAMIC_BAR_ALERT_SHOW_ACTIONS = "ax_dynamic_bar_alert_show_actions"
+private const val KEY_DYNAMIC_BAR_ALERT_SHOW_APP_NAME = "ax_dynamic_bar_alert_show_app_name"
 private const val KEY_DI_ONGOING = "status_bar_dynamic_island_ongoing_activities"
 private const val KEY_DI_WIDTH = "status_bar_dynamic_island_width"
 private const val KEY_DI_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
@@ -221,6 +235,59 @@ fun DynamicIslandStyleScreen(
                 .coerceIn(2000, 10000),
         )
     }
+    var notifStyle by remember {
+        mutableIntStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_NOTIF_STYLE, 0) }
+                .getOrDefault(0)
+                .coerceIn(0, 4),
+        )
+    }
+    var openAnimStyle by remember {
+        mutableIntStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_OPEN_ANIM, 0) }
+                .getOrDefault(0)
+                .coerceIn(0, 2),
+        )
+    }
+    var mediaGestures by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_MEDIA_GESTURES, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var torchSwipeDim by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_TORCH_SWIPE, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var expressiveMedia by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_EXPRESSIVE_MEDIA, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var alertCornerDp by remember {
+        val raw = runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ALERT_CORNER, -1) }.getOrDefault(-1)
+        mutableIntStateOf(if (raw < 0) -1 else raw.coerceIn(8, 36))
+    }
+    var alertShowActions by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ALERT_SHOW_ACTIONS, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var alertShowAppName by remember {
+        mutableStateOf(
+            runCatching { Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_ALERT_SHOW_APP_NAME, 1) == 1 }
+                .getOrDefault(true),
+        )
+    }
+    var tripEnabled by remember { mutableStateOf("trip" !in disabledEvents) }
+    var otpEnabled by remember { mutableStateOf("otp" !in disabledEvents) }
+    var privacyEnabled by remember { mutableStateOf("privacy" !in disabledEvents) }
+    var chargingEnabled by remember { mutableStateOf("charging" !in disabledEvents) }
+    var torchEnabled by remember { mutableStateOf("torch" !in disabledEvents) }
     var excludedApps by remember {
         mutableStateOf(
             parsePipeList(
@@ -272,6 +339,64 @@ fun DynamicIslandStyleScreen(
             icon = Icons.Rounded.RadioButtonChecked,
         ),
     )
+    val notifStyleChoices = listOf(
+        ChoiceItem(
+            value = 0,
+            title = stringResource(R.string.di_notif_style_classic),
+            summary = stringResource(R.string.di_notif_style_classic_summary),
+            icon = Icons.Rounded.NotificationsActive,
+        ),
+        ChoiceItem(
+            value = 1,
+            title = stringResource(R.string.di_notif_style_expressive),
+            summary = stringResource(R.string.di_notif_style_expressive_summary),
+            icon = Icons.Rounded.AutoAwesome,
+        ),
+        ChoiceItem(
+            value = 2,
+            title = stringResource(R.string.di_notif_style_glass),
+            summary = stringResource(R.string.di_notif_style_glass_summary),
+            icon = Icons.Rounded.BlurOn,
+        ),
+        ChoiceItem(
+            value = 3,
+            title = stringResource(R.string.di_notif_style_ticker),
+            summary = stringResource(R.string.di_notif_style_ticker_summary),
+            icon = Icons.Rounded.ShortText,
+        ),
+        ChoiceItem(
+            value = 4,
+            title = stringResource(R.string.di_notif_style_split),
+            summary = stringResource(R.string.di_notif_style_split_summary),
+            icon = Icons.Rounded.ChatBubbleOutline,
+        ),
+    )
+    val openAnimChoices = listOf(
+        ChoiceItem(
+            value = 0,
+            title = stringResource(R.string.di_anim_morph),
+            summary = stringResource(R.string.di_anim_morph_summary),
+            icon = Icons.Rounded.Animation,
+        ),
+        ChoiceItem(
+            value = 1,
+            title = stringResource(R.string.di_anim_liquid_drop),
+            summary = stringResource(R.string.di_anim_liquid_drop_summary),
+            icon = Icons.Rounded.WaterDrop,
+        ),
+        ChoiceItem(
+            value = 2,
+            title = stringResource(R.string.di_anim_soft_bounce),
+            summary = stringResource(R.string.di_anim_soft_bounce_summary),
+            icon = Icons.Rounded.AutoAwesome,
+        ),
+    )
+
+    fun toggleEventKey(key: String, on: Boolean) {
+        val next = if (on) disabledEvents - key else disabledEvents + key
+        disabledEvents = next
+        writeDisabledIslandEvents(cr, next)
+    }
 
     HubPage(title = stringResource(R.string.di_nav_title), onBack = onBack) {
         item(key = "di_preview") {
@@ -279,6 +404,10 @@ fun DynamicIslandStyleScreen(
                 themeId = selectedTheme,
                 chipStyle = chipStyle,
                 previewMode = previewMode,
+                notifStyle = notifStyle,
+                alertCornerDp = alertCornerDp,
+                alertShowActions = alertShowActions,
+                alertShowAppName = alertShowAppName,
                 onPreviewModeChange = { previewMode = it },
             )
         }
@@ -488,6 +617,234 @@ fun DynamicIslandStyleScreen(
                         enabled = islandEnabled,
                     )
                 }
+            }
+        }
+
+        // Notifications & Heads-Up Studio (5 variants + full customization)
+        item(key = "di_notif_studio") {
+            SettingsCard(
+                title = stringResource(R.string.di_notif_studio_section),
+                icon = Icons.Rounded.Style,
+                trailing = if (alertCornerDp >= 0) {
+                    {
+                        Surface(
+                            onClick = {
+                                haptic(Haptic.CLICK)
+                                alertCornerDp = -1
+                                runCatching {
+                                    Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_CORNER, -1)
+                                }
+                            },
+                            shape = CircleShape,
+                            color = colors.secondaryContainer,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    tint = colors.onSecondaryContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.di_reset_dimensions),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
+                } else null,
+            ) {
+                ChoiceList(
+                    choices = notifStyleChoices,
+                    selected = notifStyle,
+                    onSelect = { style ->
+                        notifStyle = style
+                        previewMode = 1
+                        runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_NOTIF_STYLE, style) }
+                    },
+                )
+                Spacer(Modifier.height(6.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(if (anyActive && notifAlertsEnabled) 1f else 0.48f)
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.di_alert_corner_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = if (alertCornerDp < 0) stringResource(R.string.di_alert_corner_auto) else "${alertCornerDp} dp",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                        )
+                    }
+                    Slider(
+                        value = (if (alertCornerDp < 0) 28 else alertCornerDp).toFloat(),
+                        onValueChange = { raw ->
+                            alertCornerDp = ((raw / 2f).roundToInt() * 2).coerceIn(8, 36)
+                            previewMode = 1
+                        },
+                        onValueChangeFinished = {
+                            runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_CORNER, alertCornerDp) }
+                        },
+                        valueRange = 8f..36f,
+                        enabled = anyActive && notifAlertsEnabled,
+                    )
+                }
+                SettingSwitch(
+                    title = stringResource(R.string.di_alert_show_actions_title),
+                    subtitle = stringResource(R.string.di_alert_show_actions_summary),
+                    checked = alertShowActions,
+                    enabled = anyActive && notifAlertsEnabled,
+                    onCheckedChange = { on ->
+                        alertShowActions = on
+                        previewMode = 1
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_SHOW_ACTIONS, if (on) 1 else 0)
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_alert_show_app_name_title),
+                    subtitle = stringResource(R.string.di_alert_show_app_name_summary),
+                    checked = alertShowAppName,
+                    enabled = anyActive && notifAlertsEnabled,
+                    onCheckedChange = { on ->
+                        alertShowAppName = on
+                        previewMode = 1
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_ALERT_SHOW_APP_NAME, if (on) 1 else 0)
+                        }
+                    },
+                )
+            }
+        }
+
+        // Open Animation & Pill Gestures
+        item(key = "di_motion_gestures") {
+            SettingsCard(
+                title = stringResource(R.string.di_motion_gestures_section),
+                icon = Icons.Rounded.Gesture,
+            ) {
+                ChoiceList(
+                    choices = openAnimChoices,
+                    selected = openAnimStyle,
+                    onSelect = { style ->
+                        openAnimStyle = style
+                        runCatching { Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_OPEN_ANIM, style) }
+                    },
+                )
+                Spacer(Modifier.height(4.dp))
+                SettingSwitch(
+                    title = stringResource(R.string.di_media_gestures_title),
+                    subtitle = stringResource(R.string.di_media_gestures_summary),
+                    checked = mediaGestures,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        mediaGestures = on
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_MEDIA_GESTURES, if (on) 1 else 0)
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_torch_swipe_title),
+                    subtitle = stringResource(R.string.di_torch_swipe_summary),
+                    checked = torchSwipeDim,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        torchSwipeDim = on
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_TORCH_SWIPE, if (on) 1 else 0)
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_expressive_media_title),
+                    subtitle = stringResource(R.string.di_expressive_media_summary),
+                    checked = expressiveMedia,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        expressiveMedia = on
+                        runCatching {
+                            Settings.Secure.putInt(cr, KEY_DYNAMIC_BAR_EXPRESSIVE_MEDIA, if (on) 1 else 0)
+                        }
+                    },
+                )
+            }
+        }
+
+        // Smart Activity Modules (Rides, Universal OTP, Privacy, Charging Watt/Temp, Torch)
+        item(key = "di_modules") {
+            SettingsCard(
+                title = stringResource(R.string.di_modules_section),
+                icon = Icons.Rounded.Extension,
+            ) {
+                SettingSwitch(
+                    title = stringResource(R.string.di_mod_trip_title),
+                    subtitle = stringResource(R.string.di_mod_trip_summary),
+                    checked = tripEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        tripEnabled = on
+                        toggleEventKey("trip", on)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_mod_otp_title),
+                    subtitle = stringResource(R.string.di_mod_otp_summary),
+                    checked = otpEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        otpEnabled = on
+                        toggleEventKey("otp", on)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_mod_privacy_title),
+                    subtitle = stringResource(R.string.di_mod_privacy_summary),
+                    checked = privacyEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        privacyEnabled = on
+                        toggleEventKey("privacy", on)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_mod_charging_title),
+                    subtitle = stringResource(R.string.di_mod_charging_summary),
+                    checked = chargingEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        chargingEnabled = on
+                        toggleEventKey("charging", on)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_mod_torch_title),
+                    subtitle = stringResource(R.string.di_mod_torch_summary),
+                    checked = torchEnabled,
+                    enabled = anyActive,
+                    onCheckedChange = { on ->
+                        torchEnabled = on
+                        toggleEventKey("torch", on)
+                    },
+                )
             }
         }
 
@@ -779,6 +1136,10 @@ private fun DynamicIslandLivePreviewCard(
     themeId: Int,
     chipStyle: Int,
     previewMode: Int,
+    notifStyle: Int = 0,
+    alertCornerDp: Int = -1,
+    alertShowActions: Boolean = true,
+    alertShowAppName: Boolean = true,
     onPreviewModeChange: (Int) -> Unit,
 ) {
     val haptic = rememberHaptic()
@@ -790,7 +1151,11 @@ private fun DynamicIslandLivePreviewCard(
     val animatedChip by animateColorAsState(palette.chipFill, tween(220), label = "di_prev_chip")
 
     val stageShape = RoundedCornerShape(28.dp)
-    val capsuleShape = RoundedCornerShape(palette.cornerRadius)
+    val effectiveCorner =
+        if (previewMode == 1 && alertCornerDp >= 0) alertCornerDp.dp
+        else if (previewMode == 1 && notifStyle == 3) 26.dp
+        else palette.cornerRadius
+    val capsuleShape = RoundedCornerShape(effectiveCorner)
 
     Box(
         modifier = Modifier
@@ -893,11 +1258,116 @@ private fun DynamicIslandLivePreviewCard(
             }
 
             // Expanded Dynamic Island preview capsule
+            val isSplitNotifPreview = previewMode == 1 && notifStyle == 4
+            if (isSplitNotifPreview) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(animatedBg)
+                            .border(1.5.dp, accent.copy(alpha = 0.65f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.NotificationsActive,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(capsuleShape)
+                            .background(animatedBg)
+                            .then(
+                                if (palette.borderColor != null && palette.borderWidth > 0.dp) {
+                                    Modifier.border(palette.borderWidth, palette.borderColor, capsuleShape)
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        text = "Nadia Putri",
+                                        color = animatedText,
+                                        fontSize = 13.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                    if (alertShowAppName) {
+                                        Text(
+                                            text = "Messages",
+                                            color = palette.secondary,
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = stringResource(R.string.di_preview_notif_body),
+                                    color = palette.secondary,
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (alertShowActions) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(palette.pillBg)
+                                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.di_preview_reply),
+                                        color = animatedText,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+            val notifBgOverride = when {
+                previewMode != 1 -> animatedBg
+                notifStyle == 1 -> lerp(animatedBg, accent, 0.22f)
+                notifStyle == 2 -> Color(0xB8141722)
+                else -> animatedBg
+            }
+            val notifBorderOverride = when {
+                previewMode != 1 -> palette.borderColor
+                notifStyle == 1 -> accent.copy(alpha = 0.55f)
+                notifStyle == 2 -> Color.White.copy(alpha = 0.45f)
+                else -> palette.borderColor
+            }
+            val notifBorderWidth = when {
+                previewMode == 1 && (notifStyle == 1 || notifStyle == 2) -> 1.15.dp
+                else -> palette.borderWidth
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(capsuleShape)
-                    .background(animatedBg)
+                    .background(notifBgOverride)
                     .then(
                         if (palette.auraAlpha > 0f) {
                             Modifier.drawBehind {
@@ -916,13 +1386,13 @@ private fun DynamicIslandLivePreviewCard(
                         },
                     )
                     .then(
-                        if (palette.borderColor != null && palette.borderWidth > 0.dp) {
+                        if (notifBorderOverride != null && notifBorderWidth > 0.dp) {
                             Modifier.border(
-                                width = palette.borderWidth,
+                                width = notifBorderWidth,
                                 brush = Brush.verticalGradient(
                                     listOf(
-                                        palette.borderColor,
-                                        palette.borderColor.copy(alpha = palette.borderColor.alpha * 0.35f),
+                                        notifBorderOverride,
+                                        notifBorderOverride.copy(alpha = notifBorderOverride.alpha * 0.35f),
                                     ),
                                 ),
                                 shape = capsuleShape,
@@ -931,7 +1401,10 @@ private fun DynamicIslandLivePreviewCard(
                             Modifier
                         },
                     )
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(
+                        horizontal = if (previewMode == 1 && notifStyle == 3) 12.dp else 16.dp,
+                        vertical = if (previewMode == 1 && notifStyle == 3) 8.dp else 14.dp,
+                    ),
             ) {
                 if (previewMode == 0) {
                     // Expanded Media preview
@@ -1000,6 +1473,43 @@ private fun DynamicIslandLivePreviewCard(
                             PreviewCircleBtn(palette.btnBg, animatedText, Icons.Rounded.SkipNext, 34.dp)
                         }
                     }
+                } else if (notifStyle == 3) {
+                    // Minimal Ticker preview
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(accent.copy(alpha = 0.24f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.NotificationsActive,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                        Text(
+                            text = "Nadia",
+                            color = animatedText,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = stringResource(R.string.di_preview_notif_body),
+                            color = palette.secondary,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 } else {
                     // Expanded Notification Alert preview
                     Row(
@@ -1009,8 +1519,8 @@ private fun DynamicIslandLivePreviewCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(13.dp))
+                                .size(if (notifStyle == 1) 44.dp else 40.dp)
+                                .clip(RoundedCornerShape(if (notifStyle == 1) 16.dp else 13.dp))
                                 .background(accent.copy(alpha = 0.22f)),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -1022,13 +1532,26 @@ private fun DynamicIslandLivePreviewCard(
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ZeroOne OS",
-                                color = animatedText,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = "Nadia Putri",
+                                    color = animatedText,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                )
+                                if (alertShowAppName) {
+                                    Text(
+                                        text = "Messages",
+                                        color = palette.secondary,
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                             Text(
                                 text = stringResource(R.string.di_preview_notif_body),
                                 color = palette.secondary,
@@ -1037,21 +1560,24 @@ private fun DynamicIslandLivePreviewCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(palette.pillBg)
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.di_preview_reply),
-                                color = animatedText,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                        if (alertShowActions) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (notifStyle == 1) accent else palette.pillBg)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.di_preview_reply),
+                                    color = if (notifStyle == 1) Color.White else animatedText,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
                     }
                 }
+            }
             }
 
             // Mode switcher chips (Media / Notification)
