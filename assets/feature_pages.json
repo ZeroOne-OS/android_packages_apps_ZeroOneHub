@@ -168,6 +168,14 @@
       {
        "type": "switch",
        "ns": "system",
+       "key": "lockscreen_show_emergency_button",
+       "title": "@f_lockscreen_show_emergency_button_title",
+       "summary": "@f_lockscreen_show_emergency_button_summary",
+       "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
        "key": "auth_ripple_enabled",
        "title": "@f_enable_fingerprint_ripple_effect_title",
        "summary": "@f_enable_fingerprint_ripple_effect_summary",

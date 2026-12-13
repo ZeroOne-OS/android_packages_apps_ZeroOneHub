@@ -403,4 +403,6 @@
     <string name="f_battery_saver_category_title">Battery saver</string>
     <string name="f_low_power_rr_switch_title">Limit to 60 Hz in battery saver</string>
     <string name="f_low_power_rr_switch_summary">Turn off to keep the full refresh rate while battery saver is on. Uses more battery</string>
+    <string name="f_lockscreen_show_emergency_button_title">Show emergency button</string>
+    <string name="f_lockscreen_show_emergency_button_summary">Display the Emergency call button on the lock screen unlock prompt</string>
 </resources>

@@ -403,4 +403,6 @@
     <string name="f_battery_saver_category_title">Penghemat baterai</string>
     <string name="f_low_power_rr_switch_title">Batasi ke 60 Hz saat penghemat baterai</string>
     <string name="f_low_power_rr_switch_summary">Matikan untuk tetap memakai refresh rate penuh saat penghemat baterai aktif. Lebih boros baterai</string>
+    <string name="f_lockscreen_show_emergency_button_title">Tampilkan tombol darurat</string>
+    <string name="f_lockscreen_show_emergency_button_summary">Tampilkan tombol panggilan Darurat pada layar kunci pola/PIN</string>
 </resources>
