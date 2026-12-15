@@ -42,7 +42,7 @@ public final class PixelDeviceRepository {
     private static final String TAG = "PixelDeviceRepository";
     private static final String PREFS = "pixel_profiles";
     public static final String CACHE_KEY = "pi_pixel_device_cache";
-    private static final int CACHE_VERSION = 2;
+    private static final int CACHE_VERSION = 3;
     private static final String GOOGLE_URL = "https://developer.android.com";
     private static final String FACTORY_IMAGES_URL = "https://developers.google.com/android/images";
 
@@ -193,11 +193,10 @@ public final class PixelDeviceRepository {
                     "raven", "oriole", "bluejay"
             ));
 
-    // The one device Play Integrity spoofing targets by default (and the only one
-    // Evolver marks as recommended). The Pixel 6a canary print is reported to keep
-    // RCS working, unlike the flagship canary prints. This is deliberately separate
-    // from GENERATION_ORDER, which still drives the Pixel props spoof for other apps.
-    public static final String PIF_DEFAULT_CODENAME = "bluejay";
+    // Default Play Integrity target when the picker lists active preview builds.
+    // Pixel 6a (bluejay, SDK 32) is EOL for Android 18 previews and carries an A12 launch SDK,
+    // so target an A13+ phone that remains on the active preview track.
+    public static final String PIF_DEFAULT_CODENAME = "mustang";
 
     /** DEVICE_INITIAL_SDK_INT used when a device's launch SDK isn't known. */
     public static final String DEFAULT_INITIAL_SDK = "32";
@@ -341,18 +340,18 @@ public final class PixelDeviceRepository {
     public static final List<PixelProfile> FALLBACK_PROFILES;
     static {
         List<PixelProfile> f = new ArrayList<>();
-        f.add(new PixelProfile("kodiak",    "Pixel 11 Pro XL",   "google", "kodiak",    "kodiak",
-                "google/kodiak/kodiak:17/CD1A.261005.003/16262255:user/release-keys",
-                "CD1A.261005.003", "2026-10-05", 0L, null, false));
-        f.add(new PixelProfile("mustang",   "Pixel 10 Pro XL",   "google", "mustang",   "mustang",
-                "google/mustang/mustang:17/CP3A.261005.005/16271449:user/release-keys",
-                "CP3A.261005.005", "2026-10-05", 0L, null, false));
-        f.add(new PixelProfile("tangorpro", "Pixel Tablet",      "google", "tangorpro", "tangorpro",
-                "google/tangorpro/tangorpro:17/CP3A.261005.002.A1/16269273:user/release-keys",
-                "CP3A.261005.002.A1", "2026-10-05", 0L, null, false));
+        f.add(new PixelProfile("kodiak",    "Pixel 11 Pro XL",   "google", "kodiak",    "kodiak_beta",
+                "google/kodiak_beta/kodiak:DEV/DP21.261120.006/17058340:user/release-keys",
+                "DP21.261120.006", "2026-11-05", 0L, "2026-12-03", true));
+        f.add(new PixelProfile("mustang",   "Pixel 10 Pro XL",   "google", "mustang",   "mustang_beta",
+                "google/mustang_beta/mustang:DEV/DP21.261120.006/17058340:user/release-keys",
+                "DP21.261120.006", "2026-11-05", 0L, "2026-12-03", true));
+        f.add(new PixelProfile("tangorpro", "Pixel Tablet",      "google", "tangorpro", "tangorpro_beta",
+                "google/tangorpro_beta/tangorpro:DEV/DP21.261120.006/17058340:user/release-keys",
+                "DP21.261120.006", "2026-11-05", 0L, "2026-12-03", true));
         f.add(new PixelProfile("bluejay",   "Pixel 6a",          "google", "bluejay",   "bluejay_beta",
-                "google/bluejay_beta/bluejay:CANARY/ZP11.260918.007/16484274:user/release-keys",
-                "ZP11.260918.007", "2026-10-05", 0L, null, true));
+                "google/bluejay_beta/bluejay:17/DP11.261109.008.A1/17161117:user/release-keys",
+                "DP11.261109.008.A1", "2026-11-05", 0L, "2026-12-11", true));
         FALLBACK_PROFILES = Collections.unmodifiableList(f);
     }
 
@@ -709,37 +708,64 @@ public final class PixelDeviceRepository {
                         String id = null;
                         String incremental = null;
                         String canaryId = null;
+                        String releaseSegment = "CANARY";
                         String factoryImageUrl = null;
+                        int bestTier = -1;
                         long bestBuildId = -1;
+                        String targetTrackPrefix = "Android " + version;
 
-                        // Take the canary with the highest numeric buildId rather than
-                        // relying on the order the API returns them in.
+                        // Pick the newest active preview build: prefer the current major
+                        // release track (e.g. Android 18 Beta / DP) over older QPR betas
+                        // and Canary builds, breaking ties by highest numeric buildId.
                         for (int i = 0; i < buildsArray.length(); i++) {
                             org.json.JSONObject b = buildsArray.optJSONObject(i);
                             if (b == null) continue;
                             org.json.JSONObject meta = b.optJSONObject("previewMetadata");
-                            if (meta == null || !meta.optBoolean("canary")) continue;
+                            if (meta == null) continue;
+                            boolean isCanary = meta.optBoolean("canary", false);
+                            boolean isActive = meta.optBoolean("active", false);
+                            if (!isActive && !isCanary) continue;
+
                             String rc = b.optString("releaseCandidateName");
                             String bid = b.optString("buildId");
                             if (rc.isEmpty() || bid.isEmpty()) continue;
+
+                            String trackName = meta.optString("releaseTrackName", "");
+                            String trackVer = meta.optString("releaseTrackVersionName", "");
+                            boolean isQpr = trackName.toUpperCase(java.util.Locale.US).contains("QPR");
+                            int tier;
+                            if (!isCanary && !isQpr && trackName.startsWith(targetTrackPrefix)) {
+                                tier = 3; // Active major preview/beta for newest Android version
+                            } else if (!isCanary && isActive) {
+                                tier = 2; // Active QPR / other beta preview
+                            } else if (isCanary && isActive) {
+                                tier = 1; // Active canary
+                            } else {
+                                tier = 0; // Inactive legacy canary fallback
+                            }
+
                             long rank;
                             try {
                                 rank = Long.parseLong(bid);
                             } catch (NumberFormatException e) {
                                 rank = 0;
                             }
-                            if (rank <= bestBuildId) continue;
+                            if (tier < bestTier || (tier == bestTier && rank <= bestBuildId)) {
+                                continue;
+                            }
+                            bestTier = tier;
                             bestBuildId = rank;
                             id = rc;
                             incremental = bid;
                             String mid = meta.optString("id");
                             canaryId = mid.contains("canary-") ? mid : null;
+                            releaseSegment = previewReleaseSegment(isCanary, trackName, trackVer);
                             String fiUrl = b.optString("factoryImageDownloadUrl");
                             if (fiUrl.isEmpty()) fiUrl = meta.optString("factoryImageDownloadUrl");
                             factoryImageUrl = fiUrl.isEmpty() ? null : fiUrl;
                         }
                         if (id == null || incremental == null) {
-                            // No canary/beta build published for this device yet
+                            // No preview build published for this device yet
                             // (e.g. a newly announced generation) — fall back to
                             // its newest published stable build instead of
                             // dropping it from the list entirely.
@@ -754,7 +780,7 @@ public final class PixelDeviceRepository {
                                 if (stable != null) {
                                     profiles.add(stable);
                                 } else {
-                                    Log.w(TAG, "No canary or stable build found for " + device);
+                                    Log.w(TAG, "No preview or stable build found for " + device);
                                 }
                             } catch (Exception e) {
                                 Log.w(TAG, "Stable fallback failed for " + device + ": " + e.getMessage());
@@ -763,7 +789,8 @@ public final class PixelDeviceRepository {
                             continue;
                         }
 
-                        // Derive security patch from canary ID month (e.g. "canary-202605")
+                        // Derive security patch from canary ID month (e.g. "canary-202605") or
+                        // the YYMMDD segment of the build ID (e.g. "DP21.261120.006" -> 2026-11-05).
                         String securityPatch = patchFromBuildId(id);
                         if (canaryId != null) {
                             java.util.regex.Matcher cm = java.util.regex.Pattern.compile(
@@ -780,7 +807,8 @@ public final class PixelDeviceRepository {
                         String releaseDate = fetchLastModifiedDate(factoryImageUrl);
 
                         String fingerprint = "google/" + product + "/" + device
-                                + ":CANARY/" + id + "/" + incremental + ":user/release-keys";
+                                + ":" + releaseSegment + "/" + id + "/" + incremental
+                                + ":user/release-keys";
                         String model = scrapedModelNames.getOrDefault(device,
                                 DEVICE_MODEL_MAP.getOrDefault(
                                         device, "Unknown Pixel (" + device + ")"));
@@ -887,6 +915,30 @@ public final class PixelDeviceRepository {
 
         return new PixelProfile(device, model, "google", device, device, fingerprint,
                 buildId, securityPatch, now, null, false);
+    }
+
+    /**
+     * Derives the fingerprint release segment for a FlashStation preview build:
+     * - Canary builds use "CANARY".
+     * - QPR betas of an already-released Android version (e.g. "Android 17 QPR3") use that
+     *   numeric version ("17").
+     * - Early major previews / betas (e.g. "Android 18", "Beta 1" / "Developer Preview") use
+     *   "DEV"; later betas after platform stability use the numeric major version.
+     */
+    private static String previewReleaseSegment(
+            boolean isCanary, String trackName, String trackVersionName) {
+        if (isCanary) return "CANARY";
+        String upperTrack = trackName == null ? "" : trackName.toUpperCase(java.util.Locale.US);
+        String upperVer = trackVersionName == null ? "" : trackVersionName.toUpperCase(java.util.Locale.US);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("ANDROID\\s+(\\d+)").matcher(upperTrack);
+        String major = m.find() ? m.group(1) : null;
+        if (upperTrack.contains("QPR") && major != null) {
+            return major;
+        }
+        if (upperVer.contains("PREVIEW") || upperVer.contains("BETA 1") || upperVer.contains("BETA 2")) {
+            return "DEV";
+        }
+        return major != null ? major : "DEV";
     }
 
     /**
