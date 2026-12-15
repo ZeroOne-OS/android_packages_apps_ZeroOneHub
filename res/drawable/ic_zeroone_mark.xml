@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- ZeroOne OS ('0ne') slashed-zero brand mark -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?android:attr/colorControlNormal">
+    <!-- Upper-left half of '0' -->
+    <path
+        android:pathData="M14.3,4.65 A4.4,4.4 0,0 0,7.6 8.4 L7.6,13.45"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="butt" />
+    <!-- Lower-right half of '0' -->
+    <path
+        android:pathData="M16.4,10.55 L16.4,15.6 A4.4,4.4 0,0 1,9.7 19.35"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="butt" />
+    <!-- Iconic diagonal slash -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M5.1,19.7 L5.1,17.3 L18.9,4.3 L18.9,6.7 Z" />
+</vector>

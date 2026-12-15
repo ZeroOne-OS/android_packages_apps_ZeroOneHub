@@ -52,8 +52,8 @@
     <string name="bootanim_bg_auto">System</string>
     <string name="bootanim_bg_dark">AMOLED Black</string>
     <string name="bootanim_bg_light">White</string>
-    <string name="bootanim_default">Fluid Capsule</string>
-    <string name="bootanim_default_summary">Elastic capsule splits into the Dynamic Monet 01 monogram</string>
+    <string name="bootanim_default">0ne Signature</string>
+    <string name="bootanim_default_summary">Diagonal Monet slash reveals the sculpted 0ne wordmark</string>
     <string name="bootanim_prism">Prism Ribbon</string>
     <string name="bootanim_prism_summary">Monet light ribbons sweep across the 01 monogram</string>
     <string name="bootanim_bloom">Expressive Bloom</string>
