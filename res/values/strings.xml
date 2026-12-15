@@ -684,6 +684,8 @@
     <string name="vol_style_left_summary">Anchor the collapsed volume slider to the left edge of the screen</string>
     <string name="vol_app_volume_title">Per-app volume control</string>
     <string name="vol_app_volume_summary">Adjust audio levels independently for each active app in the volume panel</string>
+    <string name="vol_live_caption_title">Live Caption button</string>
+    <string name="vol_live_caption_summary">Show the Live Caption shortcut on the volume panel</string>
     <string name="home_status_bar_title">Status bar</string>
     <string name="home_status_bar_summary">Icons, clock, battery and network indicators</string>
     <string name="qs_open_control_center">Open Control Center</string>

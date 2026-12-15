@@ -124,6 +124,13 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
             }.getOrDefault(false),
         )
     }
+    var liveCaptionButtonEnabled by remember {
+        mutableStateOf(
+            runCatching {
+                Settings.Secure.getInt(cr, Settings.Secure.ODI_CAPTIONS_VOLUME_UI_ENABLED, 0) != 0
+            }.getOrDefault(false),
+        )
+    }
 
     val activeOption = VOLUME_STYLES.firstOrNull { it.id == selectedStyle } ?: VOLUME_STYLES.first()
 
@@ -279,6 +286,21 @@ fun VolumePanelStyleScreen(onBack: () -> Unit) {
                             Settings.System.putInt(
                                 cr,
                                 Settings.System.SHOW_APP_VOLUME,
+                                if (on) 1 else 0,
+                            )
+                        }
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.vol_live_caption_title),
+                    subtitle = stringResource(R.string.vol_live_caption_summary),
+                    checked = liveCaptionButtonEnabled,
+                    onCheckedChange = { on ->
+                        liveCaptionButtonEnabled = on
+                        runCatching {
+                            Settings.Secure.putInt(
+                                cr,
+                                Settings.Secure.ODI_CAPTIONS_VOLUME_UI_ENABLED,
                                 if (on) 1 else 0,
                             )
                         }

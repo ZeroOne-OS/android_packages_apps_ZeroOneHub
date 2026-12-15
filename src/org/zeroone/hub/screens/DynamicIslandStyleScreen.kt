@@ -116,7 +116,7 @@ private const val KEY_DI_WIDTH = "status_bar_dynamic_island_width"
 private const val KEY_DI_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
 private const val KEY_DI_VERTICAL_OFFSET = "status_bar_dynamic_island_vertical_offset"
 
-private const val DEFAULT_DI_WIDTH = 110
+private const val DEFAULT_DI_WIDTH = 96
 private const val DEFAULT_DI_HEIGHT_SCALE = 100
 private const val DEFAULT_DI_VERTICAL_OFFSET = 0
 
@@ -191,7 +191,7 @@ fun DynamicIslandStyleScreen(
         mutableIntStateOf(
             runCatching { Settings.System.getInt(cr, KEY_DI_WIDTH, DEFAULT_DI_WIDTH) }
                 .getOrDefault(DEFAULT_DI_WIDTH)
-                .coerceIn(80, 200),
+                .coerceIn(72, 180),
         )
     }
     var islandHeightScale by remember {
@@ -546,12 +546,12 @@ fun DynamicIslandStyleScreen(
                     Slider(
                         value = islandWidth.toFloat(),
                         onValueChange = { raw ->
-                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 200)
+                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(72, 180)
                         },
                         onValueChangeFinished = {
                             runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
                         },
-                        valueRange = 80f..200f,
+                        valueRange = 72f..180f,
                         enabled = islandEnabled,
                     )
 
