@@ -609,13 +609,14 @@
 
     <!-- Hub Master Style quick preset -->
     <string name="hub_master_style_title">System look</string>
-    <string name="hub_master_style_subtitle">Apply one cohesive look across Control Center, notifications, Dynamic Island &amp; lock screen</string>
+    <string name="hub_master_style_subtitle">One style for Quick Settings, notifications, island and volume</string>
     <string name="hub_master_style_m3">M3 Expressive</string>
     <string name="hub_master_style_m3_tag">Monet tonal</string>
     <string name="hub_master_style_glass">Liquid Glass</string>
     <string name="hub_master_style_glass_tag">Frosted glass</string>
     <string name="hub_master_style_acrylic">Liquid Acrylic</string>
-    <string name="hub_master_style_acrylic_tag">ColorOS 17</string>
+    <string name="hub_master_style_acrylic_tag">Soft acrylic</string>
+    <string name="hub_master_style_custom">Custom</string>
     <string name="di_preview_media">Media</string>
     <string name="di_preview_notif">Notification</string>
     <string name="di_preview_notif_body">Dynamic Island theme updated live</string>
@@ -1014,4 +1015,18 @@
     <string name="anim_scale_window">Window animation scale</string>
     <string name="anim_scale_transition">Transition animation scale</string>
     <string name="anim_scale_animator">Animator duration scale</string>
+
+    <!-- Hub Home & Category Navigation -->
+    <string name="hub_active_now">Active now</string>
+    <string name="hub_all_settings">All Hub settings</string>
+    <string name="hub_cat_interface_summary">Lock screen, notifications, volume panel, back arrow, themes, icons, fonts</string>
+    <string name="hub_cat_privacy_summary">Sidebar, Cloax &amp; App Lock, GPU &amp; CPU spoof, Dual apps, ReVanced</string>
+    <string name="hub_cat_system_summary">Boot animation, miscellaneous tweaks, changelog</string>
+    <string name="hub_interface_sec_screens">Screens</string>
+    <string name="hub_interface_sec_style">Style</string>
+    <string name="hub_interface_sec_statusbar">Status bar</string>
+    <string name="hub_privacy_sec_privacy">Privacy &amp; security</string>
+    <string name="hub_privacy_sec_apps">Apps &amp; multitasking</string>
+    <string name="hub_system_sec_system">System</string>
+    <string name="hub_system_sec_about">About</string>
 </resources>

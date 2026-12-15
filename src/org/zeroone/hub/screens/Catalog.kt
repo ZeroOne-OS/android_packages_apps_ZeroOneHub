@@ -40,6 +40,9 @@ import org.zeroone.hub.data.HubSettings
 /** Where each page is in the navigation graph. */
 object Routes {
     const val HOME = "home"
+    const val CAT_INTERFACE = "cat_interface"
+    const val CAT_PRIVACY = "cat_privacy"
+    const val CAT_SYSTEM = "cat_system"
     const val BOOT_ANIMATION = "boot_animation"
     const val INTEGRITY = "integrity"
     const val KEYBOX_EXCLUSIONS = "keybox_exclusions"

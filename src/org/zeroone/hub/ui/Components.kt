@@ -84,13 +84,41 @@ fun Modifier.squishable(enabled: Boolean = true, scaleDown: Float = 0.96f): Modi
 
 // --- Page chrome -----------------------------------------------------------------------------
 
-/** Expressive Hub page: clean back arrow, optional large header + subtitle, and scrollable content. */
+/** Circular tonal top-bar icon button matching ZeroOne Settings & Hub chrome. */
+@Composable
+fun HubTopBarCircleButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val bg = if (isSystemInDarkTheme()) colors.surfaceContainerHigh else colors.surfaceContainerLowest
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = bg,
+        modifier = modifier.size(44.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = colors.onSurface,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/** Expressive Hub page: clean circular back arrow, optional eyebrow + large header + subtitle, and scrollable content. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HubPage(
     title: String,
     onBack: (() -> Unit)?,
     subtitle: String? = null,
+    eyebrow: String? = null,
     showLargeTitle: Boolean = true,
     listState: LazyListState = rememberLazyListState(),
     actions: @Composable RowScope.() -> Unit = {},
@@ -114,18 +142,23 @@ fun HubPage(
                 },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ArrowBack,
+                        Box(modifier = Modifier.padding(start = 12.dp)) {
+                            HubTopBarCircleButton(
+                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = stringResource(R.string.navigate_up),
+                                onClick = onBack,
                             )
                         }
                     }
                 },
-                actions = actions,
+                actions = {
+                    Row(
+                        modifier = Modifier.padding(end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        content = actions,
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = background,
                     scrolledContainerColor = background,
@@ -139,7 +172,7 @@ fun HubPage(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = padding.calculateTopPadding() + 2.dp,
+                top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 28.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -147,10 +180,21 @@ fun HubPage(
             if (showLargeTitle && title.isNotBlank()) {
                 item(key = "__header__") {
                     Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                        if (!eyebrow.isNullOrBlank()) {
+                            Text(
+                                text = eyebrow.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                        }
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         if (!subtitle.isNullOrBlank()) {

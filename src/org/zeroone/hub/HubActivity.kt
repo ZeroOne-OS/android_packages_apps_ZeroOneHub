@@ -38,6 +38,9 @@ import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
 import org.zeroone.hub.screens.FeaturePageScreen
 import org.zeroone.hub.screens.HomeScreen
+import org.zeroone.hub.screens.InterfaceCategoryScreen
+import org.zeroone.hub.screens.PrivacyCategoryScreen
+import org.zeroone.hub.screens.SystemCategoryScreen
 import org.zeroone.hub.screens.IntegrityScreen
 import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.Routes
@@ -76,6 +79,27 @@ class HubActivity : ComponentActivity() {
                             onOpen = { nav.navigate(it) },
                             onSearch = { nav.navigate(Routes.SEARCH) },
                             onBack = { finish() },
+                        )
+                    }
+                    composable(Routes.CAT_INTERFACE) {
+                        InterfaceCategoryScreen(
+                            onOpen = { nav.navigate(it) },
+                            onSearch = { nav.navigate(Routes.SEARCH) },
+                            onBack = back,
+                        )
+                    }
+                    composable(Routes.CAT_PRIVACY) {
+                        PrivacyCategoryScreen(
+                            onOpen = { nav.navigate(it) },
+                            onSearch = { nav.navigate(Routes.SEARCH) },
+                            onBack = back,
+                        )
+                    }
+                    composable(Routes.CAT_SYSTEM) {
+                        SystemCategoryScreen(
+                            onOpen = { nav.navigate(it) },
+                            onSearch = { nav.navigate(Routes.SEARCH) },
+                            onBack = back,
                         )
                     }
                     composable(Routes.SEARCH) {
