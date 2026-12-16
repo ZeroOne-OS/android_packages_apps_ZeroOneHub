@@ -256,7 +256,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
             summary = stringResource(R.string.hub_cat_privacy_summary),
             count = privacyCount,
             icon = Icons.Rounded.Lock,
-            tone = ExpressiveTone.TERTIARY,
+            tone = ExpressiveTone.PRIMARY,
         ),
         HubCategoryFolderModel(
             route = Routes.CAT_SYSTEM,
@@ -264,7 +264,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
             summary = stringResource(R.string.hub_cat_system_summary),
             count = systemCount,
             icon = Icons.Rounded.Settings,
-            tone = ExpressiveTone.TEAL,
+            tone = ExpressiveTone.PRIMARY,
         ),
     )
 
