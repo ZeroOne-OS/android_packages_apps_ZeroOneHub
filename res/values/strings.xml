@@ -1029,4 +1029,10 @@
     <string name="hub_privacy_sec_apps">Apps &amp; multitasking</string>
     <string name="hub_system_sec_system">System</string>
     <string name="hub_system_sec_about">About</string>
+
+    <!-- ZeroOne Lock Studio -->
+    <string name="lock_studio_title">Lock Studio</string>
+    <string name="lock_studio_home_summary">Clock Maker, AGSL glass/metal shaders, 3D Depth &amp; parallax</string>
+    <string name="lock_studio_enable_title">Enable Lock Studio</string>
+    <string name="lock_studio_enable_summary">Replace default lockscreen clock with your custom design &amp; depth layer</string>
 </resources>

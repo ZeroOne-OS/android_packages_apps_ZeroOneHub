@@ -25,6 +25,7 @@ import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.HeadsUpScreen
 import org.zeroone.hub.screens.IconPacksScreen
+import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
@@ -64,9 +65,13 @@ class HubActivity : ComponentActivity() {
                 // Settings opens a page directly (ZeroOneHubLink: org.zeroone.hub.extra.PAGE),
                 // e.g. "feature/qs" or "integrity"; back from it returns to the Hub's home
                 val page = remember { intent?.getStringExtra(EXTRA_PAGE) }
-                // Direct deep-link from StatusBarTuner -> Icon Packs starts straight on IconPacksScreen
-                // so Back returns cleanly to StatusBarTuner without stacking a duplicate Hub Home.
-                val startRoute = if (page == Routes.ICON_PACKS) Routes.ICON_PACKS else Routes.HOME
+                // Direct deep-link from StatusBarTuner -> Icon Packs or Lockscreen/Settings -> Lock Studio
+                // starts straight on that screen so Back returns cleanly without stacking Hub Home.
+                val startRoute = when (page) {
+                    Routes.ICON_PACKS -> Routes.ICON_PACKS
+                    Routes.LOCK_STUDIO -> Routes.LOCK_STUDIO
+                    else -> Routes.HOME
+                }
                 LaunchedEffect(page) {
                     if (page != null && page != Routes.HOME && page != startRoute) {
                         runCatching { nav.navigate(page) }
@@ -156,6 +161,7 @@ class HubActivity : ComponentActivity() {
                     }
                     composable(Routes.VOLUME_PANEL_STYLE) { VolumePanelStyleScreen(onBack = back) }
                     composable(Routes.BACK_ARROW_STYLE) { BackArrowStyleScreen(onBack = back) }
+                    composable(Routes.LOCK_STUDIO) { LockStudioScreen(onBack = back) }
                     composable(Routes.FONTS) { FontsScreen(onBack = back) }
                     composable(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
                     composable(Routes.SETTINGS_STYLE) {

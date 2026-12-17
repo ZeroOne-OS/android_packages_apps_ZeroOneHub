@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.GridView
@@ -157,12 +158,21 @@ fun InterfaceCategoryScreen(
         item(key = "cat_interface_screens") {
             ConnectedGroup(label = stringResource(R.string.hub_interface_sec_screens)) {
                 CategoryNavRow(
+                    title = stringResource(R.string.lock_studio_title),
+                    summary = stringResource(R.string.lock_studio_home_summary),
+                    icon = Icons.Rounded.AutoAwesome,
+                    tone = ExpressiveTone.PRIMARY,
+                    index = 0,
+                    count = 5,
+                    onClick = { onOpen(Routes.LOCK_STUDIO) },
+                )
+                CategoryNavRow(
                     title = stringResource(R.string.home_lockscreen_title),
                     summary = stringResource(R.string.home_lockscreen_summary),
                     icon = Icons.Rounded.Lock,
                     tone = ExpressiveTone.PRIMARY,
-                    index = 0,
-                    count = 4,
+                    index = 1,
+                    count = 5,
                     onClick = { onOpen(Routes.feature("lockscreen")) },
                 )
                 CategoryNavRow(
@@ -170,8 +180,8 @@ fun InterfaceCategoryScreen(
                     summary = stringResource(R.string.home_notifications_summary),
                     icon = Icons.Rounded.NotificationsActive,
                     tone = ExpressiveTone.PRIMARY,
-                    index = 1,
-                    count = 4,
+                    index = 2,
+                    count = 5,
                     onClick = { onOpen(Routes.feature("notifications")) },
                 )
                 CategoryNavRow(
@@ -179,8 +189,8 @@ fun InterfaceCategoryScreen(
                     summary = stringResource(R.string.vol_style_summary),
                     icon = Icons.Rounded.VolumeUp,
                     tone = ExpressiveTone.PRIMARY,
-                    index = 2,
-                    count = 4,
+                    index = 3,
+                    count = 5,
                     onClick = { onOpen(Routes.VOLUME_PANEL_STYLE) },
                 )
                 CategoryNavRow(
@@ -189,8 +199,8 @@ fun InterfaceCategoryScreen(
                     icon = Icons.Rounded.SwipeLeft,
                     tone = ExpressiveTone.PRIMARY,
                     trailingValue = activeBackArrowLabel,
-                    index = 3,
-                    count = 4,
+                    index = 4,
+                    count = 5,
                     onClick = { onOpen(Routes.BACK_ARROW_STYLE) },
                 )
             }

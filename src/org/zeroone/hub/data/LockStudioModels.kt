@@ -1,0 +1,546 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.zeroone.hub.data
+
+import android.app.WallpaperManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.net.Uri
+import android.provider.Settings
+import android.util.Base64
+import android.util.Log
+import androidx.compose.runtime.Immutable
+import java.io.File
+import java.io.FileOutputStream
+import org.json.JSONObject
+
+object LockStudioConst {
+    const val SECURE_CONFIG = "zeroone_lock_studio_config"
+    const val SECURE_MASK_REV = "zeroone_lock_studio_mask_rev"
+    val DATA_DIR = File("/data/misc/zeroone_lockstudio")
+    val SUBJECT_FILE = File(DATA_DIR, "depth_subject.png")
+    val BG_FILE = File(DATA_DIR, "depth_bg.png")
+
+    const val LAYOUT_STACKED = 0
+    const val LAYOUT_HORIZONTAL = 1
+    const val LAYOUT_GIANT_BLEED = 2
+    const val LAYOUT_DIAGONAL = 3
+    const val LAYOUT_EDITORIAL = 4
+    const val LAYOUT_ASYMMETRIC = 5
+    const val LAYOUT_VERTICAL = 6
+    const val LAYOUT_MINIMAL_PILL = 7
+
+    const val FONT_SANS = 0
+    const val FONT_SERIF = 1
+    const val FONT_CONDENSED = 2
+    const val FONT_MONO = 3
+    const val FONT_GEOMETRIC = 4
+    const val FONT_SLAB = 5
+    const val FONT_CURSIVE = 6
+
+    const val MATERIAL_SOLID = 0
+    const val MATERIAL_LIQUID_GLASS = 1
+    const val MATERIAL_GYRO_METALLIC = 2
+    const val MATERIAL_IRIDESCENT = 3
+    const val MATERIAL_HOLLOW = 4
+    const val MATERIAL_NEON = 5
+    const val MATERIAL_DUOTONE = 6
+    const val MATERIAL_GRADIENT = 7
+
+    const val COLOR_ADAPTIVE = 0
+    const val COLOR_WHITE = 1
+    const val COLOR_CUSTOM = 2
+
+    const val DATE_ABOVE = 0
+    const val DATE_BELOW = 1
+    const val DATE_EDITORIAL_HEADER = 2
+
+    const val NOTIF_FADE_AND_COMPACT = 0
+    const val NOTIF_FADE_DEPTH_ONLY = 1
+    const val NOTIF_KEEP_DEPTH = 2
+}
+
+@Immutable
+data class LockStudioConfig(
+    val enabled: Boolean = false,
+    val presetName: String = "Liquid Glass 0ne",
+    val layout: Int = LockStudioConst.LAYOUT_STACKED,
+    val fontFamily: Int = LockStudioConst.FONT_SANS,
+    val fontWeight: Int = 700,
+    val hourWeight: Int = -1,
+    val scale: Float = 1.0f,
+    val stretchX: Float = 1.0f,
+    val slantDeg: Float = 0f,
+    val letterSpacing: Float = 0f,
+    val lineHeightScale: Float = 0.86f,
+    val rotationDeg: Float = 0f,
+    val offsetX: Float = 0f,
+    val offsetY: Float = -0.14f,
+    val alignment: Int = 0,
+    val use24h: Int = 0,
+    val showSeconds: Boolean = false,
+    val material: Int = LockStudioConst.MATERIAL_LIQUID_GLASS,
+    val colorMode: Int = LockStudioConst.COLOR_ADAPTIVE,
+    val primaryColor: Int = 0xFFFFFFFF.toInt(),
+    val secondaryColor: Int = 0xFF7DD3FC.toInt(),
+    val opacity: Float = 0.96f,
+    val strokeWidth: Float = 3.5f,
+    val shadowRadius: Float = 12f,
+    val shadowOpacity: Float = 0.36f,
+    val glassBlur: Float = 12f,
+    val aodOutlineMorph: Boolean = true,
+    val showDate: Boolean = true,
+    val datePosition: Int = LockStudioConst.DATE_ABOVE,
+    val dateFormat: Int = 0,
+    val tagline: String = "",
+    val depthEnabled: Boolean = false,
+    val depthScale: Float = 1.0f,
+    val depthOffsetX: Float = 0f,
+    val depthOffsetY: Float = 0f,
+    val depthOpacity: Float = 1.0f,
+    val depthFeatherPx: Float = 2f,
+    val subjectCastShadow: Float = 0.45f,
+    val bgDim: Float = 0f,
+    val bgBlur: Float = 0f,
+    val parallaxStrength: Float = 0.45f,
+    val notifBehavior: Int = LockStudioConst.NOTIF_FADE_AND_COMPACT,
+) {
+    fun toJson(includeEnabled: Boolean = true): String = JSONObject().apply {
+        if (includeEnabled) put("enabled", enabled)
+        put("presetName", presetName)
+        put("layout", layout)
+        put("fontFamily", fontFamily)
+        put("fontWeight", fontWeight)
+        put("hourWeight", hourWeight)
+        put("scale", scale.toDouble())
+        put("stretchX", stretchX.toDouble())
+        put("slantDeg", slantDeg.toDouble())
+        put("letterSpacing", letterSpacing.toDouble())
+        put("lineHeightScale", lineHeightScale.toDouble())
+        put("rotationDeg", rotationDeg.toDouble())
+        put("offsetX", offsetX.toDouble())
+        put("offsetY", offsetY.toDouble())
+        put("alignment", alignment)
+        put("use24h", use24h)
+        put("showSeconds", showSeconds)
+        put("material", material)
+        put("colorMode", colorMode)
+        put("primaryColor", primaryColor)
+        put("secondaryColor", secondaryColor)
+        put("opacity", opacity.toDouble())
+        put("strokeWidth", strokeWidth.toDouble())
+        put("shadowRadius", shadowRadius.toDouble())
+        put("shadowOpacity", shadowOpacity.toDouble())
+        put("glassBlur", glassBlur.toDouble())
+        put("aodOutlineMorph", aodOutlineMorph)
+        put("showDate", showDate)
+        put("datePosition", datePosition)
+        put("dateFormat", dateFormat)
+        put("tagline", tagline)
+        put("depthEnabled", depthEnabled)
+        put("depthScale", depthScale.toDouble())
+        put("depthOffsetX", depthOffsetX.toDouble())
+        put("depthOffsetY", depthOffsetY.toDouble())
+        put("depthOpacity", depthOpacity.toDouble())
+        put("depthFeatherPx", depthFeatherPx.toDouble())
+        put("subjectCastShadow", subjectCastShadow.toDouble())
+        put("bgDim", bgDim.toDouble())
+        put("bgBlur", bgBlur.toDouble())
+        put("parallaxStrength", parallaxStrength.toDouble())
+        put("notifBehavior", notifBehavior)
+    }.toString()
+
+    /** Compact shareable code ("0NE1:...") for sharing clock recipes in chat/Telegram. */
+    fun encodeShareCode(): String {
+        val raw = toJson(includeEnabled = false).toByteArray(Charsets.UTF_8)
+        return "0NE1:" + Base64.encodeToString(raw, Base64.NO_WRAP or Base64.URL_SAFE)
+    }
+
+    companion object {
+        fun fromJson(raw: String?, preserveEnabled: Boolean? = null): LockStudioConfig? {
+            if (raw.isNullOrBlank()) return null
+            return runCatching {
+                val j = JSONObject(raw)
+                LockStudioConfig(
+                    enabled = preserveEnabled ?: j.optBoolean("enabled", false),
+                    presetName = j.optString("presetName", "Custom"),
+                    layout = j.optInt("layout", LockStudioConst.LAYOUT_STACKED).coerceIn(0, 7),
+                    fontFamily = j.optInt("fontFamily", LockStudioConst.FONT_SANS).coerceIn(0, 6),
+                    fontWeight = j.optInt("fontWeight", 700).coerceIn(100, 900),
+                    hourWeight = j.optInt("hourWeight", -1).let { if (it < 0) -1 else it.coerceIn(100, 900) },
+                    scale = j.optDouble("scale", 1.0).toFloat().coerceIn(0.45f, 2.2f),
+                    stretchX = j.optDouble("stretchX", 1.0).toFloat().coerceIn(0.65f, 1.45f),
+                    slantDeg = j.optDouble("slantDeg", 0.0).toFloat().coerceIn(-18f, 18f),
+                    letterSpacing = j.optDouble("letterSpacing", 0.0).toFloat().coerceIn(-8f, 24f),
+                    lineHeightScale = j.optDouble("lineHeightScale", 0.86).toFloat().coerceIn(0.70f, 1.25f),
+                    rotationDeg = j.optDouble("rotationDeg", 0.0).toFloat().coerceIn(-30f, 30f),
+                    offsetX = j.optDouble("offsetX", 0.0).toFloat().coerceIn(-0.45f, 0.45f),
+                    offsetY = j.optDouble("offsetY", -0.14).toFloat().coerceIn(-0.42f, 0.42f),
+                    alignment = j.optInt("alignment", 0).coerceIn(0, 2),
+                    use24h = j.optInt("use24h", 0).coerceIn(0, 2),
+                    showSeconds = j.optBoolean("showSeconds", false),
+                    material = j.optInt("material", LockStudioConst.MATERIAL_LIQUID_GLASS).coerceIn(0, 7),
+                    colorMode = j.optInt("colorMode", LockStudioConst.COLOR_ADAPTIVE).coerceIn(0, 2),
+                    primaryColor = j.optInt("primaryColor", 0xFFFFFFFF.toInt()),
+                    secondaryColor = j.optInt("secondaryColor", 0xFF7DD3FC.toInt()),
+                    opacity = j.optDouble("opacity", 0.96).toFloat().coerceIn(0.20f, 1.0f),
+                    strokeWidth = j.optDouble("strokeWidth", 3.5).toFloat().coerceIn(1.0f, 12.0f),
+                    shadowRadius = j.optDouble("shadowRadius", 12.0).toFloat().coerceIn(0f, 36f),
+                    shadowOpacity = j.optDouble("shadowOpacity", 0.36).toFloat().coerceIn(0f, 0.95f),
+                    glassBlur = j.optDouble("glassBlur", 12.0).toFloat().coerceIn(0f, 24f),
+                    aodOutlineMorph = j.optBoolean("aodOutlineMorph", true),
+                    showDate = j.optBoolean("showDate", true),
+                    datePosition = j.optInt("datePosition", LockStudioConst.DATE_ABOVE).coerceIn(0, 2),
+                    dateFormat = j.optInt("dateFormat", 0).coerceIn(0, 3),
+                    tagline = j.optString("tagline", "").take(48),
+                    depthEnabled = j.optBoolean("depthEnabled", false),
+                    depthScale = j.optDouble("depthScale", 1.0).toFloat().coerceIn(0.80f, 1.30f),
+                    depthOffsetX = j.optDouble("depthOffsetX", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
+                    depthOffsetY = j.optDouble("depthOffsetY", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
+                    depthOpacity = j.optDouble("depthOpacity", 1.0).toFloat().coerceIn(0.25f, 1.0f),
+                    depthFeatherPx = j.optDouble("depthFeatherPx", 2.0).toFloat().coerceIn(0f, 14f),
+                    subjectCastShadow = j.optDouble("subjectCastShadow", 0.45).toFloat().coerceIn(0f, 1.0f),
+                    bgDim = j.optDouble("bgDim", 0.0).toFloat().coerceIn(0f, 0.65f),
+                    bgBlur = j.optDouble("bgBlur", 0.0).toFloat().coerceIn(0f, 24f),
+                    parallaxStrength = j.optDouble("parallaxStrength", 0.45).toFloat().coerceIn(0f, 1.0f),
+                    notifBehavior = j.optInt("notifBehavior", LockStudioConst.NOTIF_FADE_AND_COMPACT).coerceIn(0, 2),
+                )
+            }.getOrNull()
+        }
+
+        fun decodeShareCode(input: String, currentEnabled: Boolean, currentDepth: Boolean): LockStudioConfig? {
+            val trimmed = input.trim()
+            val jsonStr = if (trimmed.startsWith("0NE1:")) {
+                runCatching {
+                    val bytes = Base64.decode(trimmed.removePrefix("0NE1:").trim(), Base64.URL_SAFE or Base64.DEFAULT)
+                    String(bytes, Charsets.UTF_8)
+                }.getOrNull()
+            } else if (trimmed.startsWith("{")) {
+                trimmed
+            } else {
+                null
+            }
+            return fromJson(jsonStr, preserveEnabled = currentEnabled)?.copy(depthEnabled = currentDepth)
+        }
+    }
+}
+
+val LOCK_STUDIO_PRESETS: List<LockStudioConfig> = listOf(
+    LockStudioConfig(
+        presetName = "Liquid Glass 0ne",
+        layout = LockStudioConst.LAYOUT_STACKED,
+        fontFamily = LockStudioConst.FONT_SANS,
+        fontWeight = 800,
+        scale = 1.08f,
+        lineHeightScale = 0.84f,
+        material = LockStudioConst.MATERIAL_LIQUID_GLASS,
+        colorMode = LockStudioConst.COLOR_ADAPTIVE,
+        datePosition = LockStudioConst.DATE_EDITORIAL_HEADER,
+        dateFormat = 1,
+        offsetY = -0.14f,
+    ),
+    LockStudioConfig(
+        presetName = "HyperOS Magazine",
+        layout = LockStudioConst.LAYOUT_GIANT_BLEED,
+        fontFamily = LockStudioConst.FONT_SERIF,
+        fontWeight = 700,
+        scale = 0.96f,
+        stretchX = 0.88f,
+        lineHeightScale = 0.80f,
+        material = LockStudioConst.MATERIAL_SOLID,
+        colorMode = LockStudioConst.COLOR_WHITE,
+        opacity = 0.95f,
+        datePosition = LockStudioConst.DATE_EDITORIAL_HEADER,
+        dateFormat = 1,
+        tagline = "ZEROONE 17",
+        offsetY = -0.10f,
+    ),
+    LockStudioConfig(
+        presetName = "Titanium Foil",
+        layout = LockStudioConst.LAYOUT_STACKED,
+        fontFamily = LockStudioConst.FONT_CONDENSED,
+        fontWeight = 800,
+        scale = 1.18f,
+        stretchX = 0.92f,
+        lineHeightScale = 0.82f,
+        material = LockStudioConst.MATERIAL_GYRO_METALLIC,
+        colorMode = LockStudioConst.COLOR_CUSTOM,
+        primaryColor = 0xFFE2E8F0.toInt(),
+        secondaryColor = 0xFF94A3B8.toInt(),
+        offsetY = -0.15f,
+    ),
+    LockStudioConfig(
+        presetName = "Prism Depth",
+        layout = LockStudioConst.LAYOUT_HORIZONTAL,
+        fontFamily = LockStudioConst.FONT_GEOMETRIC,
+        fontWeight = 800,
+        scale = 1.24f,
+        material = LockStudioConst.MATERIAL_IRIDESCENT,
+        colorMode = LockStudioConst.COLOR_CUSTOM,
+        primaryColor = 0xFFFFFFFF.toInt(),
+        secondaryColor = 0xFFC084FC.toInt(),
+        datePosition = LockStudioConst.DATE_ABOVE,
+        dateFormat = 1,
+        offsetY = -0.22f,
+    ),
+    LockStudioConfig(
+        presetName = "Tokyo Neon",
+        layout = LockStudioConst.LAYOUT_VERTICAL,
+        fontFamily = LockStudioConst.FONT_MONO,
+        fontWeight = 700,
+        scale = 0.92f,
+        lineHeightScale = 0.84f,
+        material = LockStudioConst.MATERIAL_NEON,
+        colorMode = LockStudioConst.COLOR_CUSTOM,
+        primaryColor = 0xFFFFFFFF.toInt(),
+        secondaryColor = 0xFF38BDF8.toInt(),
+        shadowRadius = 22f,
+        alignment = 1,
+        offsetX = -0.14f,
+        offsetY = -0.06f,
+    ),
+    LockStudioConfig(
+        presetName = "Duotone Swiss",
+        layout = LockStudioConst.LAYOUT_ASYMMETRIC,
+        fontFamily = LockStudioConst.FONT_SANS,
+        fontWeight = 800,
+        hourWeight = 900,
+        scale = 1.12f,
+        slantDeg = -8f,
+        material = LockStudioConst.MATERIAL_DUOTONE,
+        colorMode = LockStudioConst.COLOR_ADAPTIVE,
+        strokeWidth = 4.2f,
+        datePosition = LockStudioConst.DATE_BELOW,
+        offsetY = -0.18f,
+    ),
+    LockStudioConfig(
+        presetName = "Diagonal Kinetic",
+        layout = LockStudioConst.LAYOUT_DIAGONAL,
+        fontFamily = LockStudioConst.FONT_CONDENSED,
+        fontWeight = 800,
+        scale = 1.06f,
+        stretchX = 1.14f,
+        rotationDeg = -10f,
+        material = LockStudioConst.MATERIAL_GRADIENT,
+        colorMode = LockStudioConst.COLOR_CUSTOM,
+        primaryColor = 0xFFFEF08A.toInt(),
+        secondaryColor = 0xFFFB7185.toInt(),
+        offsetY = -0.13f,
+    ),
+    LockStudioConfig(
+        presetName = "Minimal Glass Pill",
+        layout = LockStudioConst.LAYOUT_MINIMAL_PILL,
+        fontFamily = LockStudioConst.FONT_MONO,
+        fontWeight = 600,
+        scale = 1.05f,
+        material = LockStudioConst.MATERIAL_LIQUID_GLASS,
+        colorMode = LockStudioConst.COLOR_WHITE,
+        datePosition = LockStudioConst.DATE_BELOW,
+        dateFormat = 2,
+        offsetY = -0.28f,
+    ),
+)
+
+object LockStudioStore {
+    private const val TAG = "LockStudioStore"
+
+    fun loadConfig(context: Context): LockStudioConfig {
+        val raw = runCatching {
+            Settings.Secure.getString(context.contentResolver, LockStudioConst.SECURE_CONFIG)
+        }.getOrNull()
+        return LockStudioConfig.fromJson(raw) ?: LockStudioConfig()
+    }
+
+    fun saveConfig(context: Context, config: LockStudioConfig) {
+        runCatching {
+            Settings.Secure.putString(
+                context.contentResolver,
+                LockStudioConst.SECURE_CONFIG,
+                config.toJson(includeEnabled = true),
+            )
+        }.onFailure { Log.e(TAG, "Failed to persist LockStudio config", it) }
+    }
+
+    fun bumpMaskRevision(context: Context) {
+        runCatching {
+            val cur = Settings.Secure.getInt(context.contentResolver, LockStudioConst.SECURE_MASK_REV, 0)
+            Settings.Secure.putInt(context.contentResolver, LockStudioConst.SECURE_MASK_REV, cur + 1)
+        }.onFailure { Log.e(TAG, "Failed to bump mask revision", it) }
+    }
+
+    fun hasDepthSubject(): Boolean = LockStudioConst.SUBJECT_FILE.isFile && LockStudioConst.SUBJECT_FILE.length() > 0L
+
+    fun loadDepthSubjectBitmap(maxDim: Int = 1280): Bitmap? = decodeSafe(LockStudioConst.SUBJECT_FILE, maxDim)
+
+    fun loadDepthBgBitmap(maxDim: Int = 1280): Bitmap? = decodeSafe(LockStudioConst.BG_FILE, maxDim)
+
+    fun loadLockscreenWallpaper(context: Context, maxDim: Int = 1440): Bitmap? {
+        // Prefer saved depth background if user applied a photo via Lock Studio
+        val savedBg = loadDepthBgBitmap(maxDim)
+        val wm = context.getSystemService(WallpaperManager::class.java) ?: return savedBg
+        for (flag in intArrayOf(WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM)) {
+            val bmp = runCatching {
+                wm.getWallpaperFile(flag)?.use { pfd ->
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, bounds)
+                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
+                    var sample = 1
+                    while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+                        sample *= 2
+                    }
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                    BitmapFactory.decodeFileDescriptor(pfd.fileDescriptor, null, opts)
+                }
+            }.getOrNull()
+            if (bmp != null) return bmp
+        }
+        return savedBg
+    }
+
+    fun decodeUriBitmap(context: Context, uri: Uri, maxDim: Int = 1440): Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, bounds)
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+            sample *= 2
+        }
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, opts)
+        }
+    }.getOrNull()
+
+    /**
+     * Imports a user-provided transparent PNG cutout directly as the Depth foreground layer.
+     * Returns null on success or an error reason string.
+     */
+    fun importTransparentPng(context: Context, uri: Uri): String? {
+        val bmp = decodeUriBitmap(context, uri, 1600) ?: return "Could not decode image."
+        if (!hasTransparency(bmp)) {
+            bmp.recycle()
+            return "Image has no transparent background. Use a transparent PNG or open Mask Brush Studio."
+        }
+        val ok = writePngAtomic(bmp, LockStudioConst.SUBJECT_FILE)
+        bmp.recycle()
+        if (!ok) return "Failed to save cutout file."
+        bumpMaskRevision(context)
+        return null
+    }
+
+    /**
+     * Composites [source] with [alphaMask] (where opaque pixels = subject foreground) and saves
+     * both the cutout PNG and backdrop PNG for SystemUI. Optionally sets [source] as lockscreen wallpaper.
+     */
+    fun saveMaskedSubject(
+        context: Context,
+        source: Bitmap,
+        alphaMask: Bitmap,
+        applyToLockWallpaper: Boolean,
+    ): Boolean {
+        val w = source.width
+        val h = source.height
+        val scaledMask = if (alphaMask.width == w && alphaMask.height == h) {
+            alphaMask
+        } else {
+            Bitmap.createScaledBitmap(alphaMask, w, h, true)
+        }
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawBitmap(source, 0f, 0f, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+        canvas.drawBitmap(scaledMask, 0f, 0f, paint)
+        if (scaledMask !== alphaMask) scaledMask.recycle()
+
+        val okSub = writePngAtomic(out, LockStudioConst.SUBJECT_FILE)
+        val okBg = writePngAtomic(source, LockStudioConst.BG_FILE)
+        out.recycle()
+        if (!okSub || !okBg) return false
+
+        if (applyToLockWallpaper) {
+            runCatching {
+                context.getSystemService(WallpaperManager::class.java)
+                    ?.setBitmap(source, null, true, WallpaperManager.FLAG_LOCK)
+            }.onFailure { Log.w(TAG, "Failed to set lockscreen wallpaper", it) }
+        }
+        bumpMaskRevision(context)
+        return true
+    }
+
+    fun clearDepthFiles(context: Context) {
+        runCatching { LockStudioConst.SUBJECT_FILE.delete() }
+        runCatching { LockStudioConst.BG_FILE.delete() }
+        bumpMaskRevision(context)
+    }
+
+    private fun hasTransparency(bmp: Bitmap): Boolean {
+        if (!bmp.hasAlpha()) return false
+        val stepX = (bmp.width / 32).coerceAtLeast(1)
+        val stepY = (bmp.height / 32).coerceAtLeast(1)
+        var transparentCount = 0
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) {
+                if ((bmp.getPixel(x, y) ushr 24) < 245) {
+                    transparentCount++
+                    if (transparentCount >= 16) return true
+                }
+                x += stepX
+            }
+            y += stepY
+        }
+        return false
+    }
+
+    private fun writePngAtomic(bmp: Bitmap, dest: File): Boolean = runCatching {
+        if (!LockStudioConst.DATA_DIR.exists()) LockStudioConst.DATA_DIR.mkdirs()
+        val tmp = File(LockStudioConst.DATA_DIR, "${dest.name}.tmp")
+        FileOutputStream(tmp).use { fos ->
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, fos)
+            fos.fd.sync()
+        }
+        if (dest.exists()) dest.delete()
+        if (!tmp.renameTo(dest)) {
+            tmp.delete()
+            return false
+        }
+        dest.setReadable(true, false)
+        true
+    }.onFailure { Log.e(TAG, "Failed to write ${dest.absolutePath}", it) }.getOrDefault(false)
+
+    private fun decodeSafe(file: File, maxDim: Int): Bitmap? {
+        if (!file.isFile || file.length() <= 0L) return null
+        return runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+            var sample = 1
+            while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+                sample *= 2
+            }
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            BitmapFactory.decodeFile(file.absolutePath, opts)
+        }.getOrNull()
+    }
+}

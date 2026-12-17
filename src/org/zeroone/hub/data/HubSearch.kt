@@ -58,6 +58,8 @@ object HubSearch {
         Screen("integrity", "integrity_title", null, "VerifiedUser",
             listOf("integrity_pi_title", "integrity_gphotos_title", "integrity_keybox_title", "duck_rkp_switch_title")),
         Screen("keybox_exclusions", "exclusions_title", "exclusions_summary", "VerifiedUser"),
+        Screen("lock_studio", "lock_studio_title", "lock_studio_home_summary", "AutoAwesome",
+            listOf("lock_studio_enable_title")),
         Screen("feature/lockscreen", "home_lockscreen_title", "home_lockscreen_summary", "Lock"),
         Screen("feature/notifications", "home_notifications_title", "home_notifications_summary", "NotificationsActive",
             listOf("notif_style_section_title")),
