@@ -5,10 +5,12 @@
 
 package org.zeroone.hub.screens
 
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -105,6 +107,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -314,6 +319,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var fullscreenPreview by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
+    var showWallpaperDialog by remember { mutableStateOf(false) }
+    var wallpaperStaleBanner by remember { mutableStateOf(false) }
     var importText by remember { mutableStateOf("") }
 
     var wallpaperBmp by remember { mutableStateOf<Bitmap?>(null) }
@@ -332,19 +339,44 @@ fun LockStudioScreen(onBack: () -> Unit) {
     val effectiveTiltX = if (manualTiltMode) manualTiltX else liveGyroX
     val effectiveTiltY = if (manualTiltMode) manualTiltY else liveGyroY
 
-    DisposableEffect(Unit) {
-        onDispose { LockStudioAiSegmenter.release() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(context, lifecycleOwner) {
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                reloadTick++
+            }
+        }
+        val wallpaperReceiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                reloadTick++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+        runCatching {
+            context.registerReceiver(
+                wallpaperReceiver,
+                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED,
+            )
+        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+            runCatching { context.unregisterReceiver(wallpaperReceiver) }
+            LockStudioAiSegmenter.release()
+        }
     }
 
     LaunchedEffect(reloadTick) {
         withContext(Dispatchers.IO) {
             val wp = LockStudioStore.loadLockscreenWallpaper(context, 1280)
-            val sub = LockStudioStore.loadDepthSubjectBitmap(1280)
+            val stale = LockStudioStore.isCutoutStaleForCurrentWallpaper(context, config)
+            val sub = if (stale) null else LockStudioStore.loadDepthSubjectBitmap(1280)
             withContext(Dispatchers.Main) {
                 wallpaperBmp = wp
                 wallpaperImg = wp?.asImageBitmap()
                 subjectBmp = sub
                 subjectImg = sub?.asImageBitmap()
+                wallpaperStaleBanner = stale
             }
         }
     }
@@ -386,11 +418,55 @@ fun LockStudioScreen(onBack: () -> Unit) {
         scope.launch {
             val err = withContext(Dispatchers.IO) { LockStudioStore.importTransparentPng(context, uri) }
             if (err == null) {
+                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
                 reloadTick++
-                updateConfig { it.copy(enabled = true, depthEnabled = true) }
                 Toast.makeText(context, "Depth cutout imported", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(context, err, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    // Direct 1-flow Wallpaper Pickers (Lockscreen only OR Lock + Home) right inside Lock Studio
+    val lockWallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val appliedBmp = withContext(Dispatchers.IO) {
+                LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = false)
+            }
+            if (appliedBmp != null) {
+                wallpaperBmp = appliedBmp
+                wallpaperImg = appliedBmp.asImageBitmap()
+                subjectBmp = null
+                subjectImg = null
+                wallpaperStaleBanner = false
+                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
+                Toast.makeText(context, "Lockscreen wallpaper updated · Ready to style", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Could not apply selected wallpaper", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val bothWallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val appliedBmp = withContext(Dispatchers.IO) {
+                LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = true)
+            }
+            if (appliedBmp != null) {
+                wallpaperBmp = appliedBmp
+                wallpaperImg = appliedBmp.asImageBitmap()
+                subjectBmp = null
+                subjectImg = null
+                wallpaperStaleBanner = false
+                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
+                Toast.makeText(context, "Home & Lock wallpaper updated", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Could not apply selected wallpaper", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -429,8 +505,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     }
                     res.maskBitmap.recycle()
                     if (saved) {
+                        val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                        wallpaperStaleBanner = false
+                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
                         reloadTick++
-                        updateConfig { it.copy(enabled = true, depthEnabled = true) }
                         Toast.makeText(
                             context,
                             "AI Cutout applied (${res.elapsedMs} ms)",
@@ -525,8 +603,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     }
                     mask.recycle()
                     if (ok) {
+                        val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                        wallpaperStaleBanner = false
+                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
                         reloadTick++
-                        updateConfig { it.copy(enabled = true, depthEnabled = true) }
                         Toast.makeText(context, "Depth cutout saved", Toast.LENGTH_SHORT).show()
                     } else {
                         Toast.makeText(context, "Failed to save depth cutout", Toast.LENGTH_SHORT).show()
@@ -577,6 +657,70 @@ fun LockStudioScreen(onBack: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { showShareDialog = false }) { Text("Close") }
+            },
+        )
+    }
+
+    // Seamless In-Studio Wallpaper Picker Dialog
+    if (showWallpaperDialog) {
+        AlertDialog(
+            onDismissRequest = { showWallpaperDialog = false },
+            title = { Text("Change Lockscreen Wallpaper") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Pick a photo directly to stay in Lock Studio with instant live preview, or browse Wallpaper & Style (changes sync automatically when you return).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = {
+                            showWallpaperDialog = false
+                            lockWallpaperPicker.launch(arrayOf("image/*"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Image, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Pick Photo · Lockscreen Only")
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            showWallpaperDialog = false
+                            bothWallpaperPicker.launch(arrayOf("image/*"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Wallpaper, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Pick Photo · Home & Lockscreen")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showWallpaperDialog = false
+                            runCatching {
+                                val intent = Intent(Intent.ACTION_SET_WALLPAPER)
+                                    .setPackage("com.google.android.apps.wallpaper")
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }.onFailure {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Browse Wallpaper & Style")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showWallpaperDialog = false }) { Text("Close") }
             },
         )
     }
@@ -938,11 +1082,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     active = false,
                                     onClick = {
                                         haptic(Haptic.CLICK)
-                                        runCatching {
-                                            context.startActivity(
-                                                Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            )
-                                        }
+                                        showWallpaperDialog = true
                                     },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -1012,6 +1152,61 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.outlineVariant),
                             )
+                        }
+
+                        // Seamless sync banner when user picked a new wallpaper in Wallpaper & Style
+                        AnimatedVisibility(visible = wallpaperStaleBanner) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 4.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        wallpaperStaleBanner = false
+                                        matchWallpaperColors()
+                                        runOneTapAiCutout()
+                                    },
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "New wallpaper synced",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        )
+                                        Text(
+                                            text = "Tap to refresh AI Depth & Match Colors",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                                        )
+                                    }
+                                    Icon(
+                                        Icons.Rounded.Close,
+                                        contentDescription = "Dismiss",
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clickable {
+                                                wallpaperStaleBanner = false
+                                                LockStudioStore.clearDepthFiles(context)
+                                                updateConfig { it.copy(depthEnabled = false) }
+                                            },
+                                    )
+                                }
+                            }
                         }
 
                         if (!advancedMode) {

@@ -124,6 +124,7 @@ data class LockStudioConfig(
     val dateFormat: Int = 0,
     val tagline: String = "",
     val depthEnabled: Boolean = false,
+    val depthWallpaperId: Int = -1,
     val depthScale: Float = 1.0f,
     val depthOffsetX: Float = 0f,
     val depthOffsetY: Float = 0f,
@@ -170,6 +171,7 @@ data class LockStudioConfig(
         put("dateFormat", dateFormat)
         put("tagline", tagline)
         put("depthEnabled", depthEnabled)
+        put("depthWallpaperId", depthWallpaperId)
         put("depthScale", depthScale.toDouble())
         put("depthOffsetX", depthOffsetX.toDouble())
         put("depthOffsetY", depthOffsetY.toDouble())
@@ -228,6 +230,7 @@ data class LockStudioConfig(
                     dateFormat = j.optInt("dateFormat", 0).coerceIn(0, 3),
                     tagline = j.optString("tagline", "").take(48),
                     depthEnabled = j.optBoolean("depthEnabled", false),
+                    depthWallpaperId = j.optInt("depthWallpaperId", -1),
                     depthScale = j.optDouble("depthScale", 1.0).toFloat().coerceIn(0.80f, 1.30f),
                     depthOffsetX = j.optDouble("depthOffsetX", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
                     depthOffsetY = j.optDouble("depthOffsetY", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
@@ -774,6 +777,41 @@ object LockStudioStore {
     }
 
     fun hasDepthSubject(): Boolean = LockStudioConst.SUBJECT_FILE.isFile && LockStudioConst.SUBJECT_FILE.length() > 0L
+
+    fun getCurrentLockWallpaperId(context: Context): Int {
+        val wm = context.getSystemService(WallpaperManager::class.java) ?: return -1
+        val lockId = runCatching { wm.getWallpaperId(WallpaperManager.FLAG_LOCK) }.getOrDefault(-1)
+        if (lockId > 0) return lockId
+        return runCatching { wm.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(-1)
+    }
+
+    fun isCutoutStaleForCurrentWallpaper(context: Context, config: LockStudioConfig): Boolean {
+        if (!hasDepthSubject() || config.depthWallpaperId <= 0) return false
+        val currentId = getCurrentLockWallpaperId(context)
+        return currentId > 0 && currentId != config.depthWallpaperId
+    }
+
+    /**
+     * One-flow wallpaper picker helper: decodes [uri], sets it directly as the Android lockscreen
+     * (and optionally home screen) wallpaper, clears any stale depth cutout from the previous
+     * wallpaper, and returns the preview bitmap so Lock Studio updates live without leaving the flow.
+     */
+    fun applyWallpaperFromUri(context: Context, uri: Uri, alsoHome: Boolean): Bitmap? {
+        val bmp = decodeUriBitmap(context, uri, 2048) ?: return null
+        val wm = context.getSystemService(WallpaperManager::class.java) ?: return null
+        val flags = if (alsoHome) {
+            WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM
+        } else {
+            WallpaperManager.FLAG_LOCK
+        }
+        val applied = runCatching {
+            wm.setBitmap(bmp, null, true, flags)
+            true
+        }.onFailure { Log.e(TAG, "Failed to apply wallpaper from URI", it) }.getOrDefault(false)
+        if (!applied) return null
+        clearDepthFiles(context)
+        return bmp
+    }
 
     fun loadDepthSubjectBitmap(maxDim: Int = 1280): Bitmap? = decodeSafe(LockStudioConst.SUBJECT_FILE, maxDim)
 
