@@ -10,6 +10,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
@@ -41,6 +42,8 @@ object LockStudioConst {
     const val LAYOUT_ANALOG_HYBRID = 9
     const val LAYOUT_DOT_MATRIX = 10
     const val LAYOUT_WORD_CLOCK = 11
+    const val LAYOUT_MAGAZINE_FRAME = 12
+    const val LAYOUT_ORBIT_RINGS = 13
 
     const val FONT_SANS = 0
     const val FONT_SERIF = 1
@@ -58,6 +61,21 @@ object LockStudioConst {
     const val MATERIAL_NEON = 5
     const val MATERIAL_DUOTONE = 6
     const val MATERIAL_GRADIENT = 7
+    const val MATERIAL_LIQUID_CHROME = 8
+    const val MATERIAL_AURORA_SILK = 9
+    const val MATERIAL_FROSTED_GLASS = 10
+
+    const val BACKDROP_ORIGINAL = 0
+    const val BACKDROP_COLOR_POP_BW = 1
+    const val BACKDROP_CINEMA = 2
+    const val BACKDROP_POSTER = 3
+    const val BACKDROP_MATTE_FRAME = 4
+
+    const val AMBIENT_NONE = 0
+    const val AMBIENT_BOKEH = 1
+    const val AMBIENT_STARLIGHT = 2
+    const val AMBIENT_AURORA = 3
+    const val AMBIENT_RAIN = 4
 
     const val COLOR_ADAPTIVE = 0
     const val COLOR_WHITE = 1
@@ -114,6 +132,8 @@ data class LockStudioConfig(
     val subjectCastShadow: Float = 0.45f,
     val bgDim: Float = 0f,
     val bgBlur: Float = 0f,
+    val backdropStyle: Int = LockStudioConst.BACKDROP_ORIGINAL,
+    val ambientEffect: Int = LockStudioConst.AMBIENT_NONE,
     val parallaxStrength: Float = 0.45f,
     val notifBehavior: Int = LockStudioConst.NOTIF_FADE_AND_COMPACT,
 ) {
@@ -158,6 +178,8 @@ data class LockStudioConfig(
         put("subjectCastShadow", subjectCastShadow.toDouble())
         put("bgDim", bgDim.toDouble())
         put("bgBlur", bgBlur.toDouble())
+        put("backdropStyle", backdropStyle)
+        put("ambientEffect", ambientEffect)
         put("parallaxStrength", parallaxStrength.toDouble())
         put("notifBehavior", notifBehavior)
     }.toString()
@@ -176,7 +198,7 @@ data class LockStudioConfig(
                 LockStudioConfig(
                     enabled = preserveEnabled ?: j.optBoolean("enabled", false),
                     presetName = j.optString("presetName", "Custom"),
-                    layout = j.optInt("layout", LockStudioConst.LAYOUT_STACKED).coerceIn(0, 11),
+                    layout = j.optInt("layout", LockStudioConst.LAYOUT_STACKED).coerceIn(0, 13),
                     fontFamily = j.optInt("fontFamily", LockStudioConst.FONT_SANS).coerceIn(0, 6),
                     fontWeight = j.optInt("fontWeight", 700).coerceIn(100, 900),
                     hourWeight = j.optInt("hourWeight", -1).let { if (it < 0) -1 else it.coerceIn(100, 900) },
@@ -191,7 +213,7 @@ data class LockStudioConfig(
                     alignment = j.optInt("alignment", 0).coerceIn(0, 2),
                     use24h = j.optInt("use24h", 0).coerceIn(0, 2),
                     showSeconds = j.optBoolean("showSeconds", false),
-                    material = j.optInt("material", LockStudioConst.MATERIAL_LIQUID_GLASS).coerceIn(0, 7),
+                    material = j.optInt("material", LockStudioConst.MATERIAL_LIQUID_GLASS).coerceIn(0, 10),
                     colorMode = j.optInt("colorMode", LockStudioConst.COLOR_ADAPTIVE).coerceIn(0, 2),
                     primaryColor = j.optInt("primaryColor", 0xFFFFFFFF.toInt()),
                     secondaryColor = j.optInt("secondaryColor", 0xFF7DD3FC.toInt()),
@@ -214,6 +236,8 @@ data class LockStudioConfig(
                     subjectCastShadow = j.optDouble("subjectCastShadow", 0.45).toFloat().coerceIn(0f, 1.0f),
                     bgDim = j.optDouble("bgDim", 0.0).toFloat().coerceIn(0f, 0.65f),
                     bgBlur = j.optDouble("bgBlur", 0.0).toFloat().coerceIn(0f, 24f),
+                    backdropStyle = j.optInt("backdropStyle", LockStudioConst.BACKDROP_ORIGINAL).coerceIn(0, 4),
+                    ambientEffect = j.optInt("ambientEffect", LockStudioConst.AMBIENT_NONE).coerceIn(0, 4),
                     parallaxStrength = j.optDouble("parallaxStrength", 0.45).toFloat().coerceIn(0f, 1.0f),
                     notifBehavior = j.optInt("notifBehavior", LockStudioConst.NOTIF_FADE_AND_COMPACT).coerceIn(0, 2),
                 )
@@ -245,6 +269,7 @@ data class LockStudioPreset(
 
 val LOCK_STUDIO_PRESET_CATEGORIES: List<String> = listOf(
     "All",
+    "Signature",
     "Glass",
     "Editorial",
     "Minimal",
@@ -252,6 +277,96 @@ val LOCK_STUDIO_PRESET_CATEGORIES: List<String> = listOf(
 )
 
 val LOCK_STUDIO_PRESET_CATALOG: List<LockStudioPreset> = listOf(
+    // --- Out-of-the-Mind Signature Editions ---
+    LockStudioPreset(
+        category = "Signature",
+        config = LockStudioConfig(
+            presetName = "Color-Pop Magazine",
+            layout = LockStudioConst.LAYOUT_MAGAZINE_FRAME,
+            fontFamily = LockStudioConst.FONT_SERIF,
+            fontWeight = 800,
+            scale = 1.08f,
+            material = LockStudioConst.MATERIAL_LIQUID_GLASS,
+            colorMode = LockStudioConst.COLOR_WHITE,
+            backdropStyle = LockStudioConst.BACKDROP_COLOR_POP_BW,
+            datePosition = LockStudioConst.DATE_BELOW,
+            dateFormat = 1,
+            tagline = "ZEROONE STUDIO",
+            offsetY = -0.20f,
+        ),
+    ),
+    LockStudioPreset(
+        category = "Signature",
+        config = LockStudioConfig(
+            presetName = "Mercury Liquid",
+            layout = LockStudioConst.LAYOUT_STACKED,
+            fontFamily = LockStudioConst.FONT_CONDENSED,
+            fontWeight = 900,
+            scale = 1.18f,
+            lineHeightScale = 0.80f,
+            material = LockStudioConst.MATERIAL_LIQUID_CHROME,
+            colorMode = LockStudioConst.COLOR_CUSTOM,
+            primaryColor = 0xFFE2E8F0.toInt(),
+            secondaryColor = 0xFF7DD3FC.toInt(),
+            ambientEffect = LockStudioConst.AMBIENT_STARLIGHT,
+            datePosition = LockStudioConst.DATE_EDITORIAL_HEADER,
+            dateFormat = 1,
+            offsetY = -0.14f,
+        ),
+    ),
+    LockStudioPreset(
+        category = "Signature",
+        config = LockStudioConfig(
+            presetName = "Aurora Plasma",
+            layout = LockStudioConst.LAYOUT_HORIZONTAL,
+            fontFamily = LockStudioConst.FONT_GEOMETRIC,
+            fontWeight = 800,
+            scale = 1.20f,
+            material = LockStudioConst.MATERIAL_AURORA_SILK,
+            colorMode = LockStudioConst.COLOR_CUSTOM,
+            primaryColor = 0xFF4ADE80.toInt(),
+            secondaryColor = 0xFFC084FC.toInt(),
+            ambientEffect = LockStudioConst.AMBIENT_AURORA,
+            datePosition = LockStudioConst.DATE_ABOVE,
+            dateFormat = 1,
+            offsetY = -0.22f,
+        ),
+    ),
+    LockStudioPreset(
+        category = "Signature",
+        config = LockStudioConfig(
+            presetName = "Spatial Orbit",
+            layout = LockStudioConst.LAYOUT_ORBIT_RINGS,
+            fontFamily = LockStudioConst.FONT_GEOMETRIC,
+            fontWeight = 700,
+            scale = 1.04f,
+            showSeconds = true,
+            material = LockStudioConst.MATERIAL_FROSTED_GLASS,
+            colorMode = LockStudioConst.COLOR_ADAPTIVE,
+            ambientEffect = LockStudioConst.AMBIENT_BOKEH,
+            datePosition = LockStudioConst.DATE_BELOW,
+            dateFormat = 1,
+            offsetY = -0.15f,
+        ),
+    ),
+    LockStudioPreset(
+        category = "Signature",
+        config = LockStudioConfig(
+            presetName = "Leica Gallery Mat",
+            layout = LockStudioConst.LAYOUT_MAGAZINE_FRAME,
+            fontFamily = LockStudioConst.FONT_SERIF,
+            fontWeight = 700,
+            scale = 1.02f,
+            material = LockStudioConst.MATERIAL_FROSTED_GLASS,
+            colorMode = LockStudioConst.COLOR_WHITE,
+            backdropStyle = LockStudioConst.BACKDROP_MATTE_FRAME,
+            datePosition = LockStudioConst.DATE_BELOW,
+            dateFormat = 0,
+            tagline = "GALLERY EDITION",
+            offsetY = -0.24f,
+        ),
+    ),
+
     // --- Glass & Depth ---
     LockStudioPreset(
         category = "Glass",
@@ -807,6 +922,61 @@ object LockStudioStore {
         dest.setReadable(true, false)
         true
     }.onFailure { Log.e(TAG, "Failed to write ${dest.absolutePath}", it) }.getOrDefault(false)
+
+    /**
+     * Samples the user's wallpaper on-device to extract a legible, harmonious
+     * (primaryColor, accentColor) pair for 1-Tap Magic Match Wallpaper.
+     */
+    fun extractWallpaperPalette(bmp: Bitmap): Pair<Int, Int> {
+        val w = bmp.width.coerceAtLeast(1)
+        val h = bmp.height.coerceAtLeast(1)
+        val stepX = (w / 24).coerceAtLeast(1)
+        val stepY = (h / 24).coerceAtLeast(1)
+        val hsv = FloatArray(3)
+        var bestSatScore = -1f
+        var bestAccentH = 205f
+        var bestAccentS = 0.68f
+        var bestAccentV = 0.95f
+        var topLumaSum = 0f
+        var topSamples = 0
+
+        var y = 0
+        while (y < h) {
+            var x = 0
+            while (x < w) {
+                val px = bmp.getPixel(x, y)
+                val r = AndroidColor.red(px)
+                val g = AndroidColor.green(px)
+                val b = AndroidColor.blue(px)
+                val luma = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
+                if (y < h / 2) {
+                    topLumaSum += luma
+                    topSamples++
+                }
+                AndroidColor.RGBToHSV(r, g, b, hsv)
+                val score = hsv[1] * (1f - kotlin.math.abs(hsv[2] - 0.62f))
+                if (score > bestSatScore && hsv[1] > 0.20f && hsv[2] > 0.22f) {
+                    bestSatScore = score
+                    bestAccentH = hsv[0]
+                    bestAccentS = hsv[1].coerceIn(0.45f, 0.85f)
+                    bestAccentV = hsv[2].coerceIn(0.78f, 1.0f)
+                }
+                x += stepX
+            }
+            y += stepY
+        }
+
+        val avgTopLuma = if (topSamples > 0) topLumaSum / topSamples else 0.35f
+        val primary = if (avgTopLuma > 0.72f) {
+            // Bright upper sky/wallpaper -> rich deep tinted ink for crisp legibility
+            AndroidColor.HSVToColor(floatArrayOf(bestAccentH, 0.32f, 0.16f))
+        } else {
+            // Normal/dark upper wallpaper -> luminous airy pastel tint matching the scene
+            AndroidColor.HSVToColor(floatArrayOf(bestAccentH, 0.14f, 0.99f))
+        }
+        val accent = AndroidColor.HSVToColor(floatArrayOf(bestAccentH, bestAccentS, bestAccentV))
+        return primary to accent
+    }
 
     private fun decodeSafe(file: File, maxDim: Int): Bitmap? {
         if (!file.isFile || file.length() <= 0L) return null

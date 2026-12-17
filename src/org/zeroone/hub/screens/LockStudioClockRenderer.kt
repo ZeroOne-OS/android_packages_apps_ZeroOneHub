@@ -9,6 +9,7 @@ import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
@@ -17,16 +18,15 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,8 +53,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -70,6 +75,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
@@ -148,9 +154,72 @@ private const val PREVIEW_IRIDESCENT_AGSL = """
     }
 """
 
+private const val PREVIEW_LIQUID_CHROME_AGSL = """
+    uniform float2 uSize;
+    uniform float2 uTilt;
+    uniform float4 uTint;
+    uniform float4 uAccent;
+    uniform float uOpacity;
+
+    half4 main(float2 fragCoord) {
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float ripple = 0.055 * sin(uv.x * 9.0 + uTilt.x * 3.2) + 0.035 * cos(uv.y * 7.0 - uTilt.y * 2.5);
+        float horizon = uv.y + ripple - (0.48 + uTilt.y * 0.28);
+        float skyMask = smoothstep(-0.04, 0.04, -horizon);
+        float3 sky = mix(float3(0.96, 0.98, 1.0), uAccent.rgb, clamp(uv.y * 1.1, 0.0, 0.55));
+        float3 ground = mix(uTint.rgb * 0.22, uTint.rgb * 0.65, smoothstep(0.0, 0.42, horizon));
+        float3 col = mix(ground, sky, skyMask);
+        float ridge = exp(-horizon * horizon * 260.0);
+        float glint = pow(clamp(1.0 - abs(uv.x - (0.5 + uTilt.x * 0.45)), 0.0, 1.0), 6.0);
+        col = mix(col, float3(1.0), clamp(ridge * 0.95 + glint * 0.45, 0.0, 1.0));
+        return half4(half3(col * uOpacity), half(uOpacity));
+    }
+"""
+
+private const val PREVIEW_AURORA_SILK_AGSL = """
+    uniform float2 uSize;
+    uniform float2 uTilt;
+    uniform float4 uTint;
+    uniform float4 uAccent;
+    uniform float uOpacity;
+    uniform float uTime;
+
+    half4 main(float2 fragCoord) {
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float t = uTime * 1.15;
+        float w1 = 0.5 + 0.5 * sin(uv.x * 4.2 + uv.y * 2.1 + t + uTilt.x * 2.0);
+        float w2 = 0.5 + 0.5 * cos(uv.x * 2.8 - uv.y * 4.6 - t * 0.8 + uTilt.y * 1.8);
+        float ribbon = smoothstep(0.25, 0.95, w1 * 0.6 + w2 * 0.4);
+        float3 thirdCol = float3(uAccent.b, uTint.r, max(uAccent.g, 0.72));
+        float3 col = mix(uTint.rgb, uAccent.rgb, w1);
+        col = mix(col, thirdCol, w2 * 0.45);
+        col = mix(col, float3(1.0), pow(ribbon, 3.0) * 0.35);
+        return half4(half3(col * uOpacity), half(uOpacity));
+    }
+"""
+
+private const val PREVIEW_FROSTED_GLASS_AGSL = """
+    uniform float2 uSize;
+    uniform float2 uTilt;
+    uniform float4 uTint;
+    uniform float4 uAccent;
+    uniform float uOpacity;
+
+    half4 main(float2 fragCoord) {
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float keyLight = clamp(1.0 - (uv.x * 0.65 + uv.y * 0.85) + uTilt.x * 0.25 + uTilt.y * 0.25, 0.0, 1.0);
+        float noise = 0.96 + 0.04 * sin(fragCoord.x * 1.7 + fragCoord.y * 2.3);
+        float3 milk = mix(uTint.rgb, float3(0.98, 0.99, 1.0), 0.58);
+        float3 col = mix(milk * 0.82, float3(1.0), pow(keyLight, 2.2) * 0.65) * noise;
+        col = mix(col, uAccent.rgb, (1.0 - keyLight) * 0.14);
+        float a = clamp((0.68 + keyLight * 0.24) * uOpacity, 0.24, 0.96);
+        return half4(half3(col * a), half(a));
+    }
+"""
+
 /**
  * Interactive WYSIWYG Lockscreen phone preview used in Lock Studio.
- * Uses the exact same layout, AGSL shaders, subject-cast shadow, and 3D parallax math as SystemUI.
+ * Uses the exact same layout, AGSL shaders, backdrop art, ambient FX, subject-cast shadow, and 3D parallax math as SystemUI.
  */
 @Composable
 fun LockStudioPreviewCanvas(
@@ -163,6 +232,7 @@ fun LockStudioPreviewCanvas(
     tiltY: Float,
     interactiveDrag: Boolean = true,
     onDragOffset: ((newOffsetX: Float, newOffsetY: Float) -> Unit)? = null,
+    onPinchScale: ((newScale: Float) -> Unit)? = null,
     onDoubleTapReset: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -175,6 +245,21 @@ fun LockStudioPreviewCanvas(
         while (true) {
             nowMs = System.currentTimeMillis()
             delay(if (config.showSeconds) 1000L else 10_000L)
+        }
+    }
+
+    // Animate live atmospheric particles & Aurora Plasma ONLY on the primary interactive preview
+    val needsLiveAnim = interactiveDrag && !aodPreview && (
+        config.ambientEffect != LockStudioConst.AMBIENT_NONE ||
+            config.material == LockStudioConst.MATERIAL_AURORA_SILK
+        )
+    var animTimeSec by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(needsLiveAnim) {
+        if (!needsLiveAnim) return@LaunchedEffect
+        val startNs = System.nanoTime()
+        while (true) {
+            animTimeSec = ((System.nanoTime() - startNs) / 1_000_000_000.0).toFloat()
+            delay(32L)
         }
     }
 
@@ -197,53 +282,92 @@ fun LockStudioPreviewCanvas(
             .then(
                 if (interactiveDrag && onDragOffset != null) {
                     Modifier
-                        .pointerInput(config.offsetX, config.offsetY, canvasSize) {
+                        .pointerInput(config.offsetX, config.offsetY, config.scale, canvasSize) {
                             var curX = config.offsetX
                             var curY = config.offsetY
-                            detectDragGestures(
-                                onDragStart = {
-                                    curX = config.offsetX
-                                    curY = config.offsetY
-                                    isDragging = true
-                                },
-                                onDragEnd = { isDragging = false },
-                                onDragCancel = { isDragging = false },
-                                onDrag = { change, dragAmount ->
-                                    change.consume()
-                                    val w = canvasSize.width.coerceAtLeast(1).toFloat()
-                                    val h = canvasSize.height.coerceAtLeast(1).toFloat()
-                                    curX = (curX + dragAmount.x / w).coerceIn(-0.42f, 0.42f)
-                                    curY = (curY + dragAmount.y / h).coerceIn(-0.38f, 0.40f)
-                                    // Magnetic snap to horizontal center
+                            var curScale = config.scale
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                isDragging = true
+                                val w = canvasSize.width.coerceAtLeast(1).toFloat()
+                                val h = canvasSize.height.coerceAtLeast(1).toFloat()
+                                if (pan != Offset.Zero) {
+                                    curX = (curX + pan.x / w).coerceIn(-0.42f, 0.42f)
+                                    curY = (curY + pan.y / h).coerceIn(-0.38f, 0.40f)
                                     val snappedX = if (abs(curX) < 0.025f) 0f else curX
                                     onDragOffset(snappedX, curY)
-                                },
-                            )
+                                }
+                                if (onPinchScale != null && abs(zoom - 1f) > 0.004f) {
+                                    curScale = (curScale * zoom).coerceIn(0.50f, 2.0f)
+                                    onPinchScale(curScale)
+                                }
+                            }
                         }
                         .pointerInput(Unit) {
-                            detectTapGestures(onDoubleTap = { onDoubleTapReset?.invoke() })
+                            detectTapGestures(
+                                onTap = { isDragging = false },
+                                onDoubleTap = {
+                                    isDragging = false
+                                    onDoubleTapReset?.invoke()
+                                },
+                            )
                         }
                 } else {
                     Modifier
                 }
             ),
     ) {
-        // Layer 0: Wallpaper (or lush fallback gradient when wallpaper unavailable)
+        // Layer 0: Wallpaper + Backdrop Art Filter (Color-Pop B&W, Cinema, Duotone Poster, Matte Frame)
         if (!aodPreview) {
-            if (wallpaper != null) {
-                val bgBlur = remember(config.bgBlur) {
-                    if (config.bgBlur > 0.5f) {
-                        RenderEffect.createBlurEffect(
-                            config.bgBlur * 0.9f,
-                            config.bgBlur * 0.9f,
-                            Shader.TileMode.CLAMP,
-                        ).asComposeRenderEffect()
-                    } else null
+            val backdropFilter = remember(config.backdropStyle, primaryArgb, secondaryArgb) {
+                buildPreviewBackdropFilter(config.backdropStyle, primaryArgb, secondaryArgb)
+            }
+            val bgBlur = remember(config.bgBlur) {
+                if (config.bgBlur > 0.5f) {
+                    RenderEffect.createBlurEffect(
+                        config.bgBlur * 0.9f,
+                        config.bgBlur * 0.9f,
+                        Shader.TileMode.CLAMP,
+                    ).asComposeRenderEffect()
+                } else null
+            }
+            if (config.backdropStyle == LockStudioConst.BACKDROP_MATTE_FRAME) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(primaryArgb).copy(alpha = 0.18f),
+                                    Color(0xFF0E1118),
+                                    Color(secondaryArgb).copy(alpha = 0.16f),
+                                )
+                            )
+                        ),
+                ) {
+                    if (wallpaper != null) {
+                        Image(
+                            bitmap = wallpaper,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp, vertical = 28.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .border(1.dp, Color(primaryArgb).copy(alpha = 0.42f), RoundedCornerShape(16.dp))
+                                .graphicsLayer {
+                                    renderEffect = bgBlur
+                                    translationX = -tiltX * maxShiftPx * 0.35f
+                                    translationY = -tiltY * maxShiftPx * 0.35f
+                                },
+                        )
+                    }
                 }
+            } else if (wallpaper != null) {
                 Image(
                     bitmap = wallpaper,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    colorFilter = backdropFilter,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
@@ -265,8 +389,30 @@ fun LockStudioPreviewCanvas(
                         ),
                 )
             }
+            if (config.backdropStyle == LockStudioConst.BACKDROP_CINEMA) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color.Transparent, Color(0x88080A10)),
+                            center = Offset(size.width * 0.5f, size.height * 0.45f),
+                            radius = size.maxDimension * 0.68f,
+                        ),
+                    )
+                }
+            }
             if (config.bgDim > 0.01f) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = config.bgDim)))
+            }
+            if (config.ambientEffect != LockStudioConst.AMBIENT_NONE) {
+                PreviewAmbientEffectCanvas(
+                    effect = config.ambientEffect,
+                    timeSec = animTimeSec,
+                    tiltX = tiltX,
+                    tiltY = tiltY,
+                    primaryArgb = primaryArgb,
+                    secondaryArgb = secondaryArgb,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
 
@@ -280,6 +426,7 @@ fun LockStudioPreviewCanvas(
             tiltY = tiltY,
             dozeFactor = dozeFactor,
             compactProgress = compactProgress,
+            timeSec = animTimeSec,
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
@@ -433,6 +580,7 @@ private fun PreviewClockCanvas(
     tiltY: Float,
     dozeFactor: Float,
     compactProgress: Float,
+    timeSec: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -499,6 +647,8 @@ private fun PreviewClockCanvas(
                 LockStudioConst.LAYOUT_ANALOG_HYBRID -> w * 0.24f * effectiveScale
                 LockStudioConst.LAYOUT_DOT_MATRIX -> w * 0.22f * effectiveScale
                 LockStudioConst.LAYOUT_WORD_CLOCK -> w * 0.145f * effectiveScale
+                LockStudioConst.LAYOUT_MAGAZINE_FRAME -> w * 0.24f * effectiveScale
+                LockStudioConst.LAYOUT_ORBIT_RINGS -> w * 0.26f * effectiveScale
                 else -> w * 0.25f * effectiveScale
             }
 
@@ -549,14 +699,94 @@ private fun PreviewClockCanvas(
                     LockStudioConst.MATERIAL_LIQUID_GLASS,
                     LockStudioConst.MATERIAL_GYRO_METALLIC,
                     LockStudioConst.MATERIAL_IRIDESCENT,
+                    LockStudioConst.MATERIAL_LIQUID_CHROME,
+                    LockStudioConst.MATERIAL_AURORA_SILK,
+                    LockStudioConst.MATERIAL_FROSTED_GLASS,
                     LockStudioConst.MATERIAL_GRADIENT -> {
                         p.style = Paint.Style.FILL
                         p.shader = buildPreviewShader(
-                            effectiveMat, sizePx * 2.4f, sizePx * 2.2f, tiltX, tiltY, primaryArgb, secondaryArgb, effectiveOpacity,
+                            effectiveMat, sizePx * 2.4f, sizePx * 2.2f, tiltX, tiltY, primaryArgb, secondaryArgb, effectiveOpacity, timeSec,
                         )
                         p.color = finalArgb
                     }
-                    else -> {
+                    LockStudioConst.LAYOUT_MAGAZINE_FRAME -> {
+                    val timeText = if (config.showSeconds && dozeFactor < 0.5f) "$hourStr:$minStr:$secStr" else "$hourStr:$minStr"
+                    val p = makePaint(hourWeight, false, baseTextSize)
+                    val fm = p.fontMetrics
+                    val baseline = -(fm.ascent + fm.descent) / 2f
+                    val halfRuleW = w * 0.38f
+                    val topRuleY = baseline + fm.ascent - 10f * scaledDensity
+                    val botRuleY = baseline + fm.descent + 12f * scaledDensity
+                    val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = applyArgbAlpha(primaryArgb, 0.55f * effectiveOpacity)
+                        strokeWidth = 1.1f * scaledDensity
+                    }
+                    nc.drawLine(alignX - halfRuleW, topRuleY, alignX + halfRuleW, topRuleY, rulePaint)
+                    nc.drawLine(alignX - halfRuleW, botRuleY, alignX + halfRuleW, botRuleY, rulePaint)
+                    val issueLabel = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                        .format(Date(nowMs)).uppercase(Locale.getDefault())
+                    val mastPaint = Paint(metaPaint).apply {
+                        textSize = 11f * scaledDensity * effectiveScale.coerceIn(0.8f, 1.25f)
+                        letterSpacing = 0.28f
+                        textAlign = Paint.Align.CENTER
+                        color = applyArgbAlpha(secondaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    nc.drawText("EDITION · $issueLabel", alignX, topRuleY - 7f * scaledDensity, mastPaint)
+                    nc.drawText(timeText, alignX, baseline, p)
+                    drawGlassRim(timeText, alignX, baseline, p)
+                    topY = topRuleY - 20f * scaledDensity
+                    bottomY = botRuleY + 8f * scaledDensity
+                }
+                LockStudioConst.LAYOUT_ORBIT_RINGS -> {
+                    val radius = baseTextSize
+                    val cx = alignX
+                    val cy = 0f
+                    val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeWidth = 2.4f * scaledDensity
+                        color = applyArgbAlpha(primaryArgb, 0.18f * effectiveOpacity)
+                    }
+                    val outerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeCap = Paint.Cap.ROUND
+                        strokeWidth = (if (aodMorph) 2.2f else 3.6f) * scaledDensity
+                        color = applyArgbAlpha(primaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    val midArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeCap = Paint.Cap.ROUND
+                        strokeWidth = (if (aodMorph) 1.8f else 2.8f) * scaledDensity
+                        color = applyArgbAlpha(secondaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    val rOuter = radius * 0.96f
+                    val rMid = radius * 0.80f
+                    val rInner = radius * 0.66f
+                    nc.drawCircle(cx, cy, rOuter, trackPaint)
+                    nc.drawCircle(cx, cy, rMid, trackPaint)
+                    val hourSweep = ((cal.get(Calendar.HOUR) + minInt / 60f) / 12f) * 360f
+                    val minSweep = ((minInt + secInt / 60f) / 60f) * 360f
+                    nc.drawArc(RectF(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter), -90f, hourSweep.coerceAtLeast(8f), false, outerArc)
+                    nc.drawArc(RectF(cx - rMid, cy - rMid, cx + rMid, cy + rMid), -90f, minSweep.coerceAtLeast(6f), false, midArc)
+                    if (config.showSeconds && dozeFactor < 0.5f) {
+                        val secSweep = (secInt / 60f) * 360f
+                        val innerArc = Paint(midArc).apply {
+                            strokeWidth = 1.8f * scaledDensity
+                            color = applyArgbAlpha(0xFFFFFFFF.toInt(), 0.78f * effectiveOpacity)
+                        }
+                        nc.drawArc(RectF(cx - rInner, cy - rInner, cx + rInner, cy + rInner), -90f, secSweep.coerceAtLeast(4f), false, innerArc)
+                    }
+                    val corePaint = makePaint(hourWeight, false, radius * 0.44f).apply {
+                        textAlign = Paint.Align.CENTER
+                    }
+                    val cfm = corePaint.fontMetrics
+                    val cBase = -(cfm.ascent + cfm.descent) / 2f
+                    val coreText = "$hourStr:$minStr"
+                    nc.drawText(coreText, cx, cBase, corePaint)
+                    drawGlassRim(coreText, cx, cBase, corePaint)
+                    topY = -radius - 6f * scaledDensity
+                    bottomY = radius + 6f * scaledDensity
+                }
+                else -> {
                         p.style = Paint.Style.FILL
                         p.color = finalArgb
                     }
@@ -573,7 +803,9 @@ private fun PreviewClockCanvas(
             }
 
             fun drawGlassRim(text: String, x: Float, y: Float, basePaint: Paint) {
-                if (effectiveMat != LockStudioConst.MATERIAL_LIQUID_GLASS || aodMorph) return
+                if ((effectiveMat != LockStudioConst.MATERIAL_LIQUID_GLASS &&
+                        effectiveMat != LockStudioConst.MATERIAL_FROSTED_GLASS) || aodMorph
+                ) return
                 val rim = Paint(basePaint).apply {
                     shader = null
                     clearShadowLayer()
@@ -885,6 +1117,83 @@ private fun PreviewClockCanvas(
                         y += lineStep
                     }
                 }
+                LockStudioConst.LAYOUT_MAGAZINE_FRAME -> {
+                    val timeText = if (config.showSeconds && dozeFactor < 0.5f) "$hourStr:$minStr:$secStr" else "$hourStr:$minStr"
+                    val p = makePaint(hourWeight, false, baseTextSize)
+                    val fm = p.fontMetrics
+                    val baseline = -(fm.ascent + fm.descent) / 2f
+                    val halfRuleW = w * 0.38f
+                    val topRuleY = baseline + fm.ascent - 10f * scaledDensity
+                    val botRuleY = baseline + fm.descent + 12f * scaledDensity
+                    val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = applyArgbAlpha(primaryArgb, 0.55f * effectiveOpacity)
+                        strokeWidth = 1.1f * scaledDensity
+                    }
+                    nc.drawLine(alignX - halfRuleW, topRuleY, alignX + halfRuleW, topRuleY, rulePaint)
+                    nc.drawLine(alignX - halfRuleW, botRuleY, alignX + halfRuleW, botRuleY, rulePaint)
+                    val issueLabel = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                        .format(Date(nowMs)).uppercase(Locale.getDefault())
+                    val mastPaint = Paint(metaPaint).apply {
+                        textSize = 11f * scaledDensity * effectiveScale.coerceIn(0.8f, 1.25f)
+                        letterSpacing = 0.28f
+                        textAlign = Paint.Align.CENTER
+                        color = applyArgbAlpha(secondaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    nc.drawText("EDITION · $issueLabel", alignX, topRuleY - 7f * scaledDensity, mastPaint)
+                    nc.drawText(timeText, alignX, baseline, p)
+                    drawGlassRim(timeText, alignX, baseline, p)
+                    topY = topRuleY - 20f * scaledDensity
+                    bottomY = botRuleY + 8f * scaledDensity
+                }
+                LockStudioConst.LAYOUT_ORBIT_RINGS -> {
+                    val radius = baseTextSize
+                    val cx = alignX
+                    val cy = 0f
+                    val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeWidth = 2.4f * scaledDensity
+                        color = applyArgbAlpha(primaryArgb, 0.18f * effectiveOpacity)
+                    }
+                    val outerArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeCap = Paint.Cap.ROUND
+                        strokeWidth = (if (aodMorph) 2.2f else 3.6f) * scaledDensity
+                        color = applyArgbAlpha(primaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    val midArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeCap = Paint.Cap.ROUND
+                        strokeWidth = (if (aodMorph) 1.8f else 2.8f) * scaledDensity
+                        color = applyArgbAlpha(secondaryArgb, 0.92f * effectiveOpacity)
+                    }
+                    val rOuter = radius * 0.96f
+                    val rMid = radius * 0.80f
+                    val rInner = radius * 0.66f
+                    nc.drawCircle(cx, cy, rOuter, trackPaint)
+                    nc.drawCircle(cx, cy, rMid, trackPaint)
+                    val hourSweep = ((cal.get(Calendar.HOUR) + minInt / 60f) / 12f) * 360f
+                    val minSweep = ((minInt + secInt / 60f) / 60f) * 360f
+                    nc.drawArc(RectF(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter), -90f, hourSweep.coerceAtLeast(8f), false, outerArc)
+                    nc.drawArc(RectF(cx - rMid, cy - rMid, cx + rMid, cy + rMid), -90f, minSweep.coerceAtLeast(6f), false, midArc)
+                    if (config.showSeconds && dozeFactor < 0.5f) {
+                        val secSweep = (secInt / 60f) * 360f
+                        val innerArc = Paint(midArc).apply {
+                            strokeWidth = 1.8f * scaledDensity
+                            color = applyArgbAlpha(0xFFFFFFFF.toInt(), 0.78f * effectiveOpacity)
+                        }
+                        nc.drawArc(RectF(cx - rInner, cy - rInner, cx + rInner, cy + rInner), -90f, secSweep.coerceAtLeast(4f), false, innerArc)
+                    }
+                    val corePaint = makePaint(hourWeight, false, radius * 0.44f).apply {
+                        textAlign = Paint.Align.CENTER
+                    }
+                    val cfm = corePaint.fontMetrics
+                    val cBase = -(cfm.ascent + cfm.descent) / 2f
+                    val coreText = "$hourStr:$minStr"
+                    nc.drawText(coreText, cx, cBase, corePaint)
+                    drawGlassRim(coreText, cx, cBase, corePaint)
+                    topY = -radius - 6f * scaledDensity
+                    bottomY = radius + 6f * scaledDensity
+                }
                 else -> {
                     val hp = makePaint(hourWeight, false, baseTextSize)
                     val mp = makePaint(minWeight, true, baseTextSize)
@@ -960,6 +1269,7 @@ private fun buildPreviewShader(
     primaryArgb: Int,
     secondaryArgb: Int,
     opacity: Float,
+    timeSec: Float = 0f,
 ): Shader? {
     val w = width.coerceAtLeast(1f)
     val h = height.coerceAtLeast(1f)
@@ -967,6 +1277,9 @@ private fun buildPreviewShader(
         LockStudioConst.MATERIAL_LIQUID_GLASS -> createPreviewAgsl(PREVIEW_LIQUID_GLASS_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
         LockStudioConst.MATERIAL_GYRO_METALLIC -> createPreviewAgsl(PREVIEW_GYRO_METALLIC_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
         LockStudioConst.MATERIAL_IRIDESCENT -> createPreviewAgsl(PREVIEW_IRIDESCENT_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
+        LockStudioConst.MATERIAL_LIQUID_CHROME -> createPreviewAgsl(PREVIEW_LIQUID_CHROME_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
+        LockStudioConst.MATERIAL_AURORA_SILK -> createPreviewAgsl(PREVIEW_AURORA_SILK_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity, timeSec)
+        LockStudioConst.MATERIAL_FROSTED_GLASS -> createPreviewAgsl(PREVIEW_FROSTED_GLASS_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
         LockStudioConst.MATERIAL_GRADIENT -> LinearGradient(
             0f, 0f, w * 0.85f, h,
             applyArgbAlpha(primaryArgb, opacity),
@@ -986,6 +1299,7 @@ private fun createPreviewAgsl(
     primaryArgb: Int,
     secondaryArgb: Int,
     opacity: Float,
+    timeSec: Float? = null,
 ): Shader? = runCatching {
     RuntimeShader(src).apply {
         setFloatUniform("uSize", w, h)
@@ -993,6 +1307,9 @@ private fun createPreviewAgsl(
         setFloatUniform("uTint", AndroidColor.red(primaryArgb) / 255f, AndroidColor.green(primaryArgb) / 255f, AndroidColor.blue(primaryArgb) / 255f, 1f)
         setFloatUniform("uAccent", AndroidColor.red(secondaryArgb) / 255f, AndroidColor.green(secondaryArgb) / 255f, AndroidColor.blue(secondaryArgb) / 255f, 1f)
         setFloatUniform("uOpacity", opacity.coerceIn(0.15f, 1f))
+        if (timeSec != null) {
+            setFloatUniform("uTime", timeSec)
+        }
     }
 }.getOrNull()
 
@@ -1078,6 +1395,16 @@ private fun estimatePreviewLocalExtents(
             topY = -totalH / 2f
             bottomY = totalH / 2f + ts * 0.24f
         }
+        LockStudioConst.LAYOUT_MAGAZINE_FRAME -> {
+            val ts = w * 0.24f * scale
+            topY = -0.58f * ts - 26f * scaledDensity
+            bottomY = 0.58f * ts + 22f * scaledDensity
+        }
+        LockStudioConst.LAYOUT_ORBIT_RINGS -> {
+            val r = w * 0.26f * scale
+            topY = -r - 6f * scaledDensity
+            bottomY = r + 6f * scaledDensity
+        }
         LockStudioConst.LAYOUT_DIAGONAL -> {
             val ts = w * 0.34f * scale
             val stepY = ts * 0.42f * lineH
@@ -1145,7 +1472,9 @@ private fun computePreviewClockPlacement(
         LockStudioConst.LAYOUT_ASYMMETRIC,
         LockStudioConst.LAYOUT_SPLIT_BAR,
         LockStudioConst.LAYOUT_DOT_MATRIX -> min(116f * scaledDensity, h * 0.145f)
-        LockStudioConst.LAYOUT_ANALOG_HYBRID -> min(140f * scaledDensity, h * 0.175f)
+        LockStudioConst.LAYOUT_ANALOG_HYBRID,
+        LockStudioConst.LAYOUT_ORBIT_RINGS -> min(140f * scaledDensity, h * 0.175f)
+        LockStudioConst.LAYOUT_MAGAZINE_FRAME -> min(132f * scaledDensity, h * 0.165f)
         else -> min(148f * scaledDensity, h * 0.185f)
     }
 
@@ -1207,5 +1536,153 @@ private fun buildPreviewWordClockLines(hour: Int, minute: Int, is24h: Boolean): 
         minute < 20 -> listOf(hourWord, ones[minute])
         minute % 10 == 0 -> listOf(hourWord, tens[minute / 10])
         else -> listOf(hourWord, tens[minute / 10], ones[minute % 10])
+    }
+}
+
+private fun buildPreviewBackdropFilter(style: Int, primaryArgb: Int, secondaryArgb: Int): ColorFilter? {
+    return when (style) {
+        LockStudioConst.BACKDROP_COLOR_POP_BW -> {
+            val m = ColorMatrix().apply { setToSaturation(0f) }
+            val contrast = ColorMatrix(
+                floatArrayOf(
+                    1.18f, 0f, 0f, 0f, -18f,
+                    0f, 1.18f, 0f, 0f, -18f,
+                    0f, 0f, 1.18f, 0f, -18f,
+                    0f, 0f, 0f, 1f, 0f,
+                )
+            )
+            m.timesAssign(contrast)
+            ColorFilter.colorMatrix(m)
+        }
+        LockStudioConst.BACKDROP_CINEMA -> {
+            ColorFilter.colorMatrix(
+                ColorMatrix(
+                    floatArrayOf(
+                        1.08f, 0.04f, 0f, 0f, 6f,
+                        0f, 1.02f, 0.03f, 0f, 0f,
+                        -0.03f, 0.02f, 0.94f, 0f, 8f,
+                        0f, 0f, 0f, 1f, 0f,
+                    )
+                )
+            )
+        }
+        LockStudioConst.BACKDROP_POSTER -> {
+            val r = AndroidColor.red(secondaryArgb) / 255f
+            val g = AndroidColor.green(secondaryArgb) / 255f
+            val b = AndroidColor.blue(secondaryArgb) / 255f
+            val pr = AndroidColor.red(primaryArgb) / 255f
+            val pg = AndroidColor.green(primaryArgb) / 255f
+            val pb = AndroidColor.blue(primaryArgb) / 255f
+            ColorFilter.colorMatrix(
+                ColorMatrix(
+                    floatArrayOf(
+                        0.30f * (0.45f + pr * 0.55f), 0.59f * (0.45f + r * 0.55f), 0.11f, 0f, r * 28f,
+                        0.30f * (0.45f + pg * 0.55f), 0.59f * (0.45f + g * 0.55f), 0.11f, 0f, g * 28f,
+                        0.30f * (0.45f + pb * 0.55f), 0.59f * (0.45f + b * 0.55f), 0.11f, 0f, b * 28f,
+                        0f, 0f, 0f, 1f, 0f,
+                    )
+                )
+            )
+        }
+        else -> null
+    }
+}
+
+@Composable
+private fun PreviewAmbientEffectCanvas(
+    effect: Int,
+    timeSec: Float,
+    tiltX: Float,
+    tiltY: Float,
+    primaryArgb: Int,
+    secondaryArgb: Int,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        if (w <= 1f || h <= 1f) return@Canvas
+        val primaryCol = Color(primaryArgb)
+        val accentCol = Color(secondaryArgb)
+        val scale = (w / 412f).coerceIn(0.30f, 1.25f)
+
+        when (effect) {
+            LockStudioConst.AMBIENT_BOKEH -> {
+                for (i in 0 until 14) {
+                    val seed = i * 1.618033f
+                    val baseX = ((seed * 3.7f) % 1f) * w
+                    val speed = 0.025f + (i % 4) * 0.012f
+                    val baseY = (1f - ((seed * 2.1f + timeSec * speed) % 1.15f)) * h
+                    val driftX = sin(timeSec * 0.7f + seed * 6f) * (16f + (i % 3) * 10f) * scale + tiltX * (18f + i * 2f) * scale
+                    val driftY = tiltY * (14f + i * 1.5f) * scale
+                    val radius = (18f + (i % 5) * 16f) * scale
+                    val col = if (i % 2 == 0) accentCol else primaryCol
+                    val orbAlpha = 0.14f + 0.10f * sin(timeSec * 1.2f + seed * 4f)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(col.copy(alpha = orbAlpha), Color.Transparent),
+                            center = Offset(baseX + driftX, baseY + driftY),
+                            radius = radius,
+                        ),
+                        radius = radius,
+                        center = Offset(baseX + driftX, baseY + driftY),
+                    )
+                }
+            }
+            LockStudioConst.AMBIENT_STARLIGHT -> {
+                for (i in 0 until 28) {
+                    val seed = i * 2.39996f
+                    val x = ((seed * 4.13f) % 1f) * w + tiltX * (8f + (i % 4) * 4f) * scale
+                    val y = (1f - ((seed * 1.73f + timeSec * (0.018f + (i % 3) * 0.008f)) % 1.05f)) * h + tiltY * 8f * scale
+                    val twinkle = 0.25f + 0.75f * (0.5f + 0.5f * sin(timeSec * (1.8f + i % 4) + seed * 7f))
+                    val r = (1.6f + (i % 3) * 1.2f) * scale
+                    drawCircle(
+                        color = (if (i % 3 == 0) accentCol else Color.White).copy(alpha = twinkle * 0.78f),
+                        radius = r,
+                        center = Offset(x, y),
+                    )
+                }
+            }
+            LockStudioConst.AMBIENT_AURORA -> {
+                for (band in 0 until 3) {
+                    val path = Path()
+                    val baseY = h * (0.20f + band * 0.13f) + tiltY * 22f * scale
+                    val amp = h * (0.045f + band * 0.015f)
+                    val step = w / 16f
+                    path.moveTo(0f, baseY)
+                    for (s in 0..16) {
+                        val px = s * step
+                        val phase = (px / w) * 2f * PI.toFloat() + timeSec * (0.45f + band * 0.18f) + band * 1.7f + tiltX * 1.4f
+                        val py = baseY + sin(phase) * amp
+                        path.lineTo(px, py)
+                    }
+                    val col = when (band) {
+                        0 -> accentCol.copy(alpha = 0.24f)
+                        1 -> primaryCol.copy(alpha = 0.18f)
+                        else -> Color(0xFF38BDF8).copy(alpha = 0.16f)
+                    }
+                    drawPath(
+                        path = path,
+                        color = col,
+                        style = Stroke(width = (56f + band * 24f) * scale, cap = StrokeCap.Round),
+                    )
+                }
+            }
+            LockStudioConst.AMBIENT_RAIN -> {
+                for (i in 0 until 24) {
+                    val seed = i * 1.913f
+                    val x = ((seed * 5.17f) % 1f) * w + tiltX * 14f * scale
+                    val y = ((seed * 3.11f + timeSec * (0.48f + (i % 4) * 0.14f)) % 1.2f - 0.1f) * h
+                    val len = (24f + (i % 4) * 14f) * scale
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.16f + (i % 3) * 0.07f),
+                        start = Offset(x, y),
+                        end = Offset(x - len * 0.14f, y + len),
+                        strokeWidth = 1.4f * scale,
+                        cap = StrokeCap.Round,
+                    )
+                }
+            }
+        }
     }
 }

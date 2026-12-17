@@ -48,6 +48,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -153,6 +155,8 @@ private val LAYOUT_LABELS = listOf(
     "Analog",
     "Dot Matrix",
     "Word",
+    "Magazine",
+    "Orbit",
 )
 
 private val FONT_LABELS = listOf(
@@ -174,6 +178,25 @@ private val MATERIAL_LABELS = listOf(
     "Neon Glow",
     "Duotone",
     "Gradient",
+    "Mercury",
+    "Aurora",
+    "Frosted",
+)
+
+private val BACKDROP_LABELS = listOf(
+    "Original",
+    "Color-Pop B&W",
+    "Cinema",
+    "Poster",
+    "Matte Frame",
+)
+
+private val AMBIENT_LABELS = listOf(
+    "Off",
+    "Bokeh",
+    "Starlight",
+    "Aurora",
+    "Rain",
 )
 
 private fun materialHint(material: Int): String = when (material) {
@@ -184,7 +207,26 @@ private fun materialHint(material: Int): String = when (material) {
     LockStudioConst.MATERIAL_NEON -> "Bright white core with vivid outer neon aura"
     LockStudioConst.MATERIAL_DUOTONE -> "Solid hours paired with hollow accent minutes"
     LockStudioConst.MATERIAL_GRADIENT -> "Smooth two-tone diagonal gradient blend"
+    LockStudioConst.MATERIAL_LIQUID_CHROME -> "Mirror-polished undulating liquid mercury horizon"
+    LockStudioConst.MATERIAL_AURORA_SILK -> "Live animated northern-lights silk inside numerals"
+    LockStudioConst.MATERIAL_FROSTED_GLASS -> "Milky VisionOS/HyperOS frosted acrylic bevel"
     else -> "Clean, sharp solid typography"
+}
+
+private fun backdropHint(style: Int): String = when (style) {
+    LockStudioConst.BACKDROP_COLOR_POP_BW -> "Leica B&W background while your AI Depth subject stays in full vivid color!"
+    LockStudioConst.BACKDROP_CINEMA -> "Warm cinema teal-and-amber film color grade with soft vignette."
+    LockStudioConst.BACKDROP_POSTER -> "Bold editorial duotone poster tinted with your clock accent."
+    LockStudioConst.BACKDROP_MATTE_FRAME -> "HyperOS Magazine gallery mat frame with crisp inner photo card."
+    else -> "Unmodified original lockscreen wallpaper."
+}
+
+private fun ambientHint(effect: Int): String = when (effect) {
+    LockStudioConst.AMBIENT_BOKEH -> "Dreamy floating depth-of-field light orbs reacting to phone tilt."
+    LockStudioConst.AMBIENT_STARLIGHT -> "Gentle twinkling micro-sparks rising behind the clock."
+    LockStudioConst.AMBIENT_AURORA -> "Flowing silky northern-lights waves gliding behind the subject."
+    LockStudioConst.AMBIENT_RAIN -> "Subtle diagonal atmospheric rain-light streaks (auto-paused on AOD)."
+    else -> "No atmospheric particle overlay."
 }
 
 private fun notifBehaviorHint(behavior: Int): String = when (behavior) {
@@ -403,6 +445,48 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 }
             }
             aiBusy = false
+        }
+    }
+
+    fun matchWallpaperColors() {
+        val wp = wallpaperBmp
+        if (wp == null) {
+            Toast.makeText(context, "Set or pick a wallpaper first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        haptic(Haptic.CLICK)
+        scope.launch {
+            val (pCol, sCol) = withContext(Dispatchers.Default) {
+                LockStudioStore.extractWallpaperPalette(wp)
+            }
+            updateConfig {
+                it.copy(
+                    enabled = true,
+                    colorMode = LockStudioConst.COLOR_CUSTOM,
+                    primaryColor = pCol,
+                    secondaryColor = sCol,
+                )
+            }
+            Toast.makeText(context, "Matched palette from wallpaper", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun applyMagicRemix() {
+        haptic(Haptic.CLICK)
+        val pool = LOCK_STUDIO_PRESET_CATALOG.filter { it.config.presetName != config.presetName }
+        val picked = pool.randomOrNull()?.config ?: return
+        updateConfig {
+            picked.copy(
+                enabled = true,
+                depthEnabled = it.depthEnabled,
+                depthScale = it.depthScale,
+                depthOffsetX = it.depthOffsetX,
+                depthOffsetY = it.depthOffsetY,
+                depthOpacity = it.depthOpacity,
+                depthFeatherPx = it.depthFeatherPx,
+                subjectCastShadow = it.subjectCastShadow,
+                parallaxStrength = it.parallaxStrength,
+            )
         }
     }
 
@@ -690,6 +774,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 onDragOffset = { nx, ny ->
                                     updateConfig { it.copy(offsetX = nx, offsetY = ny) }
                                 },
+                                onPinchScale = { ns ->
+                                    updateConfig { it.copy(scale = ns) }
+                                },
                                 onDoubleTapReset = {
                                     haptic(Haptic.CLICK)
                                     updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f) }
@@ -768,14 +855,14 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = "${LAYOUT_LABELS[config.layout]} · ${MATERIAL_LABELS[config.material]}",
+                                        text = "${LAYOUT_LABELS.getOrElse(config.layout) { "Clock" }} · ${MATERIAL_LABELS.getOrElse(config.material) { "Style" }}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = "Drag clock to move · 2× tap resets",
+                                        text = "Drag to move · Pinch to resize",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -965,11 +1052,35 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     )
                                 }
 
+                                item(key = "simple_magic_bar") {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        FilledTonalButton(
+                                            onClick = { matchWallpaperColors() },
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Match Colors", fontSize = 12.sp)
+                                        }
+                                        FilledTonalButton(
+                                            onClick = { applyMagicRemix() },
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Magic Remix", fontSize = 12.sp)
+                                        }
+                                    }
+                                }
+
                                 item(key = "simple_quick_tune") {
                                     StudioSectionCard(title = "Quick Customize") {
                                         StudioSlider(
                                             title = "Clock Size",
-                                            hint = "Tap value to reset",
+                                            hint = "Or pinch directly on preview · Tap value to reset",
                                             valueText = "${(config.scale * 100).toInt()}%",
                                             value = config.scale,
                                             range = 0.55f..1.80f,
@@ -982,6 +1093,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         ChipStrip("Material Finish", MATERIAL_LABELS, config.material) { idx ->
                                             haptic(Haptic.CLICK)
                                             updateConfig { it.copy(material = idx, presetName = "Custom") }
+                                        }
+
+                                        ChipStrip("Backdrop Art", BACKDROP_LABELS, config.backdropStyle) { idx ->
+                                            haptic(Haptic.CLICK)
+                                            updateConfig { it.copy(backdropStyle = idx) }
+                                        }
+
+                                        ChipStrip("Ambient FX", AMBIENT_LABELS, config.ambientEffect) { idx ->
+                                            haptic(Haptic.CLICK)
+                                            updateConfig { it.copy(ambientEffect = idx) }
                                         }
 
                                         ChipStrip("Color", listOf("Adaptive Monet", "Pure White", "Custom"), config.colorMode) { idx ->
@@ -1091,14 +1212,15 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             }
                         } else {
                             // -------------------------------------------------
-                            // ADVANCED MODE: Pinned 5-Icon Dock + Guided Pro Tools
+                            // ADVANCED MODE: Pinned 6-Icon Dock + Guided Pro Tools
                             // -------------------------------------------------
                             val advTabs = listOf(
                                 Triple(0, "Presets", Icons.Rounded.AutoAwesome),
                                 Triple(1, "Type", Icons.Rounded.FontDownload),
                                 Triple(2, "Finish", Icons.Rounded.Palette),
-                                Triple(3, "Depth", Icons.Rounded.Layers),
-                                Triple(4, "Extras", Icons.Rounded.Tune),
+                                Triple(3, "Scene", Icons.Rounded.BlurOn),
+                                Triple(4, "Depth", Icons.Rounded.Layers),
+                                Triple(5, "Extras", Icons.Rounded.Tune),
                             )
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1186,20 +1308,33 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             )
                                         }
                                         item(key = "adv_share_import") {
-                                            StudioSectionCard(title = "0neClock Recipes") {
-                                                Text(
-                                                    "Export your exact typography, shader, and layout as a short code or import a community recipe.",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                            StudioSectionCard(title = "Magic Remix & 0neClock Recipes") {
+                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                                     FilledTonalButton(
+                                                        onClick = { applyMagicRemix() },
+                                                        modifier = Modifier.weight(1f),
+                                                    ) {
+                                                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
+                                                        Spacer(Modifier.width(6.dp))
+                                                        Text("Magic Remix", fontSize = 12.sp)
+                                                    }
+                                                    FilledTonalButton(
+                                                        onClick = { matchWallpaperColors() },
+                                                        modifier = Modifier.weight(1f),
+                                                    ) {
+                                                        Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
+                                                        Spacer(Modifier.width(6.dp))
+                                                        Text("Match Wall", fontSize = 12.sp)
+                                                    }
+                                                }
+                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                                    OutlinedButton(
                                                         onClick = { showShareDialog = true },
                                                         modifier = Modifier.weight(1f),
                                                     ) {
                                                         Icon(Icons.Rounded.Share, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Share Code")
+                                                        Text("Share Code", fontSize = 12.sp)
                                                     }
                                                     OutlinedButton(
                                                         onClick = { showImportDialog = true },
@@ -1207,7 +1342,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Import Code")
+                                                        Text("Import Code", fontSize = 12.sp)
                                                     }
                                                 }
                                             }
@@ -1352,6 +1487,14 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                         updateConfig { it.copy(secondaryColor = c) }
                                                     }
                                                 }
+                                                FilledTonalButton(
+                                                    onClick = { matchWallpaperColors() },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                ) {
+                                                    Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Text("Auto-Extract Colors from Wallpaper", fontSize = 12.sp)
+                                                }
                                             }
                                         }
 
@@ -1408,8 +1551,55 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         }
                                     }
 
-                                    // TAB 3: GUIDED 3-STEP DEPTH & 3D PARALLAX
+                                    // TAB 3: SCENE ART (BACKDROP FILTERS + LIVE ATMOSPHERIC FX)
                                     3 -> {
+                                        item(key = "adv_scene_backdrop") {
+                                            StudioSectionCard(title = "Editorial Backdrop Art") {
+                                                ChipStrip("Backdrop Style", BACKDROP_LABELS, config.backdropStyle) { idx ->
+                                                    haptic(Haptic.CLICK)
+                                                    updateConfig { it.copy(backdropStyle = idx) }
+                                                }
+                                                Text(
+                                                    text = backdropHint(config.backdropStyle),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                )
+                                                StudioSlider(
+                                                    title = "Backdrop Bokeh Blur",
+                                                    hint = "Blur background behind clock & depth subject",
+                                                    valueText = "${config.bgBlur.toInt()}",
+                                                    value = config.bgBlur,
+                                                    range = 0f..22f,
+                                                    onReset = { updateConfig { it.copy(bgBlur = 0f) } },
+                                                ) { v -> updateConfig { it.copy(bgBlur = v) } }
+
+                                                StudioSlider(
+                                                    title = "Backdrop Dim",
+                                                    hint = "Darken wallpaper for crisp clock legibility",
+                                                    valueText = "${(config.bgDim * 100).toInt()}%",
+                                                    value = config.bgDim,
+                                                    range = 0f..0.60f,
+                                                    onReset = { updateConfig { it.copy(bgDim = 0f) } },
+                                                ) { v -> updateConfig { it.copy(bgDim = v) } }
+                                            }
+                                        }
+                                        item(key = "adv_scene_ambient") {
+                                            StudioSectionCard(title = "Live Atmospheric FX (120fps · 0% AOD drain)") {
+                                                ChipStrip("Ambient Effect", AMBIENT_LABELS, config.ambientEffect) { idx ->
+                                                    haptic(Haptic.CLICK)
+                                                    updateConfig { it.copy(ambientEffect = idx) }
+                                                }
+                                                Text(
+                                                    text = ambientHint(config.ambientEffect),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    // TAB 4: GUIDED 3-STEP DEPTH & 3D PARALLAX
+                                    4 -> {
                                         item(key = "adv_depth_step1") {
                                             StudioSectionCard(title = "Step 1 · Subject Cutout") {
                                                 StudioSwitchRow(
@@ -1716,6 +1906,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             tiltY = effectiveTiltY,
                             interactiveDrag = true,
                             onDragOffset = { nx, ny -> updateConfig { it.copy(offsetX = nx, offsetY = ny) } },
+                            onPinchScale = { ns -> updateConfig { it.copy(scale = ns) } },
                             onDoubleTapReset = {
                                 haptic(Haptic.CLICK)
                                 updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f) }
