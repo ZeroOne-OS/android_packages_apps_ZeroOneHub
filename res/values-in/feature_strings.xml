@@ -408,8 +408,8 @@
     <string name="f_lockscreen_security_category_title">Keamanan layar kunci</string>
     <string name="f_secure_lockscreen_qs_disabled_title">Nonaktifkan Setelan Cepat di layar kunci</string>
     <string name="f_secure_lockscreen_qs_disabled_summary">Cegah menarik Setelan Cepat dan Pusat Kontrol saat perangkat terkunci aman</string>
-    <string name="f_lockscreen_enable_power_menu_title">Menu daya di layar kunci</string>
-    <string name="f_lockscreen_enable_power_menu_summary">Izinkan membuka menu daya dan mulai ulang saat perangkat terkunci</string>
+    <string name="f_lockscreen_enable_power_menu_title">Izinkan menu daya di layar kunci</string>
+    <string name="f_lockscreen_enable_power_menu_summary">Matikan untuk memblokir menu daya dan mulai ulang saat perangkat terkunci aman</string>
     <string name="f_lockscreen_scramble_pin_title">Acak tata letak PIN</string>
     <string name="f_lockscreen_scramble_pin_summary">Acak posisi angka keypad PIN setiap kali membuka kunci</string>
     <string name="f_lockscreen_quick_unlock_title">Buka cepat PIN</string>

@@ -408,8 +408,8 @@
     <string name="f_lockscreen_security_category_title">Lock screen security</string>
     <string name="f_secure_lockscreen_qs_disabled_title">Disable Quick Settings on lock screen</string>
     <string name="f_secure_lockscreen_qs_disabled_summary">Block pulling down Quick Settings and Control Center while the device is securely locked</string>
-    <string name="f_lockscreen_enable_power_menu_title">Power menu on lock screen</string>
-    <string name="f_lockscreen_enable_power_menu_summary">Allow accessing the power and restart menu while the device is locked</string>
+    <string name="f_lockscreen_enable_power_menu_title">Allow power menu on lock screen</string>
+    <string name="f_lockscreen_enable_power_menu_summary">Turn off to block the power and restart menu while securely locked</string>
     <string name="f_lockscreen_scramble_pin_title">Scramble PIN layout</string>
     <string name="f_lockscreen_scramble_pin_summary">Randomize PIN keypad digit positions every time you unlock</string>
     <string name="f_lockscreen_quick_unlock_title">Quick PIN unlock</string>
