@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,7 +87,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
-import org.zeroone.hub.data.LOCK_STUDIO_PRESETS
+import org.zeroone.hub.data.LOCK_STUDIO_PRESET_CATALOG
+import org.zeroone.hub.data.LOCK_STUDIO_PRESET_CATEGORIES
 import org.zeroone.hub.data.LockStudioAiSegmenter
 import org.zeroone.hub.data.LockStudioConfig
 import org.zeroone.hub.data.LockStudioConst
@@ -122,6 +125,10 @@ private val LAYOUT_LABELS = listOf(
     "Asymmetric",
     "Vertical",
     "Glass Pill",
+    "Split Bar",
+    "Analog",
+    "Dot Matrix",
+    "Word",
 )
 
 private val FONT_LABELS = listOf(
@@ -546,13 +553,55 @@ fun LockStudioScreen(onBack: () -> Unit) {
         // Tab Content
         when (activeTab) {
             0 -> item(key = "ls_tab_presets") {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Curated ZeroOne Presets", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                var selectedCategory by remember { mutableStateOf("All") }
+                val visiblePresets = remember(selectedCategory) {
+                    if (selectedCategory == "All") {
+                        LOCK_STUDIO_PRESET_CATALOG
+                    } else {
+                        LOCK_STUDIO_PRESET_CATALOG.filter { it.category == selectedCategory }
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            "Curated ZeroOne Presets",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            "${visiblePresets.size} styles",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     ) {
-                        LOCK_STUDIO_PRESETS.forEach { preset ->
+                        LOCK_STUDIO_PRESET_CATEGORIES.forEach { cat ->
+                            val count = if (cat == "All") LOCK_STUDIO_PRESET_CATALOG.size else {
+                                LOCK_STUDIO_PRESET_CATALOG.count { it.category == cat }
+                            }
+                            FilterChip(
+                                selected = selectedCategory == cat,
+                                onClick = {
+                                    haptic(Haptic.CLICK)
+                                    selectedCategory = cat
+                                },
+                                label = { Text("$cat ($count)") },
+                            )
+                        }
+                    }
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        items(visiblePresets, key = { it.config.presetName }) { item ->
+                            val preset = item.config
                             val selected = config.presetName == preset.presetName
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
