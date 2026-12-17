@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.ThreeDRotation
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -59,6 +60,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -84,6 +86,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.LOCK_STUDIO_PRESETS
+import org.zeroone.hub.data.LockStudioAiSegmenter
 import org.zeroone.hub.data.LockStudioConfig
 import org.zeroone.hub.data.LockStudioConst
 import org.zeroone.hub.data.LockStudioStore
@@ -164,7 +167,15 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var subjectBmp by remember { mutableStateOf<Bitmap?>(null) }
     var subjectImg by remember { mutableStateOf<ImageBitmap?>(null) }
     var maskEditorSource by remember { mutableStateOf<Bitmap?>(null) }
+    var maskEditorInitialMask by remember { mutableStateOf<Bitmap?>(null) }
+    var maskEditorAutoAi by remember { mutableStateOf(false) }
+    var maskEditorDefaultWallpaper by remember { mutableStateOf(false) }
+    var aiBusy by remember { mutableStateOf(false) }
     var reloadTick by remember { mutableIntStateOf(0) }
+
+    DisposableEffect(Unit) {
+        onDispose { LockStudioAiSegmenter.release() }
+    }
 
     LaunchedEffect(reloadTick) {
         withContext(Dispatchers.IO) {
@@ -200,12 +211,15 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
     }
 
-    // Picker 2: Pick any photo from Gallery/Files to open in interactive Mask Brush Studio
+    // Picker 2: Pick any photo from Gallery/Files -> run Auto AI Cutout right inside Mask Studio
     val photoForMaskPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val bmp = withContext(Dispatchers.IO) { LockStudioStore.decodeUriBitmap(context, uri, 1440) }
             if (bmp != null) {
+                maskEditorInitialMask = null
+                maskEditorAutoAi = true
+                maskEditorDefaultWallpaper = true
                 maskEditorSource = bmp
             } else {
                 Toast.makeText(context, "Could not load selected image", Toast.LENGTH_SHORT).show()
@@ -213,15 +227,23 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
     }
 
-    // Full-screen interactive Mask Brush / Magic Wand editor dialog
+    // Full-screen interactive AI + Mask Brush / Magic Wand editor dialog
     val editSrc = maskEditorSource
     if (editSrc != null) {
         DepthMaskEditorDialog(
             sourceBitmap = editSrc,
-            initialMask = null,
-            onDismiss = { maskEditorSource = null },
+            initialMask = maskEditorInitialMask,
+            autoRunAi = maskEditorAutoAi,
+            defaultApplyWallpaper = maskEditorDefaultWallpaper,
+            onDismiss = {
+                maskEditorSource = null
+                maskEditorInitialMask = null
+                maskEditorAutoAi = false
+            },
             onSave = { mask, applyWallpaper ->
                 maskEditorSource = null
+                maskEditorInitialMask = null
+                maskEditorAutoAi = false
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) {
                         LockStudioStore.saveMaskedSubject(context, editSrc, mask, applyWallpaper)
@@ -230,9 +252,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     if (ok) {
                         reloadTick++
                         updateConfig { it.copy(enabled = true, depthEnabled = true) }
-                        Toast.makeText(context, "Depth mask saved", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Depth cutout saved", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Failed to save depth mask", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Failed to save depth cutout", Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -708,12 +730,72 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             updateConfig { it.copy(depthEnabled = on) }
                         }
 
-                        // Cutout Creation Buttons
+                        // Cutout Creation Buttons (1-Tap On-Device AI + Refine Brush + Transparent PNG)
+                        Button(
+                            enabled = !aiBusy,
+                            onClick = {
+                                val wp = wallpaperBmp
+                                if (wp == null) {
+                                    photoForMaskPicker.launch(arrayOf("image/*"))
+                                    return@Button
+                                }
+                                haptic(Haptic.CLICK)
+                                aiBusy = true
+                                scope.launch {
+                                    val res = withContext(Dispatchers.Default) {
+                                        LockStudioAiSegmenter.segmentSubject(context, wp)
+                                    }
+                                    when (res) {
+                                        is LockStudioAiSegmenter.Result.Success -> {
+                                            val saved = withContext(Dispatchers.IO) {
+                                                LockStudioStore.saveMaskedSubject(context, wp, res.maskBitmap, false)
+                                            }
+                                            res.maskBitmap.recycle()
+                                            if (saved) {
+                                                reloadTick++
+                                                updateConfig { it.copy(enabled = true, depthEnabled = true) }
+                                                Toast.makeText(
+                                                    context,
+                                                    "AI Cutout applied (${res.elapsedMs} ms) · Tap Refine Brush to touch up",
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                            } else {
+                                                Toast.makeText(context, "Failed to save AI cutout", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                        is LockStudioAiSegmenter.Result.Failure -> {
+                                            Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                    aiBusy = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            if (aiBusy) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("Segmenting Wallpaper...", fontSize = 13.sp)
+                            } else {
+                                Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("1-Tap AI Cutout (Current Wallpaper)", fontSize = 13.sp)
+                            }
+                        }
+
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            Button(
+                            FilledTonalButton(
+                                enabled = !aiBusy,
                                 onClick = {
                                     val wp = wallpaperBmp
                                     if (wp != null) {
+                                        maskEditorInitialMask = subjectBmp
+                                        maskEditorAutoAi = subjectBmp == null
+                                        maskEditorDefaultWallpaper = false
                                         maskEditorSource = wp
                                     } else {
                                         photoForMaskPicker.launch(arrayOf("image/*"))
@@ -723,19 +805,21 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             ) {
                                 Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Mask Wallpaper", fontSize = 12.sp)
+                                Text(if (subjectImg != null) "Refine Brush" else "Brush Studio", fontSize = 12.sp)
                             }
                             FilledTonalButton(
+                                enabled = !aiBusy,
                                 onClick = { photoForMaskPicker.launch(arrayOf("image/*")) },
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Icon(Icons.Rounded.Image, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Pick Photo", fontSize = 12.sp)
+                                Text("AI Pick Photo", fontSize = 12.sp)
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
+                                enabled = !aiBusy,
                                 onClick = { pngCutoutPicker.launch(arrayOf("image/png")) },
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -745,6 +829,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             }
                             if (subjectImg != null) {
                                 OutlinedButton(
+                                    enabled = !aiBusy,
                                     onClick = {
                                         LockStudioStore.clearDepthFiles(context)
                                         reloadTick++

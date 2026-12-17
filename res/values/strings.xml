@@ -1032,7 +1032,7 @@
 
     <!-- ZeroOne Lock Studio -->
     <string name="lock_studio_title">Lock Studio</string>
-    <string name="lock_studio_home_summary">Clock Maker, AGSL glass/metal shaders, 3D Depth &amp; parallax</string>
+    <string name="lock_studio_home_summary">Clock Maker, AGSL glass/metal shaders, AI 3D Depth &amp; parallax</string>
     <string name="lock_studio_enable_title">Enable Lock Studio</string>
     <string name="lock_studio_enable_summary">Replace default lockscreen clock with your custom design &amp; depth layer</string>
 </resources>

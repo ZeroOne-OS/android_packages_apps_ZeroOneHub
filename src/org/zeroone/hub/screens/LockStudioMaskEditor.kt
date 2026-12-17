@@ -11,6 +11,7 @@ import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Check
@@ -40,6 +42,8 @@ import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +54,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -68,6 +73,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -78,6 +84,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.hub.data.LockStudioAiSegmenter
 
 private const val TOOL_BRUSH_KEEP = 0
 private const val TOOL_BRUSH_ERASE = 1
@@ -86,18 +93,21 @@ private const val TOOL_WAND_KEEP = 3
 
 /**
  * Full-screen interactive Depth Mask Studio:
- * - Brush Keep / Brush Erase with adjustable size
- * - Smart Color Magic Wand (1-tap BFS flood-fill to erase sky/background or select subject!)
- * - Invert Mask, Undo stack, Live Cutout Preview
- * - Phase 2 AI Auto-Cutout will drop its initial mask straight into this exact editor for refinement.
+ * - On-device Auto AI Subject Cutout (U2-Net-P TFLite, offline, works on any subject)
+ * - Brush Keep / Brush Erase with adjustable size for fine edge refinement
+ * - Smart Color Magic Wand (1-tap BFS flood-fill to erase sky/background or select subject)
+ * - Invert Mask, Undo stack, Live Checkerboard Cutout Preview
  */
 @Composable
 fun DepthMaskEditorDialog(
     sourceBitmap: Bitmap,
     initialMask: Bitmap?,
+    autoRunAi: Boolean = false,
+    defaultApplyWallpaper: Boolean = false,
     onDismiss: () -> Unit,
     onSave: (maskBitmap: Bitmap, applyToLockWallpaper: Boolean) -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Work on a responsive <=720px mask grid for instant 120fps brush + magic-wand flood fill
     val workBitmap = remember(sourceBitmap) {
@@ -110,10 +120,9 @@ fun DepthMaskEditorDialog(
 
     val maskBitmap = remember(workBitmap, initialMask) {
         if (initialMask != null) {
-            Bitmap.createScaledBitmap(initialMask, workBitmap.width, workBitmap.height, true)
-                .copy(Bitmap.Config.ARGB_8888, true)
+            extractAlphaMask(initialMask, workBitmap.width, workBitmap.height)
         } else {
-            // Start with fully opaque mask so 1-tap Magic Wand Erase on sky/BG immediately reveals subject!
+            // Start with fully opaque mask so 1-tap Magic Wand Erase or AI Auto immediately isolates subject
             Bitmap.createBitmap(workBitmap.width, workBitmap.height, Bitmap.Config.ARGB_8888).apply {
                 eraseColor(AndroidColor.WHITE)
             }
@@ -122,12 +131,13 @@ fun DepthMaskEditorDialog(
 
     val undoStack = remember { mutableStateListOf<Bitmap>() }
     var maskTick by remember { mutableIntStateOf(0) }
-    var activeTool by remember { mutableIntStateOf(TOOL_WAND_ERASE) }
+    var activeTool by remember { mutableIntStateOf(if (initialMask != null || autoRunAi) TOOL_BRUSH_KEEP else TOOL_WAND_ERASE) }
     var brushRadiusPx by remember { mutableFloatStateOf(36f) }
     var wandTolerance by remember { mutableFloatStateOf(38f) }
     var previewCutoutOnly by remember { mutableStateOf(false) }
-    var applyAsWallpaper by remember { mutableStateOf(false) }
+    var applyAsWallpaper by remember { mutableStateOf(defaultApplyWallpaper) }
     var busy by remember { mutableStateOf(false) }
+    var statusText by remember { mutableStateOf<String?>(null) }
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
 
     DisposableEffect(Unit) {
@@ -142,6 +152,44 @@ fun DepthMaskEditorDialog(
             undoStack.removeAt(0).recycle()
         }
         undoStack.add(maskBitmap.copy(Bitmap.Config.ARGB_8888, false))
+    }
+
+    fun runAiSegmentation(recordUndo: Boolean) {
+        if (busy) return
+        if (recordUndo) pushUndo()
+        busy = true
+        statusText = "Running on-device AI cutout..."
+        scope.launch {
+            val res = withContext(Dispatchers.Default) {
+                LockStudioAiSegmenter.segmentSubject(
+                    context = context,
+                    source = workBitmap,
+                    outWidth = maskBitmap.width,
+                    outHeight = maskBitmap.height,
+                )
+            }
+            when (res) {
+                is LockStudioAiSegmenter.Result.Success -> {
+                    val c = AndroidCanvas(maskBitmap)
+                    c.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
+                    c.drawBitmap(res.maskBitmap, 0f, 0f, null)
+                    res.maskBitmap.recycle()
+                    maskTick++
+                    statusText = "AI cutout ready (${res.elapsedMs} ms) · Refine with brush or Save"
+                }
+                is LockStudioAiSegmenter.Result.Failure -> {
+                    statusText = null
+                    Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                }
+            }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(autoRunAi) {
+        if (autoRunAi) {
+            runAiSegmentation(recordUndo = false)
+        }
     }
 
     fun mapOffsetToMask(pos: Offset): Pair<Float, Float> {
@@ -207,7 +255,7 @@ fun DepthMaskEditorDialog(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Depth Mask Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            if (activeTool == TOOL_WAND_ERASE || activeTool == TOOL_WAND_KEEP) {
+                            statusText ?: if (activeTool == TOOL_WAND_ERASE || activeTool == TOOL_WAND_KEEP) {
                                 "Tap background or subject to magic-select"
                             } else {
                                 "Paint green = keep in front of clock"
@@ -215,6 +263,14 @@ fun DepthMaskEditorDialog(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    FilledTonalButton(
+                        enabled = !busy,
+                        onClick = { runAiSegmentation(recordUndo = true) },
+                    ) {
+                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("AI Cut", fontSize = 12.sp)
                     }
                     IconButton(
                         enabled = undoStack.isNotEmpty() && !busy,
@@ -350,6 +406,20 @@ fun DepthMaskEditorDialog(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
+                        if (busy) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color(0x88000000)),
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator(color = Color.White)
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("Segmenting subject...", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -430,6 +500,24 @@ fun DepthMaskEditorDialog(
                 }
             }
         }
+    }
+}
+
+private fun extractAlphaMask(input: Bitmap, targetW: Int, targetH: Int): Bitmap {
+    val scaled = if (input.width == targetW && input.height == targetH) {
+        input
+    } else {
+        Bitmap.createScaledBitmap(input, targetW, targetH, true)
+    }
+    val pixels = IntArray(targetW * targetH)
+    scaled.getPixels(pixels, 0, targetW, 0, 0, targetW, targetH)
+    if (scaled !== input) scaled.recycle()
+    for (i in pixels.indices) {
+        val a = pixels[i] ushr 24
+        pixels[i] = AndroidColor.argb(a, 255, 255, 255)
+    }
+    return Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888).apply {
+        setPixels(pixels, 0, targetW, 0, 0, targetW, targetH)
     }
 }
 

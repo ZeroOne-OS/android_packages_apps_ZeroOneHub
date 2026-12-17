@@ -943,7 +943,7 @@
 
     <!-- ZeroOne Lock Studio -->
     <string name="lock_studio_title">Lock Studio</string>
-    <string name="lock_studio_home_summary">Clock Maker, shader kaca/metal AGSL, Efek Depth 3D &amp; paralaks</string>
+    <string name="lock_studio_home_summary">Clock Maker, shader kaca/metal AGSL, Efek Depth AI 3D &amp; paralaks</string>
     <string name="lock_studio_enable_title">Aktifkan Lock Studio</string>
     <string name="lock_studio_enable_summary">Ganti jam layar kunci bawaan dengan desain kustom &amp; efek depth</string>
 </resources>

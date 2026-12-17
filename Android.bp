@@ -32,6 +32,8 @@ android_library {
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
         "ZeroOneExpressiveUI",
+        // On-device U2-Net-P subject segmentation for ZeroOne Lock Studio
+        "tensorflowlite_java",
         // LineageSettings, for the feature pages
         "org.lineageos.platform.internal",
     ],
