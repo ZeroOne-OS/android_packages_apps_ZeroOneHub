@@ -42,8 +42,8 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.ThreeDRotation
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -488,7 +488,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             if (!showTiltSlider) { testTiltX = 0f; testTiltY = 0f }
                         },
                         label = { Text("Test 3D Tilt") },
-                        leadingIcon = { Icon(Icons.Rounded.ThreeDRotation, null, Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(Icons.Rounded.ScreenRotation, null, Modifier.size(16.dp)) },
                     )
                     FilterChip(
                         selected = false,
