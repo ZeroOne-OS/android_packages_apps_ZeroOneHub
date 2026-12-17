@@ -1019,6 +1019,19 @@
     <!-- Hub Home & Category Navigation -->
     <string name="hub_active_now">Active now</string>
     <string name="hub_all_settings">All Hub settings</string>
+    <string name="hub_dock_home">Hub</string>
+    <string name="hub_dock_look">Look</string>
+    <string name="hub_dock_privacy">Privacy</string>
+    <string name="hub_dock_system">System</string>
+    <string name="hub_master_style_m3_desc">Monet tonal surfaces across Quick Settings, island &amp; volume</string>
+    <string name="hub_master_style_glass_desc">Specular translucent glass across system panels &amp; overlays</string>
+    <string name="hub_master_style_acrylic_desc">Smoky neutral acrylic blur with subtle edge contrast</string>
+    <string name="hub_look_hero_title">Visual studio</string>
+    <string name="hub_look_hero_subtitle">Lock Studio, depth clocks, icon packs &amp; panel styling</string>
+    <string name="hub_privacy_hero_title">Protected space</string>
+    <string name="hub_privacy_hero_subtitle">App lock, per-app GPU/CPU profiles &amp; dual instances</string>
+    <string name="hub_system_hero_title">System foundation</string>
+    <string name="hub_system_hero_subtitle">0ne boot animation, miscellaneous tweaks &amp; changelog</string>
     <string name="hub_cat_interface_summary">Lock screen, notifications, volume panel, back arrow, themes, icons, fonts</string>
     <string name="hub_cat_privacy_summary">Sidebar, Cloax &amp; App Lock, GPU &amp; CPU spoof, Dual apps, ReVanced</string>
     <string name="hub_cat_system_summary">Boot animation, miscellaneous tweaks, changelog</string>

@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
 import org.zeroone.support.expressive.CookieIconBadge
@@ -84,7 +85,7 @@ fun Modifier.squishable(enabled: Boolean = true, scaleDown: Float = 0.96f): Modi
 
 // --- Page chrome -----------------------------------------------------------------------------
 
-/** Circular tonal top-bar icon button matching ZeroOne Settings & Hub chrome. */
+/** Circular tonal top-bar icon button matching ZeroOne Serene Editorial chrome. */
 @Composable
 fun HubTopBarCircleButton(
     icon: ImageVector,
@@ -93,19 +94,21 @@ fun HubTopBarCircleButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val bg = if (isSystemInDarkTheme()) colors.surfaceContainerHigh else colors.surfaceContainerLowest
+    val serene = rememberHubSerenePalette()
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = bg,
-        modifier = modifier.size(44.dp),
+        color = if (serene.isDark) serene.well else serene.card,
+        modifier = modifier
+            .size(40.dp)
+            .squishable(scaleDown = 0.92f),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = colors.onSurface,
-                modifier = Modifier.size(20.dp),
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(19.dp),
             )
         }
     }
@@ -120,11 +123,13 @@ fun HubPage(
     subtitle: String? = null,
     eyebrow: String? = null,
     showLargeTitle: Boolean = true,
+    bottomContentPadding: Dp = 28.dp,
     listState: LazyListState = rememberLazyListState(),
     actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
-    val background = MaterialTheme.colorScheme.surfaceContainer
+    val serene = rememberHubSerenePalette()
+    val background = serene.canvas
     Scaffold(
         containerColor = background,
         topBar = {
@@ -134,7 +139,7 @@ fun HubPage(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -173,7 +178,7 @@ fun HubPage(
                 start = 16.dp,
                 end = 16.dp,
                 top = padding.calculateTopPadding() + 4.dp,
-                bottom = padding.calculateBottomPadding() + 28.dp,
+                bottom = padding.calculateBottomPadding() + bottomContentPadding,
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -184,7 +189,7 @@ fun HubPage(
                             Text(
                                 text = eyebrow.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -194,7 +199,7 @@ fun HubPage(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         if (!subtitle.isNullOrBlank()) {

@@ -7,40 +7,41 @@ package org.zeroone.hub.screens
 
 import android.os.Build
 import android.os.SystemProperties
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NewReleases
-import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.support.expressive.ConnectedGroup
-import org.zeroone.support.expressive.ConnectedNavRow
-import org.zeroone.support.expressive.CookieShape
-import org.zeroone.support.expressive.ExpressiveTone
+import org.zeroone.hub.ui.HubSerenePalette
+import org.zeroone.hub.ui.HubSereneSectionCard
+import org.zeroone.hub.ui.HubSereneWellRow
+import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.rememberHubSerenePalette
 
 private data class Credit(val name: String, val what: String)
 
@@ -75,123 +76,194 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
+    val serene = rememberHubSerenePalette()
     val version = SystemProperties.get("ro.zeroone.version").ifBlank { Build.VERSION.RELEASE }
-    val logoShape = remember { CookieShape(lobes = 10, depth = 0.08f) }
+    val maintainer = SystemProperties.get("ro.zeroone.maintainer", "").trim()
+    val middleStatValue = maintainer.ifBlank { Build.VERSION.RELEASE }
+    val middleStatLabel = if (maintainer.isNotBlank()) "Maintainer" else "Android"
 
     HubPage(title = "", onBack = onBack, showLargeTitle = false) {
-        // 1. Centered ZeroOne OS Brand Emblem + Version
+        // 1. Serene Silk-Wave '0ne' Wordmark Hero + 3 Frosted Glass Stat Tiles
         item(key = "about_hero") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
+            HubSilkHeroCard(serene = serene) {
+                Column(
                     modifier = Modifier
-                        .size(84.dp)
-                        .clip(logoShape)
-                        .background(colors.primary),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_zeroone_mark),
+                            contentDescription = "0",
+                            tint = colors.primary,
+                            modifier = Modifier.size(40.dp),
+                        )
+                        Text(
+                            text = "ne",
+                            fontSize = 36.sp,
+                            lineHeight = 36.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-1.4).sp,
+                            color = serene.heroOnContent,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "01",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black,
-                        color = colors.onPrimary,
+                        text = "ZeroOne OS $version",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = serene.heroOnContent,
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = stringResource(R.string.hub_about_version_line, version, Build.VERSION.RELEASE),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = serene.heroOnContent.copy(alpha = 0.72f),
                     )
                 }
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = "ZeroOne OS",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.hub_about_version_line, version, Build.VERSION.RELEASE),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+
+                Spacer(Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AboutHeroStat(
+                        value = Build.DEVICE,
+                        label = stringResource(R.string.about_device),
+                        serene = serene,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AboutHeroStat(
+                        value = middleStatValue,
+                        label = middleStatLabel,
+                        serene = serene,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AboutHeroStat(
+                        value = stringResource(R.string.about_base_value),
+                        label = stringResource(R.string.about_base),
+                        serene = serene,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 
         // 2. Release notes / Changelog
         item(key = "about_changelog") {
-            ConnectedGroup(label = stringResource(R.string.about_changelog_section)) {
-                ConnectedNavRow(
+            HubSereneSectionCard(
+                title = stringResource(R.string.about_changelog_section),
+                icon = Icons.Rounded.NewReleases,
+                serene = serene,
+            ) {
+                HubSereneWellRow(
                     title = stringResource(R.string.changelog_title),
                     summary = stringResource(R.string.changelog_summary),
-                    icon = Icons.Rounded.NewReleases,
-                    tone = ExpressiveTone.AMBER,
-                    index = 0,
-                    count = 1,
+                    icon = null,
+                    serene = serene,
                     onClick = onOpenChangelog,
                 )
             }
         }
 
-        // 3. Built on the work of — connected credits list
-        item(key = "about_credits") {
-            ConnectedGroup(label = stringResource(R.string.hub_about_built_on)) {
-                CREDITS.forEachIndexed { index, credit ->
-                    ConnectedNavRow(
-                        title = credit.name,
-                        summary = credit.what,
-                        icon = Icons.Rounded.Favorite,
-                        tone = ExpressiveTone.forIndex(index),
-                        showTrailing = false,
-                        index = index,
-                        count = CREDITS.size,
+        // 3. This build details
+        item(key = "about_build") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.about_this_build),
+                icon = Icons.Rounded.Code,
+                serene = serene,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HubSereneWellRow(
+                        title = stringResource(R.string.about_version),
+                        summary = HubSettings.displayVersion(context),
+                        icon = null,
+                        serene = serene,
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.about_device),
+                        summary = HubSettings.device(),
+                        icon = null,
+                        serene = serene,
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.about_base),
+                        summary = stringResource(R.string.about_base_value),
+                        icon = null,
+                        serene = serene,
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.about_build),
+                        summary = HubSettings.buildVersion(),
+                        icon = null,
+                        monoSummary = true,
+                        serene = serene,
                     )
                 }
             }
         }
 
-        // 3. This build details
-        item(key = "about_build") {
-            ConnectedGroup(label = stringResource(R.string.about_this_build)) {
-                ConnectedNavRow(
-                    title = stringResource(R.string.about_version),
-                    summary = HubSettings.displayVersion(context),
-                    icon = Icons.Rounded.Info,
-                    tone = ExpressiveTone.PRIMARY,
-                    showTrailing = false,
-                    index = 0,
-                    count = 4,
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.about_device),
-                    summary = HubSettings.device(),
-                    icon = Icons.Rounded.PhoneAndroid,
-                    tone = ExpressiveTone.TEAL,
-                    showTrailing = false,
-                    index = 1,
-                    count = 4,
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.about_base),
-                    summary = stringResource(R.string.about_base_value),
-                    icon = Icons.Rounded.Code,
-                    tone = ExpressiveTone.TERTIARY,
-                    showTrailing = false,
-                    index = 2,
-                    count = 4,
-                )
-                ConnectedNavRow(
-                    title = stringResource(R.string.about_build),
-                    summary = HubSettings.buildVersion(),
-                    icon = Icons.Rounded.Build,
-                    tone = ExpressiveTone.MINT,
-                    monoSummary = true,
-                    showTrailing = false,
-                    index = 3,
-                    count = 4,
-                )
+        // 4. Built on the work of — clean monotone borderless credits
+        item(key = "about_credits") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.hub_about_built_on),
+                icon = Icons.Rounded.Favorite,
+                badge = CREDITS.size.toString(),
+                serene = serene,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    CREDITS.forEach { credit ->
+                        HubSereneWellRow(
+                            title = credit.name,
+                            summary = credit.what,
+                            icon = null,
+                            serene = serene,
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun AboutHeroStat(
+    value: String,
+    label: String,
+    serene: HubSerenePalette,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = serene.heroPillBg,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = serene.heroOnContent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = serene.heroOnContent.copy(alpha = 0.68f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

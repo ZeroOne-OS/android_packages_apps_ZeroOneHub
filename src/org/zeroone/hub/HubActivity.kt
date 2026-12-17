@@ -10,11 +10,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.zeroone.hub.screens.AboutScreen
@@ -47,6 +53,7 @@ import org.zeroone.hub.screens.KeyboxExclusionsScreen
 import org.zeroone.hub.screens.Routes
 import org.zeroone.hub.screens.SearchScreen
 import org.zeroone.hub.screens.WeatherScreen
+import org.zeroone.hub.ui.HubFloatingCapsuleDock
 import org.zeroone.hub.ui.ZeroOneHubTheme
 
 class HubActivity : ComponentActivity() {
@@ -77,36 +84,58 @@ class HubActivity : ComponentActivity() {
                         runCatching { nav.navigate(page) }
                     }
                 }
-                NavHost(navController = nav, startDestination = startRoute) {
-                    // Opened from Settings: the arrow goes back there
-                    composable(Routes.HOME) {
-                        HomeScreen(
-                            onOpen = { nav.navigate(it) },
-                            onSearch = { nav.navigate(Routes.SEARCH) },
-                            onBack = { finish() },
-                        )
+                val dockRoutes = remember {
+                    setOf(Routes.HOME, Routes.CAT_INTERFACE, Routes.CAT_PRIVACY, Routes.CAT_SYSTEM)
+                }
+                val currentEntry by nav.currentBackStackEntryAsState()
+                val currentRoute = currentEntry?.destination?.route
+                val navigateTopTab: (String) -> Unit = { target ->
+                    if (target != currentRoute) {
+                        nav.navigate(target) {
+                            popUpTo(Routes.HOME) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
-                    composable(Routes.CAT_INTERFACE) {
-                        InterfaceCategoryScreen(
-                            onOpen = { nav.navigate(it) },
-                            onSearch = { nav.navigate(Routes.SEARCH) },
-                            onBack = back,
-                        )
+                }
+                val openRoute: (String) -> Unit = { target ->
+                    if (target in dockRoutes) {
+                        navigateTopTab(target)
+                    } else {
+                        nav.navigate(target)
                     }
-                    composable(Routes.CAT_PRIVACY) {
-                        PrivacyCategoryScreen(
-                            onOpen = { nav.navigate(it) },
-                            onSearch = { nav.navigate(Routes.SEARCH) },
-                            onBack = back,
-                        )
-                    }
-                    composable(Routes.CAT_SYSTEM) {
-                        SystemCategoryScreen(
-                            onOpen = { nav.navigate(it) },
-                            onSearch = { nav.navigate(Routes.SEARCH) },
-                            onBack = back,
-                        )
-                    }
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    NavHost(navController = nav, startDestination = startRoute) {
+                        // Opened from Settings: the arrow goes back there
+                        composable(Routes.HOME) {
+                            HomeScreen(
+                                onOpen = openRoute,
+                                onSearch = { nav.navigate(Routes.SEARCH) },
+                                onBack = { finish() },
+                            )
+                        }
+                        composable(Routes.CAT_INTERFACE) {
+                            InterfaceCategoryScreen(
+                                onOpen = openRoute,
+                                onSearch = { nav.navigate(Routes.SEARCH) },
+                                onBack = null,
+                            )
+                        }
+                        composable(Routes.CAT_PRIVACY) {
+                            PrivacyCategoryScreen(
+                                onOpen = openRoute,
+                                onSearch = { nav.navigate(Routes.SEARCH) },
+                                onBack = null,
+                            )
+                        }
+                        composable(Routes.CAT_SYSTEM) {
+                            SystemCategoryScreen(
+                                onOpen = openRoute,
+                                onSearch = { nav.navigate(Routes.SEARCH) },
+                                onBack = null,
+                            )
+                        }
                     composable(Routes.SEARCH) {
                         SearchScreen(
                             onOpen = { route, focus ->
@@ -236,6 +265,14 @@ class HubActivity : ComponentActivity() {
                                 onBack = back,
                             )
                         }
+                    }
+                    }
+                    if (currentRoute in dockRoutes) {
+                        HubFloatingCapsuleDock(
+                            currentRoute = currentRoute,
+                            onSelectRoute = navigateTopTab,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
                     }
                 }
             }
