@@ -5,6 +5,7 @@
 
 package org.zeroone.hub.data
 
+import android.content.Context
 import android.os.ServiceManager
 import android.util.Log
 import com.android.internal.security.keybox.IKeyboxAttestationService
@@ -22,6 +23,8 @@ object DuckRkp {
         val active: Boolean = false,
         val expiresAt: Long = 0L,
         val renewAt: Long = 0L,
+        val nextAutomaticAt: Long = 0L,
+        val retryAfterMs: Long = 0L,
         val revision: Long = 0L,
         val stage: String = "idle",
         val error: String = "",
@@ -49,6 +52,8 @@ object DuckRkp {
                 active = obj.optBoolean("active", false),
                 expiresAt = obj.optLong("expires_at", 0L),
                 renewAt = obj.optLong("renew_at", 0L),
+                nextAutomaticAt = obj.optLong("next_automatic_at", 0L),
+                retryAfterMs = obj.optLong("retry_after_ms", 0L),
                 revision = obj.optLong("revision", 0L),
                 stage = obj.optString("stage", "idle"),
                 error = obj.optString("error", ""),
@@ -75,4 +80,34 @@ object DuckRkp {
             svc.provisionDuckRkp()
             null
         }.getOrElse { it.message ?: "Failed to start Duck RKP" }
+
+    /**
+     * Daily background safety net invoked by PifRefreshJob while online:
+     * renews the on-device RKP keybox if it is due, expired, missing, or revoked by Google's CRL.
+     * Skips permanent hardware/registration failures (e.g. HTTP 444 unregistered TEE).
+     */
+    fun refreshInBackground(context: Context) {
+        val st = state()
+        if (!st.available || !st.enabled || st.busy) return
+        val permanentFailure = st.error == "hal_unsupported" ||
+            (st.error == "http_error" && st.detail == 444)
+        if (permanentFailure) return
+
+        val now = System.currentTimeMillis()
+        val dueBySchedule = !st.hasGenerated || !st.active ||
+            (st.expiresAt in 1L..now) ||
+            (st.renewAt in 1L..now)
+
+        val needsRenewal = if (dueBySchedule) {
+            true
+        } else {
+            val kb = Integrity.storedKeybox(context.contentResolver)
+            kb == null || kb.expired || Integrity.checkRevocation(kb) == Integrity.Revocation.REVOKED
+        }
+
+        if (needsRenewal) {
+            Log.i(TAG, "Triggering automatic background RKP renewal (active=${st.active}, paused=${st.automaticPaused})")
+            provision()?.let { Log.w(TAG, "Background RKP renewal skipped/failed: $it") }
+        }
+    }
 }

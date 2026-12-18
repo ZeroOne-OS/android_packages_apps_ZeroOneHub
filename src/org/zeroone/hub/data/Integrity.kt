@@ -133,7 +133,13 @@ object Integrity {
 
     // --- Keybox -------------------------------------------------------------------------------
 
-    data class KeyboxCert(val serial: String, val subject: String, val notAfter: Date)
+    data class KeyboxCert(
+        val serial: String,
+        val subject: String,
+        val notAfter: Date,
+        val issuer: String = "",
+        val notBefore: Date? = null,
+    )
 
     data class KeyboxInfo(
         /** Algorithms the framework can attest with: "EC", "RSA". */
@@ -222,6 +228,8 @@ object Integrity {
                 serial = cert.serialNumber.toString(16).lowercase(),
                 subject = cert.subjectX500Principal.name,
                 notAfter = cert.notAfter,
+                issuer = cert.issuerX500Principal.name,
+                notBefore = cert.notBefore,
             )
         }
         return KeyboxParse.Ok(KeyboxInfo(algorithms, parsed))

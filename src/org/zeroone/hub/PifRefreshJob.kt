@@ -16,17 +16,21 @@ import android.content.Intent
 import android.util.Log
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import org.zeroone.hub.data.DuckRkp
 import org.zeroone.hub.data.PifProfiles
 
 /**
  * Once a day, with any network: keeps a Pixel picked in the Hub on that Pixel's
- * newest build (PifProfiles.refreshInBackground). Does nothing in the other modes.
+ * newest build (PifProfiles.refreshInBackground) and checks enabled Device RKP
+ * keyboxes for scheduled renewal or Google CRL revocation (DuckRkp.refreshInBackground).
  */
 class PifRefreshJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         thread(name = "PifRefresh") {
             runCatching { PifProfiles.refreshInBackground(applicationContext) }
                 .onFailure { Log.w(TAG, "Background fingerprint refresh failed", it) }
+            runCatching { DuckRkp.refreshInBackground(applicationContext) }
+                .onFailure { Log.w(TAG, "Background RKP renewal check failed", it) }
             jobFinished(params, false)
         }
         return true

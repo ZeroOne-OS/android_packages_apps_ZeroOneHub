@@ -270,6 +270,7 @@ object HubSettings {
         val result = Integrity.parseKeybox(xml)
         if (result is Integrity.KeyboxParse.Ok) {
             put(context.contentResolver, KEYBOX_DATA, xml, KEYBOX_DATA_TIMESTAMP)
+            runCatching { com.android.internal.util.VerifiedBootState.invalidateDerivedCache() }
             restartPlayServices(context, keybox = true)
         }
         return result
@@ -277,6 +278,7 @@ object HubSettings {
 
     fun clearKeybox(context: Context) {
         put(context.contentResolver, KEYBOX_DATA, null, KEYBOX_DATA_TIMESTAMP)
+        runCatching { com.android.internal.util.VerifiedBootState.invalidateDerivedCache() }
         restartPlayServices(context, keybox = true)
     }
 
