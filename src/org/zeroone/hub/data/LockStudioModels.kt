@@ -26,6 +26,8 @@ import org.json.JSONObject
 object LockStudioConst {
     const val SECURE_CONFIG = "zeroone_lock_studio_config"
     const val SECURE_MASK_REV = "zeroone_lock_studio_mask_rev"
+    const val SECURE_CUSTOM_CLOCK_FACE = "lock_screen_custom_clock_face"
+    const val NATIVE_CLOCK_ID = "ZEROONE_LOCK_STUDIO"
     val DATA_DIR = File("/data/misc/zeroone_lockstudio")
     val SUBJECT_FILE = File(DATA_DIR, "depth_subject.png")
     val BG_FILE = File(DATA_DIR, "depth_bg.png")
@@ -752,11 +754,28 @@ val LOCK_STUDIO_PRESETS: List<LockStudioConfig> = LOCK_STUDIO_PRESET_CATALOG.map
 object LockStudioStore {
     private const val TAG = "LockStudioStore"
 
+    private fun readActiveClockId(context: Context): String? {
+        val raw = runCatching {
+            Settings.Secure.getString(context.contentResolver, LockStudioConst.SECURE_CUSTOM_CLOCK_FACE)
+        }.getOrNull()
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            val id = JSONObject(raw).optString("clockId", "")
+            id.ifBlank { null }
+        }.getOrNull()
+    }
+
     fun loadConfig(context: Context): LockStudioConfig {
         val raw = runCatching {
             Settings.Secure.getString(context.contentResolver, LockStudioConst.SECURE_CONFIG)
         }.getOrNull()
-        return LockStudioConfig.fromJson(raw) ?: LockStudioConfig()
+        val parsed = LockStudioConfig.fromJson(raw) ?: LockStudioConfig()
+        val activeClockId = readActiveClockId(context)
+        return when {
+            activeClockId == LockStudioConst.NATIVE_CLOCK_ID -> parsed.copy(enabled = true)
+            activeClockId != null -> parsed.copy(enabled = false)
+            else -> parsed
+        }
     }
 
     fun saveConfig(context: Context, config: LockStudioConfig) {
@@ -766,6 +785,24 @@ object LockStudioStore {
                 LockStudioConst.SECURE_CONFIG,
                 config.toJson(includeEnabled = true),
             )
+            // Keep AOSP ClockRegistry (LOCK_SCREEN_CUSTOM_CLOCK_FACE) 1:1 in sync so
+            // SystemUI and ThemePicker preview render the native ZeroOneLockStudioClockController.
+            val currentClockId = readActiveClockId(context)
+            if (config.enabled) {
+                if (currentClockId != LockStudioConst.NATIVE_CLOCK_ID) {
+                    Settings.Secure.putString(
+                        context.contentResolver,
+                        LockStudioConst.SECURE_CUSTOM_CLOCK_FACE,
+                        """{"clockId":"${LockStudioConst.NATIVE_CLOCK_ID}"}""",
+                    )
+                }
+            } else if (currentClockId == LockStudioConst.NATIVE_CLOCK_ID) {
+                Settings.Secure.putString(
+                    context.contentResolver,
+                    LockStudioConst.SECURE_CUSTOM_CLOCK_FACE,
+                    """{"clockId":"DEFAULT"}""",
+                )
+            }
         }.onFailure { Log.e(TAG, "Failed to persist LockStudio config", it) }
     }
 
