@@ -437,12 +437,14 @@ fun LockStudioPreviewCanvas(
 
         // Layer 2 & 3: Subject-Cast Ambient Shadow + Depth Subject Foreground
         if (subjectCutout != null && depthAlpha > 0.01f) {
-            val fgX = tiltX * maxShiftPx
-            val fgY = tiltY * maxShiftPx
+            val hasSeparatedBackdrop =
+                config.bgBlur > 0.5f || config.backdropStyle != LockStudioConst.BACKDROP_ORIGINAL
+            val fgX = if (hasSeparatedBackdrop) tiltX * maxShiftPx else 0f
+            val fgY = if (hasSeparatedBackdrop) tiltY * maxShiftPx else 0f
             if (config.subjectCastShadow > 0.02f) {
                 val shadowBlur = remember(config.subjectCastShadow) {
-                    val r = (6f + config.subjectCastShadow * 10f).coerceAtLeast(2f)
-                    RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP).asComposeRenderEffect()
+                    val r = (3f + config.subjectCastShadow * 6f).coerceAtLeast(1.5f)
+                    RenderEffect.createBlurEffect(r, r, Shader.TileMode.DECAL).asComposeRenderEffect()
                 }
                 Image(
                     bitmap = subjectCutout,
@@ -453,22 +455,16 @@ fun LockStudioPreviewCanvas(
                         .fillMaxSize()
                         .graphicsLayer {
                             renderEffect = shadowBlur
-                            scaleX = config.depthScale * 1.015f
-                            scaleY = config.depthScale * 1.015f
-                            translationX = size.width * config.depthOffsetX + fgX + 3f
-                            translationY = size.height * config.depthOffsetY + fgY + 7f
-                            alpha = depthAlpha * config.subjectCastShadow * 0.58f
+                            scaleX = config.depthScale
+                            scaleY = config.depthScale
+                            translationX = size.width * config.depthOffsetX + fgX + 1.5f
+                            translationY = size.height * config.depthOffsetY + fgY + 3.5f
+                            alpha = depthAlpha * config.subjectCastShadow * 0.34f
                         },
                 )
             }
             val feather = remember(config.depthFeatherPx) {
-                if (config.depthFeatherPx >= 0.8f) {
-                    RenderEffect.createBlurEffect(
-                        config.depthFeatherPx * 0.35f,
-                        config.depthFeatherPx * 0.35f,
-                        Shader.TileMode.CLAMP,
-                    ).asComposeRenderEffect()
-                } else null
+                createPreviewAlphaEdgeFeatherEffect(config.depthFeatherPx)?.asComposeRenderEffect()
             }
             Image(
                 bitmap = subjectCutout,
@@ -1616,4 +1612,42 @@ private fun PreviewAmbientEffectCanvas(
             }
         }
     }
+}
+
+private const val PREVIEW_ALPHA_EDGE_FEATHER_AGSL = """
+    uniform shader inputShader;
+    uniform float uRadius;
+
+    half4 main(float2 fragCoord) {
+        half4 center = inputShader.eval(fragCoord);
+        float cA = float(center.a);
+        if (cA <= 0.004 || uRadius <= 0.4) {
+            return center;
+        }
+        float r = uRadius;
+        float d = r * 0.7071;
+        float a = cA * 2.0;
+        a += float(inputShader.eval(fragCoord + float2( r,  0.0)).a);
+        a += float(inputShader.eval(fragCoord + float2(-r,  0.0)).a);
+        a += float(inputShader.eval(fragCoord + float2(0.0,  r )).a);
+        a += float(inputShader.eval(fragCoord + float2(0.0, -r )).a);
+        a += float(inputShader.eval(fragCoord + float2( d,   d )).a);
+        a += float(inputShader.eval(fragCoord + float2(-d,   d )).a);
+        a += float(inputShader.eval(fragCoord + float2( d,  -d )).a);
+        a += float(inputShader.eval(fragCoord + float2(-d,  -d )).a);
+        float avgA = a * 0.1;
+        float newA = min(cA, avgA);
+        float scale = newA / max(cA, 0.004);
+        return half4(half3(float3(center.rgb) * scale), half(newA));
+    }
+"""
+
+private fun createPreviewAlphaEdgeFeatherEffect(featherPx: Float): RenderEffect? {
+    if (featherPx < 0.5f) return null
+    return runCatching {
+        val shader = RuntimeShader(PREVIEW_ALPHA_EDGE_FEATHER_AGSL).apply {
+            setFloatUniform("uRadius", (featherPx * 0.45f).coerceIn(0.5f, 8f))
+        }
+        RenderEffect.createRuntimeShaderEffect(shader, "inputShader")
+    }.getOrNull()
 }

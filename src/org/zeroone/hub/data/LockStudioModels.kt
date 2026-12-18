@@ -131,8 +131,8 @@ data class LockStudioConfig(
     val depthOffsetX: Float = 0f,
     val depthOffsetY: Float = 0f,
     val depthOpacity: Float = 1.0f,
-    val depthFeatherPx: Float = 2f,
-    val subjectCastShadow: Float = 0.45f,
+    val depthFeatherPx: Float = 0f,
+    val subjectCastShadow: Float = 0f,
     val bgDim: Float = 0f,
     val bgBlur: Float = 0f,
     val backdropStyle: Int = LockStudioConst.BACKDROP_ORIGINAL,
@@ -237,8 +237,8 @@ data class LockStudioConfig(
                     depthOffsetX = j.optDouble("depthOffsetX", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
                     depthOffsetY = j.optDouble("depthOffsetY", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
                     depthOpacity = j.optDouble("depthOpacity", 1.0).toFloat().coerceIn(0.25f, 1.0f),
-                    depthFeatherPx = j.optDouble("depthFeatherPx", 2.0).toFloat().coerceIn(0f, 14f),
-                    subjectCastShadow = j.optDouble("subjectCastShadow", 0.45).toFloat().coerceIn(0f, 1.0f),
+                    depthFeatherPx = j.optDouble("depthFeatherPx", 0.0).toFloat().coerceIn(0f, 14f),
+                    subjectCastShadow = j.optDouble("subjectCastShadow", 0.0).toFloat().coerceIn(0f, 1.0f),
                     bgDim = j.optDouble("bgDim", 0.0).toFloat().coerceIn(0f, 0.65f),
                     bgBlur = j.optDouble("bgBlur", 0.0).toFloat().coerceIn(0f, 24f),
                     backdropStyle = j.optInt("backdropStyle", LockStudioConst.BACKDROP_ORIGINAL).coerceIn(0, 4),
@@ -833,8 +833,13 @@ object LockStudioStore {
      * (and optionally home screen) wallpaper, clears any stale depth cutout from the previous
      * wallpaper, and returns the preview bitmap so Lock Studio updates live without leaving the flow.
      */
+    fun nativeMaxDim(context: Context): Int {
+        val dm = context.resources.displayMetrics
+        return maxOf(dm.widthPixels, dm.heightPixels).coerceIn(2400, 3200)
+    }
+
     fun applyWallpaperFromUri(context: Context, uri: Uri, alsoHome: Boolean): Bitmap? {
-        val bmp = decodeUriBitmap(context, uri, 2048) ?: return null
+        val bmp = decodeUriBitmap(context, uri, nativeMaxDim(context)) ?: return null
         val wm = context.getSystemService(WallpaperManager::class.java) ?: return null
         val flags = if (alsoHome) {
             WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM
@@ -850,11 +855,11 @@ object LockStudioStore {
         return bmp
     }
 
-    fun loadDepthSubjectBitmap(maxDim: Int = 1280): Bitmap? = decodeSafe(LockStudioConst.SUBJECT_FILE, maxDim)
+    fun loadDepthSubjectBitmap(maxDim: Int = 2880): Bitmap? = decodeSafe(LockStudioConst.SUBJECT_FILE, maxDim)
 
-    fun loadDepthBgBitmap(maxDim: Int = 1280): Bitmap? = decodeSafe(LockStudioConst.BG_FILE, maxDim)
+    fun loadDepthBgBitmap(maxDim: Int = 2880): Bitmap? = decodeSafe(LockStudioConst.BG_FILE, maxDim)
 
-    fun loadLockscreenWallpaper(context: Context, maxDim: Int = 1440): Bitmap? {
+    fun loadLockscreenWallpaper(context: Context, maxDim: Int = nativeMaxDim(context)): Bitmap? {
         // Prefer saved depth background if user applied a photo via Lock Studio
         val savedBg = loadDepthBgBitmap(maxDim)
         val wm = context.getSystemService(WallpaperManager::class.java) ?: return savedBg
@@ -904,7 +909,7 @@ object LockStudioStore {
      * Returns null on success or an error reason string.
      */
     fun importTransparentPng(context: Context, uri: Uri): String? {
-        val bmp = decodeUriBitmap(context, uri, 1600) ?: return "Could not decode image."
+        val bmp = decodeUriBitmap(context, uri, nativeMaxDim(context)) ?: return "Could not decode image."
         if (!hasTransparency(bmp)) {
             bmp.recycle()
             return "Image has no transparent background. Use a transparent PNG or open Mask Brush Studio."

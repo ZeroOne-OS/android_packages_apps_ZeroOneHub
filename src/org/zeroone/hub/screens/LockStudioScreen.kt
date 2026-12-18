@@ -368,9 +368,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
 
     LaunchedEffect(reloadTick) {
         withContext(Dispatchers.IO) {
-            val wp = LockStudioStore.loadLockscreenWallpaper(context, 1280)
+            val nativeDim = LockStudioStore.nativeMaxDim(context)
+            val wp = LockStudioStore.loadLockscreenWallpaper(context, nativeDim)
             val stale = LockStudioStore.isCutoutStaleForCurrentWallpaper(context, config)
-            val sub = if (stale) null else LockStudioStore.loadDepthSubjectBitmap(1280)
+            val sub = if (stale) null else LockStudioStore.loadDepthSubjectBitmap(nativeDim)
             withContext(Dispatchers.Main) {
                 wallpaperBmp = wp
                 wallpaperImg = wp?.asImageBitmap()
@@ -474,7 +475,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
     val photoForMaskPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val bmp = withContext(Dispatchers.IO) { LockStudioStore.decodeUriBitmap(context, uri, 1440) }
+            val bmp = withContext(Dispatchers.IO) {
+                LockStudioStore.decodeUriBitmap(context, uri, LockStudioStore.nativeMaxDim(context))
+            }
             if (bmp != null) {
                 maskEditorInitialMask = null
                 maskEditorAutoAi = true
@@ -1321,7 +1324,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             title = "Subject Over Clock",
                                             summary = if (subjectImg != null) "Depth cutout active over clock" else "Auto-cut wallpaper subject with on-device AI",
                                             checked = config.depthEnabled,
-                                        ) { on -> updateConfig { it.copy(depthEnabled = on) } }
+                                        ) { on ->
+                                            if (on && subjectImg == null && !aiBusy) {
+                                                runOneTapAiCutout()
+                                            } else {
+                                                updateConfig { it.copy(depthEnabled = on) }
+                                            }
+                                        }
 
                                         Button(
                                             enabled = !aiBusy,
@@ -1801,7 +1810,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     title = "Enable Depth Layer",
                                                     summary = if (subjectImg != null) "Foreground subject active over clock" else "Generate or import a cutout below",
                                                     checked = config.depthEnabled,
-                                                ) { on -> updateConfig { it.copy(depthEnabled = on) } }
+                                                ) { on ->
+                                                    if (on && subjectImg == null && !aiBusy) {
+                                                        runOneTapAiCutout()
+                                                    } else {
+                                                        updateConfig { it.copy(depthEnabled = on) }
+                                                    }
+                                                }
 
                                                 Button(
                                                     enabled = !aiBusy,
