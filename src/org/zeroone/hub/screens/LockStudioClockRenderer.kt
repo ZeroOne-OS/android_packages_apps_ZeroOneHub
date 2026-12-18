@@ -93,20 +93,20 @@ private const val PREVIEW_LIQUID_GLASS_AGSL = """
     uniform float uOpacity;
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float2 p = uv * 2.0 - 1.0;
         float2 lightDir = normalize(float2(-0.55 + uTilt.x * 0.9, -0.75 + uTilt.y * 0.9));
         float sweep = dot(p, lightDir);
         float caustic = 0.5 + 0.5 * sin((uv.x * 5.2 + uv.y * 3.8 + uTilt.x * 1.4) * 3.14159);
         float rim = smoothstep(0.15, 0.95, abs(sweep));
-        float spec = pow(clamp(1.0 - abs(sweep - 0.18), 0.0, 1.0), 5.0);
-        float3 baseCol = mix(uTint.rgb, float3(1.0), 0.32);
+        float spec = pow(clamp(1.0 - abs(sweep - 0.18), 0.0, 1.0), 4.2);
+        float3 baseCol = mix(uTint.rgb, float3(1.0), 0.44);
         float3 chroma = float3(
-            mix(baseCol.r, 1.0, spec * 0.85),
-            mix(baseCol.g, uAccent.g, caustic * 0.25 + spec * 0.55),
-            mix(baseCol.b, uAccent.b, rim * 0.35 + spec * 0.75)
+            mix(baseCol.r, 1.0, spec * 0.88),
+            mix(baseCol.g, mix(1.0, uAccent.g, 0.55), caustic * 0.25 + spec * 0.55),
+            mix(baseCol.b, mix(1.0, uAccent.b, 0.65), rim * 0.35 + spec * 0.75)
         );
-        float glassAlpha = clamp((0.46 + 0.24 * rim + 0.28 * spec) * uOpacity, 0.18, 0.96);
+        float glassAlpha = clamp((0.64 + 0.18 * rim + 0.22 * spec) * uOpacity, 0.42, 0.98);
         return half4(half3(chroma * glassAlpha), half(glassAlpha));
     }
 """
@@ -119,14 +119,14 @@ private const val PREVIEW_GYRO_METALLIC_AGSL = """
     uniform float uOpacity;
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float grain = 0.92 + 0.08 * sin(fragCoord.y * 1.85 + fragCoord.x * 0.25);
-        float diag = (uv.x * 0.82 + uv.y * 0.57) - (0.48 + uTilt.x * 0.55 + uTilt.y * 0.25);
+        float diag = (uv.x * 0.82 + uv.y * 0.57) - (0.68 + uTilt.x * 0.55 + uTilt.y * 0.25);
         float band1 = exp(-diag * diag * 26.0);
         float band2 = exp(-(diag - 0.22) * (diag - 0.22) * 90.0) * 0.65;
         float darkTrough = smoothstep(0.0, 0.45, abs(diag + 0.14));
-        float3 shadowTone = uTint.rgb * 0.46;
-        float3 midTone = mix(uTint.rgb * 0.88, uAccent.rgb * 0.72, 0.25);
+        float3 shadowTone = uTint.rgb * 0.52;
+        float3 midTone = mix(uTint.rgb * 0.90, uAccent.rgb * 0.76, 0.25);
         float3 col = mix(shadowTone, midTone, darkTrough) * grain;
         col = mix(col, float3(1.0), clamp(band1 * 0.92 + band2, 0.0, 1.0));
         return half4(half3(col * uOpacity), half(uOpacity));
@@ -145,7 +145,7 @@ private const val PREVIEW_IRIDESCENT_AGSL = """
     }
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float phase = uv.x * 0.65 + uv.y * 0.55 + uTilt.x * 0.42 - uTilt.y * 0.32;
         float3 rainbow = spectral(phase);
         float shimmer = pow(0.5 + 0.5 * cos((uv.x - uv.y + uTilt.x) * 8.0), 3.0);
@@ -162,12 +162,12 @@ private const val PREVIEW_LIQUID_CHROME_AGSL = """
     uniform float uOpacity;
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float ripple = 0.055 * sin(uv.x * 9.0 + uTilt.x * 3.2) + 0.035 * cos(uv.y * 7.0 - uTilt.y * 2.5);
-        float horizon = uv.y + ripple - (0.48 + uTilt.y * 0.28);
+        float horizon = uv.y + ripple - (0.50 + uTilt.y * 0.28);
         float skyMask = smoothstep(-0.04, 0.04, -horizon);
         float3 sky = mix(float3(0.96, 0.98, 1.0), uAccent.rgb, clamp(uv.y * 1.1, 0.0, 0.55));
-        float3 ground = mix(uTint.rgb * 0.22, uTint.rgb * 0.65, smoothstep(0.0, 0.42, horizon));
+        float3 ground = mix(uTint.rgb * 0.26, uTint.rgb * 0.72, smoothstep(0.0, 0.42, horizon));
         float3 col = mix(ground, sky, skyMask);
         float ridge = exp(-horizon * horizon * 260.0);
         float glint = pow(clamp(1.0 - abs(uv.x - (0.5 + uTilt.x * 0.45)), 0.0, 1.0), 6.0);
@@ -185,7 +185,7 @@ private const val PREVIEW_AURORA_SILK_AGSL = """
     uniform float uTime;
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float t = uTime * 1.15;
         float w1 = 0.5 + 0.5 * sin(uv.x * 4.2 + uv.y * 2.1 + t + uTilt.x * 2.0);
         float w2 = 0.5 + 0.5 * cos(uv.x * 2.8 - uv.y * 4.6 - t * 0.8 + uTilt.y * 1.8);
@@ -206,13 +206,13 @@ private const val PREVIEW_FROSTED_GLASS_AGSL = """
     uniform float uOpacity;
 
     half4 main(float2 fragCoord) {
-        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0));
+        float2 uv = fragCoord / max(uSize, float2(1.0, 1.0)) + 0.5;
         float keyLight = clamp(1.0 - (uv.x * 0.65 + uv.y * 0.85) + uTilt.x * 0.25 + uTilt.y * 0.25, 0.0, 1.0);
         float noise = 0.96 + 0.04 * sin(fragCoord.x * 1.7 + fragCoord.y * 2.3);
-        float3 milk = mix(uTint.rgb, float3(0.98, 0.99, 1.0), 0.58);
-        float3 col = mix(milk * 0.82, float3(1.0), pow(keyLight, 2.2) * 0.65) * noise;
+        float3 milk = mix(uTint.rgb, float3(0.98, 0.99, 1.0), 0.60);
+        float3 col = mix(milk * 0.84, float3(1.0), pow(keyLight, 2.2) * 0.65) * noise;
         col = mix(col, uAccent.rgb, (1.0 - keyLight) * 0.14);
-        float a = clamp((0.68 + keyLight * 0.24) * uOpacity, 0.24, 0.96);
+        float a = clamp((0.72 + keyLight * 0.22) * uOpacity, 0.46, 0.98);
         return half4(half3(col * a), half(a));
     }
 """
@@ -590,7 +590,7 @@ private fun PreviewClockCanvas(
         if (w <= 1f || h <= 1f) return@Canvas
 
         // Scale relative to a 390dp phone reference width so mini-previews match real lockscreen 1:1
-        val uiScale = (w / (390f * density)).coerceIn(0.32f, 1.25f)
+        val uiScale = (w / (390f * density)).coerceIn(0.32f, 1.35f)
 
         val cal = Calendar.getInstance().apply { timeInMillis = nowMs }
         val is24 = when (config.use24h) {
@@ -609,6 +609,11 @@ private fun PreviewClockCanvas(
         val secStr = String.format(Locale.US, "%02d", secInt)
 
         val scaledDensity = density * uiScale
+        val wordLines = if (config.layout == LockStudioConst.LAYOUT_WORD_CLOCK) {
+            buildPreviewWordClockLines(hourInt, minInt, is24).size
+        } else {
+            2
+        }
         val placement = computePreviewClockPlacement(
             config = config,
             w = w,
@@ -616,6 +621,7 @@ private fun PreviewClockCanvas(
             scaledDensity = scaledDensity,
             statusBarPx = 44f * scaledDensity,
             compactProgress = compactProgress,
+            wordLineCount = wordLines,
         )
         val effectiveScale = placement.effectiveScale
         val anchorX = placement.anchorX
@@ -633,7 +639,7 @@ private fun PreviewClockCanvas(
             val nc = composeCanvas.nativeCanvas
             nc.save()
             nc.translate(anchorX, anchorY)
-            nc.rotate(config.rotationDeg * (1f - compactProgress))
+            nc.rotate(config.rotationDeg * (1f - compactProgress * 0.75f))
 
             val baseTextSize = when (config.layout) {
                 LockStudioConst.LAYOUT_GIANT_BLEED -> w * 0.54f * effectiveScale
@@ -1204,7 +1210,7 @@ private fun buildPreviewShader(
         LockStudioConst.MATERIAL_AURORA_SILK -> createPreviewAgsl(PREVIEW_AURORA_SILK_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity, timeSec)
         LockStudioConst.MATERIAL_FROSTED_GLASS -> createPreviewAgsl(PREVIEW_FROSTED_GLASS_AGSL, w, h, tiltX, tiltY, primaryArgb, secondaryArgb, opacity)
         LockStudioConst.MATERIAL_GRADIENT -> LinearGradient(
-            0f, 0f, w * 0.85f, h,
+            -w * 0.45f, -h * 0.45f, w * 0.45f, h * 0.45f,
             applyArgbAlpha(primaryArgb, opacity),
             applyArgbAlpha(secondaryArgb, opacity),
             Shader.TileMode.CLAMP,
@@ -1278,6 +1284,7 @@ private fun estimatePreviewLocalExtents(
     w: Float,
     scaledDensity: Float,
     scale: Float,
+    wordLineCount: Int = 2,
 ): Pair<Float, Float> {
     val lineH = config.lineHeightScale
     var topY: Float
@@ -1314,7 +1321,7 @@ private fun estimatePreviewLocalExtents(
         LockStudioConst.LAYOUT_WORD_CLOCK -> {
             val ts = w * 0.145f * scale
             val step = ts * 1.02f * lineH
-            val totalH = step * 3f
+            val totalH = step * wordLineCount.coerceIn(2, 3).toFloat()
             topY = -totalH / 2f
             bottomY = totalH / 2f + ts * 0.24f
         }
@@ -1385,8 +1392,9 @@ private fun computePreviewClockPlacement(
     scaledDensity: Float,
     statusBarPx: Float,
     compactProgress: Float,
+    wordLineCount: Int = 2,
 ): PreviewClockPlacement {
-    val (fullTop, fullBottom) = estimatePreviewLocalExtents(config, w, scaledDensity, config.scale)
+    val (fullTop, fullBottom) = estimatePreviewLocalExtents(config, w, scaledDensity, config.scale, wordLineCount)
     val fullBlockH = (fullBottom - fullTop).coerceAtLeast(1f)
 
     val maxCompactH = when (config.layout) {
@@ -1394,28 +1402,28 @@ private fun computePreviewClockPlacement(
         LockStudioConst.LAYOUT_MINIMAL_PILL,
         LockStudioConst.LAYOUT_ASYMMETRIC,
         LockStudioConst.LAYOUT_SPLIT_BAR,
-        LockStudioConst.LAYOUT_DOT_MATRIX -> min(116f * scaledDensity, h * 0.145f)
+        LockStudioConst.LAYOUT_DOT_MATRIX -> min(148f * scaledDensity, h * 0.175f)
         LockStudioConst.LAYOUT_ANALOG_HYBRID,
-        LockStudioConst.LAYOUT_ORBIT_RINGS -> min(140f * scaledDensity, h * 0.175f)
-        LockStudioConst.LAYOUT_MAGAZINE_FRAME -> min(132f * scaledDensity, h * 0.165f)
-        else -> min(148f * scaledDensity, h * 0.185f)
+        LockStudioConst.LAYOUT_ORBIT_RINGS -> min(172f * scaledDensity, h * 0.20f)
+        LockStudioConst.LAYOUT_MAGAZINE_FRAME -> min(168f * scaledDensity, h * 0.195f)
+        else -> min(188f * scaledDensity, h * 0.215f)
     }
 
     val compactScale = min(
-        config.scale * 0.72f,
+        config.scale * 0.84f,
         config.scale * (maxCompactH / fullBlockH),
-    ).coerceIn(0.28f, 0.95f)
+    ).coerceIn(0.36f, 1.00f)
 
-    val (compactTop, _) = estimatePreviewLocalExtents(config, w, scaledDensity, compactScale)
+    val (compactTop, _) = estimatePreviewLocalExtents(config, w, scaledDensity, compactScale, wordLineCount)
     val compactAnchorY = (statusBarPx + 14f * scaledDensity) - compactTop
 
     val normalAnchorY = h * (0.5f + config.offsetY)
     val t = compactProgress.coerceIn(0f, 1f)
     val effectiveScale = config.scale + (compactScale - config.scale) * t
-    val anchorX = w * (0.5f + config.offsetX * (1f - t * 0.85f))
+    val anchorX = w * (0.5f + config.offsetX * (1f - t * 0.75f))
     val anchorY = normalAnchorY + (compactAnchorY - normalAnchorY) * t
 
-    val (curTop, curBottom) = estimatePreviewLocalExtents(config, w, scaledDensity, effectiveScale)
+    val (curTop, curBottom) = estimatePreviewLocalExtents(config, w, scaledDensity, effectiveScale, wordLineCount)
     return PreviewClockPlacement(
         anchorX = anchorX,
         anchorY = anchorY,
