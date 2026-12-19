@@ -870,10 +870,10 @@
     <string name="revanced_module_ready">Installed in system product partition</string>
     <string name="revanced_module_missing">Not included in this build</string>
     <string name="revanced_playstore_guard_title">Play Store update guard</string>
-    <string name="revanced_playstore_guard_summary">Hides YouTube &amp; YT Music from Play Store updates while enabled</string>
+    <string name="revanced_playstore_guard_summary">Refuse store updates to YouTube &amp; YT Music while ReVanced is on. Turn off to update them</string>
     <string name="revanced_reboot_toast">Saved. Restart your phone to apply the change.</string>
     <string name="revanced_toggle_failed">Could not update ReVanced state</string>
-    <string name="revanced_hint">Restart your device after toggling ReVanced. While enabled, Play Store auto-updates for YouTube and YouTube Music are paused automatically so patches stay intact.</string>
+    <string name="revanced_hint">Restart your device after toggling ReVanced. While the update guard is on, store updates to YouTube and YouTube Music are refused so the patches stay active.</string>
 
     <!-- Back arrow style studio -->
     <string name="back_arrow_title">Back arrow</string>

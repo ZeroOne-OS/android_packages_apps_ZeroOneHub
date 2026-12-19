@@ -47,6 +47,7 @@ import org.zeroone.support.expressive.rememberTonePair
 fun ReVancedScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(HubSettings.revancedEnabled()) }
+    var blockUpdates by remember { mutableStateOf(HubSettings.revancedBlockUpdates()) }
     val initialEnabled = remember { HubSettings.revancedEnabled() }
     val hasYouTube = remember { HubSettings.revancedYouTubeInstalled() }
     val hasMusic = remember { HubSettings.revancedMusicInstalled() }
@@ -138,6 +139,25 @@ fun ReVancedScreen(onBack: () -> Unit) {
                         }
                     },
                 )
+                // Read by the package manager on each install: applies at once, no reboot
+                SettingSwitch(
+                    title = stringResource(R.string.revanced_playstore_guard_title),
+                    subtitle = stringResource(R.string.revanced_playstore_guard_summary),
+                    checked = blockUpdates,
+                    icon = Icons.Rounded.Shield,
+                    enabled = enabled,
+                    onCheckedChange = { want ->
+                        if (HubSettings.setRevancedBlockUpdates(want)) {
+                            blockUpdates = want
+                        } else {
+                            Toast.makeText(
+                                context,
+                                R.string.revanced_toggle_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                )
             }
         }
 
@@ -161,14 +181,6 @@ fun ReVancedScreen(onBack: () -> Unit) {
                         if (hasMusic) R.string.revanced_module_ready else R.string.revanced_module_missing,
                     ),
                     active = hasMusic && enabled,
-                )
-                Spacer(Modifier.height(4.dp))
-                ReVancedModuleRow(
-                    icon = Icons.Rounded.Shield,
-                    tone = ExpressiveTone.MINT,
-                    title = stringResource(R.string.revanced_playstore_guard_title),
-                    summary = stringResource(R.string.revanced_playstore_guard_summary),
-                    active = enabled,
                 )
             }
         }

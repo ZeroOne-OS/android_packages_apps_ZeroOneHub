@@ -213,6 +213,16 @@ object HubSettings {
             .onFailure { Log.e(TAG, "Cannot set $PROP_REVANCED", it) }
             .isSuccess && revancedEnabled() == enabled
 
+    // PackageInstallerService refuses YouTube/YT Music installs while this and ReVanced are on
+    const val PROP_REVANCED_BLOCK_UPDATES = "persist.sys.revan.block_updates"
+
+    fun revancedBlockUpdates(): Boolean = SystemProperties.getBoolean(PROP_REVANCED_BLOCK_UPDATES, true)
+
+    fun setRevancedBlockUpdates(block: Boolean): Boolean =
+        runCatching { SystemProperties.set(PROP_REVANCED_BLOCK_UPDATES, if (block) "true" else "false") }
+            .onFailure { Log.e(TAG, "Cannot set $PROP_REVANCED_BLOCK_UPDATES", it) }
+            .isSuccess && revancedBlockUpdates() == block
+
     // --- Play Integrity (PropImitationHooks) ------------------------------------------------
     // PropImitationHooks reads both with default true.
     const val PROP_PI_SPOOF = "persist.sys.pihooks.pi"

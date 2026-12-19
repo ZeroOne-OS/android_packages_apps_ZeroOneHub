@@ -622,10 +622,10 @@
     <string name="revanced_module_ready">Terpasang di partisi product sistem</string>
     <string name="revanced_module_missing">Tidak disertakan di build ini</string>
     <string name="revanced_playstore_guard_title">Pelindung update Play Store</string>
-    <string name="revanced_playstore_guard_summary">Sembunyikan YouTube &amp; YT Music dari update otomatis Play Store saat aktif</string>
+    <string name="revanced_playstore_guard_summary">Tolak update YouTube &amp; YT Music dari store selama ReVanced aktif. Matikan untuk meng-update</string>
     <string name="revanced_reboot_toast">Tersimpan. Restart perangkat untuk menerapkan perubahan.</string>
     <string name="revanced_toggle_failed">Gagal mengubah status ReVanced</string>
-    <string name="revanced_hint">Restart perangkat setelah mengubah tombol ReVanced. Saat aktif, pembaruan otomatis Play Store untuk YouTube dan YouTube Music otomatis dijeda agar patch tidak tertimpa.</string>
+    <string name="revanced_hint">Restart perangkat setelah mengubah tombol ReVanced. Selama pelindung update aktif, update YouTube dan YouTube Music dari store ditolak agar patch tetap aktif.</string>
 
     <!-- Search -->
     <string name="search_title">Cari</string>
