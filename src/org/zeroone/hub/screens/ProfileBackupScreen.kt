@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.SystemProperties
 import android.provider.Settings
+import android.view.Display
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -68,7 +69,10 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TreeSet
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 import org.zeroone.hub.R
@@ -84,6 +88,7 @@ import org.zeroone.support.expressive.rememberHaptic
 
 private const val PROFILE_FORMAT = "zeroone_profile"
 private const val PROFILE_SCHEMA_VERSION = 1
+private const val MAX_PROFILE_BYTES = 262_144 // 256 KB guard against accidental large file picks
 
 private enum class ProfileCategory(
     val id: String,
@@ -279,6 +284,8 @@ private fun exportProfileJson(
                 curveObj.put("lux", luxArr)
                 curveObj.put("nits", nitsArr)
                 catObj.put("brightnessCurve", curveObj)
+            } else {
+                catObj.put("brightnessCurveStock", true)
             }
         }
         catsJson.put(cat.id, catObj)
@@ -297,7 +304,7 @@ private fun parseProfileJson(raw: String): ParsedProfile? = runCatching {
         val obj = catsJson.optJSONObject(cat.id) ?: return@forEach
         val sysCount = obj.optJSONObject("system")?.length() ?: 0
         val secCount = obj.optJSONObject("secure")?.length() ?: 0
-        val curveCount = if (obj.has("brightnessCurve")) 1 else 0
+        val curveCount = if (obj.has("brightnessCurve") || obj.optBoolean("brightnessCurveStock", false)) 1 else 0
         if (sysCount + secCount + curveCount > 0) {
             parsedCats[cat] = obj
             keyCount += sysCount + secCount + curveCount
@@ -331,7 +338,12 @@ private fun applyParsedProfile(
             while (keys.hasNext()) {
                 val key = keys.next()
                 if (key !in allowedSystem) continue
-                val value = sysObj.optString(key, null) ?: continue
+                val rawValue = sysObj.optString(key, null) ?: continue
+                val value = if (key == KEY_APP_REFRESH_RATES) {
+                    sanitizeImportedRefreshRates(context, rawValue)
+                } else {
+                    rawValue
+                }
                 if (runCatching { Settings.System.putString(cr, key, value) }.getOrDefault(false)) {
                     applied++
                 }
@@ -349,12 +361,19 @@ private fun applyParsedProfile(
             }
         }
 
-        if (cat == ProfileCategory.DISPLAY_HAPTICS && catObj.has("brightnessCurve")) {
-            val curveObj = catObj.optJSONObject("brightnessCurve")
-            val luxArr = curveObj?.optJSONArray("lux")
-            val nitsArr = curveObj?.optJSONArray("nits")
-            if (luxArr != null && nitsArr != null && luxArr.length() >= 2 && luxArr.length() == nitsArr.length()) {
-                if (applyImportedBrightnessCurve(context, luxArr, nitsArr)) {
+        if (cat == ProfileCategory.DISPLAY_HAPTICS) {
+            if (catObj.has("brightnessCurve")) {
+                val curveObj = catObj.optJSONObject("brightnessCurve")
+                val luxArr = curveObj?.optJSONArray("lux")
+                val nitsArr = curveObj?.optJSONArray("nits")
+                if (luxArr != null && nitsArr != null && luxArr.length() >= 2 && luxArr.length() == nitsArr.length()) {
+                    if (applyImportedBrightnessCurve(context, luxArr, nitsArr)) {
+                        applied++
+                    }
+                }
+            } else if (catObj.optBoolean("brightnessCurveStock", false)) {
+                val dm = context.getSystemService(DisplayManager::class.java)
+                if (runCatching { dm?.setBrightnessConfiguration(null); true }.getOrDefault(false)) {
                     applied++
                 }
             }
@@ -377,6 +396,7 @@ private fun applyImportedBrightnessCurve(
     val minPair = runCatching { dm.minimumBrightnessCurve }.getOrNull()
     val minLux = minPair?.first ?: floatArrayOf(0f, 10000f)
     val minNits = minPair?.second ?: floatArrayOf(0f, 0f)
+    val effectiveMaxNits = max(maxDeviceNits, (minNits.maxOrNull() ?: 0f) + 1.25f)
 
     val lux = FloatArray(luxArr.length()) { i -> luxArr.optDouble(i, 0.0).toFloat().coerceAtLeast(0f) }
     val rawNits = FloatArray(nitsArr.length()) { i -> nitsArr.optDouble(i, 0.0).toFloat().coerceAtLeast(0f) }
@@ -389,7 +409,7 @@ private fun applyImportedBrightnessCurve(
     var prev = 0f
     for (i in rawNits.indices) {
         val floor = max(interpolateCurveLinear(minLux, minNits, lux[i]) + 0.25f, prev)
-        val clamped = rawNits[i].coerceIn(floor, max(floor, maxDeviceNits))
+        val clamped = rawNits[i].coerceIn(floor, max(floor, effectiveMaxNits))
         safeNits[i] = clamped
         prev = clamped
     }
@@ -418,8 +438,34 @@ private fun interpolateCurveLinear(xs: FloatArray, ys: FloatArray, x: Float): Fl
     return ys.last()
 }
 
+private fun sanitizeImportedRefreshRates(context: Context, raw: String): String {
+    if (raw.isBlank()) return ""
+    val display = runCatching {
+        context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+    }.getOrNull() ?: runCatching { context.display }.getOrNull()
+    val supported = TreeSet<Int>()
+    display?.supportedModes?.forEach { m ->
+        val hz = m.refreshRate.roundToInt()
+        if (hz > 0) supported.add(hz)
+    }
+    if (supported.isEmpty()) return raw
+    val out = LinkedHashMap<String, Int>()
+    raw.split(",").forEach { entry ->
+        val split = entry.indexOf('=')
+        if (split <= 0) return@forEach
+        val pkg = entry.substring(0, split).trim()
+        val desired = entry.substring(split + 1).trim().toFloatOrNull()?.roundToInt() ?: return@forEach
+        if (pkg.isEmpty() || desired <= 0) return@forEach
+        val nearest = supported.minByOrNull { abs(it - desired) } ?: desired
+        out[pkg] = nearest
+    }
+    return out.entries.joinToString(",") { "${it.key}=${it.value}" }
+}
+
 private fun shareProfileIntent(context: Context, json: String, safeSlug: String): Boolean {
     return runCatching {
+        context.cacheDir.listFiles { f -> f.isFile && f.name.endsWith(".zoprofile") }
+            ?.forEach { runCatching { it.delete() } }
         val outFile = File(context.cacheDir, "$safeSlug.zoprofile")
         outFile.writeText(json, Charsets.UTF_8)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", outFile)
@@ -473,7 +519,16 @@ fun ProfileBackupScreen(onBack: () -> Unit) {
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         val raw = runCatching {
-            context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            context.contentResolver.openInputStream(uri)?.use { ins ->
+                val buf = ByteArray(MAX_PROFILE_BYTES + 1)
+                var total = 0
+                while (total < buf.size) {
+                    val read = ins.read(buf, total, buf.size - total)
+                    if (read <= 0) break
+                    total += read
+                }
+                if (total > MAX_PROFILE_BYTES) null else String(buf, 0, total, Charsets.UTF_8)
+            }
         }.getOrNull()
         val parsed = raw?.let(::parseProfileJson)
         if (parsed == null) {

@@ -8,7 +8,10 @@ package org.zeroone.hub.screens
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
 import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Display
 import androidx.compose.foundation.BorderStroke
@@ -42,6 +45,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -143,6 +147,21 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
     var customizedOnly by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf<List<LaunchableAppEntry>?>(null) }
 
+    DisposableEffect(cr) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                appRates = readAppRefreshRates(cr)
+                fixedRateLocked = isFixedRefreshRateLocked(cr)
+            }
+        }
+        runCatching {
+            cr.registerContentObserver(Settings.System.getUriFor(KEY_APP_REFRESH_RATES), false, observer)
+            cr.registerContentObserver(Settings.System.getUriFor(Settings.System.MIN_REFRESH_RATE), false, observer)
+            cr.registerContentObserver(Settings.System.getUriFor(Settings.System.PEAK_REFRESH_RATE), false, observer)
+        }
+        onDispose { cr.unregisterContentObserver(observer) }
+    }
+
     LaunchedEffect(context) {
         apps = withContext(Dispatchers.IO) {
             val pm = context.packageManager
@@ -164,8 +183,17 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
         }
     }
 
+    val installedCustomCount = remember(apps, appRates) {
+        val list = apps ?: return@remember appRates.size
+        list.count { appRates.containsKey(it.packageName) }
+    }
+
     fun updateRate(pkg: String, hz: Int?) {
-        val next = LinkedHashMap(appRates)
+        val installedPkgs = apps?.mapTo(HashSet()) { it.packageName }
+        val next = LinkedHashMap<String, Int>()
+        appRates.forEach { (k, v) ->
+            if (installedPkgs == null || k in installedPkgs) next[k] = v
+        }
         if (hz == null || hz <= 0) {
             next.remove(pkg)
         } else {
@@ -229,7 +257,7 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
                         }
                         HubGlassChip(serene = serene) {
                             Text(
-                                text = stringResource(R.string.app_rr_count_chip, appRates.size),
+                                text = stringResource(R.string.app_rr_count_chip, installedCustomCount),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = serene.heroOnContent,
@@ -237,7 +265,7 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
                         }
                     }
 
-                    if (appRates.isNotEmpty()) {
+                    if (installedCustomCount > 0 || appRates.isNotEmpty()) {
                         Surface(
                             shape = CircleShape,
                             color = colors.primary.copy(alpha = 0.16f),
@@ -383,7 +411,7 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
                         },
                     )
                     RefreshFilterChip(
-                        label = stringResource(R.string.app_rr_filter_custom, appRates.size),
+                        label = stringResource(R.string.app_rr_filter_custom, installedCustomCount),
                         selected = customizedOnly,
                         onClick = {
                             haptic(Haptic.CLICK)

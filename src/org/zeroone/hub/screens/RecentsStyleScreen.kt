@@ -5,6 +5,9 @@
 
 package org.zeroone.hub.screens
 
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Spring
@@ -42,6 +45,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -174,6 +178,24 @@ fun RecentsStyleScreen(onBack: () -> Unit) {
                 Settings.System.getInt(cr, KEY_RECENTS_CORNER_RADIUS, 24)
             }.getOrDefault(24).coerceIn(0, 48),
         )
+    }
+
+    DisposableEffect(cr) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                selectedStyle = runCatching {
+                    Settings.System.getInt(cr, KEY_RECENTS_CORNER_STYLE, RECENTS_STYLE_SYSTEM)
+                }.getOrDefault(RECENTS_STYLE_SYSTEM).coerceIn(RECENTS_STYLE_SYSTEM, RECENTS_STYLE_CUSTOM)
+                customRadiusDp = runCatching {
+                    Settings.System.getInt(cr, KEY_RECENTS_CORNER_RADIUS, 24)
+                }.getOrDefault(24).coerceIn(0, 48)
+            }
+        }
+        runCatching {
+            cr.registerContentObserver(Settings.System.getUriFor(KEY_RECENTS_CORNER_STYLE), false, observer)
+            cr.registerContentObserver(Settings.System.getUriFor(KEY_RECENTS_CORNER_RADIUS), false, observer)
+        }
+        onDispose { cr.unregisterContentObserver(observer) }
     }
 
     val activePreset = RECENTS_CORNER_PRESETS.firstOrNull { it.id == selectedStyle }

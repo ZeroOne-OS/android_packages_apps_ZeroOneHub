@@ -201,12 +201,8 @@ private val HAPTICS_PRESETS = listOf(
 )
 
 private fun readChannelStrength(cr: ContentResolver, channel: HapticChannel): Int {
-    val raw = runCatching {
-        Settings.System.getInt(cr, channel.customKey, DEFAULT_STOCK_SENTINEL)
-    }.getOrDefault(DEFAULT_STOCK_SENTINEL)
-    if (raw in 0..MAX_STRENGTH_PCT) return raw
-
-    // Fall back to mapping stock AOSP intensity level when custom key is untouched (-1)
+    // Respect stock Android Settings mute state first so changes made in
+    // Settings -> Sound & vibration are always reflected accurately here.
     if (channel == HapticChannel.TOUCH) {
         val touchEnabled = runCatching {
             Settings.System.getInt(cr, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
@@ -222,8 +218,14 @@ private fun readChannelStrength(cr: ContentResolver, channel: HapticChannel): In
     val legacy = runCatching {
         Settings.System.getInt(cr, channel.legacyIntensityKey, Vibrator.VIBRATION_INTENSITY_MEDIUM)
     }.getOrDefault(Vibrator.VIBRATION_INTENSITY_MEDIUM)
+    if (legacy == Vibrator.VIBRATION_INTENSITY_OFF) return 0
+
+    val raw = runCatching {
+        Settings.System.getInt(cr, channel.customKey, DEFAULT_STOCK_SENTINEL)
+    }.getOrDefault(DEFAULT_STOCK_SENTINEL)
+    if (raw in 0..MAX_STRENGTH_PCT) return raw
+
     return when (legacy) {
-        Vibrator.VIBRATION_INTENSITY_OFF -> 0
         Vibrator.VIBRATION_INTENSITY_LOW -> 50
         Vibrator.VIBRATION_INTENSITY_HIGH -> 125
         else -> 100
@@ -264,6 +266,13 @@ private fun resetAllHapticStrengths(cr: ContentResolver) {
         Settings.System.putInt(cr, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1)
         Settings.System.putInt(cr, Settings.System.KEYBOARD_VIBRATION_ENABLED, 1)
     }
+}
+
+private val mainHapticHandler = Handler(Looper.getMainLooper())
+
+private fun playChannelTestPulseDelayed(context: Context, channel: HapticChannel, delayMs: Long = 70L) {
+    val appCtx = context.applicationContext
+    mainHapticHandler.postDelayed({ playChannelTestPulse(appCtx, channel) }, delayMs)
 }
 
 private fun playChannelTestPulse(context: Context, channel: HapticChannel) {
@@ -469,7 +478,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                             runCatching {
                                 Settings.System.putInt(cr, Settings.System.VIBRATE_ON, if (on) 1 else 0)
                             }
-                            if (on) playChannelTestPulse(context, HapticChannel.TOUCH)
+                            if (on) playChannelTestPulseDelayed(context, HapticChannel.TOUCH)
                         },
                     )
                 }
@@ -490,12 +499,15 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     quickTests.forEach { (channel, labelRes) ->
+                        val chActive = masterVibrateOn && (channelValues[channel] ?: 100) > 0
                         Surface(
-                            enabled = masterVibrateOn,
+                            enabled = chActive,
                             onClick = { playChannelTestPulse(context, channel) },
                             shape = RoundedCornerShape(14.dp),
                             color = serene.heroCardBg,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .alpha(if (chActive) 1f else 0.45f),
                         ) {
                             Column(
                                 modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
@@ -535,7 +547,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                                 resetAllHapticStrengths(cr)
                                 channelValues = HapticChannel.entries.associateWith { 100 }
                                 customActive = false
-                                playChannelTestPulse(context, HapticChannel.TOUCH)
+                                playChannelTestPulseDelayed(context, HapticChannel.TOUCH)
                             },
                             shape = CircleShape,
                             color = colors.secondaryContainer,
@@ -582,7 +594,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                                     channelValues = preset.values
                                     customActive = true
                                 }
-                                playChannelTestPulse(context, HapticChannel.TOUCH)
+                                playChannelTestPulseDelayed(context, HapticChannel.TOUCH)
                             },
                             shape = CircleShape,
                             color = if (selected) colors.primary else serene.well,
@@ -709,7 +721,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                                         channelValues = channelValues + (channel to sliderVal)
                                         customActive = true
                                         if (sliderVal > 0) {
-                                            playChannelTestPulse(context, channel)
+                                            playChannelTestPulseDelayed(context, channel)
                                         } else {
                                             haptic(Haptic.TOGGLE_OFF)
                                         }

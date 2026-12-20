@@ -1020,6 +1020,8 @@
     <string name="abc_auto_enable_summary">Sesuaikan kecerahan layar otomatis mengikuti kurva kamu</string>
     <string name="abc_status_applied">Kurva kustom diterapkan langsung</string>
     <string name="abc_status_stock">Kurva kecerahan dikembalikan ke bawaan</string>
+    <string name="abc_status_failed">Gagal menerapkan kurva pada layar ini</string>
+    <string name="abc_off_hint">Kecerahan Adaptif sedang mati — kurva kustom tetap tersimpan dan langsung berlaku begitu Kecerahan Adaptif diaktifkan di atas.</string>
     <string name="abc_curve_editor_title">Kurva lux ke kecerahan</string>
     <string name="abc_reset">Reset</string>
     <string name="abc_drag_hint">Geser titik di grafik atau atur slider di bawah</string>

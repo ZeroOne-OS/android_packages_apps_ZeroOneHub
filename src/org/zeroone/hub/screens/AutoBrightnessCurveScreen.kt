@@ -178,10 +178,11 @@ private fun loadBrightnessCurveModel(context: Context): BrightnessCurveModel {
     val minFloor = FloatArray(luxAnchors.size) { i ->
         interpolateLinear(minLuxRaw, minNitsRaw, luxAnchors[i])
     }
+    val safeMaxNits = max(maxNits, (minFloor.maxOrNull() ?: 0f) + MIN_FLOOR_EPSILON + 1f)
     val defNits = sanitizeNits(
         FloatArray(luxAnchors.size) { i -> interpolateLinear(defLuxRaw, defNitsRaw, luxAnchors[i]) },
         minFloor,
-        maxNits,
+        safeMaxNits,
     )
 
     val activeConfig = runCatching { dm.brightnessConfiguration }.getOrNull()
@@ -191,7 +192,7 @@ private fun loadBrightnessCurveModel(context: Context): BrightnessCurveModel {
         sanitizeNits(
             FloatArray(luxAnchors.size) { i -> interpolateLinear(c.first, c.second, luxAnchors[i]) },
             minFloor,
-            maxNits,
+            safeMaxNits,
         )
     } else {
         defNits.copyOf()
@@ -203,7 +204,7 @@ private fun loadBrightnessCurveModel(context: Context): BrightnessCurveModel {
         defaultNits = defNits,
         activeNits = activeNits,
         minNits = minFloor,
-        maxNits = maxNits,
+        maxNits = safeMaxNits,
         isCustomActive = hasCustom,
     )
 }
@@ -402,6 +403,8 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
             if (ok) {
                 isCustomActive = true
                 applyStatus = context.getString(R.string.abc_status_applied)
+            } else {
+                applyStatus = context.getString(R.string.abc_status_failed)
             }
         }
     }
@@ -518,7 +521,14 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
             }
         }
 
-        // 2. Interactive Curve Editor Canvas
+        // 2. Reminder when Adaptive Brightness is currently off
+        if (!autoBrightnessEnabled) {
+            item(key = "abc_off_hint") {
+                InfoBannerCard(summary = stringResource(R.string.abc_off_hint))
+            }
+        }
+
+        // 3. Interactive Curve Editor Canvas
         item(key = "abc_graph") {
             HubSereneSectionCard(
                 title = stringResource(R.string.abc_curve_editor_title),
@@ -629,8 +639,9 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                                 color = colors.primary,
                             )
                         }
+                        val minNorm = nitsToNormalizedY(pointMin, initialModel.maxNits).coerceIn(0f, 0.98f)
                         Slider(
-                            value = nitsToNormalizedY(pointNits, initialModel.maxNits),
+                            value = nitsToNormalizedY(pointNits, initialModel.maxNits).coerceIn(minNorm, 1f),
                             onValueChange = { normY ->
                                 val desired = normalizedYToNits(normY, initialModel.maxNits)
                                 updateSinglePoint(safeIdx, desired, persist = false)
@@ -640,7 +651,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                                 commitCurve(nitsPoints.toFloatArray(), custom = true)
                                 haptic(Haptic.TICK)
                             },
-                            valueRange = nitsToNormalizedY(pointMin, initialModel.maxNits)..1f,
+                            valueRange = minNorm..1f,
                         )
                     }
                 }
