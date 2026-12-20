@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FontDownload
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
@@ -124,6 +126,10 @@ fun InterfaceCategoryScreen(
         runCatching { Settings.Secure.getInt(cr, KEY_BACK_ARROW_STYLE, 0) }.getOrDefault(0)
     }
     val activeBackArrowLabel = stringResource(backArrowStyleTitleRes(backArrowStyleId))
+    val recentsStyleId = remember(resumeTick) {
+        runCatching { Settings.System.getInt(cr, KEY_RECENTS_CORNER_STYLE, 0) }.getOrDefault(0)
+    }
+    val activeRecentsStyleLabel = stringResource(recentsCornerStyleTitleRes(recentsStyleId))
     val activeIconPackLabel = remember(context, resumeTick) {
         IconPackController(context).activePackLabel()
     }
@@ -245,6 +251,14 @@ fun InterfaceCategoryScreen(
                         trailingValue = activeBackArrowLabel,
                         serene = serene,
                         onClick = { onOpen(Routes.BACK_ARROW_STYLE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.recents_style_title),
+                        summary = stringResource(R.string.recents_style_home_summary),
+                        icon = Icons.Rounded.ViewCarousel,
+                        trailingValue = activeRecentsStyleLabel,
+                        serene = serene,
+                        onClick = { onOpen(Routes.RECENTS_STYLE) },
                     )
                 }
             }
@@ -626,6 +640,20 @@ fun SystemCategoryScreen(
                         icon = Icons.Rounded.Vibration,
                         serene = serene,
                         onClick = { onOpen(Routes.HAPTICS_STUDIO) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.app_rr_title),
+                        summary = stringResource(R.string.app_rr_home_summary),
+                        icon = Icons.Rounded.Speed,
+                        serene = serene,
+                        onClick = { onOpen(Routes.APP_REFRESH_RATE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.profile_backup_title),
+                        summary = stringResource(R.string.profile_backup_home_summary),
+                        icon = Icons.Rounded.Backup,
+                        serene = serene,
+                        onClick = { onOpen(Routes.PROFILE_BACKUP) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.bootanim_title),

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -265,6 +267,8 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "PlayCircle" -> Icons.Rounded.PlayCircle
     "BrightnessAuto" -> Icons.Rounded.BrightnessAuto
     "Vibration" -> Icons.Rounded.Vibration
+    "ViewCarousel" -> Icons.Rounded.ViewCarousel
+    "Backup" -> Icons.Rounded.Backup
     "Info" -> Icons.Rounded.Info
     else -> featureIcon(name)
 }

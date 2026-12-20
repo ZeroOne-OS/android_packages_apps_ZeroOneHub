@@ -1072,4 +1072,82 @@
     <string name="haptics_cat_alarm_summary">Alarm jam dan peringatan timer</string>
     <string name="haptics_cat_media_title">Media &amp; game</string>
     <string name="haptics_cat_media_summary">Efek getar dalam game dan media</string>
+
+    <!-- Recents Corner Style Studio -->
+    <string name="recents_style_title">Sudut kartu Recents</string>
+    <string name="recents_style_subtitle">Pilih gaya lengkungan iOS, HyperOS, One UI, atau kustom</string>
+    <string name="recents_style_home_summary">Sudut kartu aplikasi Recents ala iOS, HyperOS, One UI, atau kustom</string>
+    <string name="recents_style_presets_title">Preset gaya sudut</string>
+    <string name="recents_style_custom_slider_title">Radius sudut kustom</string>
+    <string name="recents_style_custom_slider_desc">Geser untuk mengatur radius sudut kartu Recents secara presisi (otomatis beralih ke Kustom).</string>
+    <string name="recents_style_info_banner">Langsung aktif pada kartu Recents ZeroLauncher dan animasi swipe-up tanpa perlu restart launcher.</string>
+    <string name="recents_corner_auto_badge">Auto</string>
+    <string name="recents_corner_system">Sistem</string>
+    <string name="recents_corner_system_desc">Bawaan perangkat</string>
+    <string name="recents_corner_ios">iOS</string>
+    <string name="recents_corner_ios_desc">Lengkung besar konsentris</string>
+    <string name="recents_corner_hyperos">HyperOS</string>
+    <string name="recents_corner_hyperos_desc">Kartu modern mulus</string>
+    <string name="recents_corner_oneui">One UI</string>
+    <string name="recents_corner_oneui_desc">Lengkung lembut seimbang</string>
+    <string name="recents_corner_pixel">Pixel</string>
+    <string name="recents_corner_pixel_desc">Radius bersih Material 3</string>
+    <string name="recents_corner_compact">Kompak</string>
+    <string name="recents_corner_compact_desc">Sudut rapat minimalis</string>
+    <string name="recents_corner_sharp">Tajam</string>
+    <string name="recents_corner_sharp_desc">Hampir persegi tegas</string>
+    <string name="recents_corner_custom">Kustom</string>
+    <string name="recents_corner_custom_desc">Slider presisi 0–48 dp</string>
+
+    <!-- Per-App Refresh Rate Studio -->
+    <string name="app_rr_title">Refresh rate per aplikasi</string>
+    <string name="app_rr_subtitle">Kunci tiap aplikasi ke 60 Hz biar irit atau Hz maksimal biar mulus</string>
+    <string name="app_rr_home_summary">Atur refresh rate khusus untuk setiap aplikasi</string>
+    <string name="app_rr_hero_title">Refresh rate sesuai aplikasi</string>
+    <string name="app_rr_hero_subtitle">ZeroOne otomatis mengganti refresh rate layar saat aplikasi aktif berubah.</string>
+    <string name="app_rr_count_chip">%1$d kustom</string>
+    <string name="app_rr_reset_all">Reset semua</string>
+    <string name="app_rr_unsupported">Layar perangkat ini hanya memiliki satu mode refresh rate.</string>
+    <string name="app_rr_fixed_warning">Refresh rate layar sedang terkunci (Min = Maks Hz). Refresh rate per aplikasi hanya bekerja saat mode variabel aktif.</string>
+    <string name="app_rr_unlock_variable">Aktifkan refresh rate variabel</string>
+    <string name="app_rr_search_hint">Cari aplikasi atau paket…</string>
+    <string name="app_rr_filter_all">Semua aplikasi</string>
+    <string name="app_rr_filter_custom">Dikustom (%1$d)</string>
+    <string name="app_rr_empty">Tidak ada aplikasi yang cocok.</string>
+    <string name="app_rr_auto">Auto</string>
+
+    <!-- ZeroOne Profile Backup & Share -->
+    <string name="profile_backup_title">Backup &amp; bagikan profil</string>
+    <string name="profile_backup_subtitle">Ekspor, impor, dan bagikan setup ZeroOne Hub (.zoprofile)</string>
+    <string name="profile_backup_home_summary">Cadangkan atau bagikan seluruh setup Hub dalam file .zoprofile</string>
+    <string name="profile_hero_title">Setup ZeroOne portabel</string>
+    <string name="profile_hero_subtitle">Simpan seluruh tampilan, kurva kecerahan, haptik, dan animasi sebelum clean flash atau bagikan ke komunitas.</string>
+    <string name="profile_export_title">Ekspor &amp; bagikan profil</string>
+    <string name="profile_name_label">Nama profil</string>
+    <string name="profile_select_categories">Kategori yang disertakan</string>
+    <string name="profile_save_file">Simpan file</string>
+    <string name="profile_share">Bagikan</string>
+    <string name="profile_import_title">Impor profil</string>
+    <string name="profile_import_desc">Pilih file .zoprofile untuk melihat pratinjau kategori dan menerapkan bagian yang diinginkan saja.</string>
+    <string name="profile_pick_file">Pilih file .zoprofile</string>
+    <string name="profile_import_preview_title">Pratinjau profil</string>
+    <string name="profile_import_meta">%1$s · ZeroOne %2$s · %3$d setelan · %4$s</string>
+    <string name="profile_import_apply">Terapkan pilihan</string>
+    <string name="profile_status_exported">Profil berhasil disimpan.</string>
+    <string name="profile_status_export_failed">Gagal mengekspor file profil.</string>
+    <string name="profile_status_invalid_file">File yang dipilih bukan .zoprofile ZeroOne yang valid.</string>
+    <string name="profile_status_imported">Berhasil menerapkan %1$d setelan.</string>
+    <string name="profile_privacy_note">Keybox Play Integrity, profil spoof, akun, dan kredensial tidak pernah diekspor. Kurva kecerahan otomatis disesuaikan dengan batas aman layar perangkat saat diimpor.</string>
+    <string name="profile_cat_interface_title">Antarmuka &amp; Recents</string>
+    <string name="profile_cat_interface_summary">Sudut Recents, layout Setelan, gaya Volume, panah kembali, Monet</string>
+    <string name="profile_cat_cc_title">Control Center &amp; Dynamic Bar</string>
+    <string name="profile_cat_cc_summary">Layout QS, tile, rasio dual shade, Dynamic Bar &amp; alert</string>
+    <string name="profile_cat_lock_title">Lock Studio</string>
+    <string name="profile_cat_lock_summary">Preset jam layar kunci, posisi, dan gaya kustom</string>
+    <string name="profile_cat_display_haptics_title">Kurva kecerahan &amp; Haptik</string>
+    <string name="profile_cat_display_haptics_summary">Kurva auto-brightness kustom dan kekuatan getar per kategori</string>
+    <string name="profile_cat_anim_title">Animasi</string>
+    <string name="profile_cat_anim_summary">Preset transisi, layar hidup/mati, animasi aplikasi &amp; daftar</string>
+    <string name="profile_cat_rr_title">Refresh rate per aplikasi</string>
+    <string name="profile_cat_rr_summary">Daftar refresh rate kustom per aplikasi</string>
 </resources>

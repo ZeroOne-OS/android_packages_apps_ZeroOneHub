@@ -66,6 +66,9 @@ object Routes {
     const val APP_SPOOF = "app_spoof"
     const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"
     const val HAPTICS_STUDIO = "haptics_studio"
+    const val RECENTS_STYLE = "recents_style"
+    const val APP_REFRESH_RATE = "app_refresh_rate"
+    const val PROFILE_BACKUP = "profile_backup"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches

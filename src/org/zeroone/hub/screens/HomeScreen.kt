@@ -216,7 +216,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
 
     val interfaceCount = remember(context) { countInterfaceItems(context) }
     val privacyCount = remember(context) { countPrivacyItems(context) }
-    val systemCount = 5
+    val systemCount = 7
     val totalCount = interfaceCount + privacyCount + systemCount
 
     val activeTiles = listOf(
@@ -360,7 +360,7 @@ internal fun countInterfaceItems(context: Context): Int {
     val tunerIntent = Intent("com.android.settings.action.STATUS_BAR_TUNER")
         .setPackage("com.android.systemui")
     val hasTuner = tunerIntent.resolveActivity(context.packageManager) != null
-    return if (hasTuner) 10 else 9
+    return if (hasTuner) 11 else 10
 }
 
 internal fun countPrivacyItems(context: Context): Int {

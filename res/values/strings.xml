@@ -1174,4 +1174,82 @@
     <string name="haptics_cat_alarm_summary">Clock alarms and timer alerts</string>
     <string name="haptics_cat_media_title">Media &amp; gaming</string>
     <string name="haptics_cat_media_summary">In-game effects and audio-coupled haptics</string>
+
+    <!-- Recents Corner Style Studio -->
+    <string name="recents_style_title">Recents card corners</string>
+    <string name="recents_style_subtitle">Choose iOS, HyperOS, One UI, or custom corner curvature</string>
+    <string name="recents_style_home_summary">iOS, HyperOS, One UI, Pixel, or custom app card corners</string>
+    <string name="recents_style_presets_title">Corner style presets</string>
+    <string name="recents_style_custom_slider_title">Custom corner radius</string>
+    <string name="recents_style_custom_slider_desc">Drag for exact visual corner radius on Recents app cards (switches to Custom automatically).</string>
+    <string name="recents_style_info_banner">Applies live to ZeroLauncher Recents cards and swipe-up transitions immediately without restarting the launcher.</string>
+    <string name="recents_corner_auto_badge">Auto</string>
+    <string name="recents_corner_system">System</string>
+    <string name="recents_corner_system_desc">Stock device default</string>
+    <string name="recents_corner_ios">iOS</string>
+    <string name="recents_corner_ios_desc">Concentric super-rounded</string>
+    <string name="recents_corner_hyperos">HyperOS</string>
+    <string name="recents_corner_hyperos_desc">Sleek modern pill card</string>
+    <string name="recents_corner_oneui">One UI</string>
+    <string name="recents_corner_oneui_desc">Soft balanced curve</string>
+    <string name="recents_corner_pixel">Pixel</string>
+    <string name="recents_corner_pixel_desc">Clean Material 3 radius</string>
+    <string name="recents_corner_compact">Compact</string>
+    <string name="recents_corner_compact_desc">Tight subtle corner</string>
+    <string name="recents_corner_sharp">Sharp</string>
+    <string name="recents_corner_sharp_desc">Minimal near-square</string>
+    <string name="recents_corner_custom">Custom</string>
+    <string name="recents_corner_custom_desc">Fine 0–48 dp slider</string>
+
+    <!-- Per-App Refresh Rate Studio -->
+    <string name="app_rr_title">Per-app refresh rate</string>
+    <string name="app_rr_subtitle">Lock each app to 60 Hz for battery or peak Hz for smoothness</string>
+    <string name="app_rr_home_summary">Choose custom refresh rate per application</string>
+    <string name="app_rr_hero_title">Display smoothness per app</string>
+    <string name="app_rr_hero_subtitle">ZeroOne switches refresh rate automatically when the focused app changes.</string>
+    <string name="app_rr_count_chip">%1$d custom</string>
+    <string name="app_rr_reset_all">Reset all</string>
+    <string name="app_rr_unsupported">This display only exposes a single refresh rate mode.</string>
+    <string name="app_rr_fixed_warning">Your display refresh rate is currently locked (Min = Peak Hz). Per-app refresh rates only take effect when variable refresh rate is enabled.</string>
+    <string name="app_rr_unlock_variable">Enable variable refresh rate</string>
+    <string name="app_rr_search_hint">Search apps or package…</string>
+    <string name="app_rr_filter_all">All apps</string>
+    <string name="app_rr_filter_custom">Customized (%1$d)</string>
+    <string name="app_rr_empty">No apps match this filter.</string>
+    <string name="app_rr_auto">Auto</string>
+
+    <!-- ZeroOne Profile Backup & Share -->
+    <string name="profile_backup_title">Profile backup &amp; share</string>
+    <string name="profile_backup_subtitle">Export, import, and share your ZeroOne Hub setup (.zoprofile)</string>
+    <string name="profile_backup_home_summary">Backup or share your complete Hub setup as a .zoprofile file</string>
+    <string name="profile_hero_title">Portable ZeroOne setups</string>
+    <string name="profile_hero_subtitle">Save your full UI, display, haptic, and animation configuration before a clean flash or share it with the community.</string>
+    <string name="profile_export_title">Export &amp; share profile</string>
+    <string name="profile_name_label">Profile name</string>
+    <string name="profile_select_categories">Included categories</string>
+    <string name="profile_save_file">Save file</string>
+    <string name="profile_share">Share</string>
+    <string name="profile_import_title">Import profile</string>
+    <string name="profile_import_desc">Pick any .zoprofile file to preview its categories and apply only what you want.</string>
+    <string name="profile_pick_file">Choose .zoprofile file</string>
+    <string name="profile_import_preview_title">Profile preview</string>
+    <string name="profile_import_meta">%1$s · ZeroOne %2$s · %3$d settings · %4$s</string>
+    <string name="profile_import_apply">Apply selected</string>
+    <string name="profile_status_exported">Profile saved successfully.</string>
+    <string name="profile_status_export_failed">Could not export profile file.</string>
+    <string name="profile_status_invalid_file">Selected file is not a valid ZeroOne .zoprofile.</string>
+    <string name="profile_status_imported">Imported %1$d settings successfully.</string>
+    <string name="profile_privacy_note">Play Integrity keyboxes, spoof profiles, accounts, and credentials are never exported. Brightness curves are safely clamped to your device display limits on import.</string>
+    <string name="profile_cat_interface_title">Interface &amp; Recents</string>
+    <string name="profile_cat_interface_summary">Recents corners, Settings layout, Volume style, Back arrow, Monet</string>
+    <string name="profile_cat_cc_title">Control Center &amp; Dynamic Bar</string>
+    <string name="profile_cat_cc_summary">QS layout, tiles, dual shade split, Dynamic Bar &amp; alerts</string>
+    <string name="profile_cat_lock_title">Lock Studio</string>
+    <string name="profile_cat_lock_summary">Lockscreen clock preset, layout, and custom styling</string>
+    <string name="profile_cat_display_haptics_title">Brightness curve &amp; Haptics</string>
+    <string name="profile_cat_display_haptics_summary">Custom auto-brightness curve and per-category haptic strengths</string>
+    <string name="profile_cat_anim_title">Animations</string>
+    <string name="profile_cat_anim_summary">Transition preset, screen on/off, app &amp; list animations</string>
+    <string name="profile_cat_rr_title">Per-app refresh rates</string>
+    <string name="profile_cat_rr_summary">Saved refresh rate overrides per application</string>
 </resources>

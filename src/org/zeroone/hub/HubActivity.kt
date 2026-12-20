@@ -212,6 +212,9 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
                     composable(Routes.AUTO_BRIGHTNESS_CURVE) { AutoBrightnessCurveScreen(onBack = back) }
                     composable(Routes.HAPTICS_STUDIO) { HapticsStudioScreen(onBack = back) }
+                    composable(Routes.RECENTS_STYLE) { RecentsStyleScreen(onBack = back) }
+                    composable(Routes.APP_REFRESH_RATE) { AppRefreshRateScreen(onBack = back) }
+                    composable(Routes.PROFILE_BACKUP) { ProfileBackupScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,
