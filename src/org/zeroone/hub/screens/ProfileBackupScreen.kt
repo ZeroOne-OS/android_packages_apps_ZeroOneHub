@@ -809,7 +809,7 @@ fun ProfileBackupScreen(onBack: () -> Unit) {
 
         // 5. Privacy Note
         item(key = "profile_privacy_info") {
-            InfoBannerCard(text = stringResource(R.string.profile_privacy_note))
+            InfoBannerCard(summary = stringResource(R.string.profile_privacy_note))
         }
     }
 }

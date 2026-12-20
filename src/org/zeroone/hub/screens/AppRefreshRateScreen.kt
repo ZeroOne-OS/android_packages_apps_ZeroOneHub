@@ -287,7 +287,7 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
         // 2. Warning if panel only supports 1 refresh rate
         if (supportedRates.size < 2) {
             item(key = "app_rr_single_mode") {
-                InfoBannerCard(text = stringResource(R.string.app_rr_unsupported))
+                InfoBannerCard(summary = stringResource(R.string.app_rr_unsupported))
             }
             return@HubPage
         }
@@ -408,7 +408,7 @@ fun AppRefreshRateScreen(onBack: () -> Unit) {
             }
         } else if (filteredApps.isEmpty()) {
             item(key = "app_rr_empty") {
-                InfoBannerCard(text = stringResource(R.string.app_rr_empty))
+                InfoBannerCard(summary = stringResource(R.string.app_rr_empty))
             }
         } else {
             items(filteredApps, key = { it.packageName }) { app ->

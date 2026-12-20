@@ -393,7 +393,7 @@ fun RecentsStyleScreen(onBack: () -> Unit) {
         // 4. Info Banner
         item(key = "recents_info") {
             InfoBannerCard(
-                text = stringResource(R.string.recents_style_info_banner),
+                summary = stringResource(R.string.recents_style_info_banner),
             )
         }
     }
