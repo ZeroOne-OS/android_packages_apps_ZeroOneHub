@@ -1009,4 +1009,67 @@
     <string name="lock_studio_home_summary">Clock Maker, shader kaca/metal AGSL, Efek Depth AI 3D &amp; paralaks</string>
     <string name="lock_studio_enable_title">Aktifkan Lock Studio</string>
     <string name="lock_studio_enable_summary">Ganti jam layar kunci bawaan dengan desain kustom &amp; efek depth</string>
+
+    <!-- Auto-Brightness Curve Studio -->
+    <string name="abc_title">Kurva Kecerahan Otomatis</string>
+    <string name="abc_subtitle">Atur respons kecerahan layar terhadap cahaya sekitar</string>
+    <string name="abc_home_summary">Editor kurva lux-ke-nits kustom dengan sensor cahaya langsung</string>
+    <string name="abc_unsupported_device">Perangkat ini belum mendukung kurva kecerahan otomatis berbasis nits.</string>
+    <string name="abc_sensor_waiting">Membaca sensor cahaya…</string>
+    <string name="abc_auto_enable_title">Kecerahan adaptif</string>
+    <string name="abc_auto_enable_summary">Sesuaikan kecerahan layar otomatis mengikuti kurva kamu</string>
+    <string name="abc_status_applied">Kurva kustom diterapkan langsung</string>
+    <string name="abc_status_stock">Kurva kecerahan dikembalikan ke bawaan</string>
+    <string name="abc_curve_editor_title">Kurva lux ke kecerahan</string>
+    <string name="abc_reset">Reset</string>
+    <string name="abc_drag_hint">Geser titik di grafik atau atur slider di bawah</string>
+    <string name="abc_presets_section">Preset &amp; geser cepat</string>
+    <string name="abc_preset_stock">Bawaan</string>
+    <string name="abc_preset_battery">Hemat Baterai</string>
+    <string name="abc_preset_night">Nyaman Malam</string>
+    <string name="abc_preset_bright">Terang Outdoor</string>
+    <string name="abc_global_shift_title">Geser seluruh kurva</string>
+    <string name="abc_global_shift_summary">Naikkan atau turunkan seluruh kurva bawaan sekaligus</string>
+    <string name="abc_points_section">Titik kontrol</string>
+    <string name="abc_scene_dark">Gelap pekat</string>
+    <string name="abc_scene_dim">Ruang redup</string>
+    <string name="abc_scene_indoor">Dalam ruangan</string>
+    <string name="abc_scene_office">Ruang terang</string>
+    <string name="abc_scene_bright_indoor">Indoor terang</string>
+    <string name="abc_scene_shade">Luar teduh</string>
+    <string name="abc_scene_outdoor">Siang hari</string>
+    <string name="abc_scene_sunlight">Terik matahari</string>
+
+    <!-- Haptics Strength Studio -->
+    <string name="haptics_studio_title">Kekuatan Haptic</string>
+    <string name="haptics_studio_subtitle">Atur intensitas getar granular per kategori dengan pad uji langsung</string>
+    <string name="haptics_studio_home_summary">Kontrol haptic 0–150% untuk sentuhan, keyboard, panggilan &amp; notifikasi</string>
+    <string name="haptics_unsupported">Motor getar tidak terdeteksi di perangkat ini.</string>
+    <string name="haptics_master_title">Gunakan getar &amp; haptic</string>
+    <string name="haptics_master_summary">Saklar utama semua umpan balik sentuhan dan getar</string>
+    <string name="haptics_test_tap">Sentuh</string>
+    <string name="haptics_test_keys">Ketik</string>
+    <string name="haptics_test_notif">Notif</string>
+    <string name="haptics_test_ring">Dering</string>
+    <string name="haptics_test_button">Uji getar</string>
+    <string name="haptics_presets_section">Preset rasa getar</string>
+    <string name="haptics_preset_soft">Lembut</string>
+    <string name="haptics_preset_crisp">Tegas</string>
+    <string name="haptics_preset_default">Bawaan</string>
+    <string name="haptics_preset_punchy">Kuat</string>
+    <string name="haptics_preset_custom">Kustom</string>
+    <string name="haptics_reset">Reset</string>
+    <string name="haptics_channels_section">Kekuatan per kategori</string>
+    <string name="haptics_cat_touch_title">Sentuhan &amp; UI</string>
+    <string name="haptics_cat_touch_summary">Tombol sistem, gestur, slider, dan saklar</string>
+    <string name="haptics_cat_keyboard_title">Keyboard</string>
+    <string name="haptics_cat_keyboard_summary">Respons getar tombol saat mengetik</string>
+    <string name="haptics_cat_notif_title">Notifikasi</string>
+    <string name="haptics_cat_notif_summary">Getaran pesan dan notifikasi aplikasi masuk</string>
+    <string name="haptics_cat_ring_title">Panggilan &amp; dering</string>
+    <string name="haptics_cat_ring_summary">Getaran panggilan telepon dan VoIP masuk</string>
+    <string name="haptics_cat_alarm_title">Alarm</string>
+    <string name="haptics_cat_alarm_summary">Alarm jam dan peringatan timer</string>
+    <string name="haptics_cat_media_title">Media &amp; game</string>
+    <string name="haptics_cat_media_summary">Efek getar dalam game dan media</string>
 </resources>

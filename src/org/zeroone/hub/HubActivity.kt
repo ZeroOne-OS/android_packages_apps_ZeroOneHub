@@ -210,6 +210,8 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.NETWORK_SPEED) { NetworkSpeedScreen(onBack = back) }
                     composable(Routes.REVANCED) { ReVancedScreen(onBack = back) }
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
+                    composable(Routes.AUTO_BRIGHTNESS_CURVE) { AutoBrightnessCurveScreen(onBack = back) }
+                    composable(Routes.HAPTICS_STUDIO) { HapticsStudioScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,

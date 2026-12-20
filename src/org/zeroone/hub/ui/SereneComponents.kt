@@ -324,6 +324,7 @@ fun HubSereneSectionCard(
     serene: HubSerenePalette,
     modifier: Modifier = Modifier,
     badge: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -381,6 +382,7 @@ fun HubSereneSectionCard(
                         )
                     }
                 }
+                trailing?.invoke()
             }
             Spacer(Modifier.height(14.dp))
             content()

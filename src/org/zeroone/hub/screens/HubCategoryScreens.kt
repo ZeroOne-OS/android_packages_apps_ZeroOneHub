@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.GridView
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
@@ -611,6 +613,20 @@ fun SystemCategoryScreen(
                 serene = serene,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HubSereneWellRow(
+                        title = stringResource(R.string.abc_title),
+                        summary = stringResource(R.string.abc_home_summary),
+                        icon = Icons.Rounded.BrightnessAuto,
+                        serene = serene,
+                        onClick = { onOpen(Routes.AUTO_BRIGHTNESS_CURVE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.haptics_studio_title),
+                        summary = stringResource(R.string.haptics_studio_home_summary),
+                        icon = Icons.Rounded.Vibration,
+                        serene = serene,
+                        onClick = { onOpen(Routes.HAPTICS_STUDIO) },
+                    )
                     HubSereneWellRow(
                         title = stringResource(R.string.bootanim_title),
                         summary = stringResource(R.string.hub_boot_subtitle),

@@ -216,7 +216,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
 
     val interfaceCount = remember(context) { countInterfaceItems(context) }
     val privacyCount = remember(context) { countPrivacyItems(context) }
-    val systemCount = 3
+    val systemCount = 5
     val totalCount = interfaceCount + privacyCount + systemCount
 
     val activeTiles = listOf(

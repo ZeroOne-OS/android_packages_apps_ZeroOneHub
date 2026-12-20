@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- The dark theme quick control -->
     <uses-permission android:name="android.permission.MODIFY_DAY_NIGHT_MODE" />
+    <!-- Auto-Brightness Curve Studio -->
+    <uses-permission android:name="android.permission.CONFIGURE_DISPLAY_BRIGHTNESS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Custom fonts & built-in font overlay switching -->
     <uses-permission android:name="android.permission.UPDATE_FONTS" />

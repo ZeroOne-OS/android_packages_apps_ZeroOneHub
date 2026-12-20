@@ -64,6 +64,8 @@ object Routes {
     const val NETWORK_SPEED = "network_speed"
     const val REVANCED = "revanced"
     const val APP_SPOOF = "app_spoof"
+    const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"
+    const val HAPTICS_STUDIO = "haptics_studio"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches
