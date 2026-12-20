@@ -42,11 +42,22 @@ class PifRefreshJob : JobService() {
         private const val TAG = "ZeroOneHubPif"
         private const val JOB_ID = 0x01F1
 
-        /** Schedules the daily job once; later calls keep the existing schedule. */
+        /**
+         * Schedules the daily job once; later calls keep the existing schedule. A pending job with
+         * this id that runs another component is replaced: the Hub used to be its own app,
+         * org.zeroone.hub, with the system uid that Settings has too, and the job it persisted
+         * stays pending under that uid with a component that no longer exists.
+         */
         fun schedule(context: Context) {
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-            if (scheduler.getPendingJob(JOB_ID) != null) return
-            val job = JobInfo.Builder(JOB_ID, ComponentName(context, PifRefreshJob::class.java))
+            val component = ComponentName(context, PifRefreshJob::class.java)
+            val pending = scheduler.getPendingJob(JOB_ID)
+            if (pending != null) {
+                if (pending.service == component) return
+                Log.i(TAG, "Replacing the stale job for ${pending.service.flattenToShortString()}")
+                scheduler.cancel(JOB_ID)
+            }
+            val job = JobInfo.Builder(JOB_ID, component)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPeriodic(TimeUnit.DAYS.toMillis(1))
                 .setPersisted(true)
