@@ -69,6 +69,12 @@ object Routes {
     const val RECENTS_STYLE = "recents_style"
     const val APP_REFRESH_RATE = "app_refresh_rate"
     const val PROFILE_BACKUP = "profile_backup"
+    const val NETWORK_FIREWALL = "network_firewall"
+    const val CLIPBOARD_GUARD = "clipboard_guard"
+    const val DISPLAY_COLOR = "display_color"
+    const val SMART_APP_DISPLAY = "smart_app_display"
+    const val NOTIFICATION_FILTER = "notification_filter"
+    const val BUTTON_ACTIONS = "button_actions"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches

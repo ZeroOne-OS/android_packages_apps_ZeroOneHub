@@ -32,14 +32,18 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwipeLeft
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
@@ -236,6 +240,13 @@ fun InterfaceCategoryScreen(
                         icon = Icons.Rounded.NotificationsActive,
                         serene = serene,
                         onClick = { onOpen(Routes.feature("notifications")) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.nfilter_title),
+                        summary = stringResource(R.string.nfilter_home_summary),
+                        icon = Icons.Rounded.NotificationsOff,
+                        serene = serene,
+                        onClick = { onOpen(Routes.NOTIFICATION_FILTER) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.vol_style_title),
@@ -487,6 +498,20 @@ fun PrivacyCategoryScreen(
                         serene = serene,
                         onClick = { onOpen(Routes.APP_SPOOF) },
                     )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.firewall_title),
+                        summary = stringResource(R.string.firewall_home_summary),
+                        icon = Icons.Rounded.Security,
+                        serene = serene,
+                        onClick = { onOpen(Routes.NETWORK_FIREWALL) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.clip_guard_title),
+                        summary = stringResource(R.string.clip_guard_home_summary),
+                        icon = Icons.Rounded.ContentCopy,
+                        serene = serene,
+                        onClick = { onOpen(Routes.CLIPBOARD_GUARD) },
+                    )
                 }
             }
         }
@@ -647,6 +672,27 @@ fun SystemCategoryScreen(
                         icon = Icons.Rounded.Speed,
                         serene = serene,
                         onClick = { onOpen(Routes.APP_REFRESH_RATE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.dcolor_title),
+                        summary = stringResource(R.string.dcolor_home_summary),
+                        icon = Icons.Rounded.Palette,
+                        serene = serene,
+                        onClick = { onOpen(Routes.DISPLAY_COLOR) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.smart_disp_title),
+                        summary = stringResource(R.string.smart_disp_home_summary),
+                        icon = Icons.Rounded.ScreenRotation,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SMART_APP_DISPLAY) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.btn_actions_title),
+                        summary = stringResource(R.string.btn_actions_home_summary),
+                        icon = Icons.Rounded.TouchApp,
+                        serene = serene,
+                        onClick = { onOpen(Routes.BUTTON_ACTIONS) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.profile_backup_title),

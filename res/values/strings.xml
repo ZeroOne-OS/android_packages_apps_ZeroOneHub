@@ -1254,4 +1254,124 @@
     <string name="profile_cat_anim_summary">Transition preset, screen on/off, app &amp; list animations</string>
     <string name="profile_cat_rr_title">Per-app refresh rates</string>
     <string name="profile_cat_rr_summary">Saved refresh rate overrides per application</string>
+
+    <!-- Per-App Network Firewall & Ghost Mode -->
+    <string name="firewall_title">App firewall &amp; Ghost Mode</string>
+    <string name="firewall_subtitle">Block Wi-Fi, mobile data, background data, or go fully offline per app</string>
+    <string name="firewall_home_summary">Native firewall &amp; 1-tap Ghost Mode per app (no VPN needed)</string>
+    <string name="firewall_native_badge">Native eBPF · No VPN</string>
+    <string name="firewall_blocked_chip">%1$d restricted</string>
+    <string name="firewall_hero_title">Per-app internet control</string>
+    <string name="firewall_hero_subtitle">Runs natively in Android netd/eBPF so your VPN stays free. Tap Ghost Mode to disconnect a single app completely.</string>
+    <string name="firewall_filter_restricted">Restricted (%1$d)</string>
+    <string name="firewall_filter_ghost">Ghost Mode (%1$d)</string>
+    <string name="firewall_status_ghost">Ghost Mode</string>
+    <string name="firewall_status_limited">Restricted</string>
+    <string name="firewall_status_allowed">Allowed</string>
+    <string name="firewall_pill_ghost">Ghost Mode</string>
+    <string name="firewall_pill_wifi">Block Wi-Fi</string>
+    <string name="firewall_pill_data">Block Data</string>
+    <string name="firewall_pill_bg">Block Bg</string>
+
+    <!-- Clipboard Privacy Guard -->
+    <string name="clip_guard_title">Clipboard privacy guard</string>
+    <string name="clip_guard_subtitle">Auto-clear sensitive copies and block snooping apps</string>
+    <string name="clip_guard_home_summary">Auto-clear OTPs/passwords and block per-app clipboard reads</string>
+    <string name="clip_auto_clear_short">Auto-clear</string>
+    <string name="clip_blocked_chip">%1$d blocked</string>
+    <string name="clip_hero_title">Keep copied data private</string>
+    <string name="clip_hero_subtitle">Automatically wipe copied OTPs and passwords after a timer, and stop curious apps from reading your clipboard.</string>
+    <string name="clip_auto_clear_title">Auto-clear timer</string>
+    <string name="clip_auto_clear_desc">Clears your clipboard automatically after copying so sensitive codes never linger.</string>
+    <string name="clip_timeout_30s">30 sec</string>
+    <string name="clip_timeout_60s">60 sec</string>
+    <string name="clip_timeout_3m">3 min</string>
+    <string name="clip_timeout_5m">5 min</string>
+    <string name="clip_clear_now">Clear clipboard now</string>
+    <string name="clip_cleared_now">Clipboard cleared</string>
+    <string name="clip_per_app_title">Block clipboard reading per app</string>
+    <string name="clip_per_app_desc">Blocked apps receive an empty clipboard instead of your copied text.</string>
+    <string name="clip_filter_blocked">Blocked (%1$d)</string>
+    <string name="clip_app_blocked_state">Clipboard read blocked</string>
+
+    <!-- Display Color & Per-App Reading Mode -->
+    <string name="dcolor_title">Display color &amp; Reading Mode</string>
+    <string name="dcolor_subtitle">RGB white balance, saturation, and auto E-Ink / Sepia per app</string>
+    <string name="dcolor_home_summary">RGB calibration, saturation, and per-app E-Ink or Sepia mode</string>
+    <string name="dcolor_calibration_title">RGB &amp; saturation calibration</string>
+    <string name="dcolor_preset_natural">Natural</string>
+    <string name="dcolor_preset_cool">Cool Crisp</string>
+    <string name="dcolor_preset_warm">Warm Comfort</string>
+    <string name="dcolor_preset_vivid">Vivid</string>
+    <string name="dcolor_preset_cinema">Cinema</string>
+    <string name="dcolor_red">Red</string>
+    <string name="dcolor_green">Green</string>
+    <string name="dcolor_blue">Blue</string>
+    <string name="dcolor_saturation">Saturation</string>
+    <string name="dcolor_reading_title">Per-app Reading Mode</string>
+    <string name="dcolor_reading_desc">Automatically switches the screen to E-Ink Grayscale or Warm Paper Sepia when opening selected apps, and restores color on exit.</string>
+    <string name="dcolor_filter_reading">Reading apps (%1$d)</string>
+    <string name="dcolor_reading_eink">E-Ink Grayscale</string>
+    <string name="dcolor_reading_sepia">Warm Sepia</string>
+
+    <!-- Smart Per-App Rotation & Keep Screen On -->
+    <string name="smart_disp_title">Per-app rotation &amp; Keep awake</string>
+    <string name="smart_disp_subtitle">Auto-rotate or keep screen awake automatically for chosen apps</string>
+    <string name="smart_disp_home_summary">Auto-rotate in videos/games and Auto-Caffeine per app</string>
+    <string name="smart_disp_rot_chip">%1$d rotate</string>
+    <string name="smart_disp_awake_chip">%1$d awake</string>
+    <string name="smart_disp_hero_title">Smarter screen behavior per app</string>
+    <string name="smart_disp_hero_subtitle">Keep global Auto-Rotate off while letting YouTube or Gallery rotate freely, and keep the screen awake in reading or chart apps.</string>
+    <string name="smart_disp_pill_rotate">Auto-Rotate</string>
+    <string name="smart_disp_pill_awake">Keep Screen On</string>
+
+    <!-- Smart Notification Cooldown & Promo Filter -->
+    <string name="nfilter_title">Smart cooldown &amp; Promo filter</string>
+    <string name="nfilter_subtitle">Silence notification bursts and promo keywords automatically</string>
+    <string name="nfilter_home_summary">Anti-spam cooldown timer and promo keyword mute filter</string>
+    <string name="nfilter_cd_short">Cooldown</string>
+    <string name="nfilter_kw_chip">%1$d keywords</string>
+    <string name="nfilter_hero_title">Calm, clutter-free alerts</string>
+    <string name="nfilter_hero_subtitle">Keep important chats and deliveries loud while quietly filtering burst spam and promo blasts straight to your shade.</string>
+    <string name="nfilter_cd_title">Burst cooldown window</string>
+    <string name="nfilter_cd_desc">The first notification alerts normally; rapid follow-ups from the same app within this window stay silent without buzzing or popping up.</string>
+    <string name="nfilter_cd_5s">5 sec</string>
+    <string name="nfilter_cd_15s">15 sec</string>
+    <string name="nfilter_cd_30s">30 sec</string>
+    <string name="nfilter_cd_60s">60 sec</string>
+    <string name="nfilter_kw_title">Promo &amp; keyword mute filter</string>
+    <string name="nfilter_kw_desc">Notifications matching any keyword below are silenced and hidden from popups while still staying in your shade.</string>
+    <string name="nfilter_kw_hint">Add keyword (e.g. promo, voucher)…</string>
+    <string name="nfilter_kw_starter">Add promo starter pack (promo, flash sale, voucher…)</string>
+    <string name="nfilter_safety_note">Incoming calls, alarms, ongoing notifications, and full-screen emergency alerts are always exempt and never muted.</string>
+    <string name="nfilter_exempt_title">Exempt apps from cooldown</string>
+    <string name="nfilter_exempt_desc">Turn on for apps that should always buzz and pop up on every message.</string>
+
+    <!-- Hardware Button Smart Actions -->
+    <string name="btn_actions_title">Button smart actions</string>
+    <string name="btn_actions_subtitle">Skip tracks, move text cursor, and launch flashlight with physical buttons</string>
+    <string name="btn_actions_home_summary">Volume music skip, text cursor control, power torch &amp; sleep gestures</string>
+    <string name="btn_hero_chip">Physical buttons</string>
+    <string name="btn_hero_title">Quick physical shortcuts</string>
+    <string name="btn_hero_subtitle">Control playback, typing cursor, and flashlight eyes-free using your hardware keys.</string>
+    <string name="btn_sec_volume">Volume buttons</string>
+    <string name="btn_vol_music_title">Long-press to skip tracks</string>
+    <string name="btn_vol_music_summary">Hold Volume Up or Down while the screen is off to switch songs</string>
+    <string name="btn_vol_wake_title">Wake screen with Volume</string>
+    <string name="btn_vol_wake_summary">Press Volume Up or Down to wake the device</string>
+    <string name="btn_cursor_title">Volume key cursor control</string>
+    <string name="btn_cursor_summary">Use Volume Up and Down to move the text cursor while typing</string>
+    <string name="btn_cursor_up_left">Up = Left · Down = Right</string>
+    <string name="btn_cursor_up_right">Up = Right · Down = Left</string>
+    <string name="btn_sec_power">Power &amp; screen gestures</string>
+    <string name="btn_torch_title">Long-press Power for flashlight</string>
+    <string name="btn_torch_summary">Hold Power while the screen is off to toggle the torch</string>
+    <string name="btn_torch_timeout_title">Flashlight auto-off</string>
+    <string name="btn_torch_never">Never</string>
+    <string name="btn_torch_1m">1 min</string>
+    <string name="btn_torch_2m">2 min</string>
+    <string name="btn_torch_5m">5 min</string>
+    <string name="btn_torch_10m">10 min</string>
+    <string name="btn_dt2s_title">Double-tap status bar to sleep</string>
+    <string name="btn_dt2s_summary">Quickly lock the screen by double-tapping the status bar</string>
 </resources>

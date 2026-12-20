@@ -34,12 +34,17 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
@@ -269,6 +274,11 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "Vibration" -> Icons.Rounded.Vibration
     "ViewCarousel" -> Icons.Rounded.ViewCarousel
     "Backup" -> Icons.Rounded.Backup
+    "Palette" -> Icons.Rounded.Palette
+    "ScreenRotation" -> Icons.Rounded.ScreenRotation
+    "NotificationsOff" -> Icons.Rounded.NotificationsOff
+    "TouchApp" -> Icons.Rounded.TouchApp
+    "Security" -> Icons.Rounded.Security
     "Info" -> Icons.Rounded.Info
     else -> featureIcon(name)
 }

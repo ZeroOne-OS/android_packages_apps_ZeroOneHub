@@ -28,6 +28,9 @@ import org.zeroone.hub.screens.AppRefreshRateScreen
 import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
+import org.zeroone.hub.screens.ButtonActionsScreen
+import org.zeroone.hub.screens.ClipboardGuardScreen
+import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
@@ -37,13 +40,16 @@ import org.zeroone.hub.screens.IconPacksScreen
 import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
+import org.zeroone.hub.screens.NetworkFirewallScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
+import org.zeroone.hub.screens.NotificationFilterScreen
 import org.zeroone.hub.screens.ProfileBackupScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
+import org.zeroone.hub.screens.SmartAppDisplayScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
@@ -220,6 +226,12 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.RECENTS_STYLE) { RecentsStyleScreen(onBack = back) }
                     composable(Routes.APP_REFRESH_RATE) { AppRefreshRateScreen(onBack = back) }
                     composable(Routes.PROFILE_BACKUP) { ProfileBackupScreen(onBack = back) }
+                    composable(Routes.NETWORK_FIREWALL) { NetworkFirewallScreen(onBack = back) }
+                    composable(Routes.CLIPBOARD_GUARD) { ClipboardGuardScreen(onBack = back) }
+                    composable(Routes.DISPLAY_COLOR) { DisplayColorScreen(onBack = back) }
+                    composable(Routes.SMART_APP_DISPLAY) { SmartAppDisplayScreen(onBack = back) }
+                    composable(Routes.NOTIFICATION_FILTER) { NotificationFilterScreen(onBack = back) }
+                    composable(Routes.BUTTON_ACTIONS) { ButtonActionsScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,

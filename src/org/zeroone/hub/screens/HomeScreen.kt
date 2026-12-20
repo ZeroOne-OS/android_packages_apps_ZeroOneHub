@@ -216,7 +216,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSearch: () -> Unit, onBack: (() -> Un
 
     val interfaceCount = remember(context) { countInterfaceItems(context) }
     val privacyCount = remember(context) { countPrivacyItems(context) }
-    val systemCount = 7
+    val systemCount = 10
     val totalCount = interfaceCount + privacyCount + systemCount
 
     val activeTiles = listOf(
@@ -360,7 +360,7 @@ internal fun countInterfaceItems(context: Context): Int {
     val tunerIntent = Intent("com.android.settings.action.STATUS_BAR_TUNER")
         .setPackage("com.android.systemui")
     val hasTuner = tunerIntent.resolveActivity(context.packageManager) != null
-    return if (hasTuner) 11 else 10
+    return if (hasTuner) 12 else 11
 }
 
 internal fun countPrivacyItems(context: Context): Int {
@@ -374,7 +374,7 @@ internal fun countPrivacyItems(context: Context): Int {
         context.packageManager.getLaunchIntentForPackage("com.android.axion.sandbox") != null
     }.getOrDefault(false)
     val hasRevanced = HubSettings.revancedInstalled()
-    return 2 + (if (hasSidebar) 1 else 0) + (if (hasCloax) 1 else 0) + (if (hasRevanced) 1 else 0)
+    return 4 + (if (hasSidebar) 1 else 0) + (if (hasCloax) 1 else 0) + (if (hasRevanced) 1 else 0)
 }
 
 @Composable

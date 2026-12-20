@@ -1152,4 +1152,124 @@
     <string name="profile_cat_anim_summary">Preset transisi, layar hidup/mati, animasi aplikasi &amp; daftar</string>
     <string name="profile_cat_rr_title">Refresh rate per aplikasi</string>
     <string name="profile_cat_rr_summary">Daftar refresh rate kustom per aplikasi</string>
+
+    <!-- Per-App Network Firewall & Ghost Mode -->
+    <string name="firewall_title">Firewall &amp; Ghost Mode</string>
+    <string name="firewall_subtitle">Blokir Wi-Fi, data seluler, latar belakang, atau putus total per aplikasi</string>
+    <string name="firewall_home_summary">Firewall native &amp; Ghost Mode 1-klik per app (tanpa VPN palsu)</string>
+    <string name="firewall_native_badge">Native eBPF · Tanpa VPN</string>
+    <string name="firewall_blocked_chip">%1$d dibatasi</string>
+    <string name="firewall_hero_title">Kontrol internet per aplikasi</string>
+    <string name="firewall_hero_subtitle">Berjalan langsung di netd/eBPF Android sehingga slot VPN tetap bebas. Aktifkan Ghost Mode untuk memutus koneksi 1 aplikasi saja.</string>
+    <string name="firewall_filter_restricted">Dibatasi (%1$d)</string>
+    <string name="firewall_filter_ghost">Ghost Mode (%1$d)</string>
+    <string name="firewall_status_ghost">Ghost Mode</string>
+    <string name="firewall_status_limited">Dibatasi</string>
+    <string name="firewall_status_allowed">Diizinkan</string>
+    <string name="firewall_pill_ghost">Ghost Mode</string>
+    <string name="firewall_pill_wifi">Blokir Wi-Fi</string>
+    <string name="firewall_pill_data">Blokir Data</string>
+    <string name="firewall_pill_bg">Blokir Bg</string>
+
+    <!-- Clipboard Privacy Guard -->
+    <string name="clip_guard_title">Penjaga privasi clipboard</string>
+    <string name="clip_guard_subtitle">Hapus otomatis salinan sensitif dan blokir aplikasi pengintip</string>
+    <string name="clip_guard_home_summary">Auto-hapus OTP/sandi dan blokir akses baca clipboard per app</string>
+    <string name="clip_auto_clear_short">Auto-hapus</string>
+    <string name="clip_blocked_chip">%1$d diblokir</string>
+    <string name="clip_hero_title">Jaga privasi teks tersalin</string>
+    <string name="clip_hero_subtitle">Hapus kode OTP dan sandi secara otomatis setelah batas waktu, serta cegah aplikasi kepo membaca clipboard Anda.</string>
+    <string name="clip_auto_clear_title">Timer hapus otomatis</string>
+    <string name="clip_auto_clear_desc">Otomatis mengosongkan clipboard setelah menyalin agar data sensitif tidak tertinggal.</string>
+    <string name="clip_timeout_30s">30 dtk</string>
+    <string name="clip_timeout_60s">60 dtk</string>
+    <string name="clip_timeout_3m">3 mnt</string>
+    <string name="clip_timeout_5m">5 mnt</string>
+    <string name="clip_clear_now">Kosongkan clipboard sekarang</string>
+    <string name="clip_cleared_now">Clipboard dikosongkan</string>
+    <string name="clip_per_app_title">Blokir baca clipboard per aplikasi</string>
+    <string name="clip_per_app_desc">Aplikasi yang diblokir akan menerima clipboard kosong saat mencoba membaca salinan Anda.</string>
+    <string name="clip_filter_blocked">Diblokir (%1$d)</string>
+    <string name="clip_app_blocked_state">Akses clipboard diblokir</string>
+
+    <!-- Display Color & Per-App Reading Mode -->
+    <string name="dcolor_title">Warna layar &amp; Mode Baca</string>
+    <string name="dcolor_subtitle">Kalibrasi RGB, saturasi, serta E-Ink / Sepia otomatis per aplikasi</string>
+    <string name="dcolor_home_summary">Kalibrasi RGB, saturasi, dan mode E-Ink atau Sepia per app</string>
+    <string name="dcolor_calibration_title">Kalibrasi RGB &amp; saturasi</string>
+    <string name="dcolor_preset_natural">Natural</string>
+    <string name="dcolor_preset_cool">Sejuk Tajam</string>
+    <string name="dcolor_preset_warm">Hangat Nyaman</string>
+    <string name="dcolor_preset_vivid">Cerlang</string>
+    <string name="dcolor_preset_cinema">Sinema</string>
+    <string name="dcolor_red">Merah (R)</string>
+    <string name="dcolor_green">Hijau (G)</string>
+    <string name="dcolor_blue">Biru (B)</string>
+    <string name="dcolor_saturation">Saturasi</string>
+    <string name="dcolor_reading_title">Mode Baca per aplikasi</string>
+    <string name="dcolor_reading_desc">Otomatis mengubah layar menjadi hitam-putih E-Ink atau kertas hangat Sepia saat membuka aplikasi pilihan, lalu kembali berwarna saat keluar.</string>
+    <string name="dcolor_filter_reading">Aplikasi baca (%1$d)</string>
+    <string name="dcolor_reading_eink">E-Ink Abu-abu</string>
+    <string name="dcolor_reading_sepia">Sepia Hangat</string>
+
+    <!-- Smart Per-App Rotation & Keep Screen On -->
+    <string name="smart_disp_title">Rotasi &amp; layar tetap menyala</string>
+    <string name="smart_disp_subtitle">Rotasi otomatis atau tahan layar tetap menyala untuk aplikasi pilihan</string>
+    <string name="smart_disp_home_summary">Rotasi pintar di video/game dan Auto-Caffeine per aplikasi</string>
+    <string name="smart_disp_rot_chip">%1$d rotasi</string>
+    <string name="smart_disp_awake_chip">%1$d tetap hidup</string>
+    <string name="smart_disp_hero_title">Perilaku layar pintar per app</string>
+    <string name="smart_disp_hero_subtitle">Biarkan Auto-Rotate global mati sambil mengizinkan YouTube atau Galeri berputar bebas, serta cegah layar mati di aplikasi baca atau grafik.</string>
+    <string name="smart_disp_pill_rotate">Auto-Rotate</string>
+    <string name="smart_disp_pill_awake">Layar Tetap Hidup</string>
+
+    <!-- Smart Notification Cooldown & Promo Filter -->
+    <string name="nfilter_title">Cooldown pintar &amp; Filter promo</string>
+    <string name="nfilter_subtitle">Redam spam notifikasi beruntun dan kata kunci promo secara otomatis</string>
+    <string name="nfilter_home_summary">Jeda anti-spam notifikasi dan filter senyap kata kunci promo</string>
+    <string name="nfilter_cd_short">Cooldown</string>
+    <string name="nfilter_kw_chip">%1$d kata kunci</string>
+    <string name="nfilter_hero_title">Notifikasi tenang tanpa spam</string>
+    <string name="nfilter_hero_subtitle">Pesan penting dan kurir tetap masuk jelas, sementara chat beruntun dan promo disaring diam-diam ke panel notifikasi.</string>
+    <string name="nfilter_cd_title">Jeda cooldown beruntun</string>
+    <string name="nfilter_cd_desc">Notifikasi pertama berbunyi normal; pesan susulan dari aplikasi yang sama dalam rentang waktu ini tetap senyap tanpa getar atau popup.</string>
+    <string name="nfilter_cd_5s">5 dtk</string>
+    <string name="nfilter_cd_15s">15 dtk</string>
+    <string name="nfilter_cd_30s">30 dtk</string>
+    <string name="nfilter_cd_60s">60 dtk</string>
+    <string name="nfilter_kw_title">Filter senyap kata kunci promo</string>
+    <string name="nfilter_kw_desc">Notifikasi yang memuat kata kunci di bawah otomatis disenyapkan dan tidak memunculkan popup, namun tetap tersimpan di panel.</string>
+    <string name="nfilter_kw_hint">Tambah kata kunci (mis. promo, voucher)…</string>
+    <string name="nfilter_kw_starter">Tambah paket promo (promo, flash sale, voucher…)</string>
+    <string name="nfilter_safety_note">Panggilan masuk, alarm, notifikasi aktif berjalan, dan peringatan darurat layar penuh selalu dikecualikan dan tidak pernah disenyapkan.</string>
+    <string name="nfilter_exempt_title">Kecualikan aplikasi dari cooldown</string>
+    <string name="nfilter_exempt_desc">Aktifkan untuk aplikasi penting agar setiap pesannya selalu berbunyi dan muncul popup.</string>
+
+    <!-- Hardware Button Smart Actions -->
+    <string name="btn_actions_title">Aksi pintar tombol fisik</string>
+    <string name="btn_actions_subtitle">Ganti lagu, geser kursor ketikan, dan senter lewat tombol fisik</string>
+    <string name="btn_actions_home_summary">Ganti lagu tombol volume, kursor teks, senter power &amp; gestur tidur</string>
+    <string name="btn_hero_chip">Tombol fisik</string>
+    <string name="btn_hero_title">Pintasan cepat tanpa lihat layar</string>
+    <string name="btn_hero_subtitle">Kendalikan pemutar musik, kursor ketikan, dan senter langsung lewat tombol fisik perangkat.</string>
+    <string name="btn_sec_volume">Tombol volume</string>
+    <string name="btn_vol_music_title">Tahan volume untuk ganti lagu</string>
+    <string name="btn_vol_music_summary">Tahan Volume Atas/Bawah saat layar mati untuk lagu berikutnya/sebelumnya</string>
+    <string name="btn_vol_wake_title">Bangunkan layar dengan Volume</string>
+    <string name="btn_vol_wake_summary">Tekan tombol Volume Atas atau Bawah untuk menyalakan layar</string>
+    <string name="btn_cursor_title">Kontrol kursor tombol volume</string>
+    <string name="btn_cursor_summary">Gunakan Volume Atas/Bawah untuk menggeser kursor teks saat mengetik</string>
+    <string name="btn_cursor_up_left">Atas = Kiri · Bawah = Kanan</string>
+    <string name="btn_cursor_up_right">Atas = Kanan · Bawah = Kiri</string>
+    <string name="btn_sec_power">Tombol daya &amp; gestur layar</string>
+    <string name="btn_torch_title">Tahan Power untuk senter</string>
+    <string name="btn_torch_summary">Tahan tombol daya saat layar mati untuk menyalakan/mematikan senter</string>
+    <string name="btn_torch_timeout_title">Matikan senter otomatis</string>
+    <string name="btn_torch_never">Jangan pernah</string>
+    <string name="btn_torch_1m">1 mnt</string>
+    <string name="btn_torch_2m">2 mnt</string>
+    <string name="btn_torch_5m">5 mnt</string>
+    <string name="btn_torch_10m">10 mnt</string>
+    <string name="btn_dt2s_title">Ketuk dua kali bilah status untuk tidur</string>
+    <string name="btn_dt2s_summary">Kunci layar dengan cepat lewat ketuk ganda di status bar</string>
 </resources>
