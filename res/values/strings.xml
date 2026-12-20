@@ -572,7 +572,7 @@
     <string name="headsup_corner_radius_title">Corner radius</string>
     <string name="headsup_default_label">Default</string>
     <string name="headsup_reset_appearance">Reset</string>
-    <string name="headsup_island_override_hint">Dynamic Island is currently handling notification alerts. Disable “Notification alerts in Island” under Dynamic Island to use blurred heads-up banners instead.</string>
+    <string name="headsup_island_override_hint">Dynamic Island / Dynamic Bar is currently handling notification alerts. Disable both or turn off “Notification alerts in Island” under Dynamic Island to use stock blurred heads-up banners instead.</string>
     <string name="headsup_section_timing">Timing</string>
     <string name="headsup_timeout_title">Display timeout</string>
     <string name="headsup_snooze_title">Snooze duration</string>
