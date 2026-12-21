@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CropSquare
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Gradient
 import androidx.compose.material.icons.rounded.LabelOff
 import androidx.compose.material.icons.rounded.Palette
@@ -102,6 +103,14 @@ fun QsStyleScreen(
                 onClick = {
                     context.getSystemService(StatusBarManager::class.java)?.expandSettingsPanel()
                 },
+            )
+        }
+        item(key = "qs_customizer") {
+            NavRow(
+                icon = Icons.Rounded.DashboardCustomize,
+                title = stringResource(R.string.qsc_title),
+                summary = stringResource(R.string.qsc_home_summary),
+                onClick = { onOpen(Routes.QS_CUSTOMIZER) },
             )
         }
         item(key = "qs_shade_layout") {

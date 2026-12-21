@@ -59,6 +59,7 @@ import org.zeroone.hub.screens.PerfProfilesScreen
 import org.zeroone.hub.screens.PrivacyRadarScreen
 import org.zeroone.hub.screens.ProfileBackupScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
+import org.zeroone.hub.screens.QsCustomizerScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
@@ -225,6 +226,7 @@ class HubActivity : ComponentActivity() {
                             onOpen = { target ->
                                 when (target) {
                                     Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
+                                    Routes.QS_CUSTOMIZER -> nav.navigate(Routes.QS_CUSTOMIZER)
                                     "heads_up" -> nav.navigate(Routes.HEADS_UP)
                                     "monet" -> nav.navigate(Routes.MONET)
                                     "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
@@ -235,6 +237,7 @@ class HubActivity : ComponentActivity() {
                         )
                     }
                     composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
+                    composable(Routes.QS_CUSTOMIZER) { QsCustomizerScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
                             onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
@@ -336,6 +339,7 @@ class HubActivity : ComponentActivity() {
                                 onOpen = { target ->
                                     when (target) {
                                         Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
+                                        Routes.QS_CUSTOMIZER -> nav.navigate(Routes.QS_CUSTOMIZER)
                                         "heads_up" -> nav.navigate(Routes.HEADS_UP)
                                         "monet" -> nav.navigate(Routes.MONET)
                                         "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)

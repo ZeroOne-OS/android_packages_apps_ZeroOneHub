@@ -48,6 +48,8 @@ object HubSearch {
         Screen("qs_style", "qs_style_title", "qs_style_summary", "Dashboard",
             listOf("zeroone_qs_tile_style_title", "zeroone_shade_layout_title", "zeroone_qs_cc_split_pulldown_title", "zeroone_qs_cc_labels_title")),
         Screen("qs_advanced", "qs_adv_title", "qs_adv_summary", "Dashboard"),
+        Screen("qs_customizer", "qsc_title", "qsc_home_summary", "Dashboard",
+            listOf("qsc_sec_grid", "qsc_sec_shape", "qsc_sec_colors", "qsc_sec_widgets", "qsc_widget_date_title")),
         Screen("dynamic_island_style", "di_nav_title", null, "RadioButtonChecked",
             listOf("di_theme_title", "di_enable_island_title", "di_enable_title", "di_manage_events_title",
                 "di_notif_alerts_title", "di_compact_notif_title", "di_ongoing_title", "di_lockscreen_title", "di_excluded_apps_title")),
