@@ -102,6 +102,8 @@ object HubSearch {
             listOf("nfilter_cd_title", "nfilter_kw_title")),
         Screen("button_actions", "btn_actions_title", "btn_actions_home_summary", "TouchApp",
             listOf("btn_vol_music_title", "btn_cursor_title", "btn_torch_title")),
+        Screen("charging_history", "ch_title", "ch_home_summary", "BatteryChargingFull",
+            listOf("ch_curve_title", "ch_recent_title", "ch_insights_title")),
         Screen("network_firewall", "firewall_title", "firewall_home_summary", "Security",
             listOf("firewall_pill_ghost", "firewall_pill_wifi", "firewall_pill_data")),
         Screen("clipboard_guard", "clip_guard_title", "clip_guard_home_summary", "ContentCopy",

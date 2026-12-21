@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -279,6 +280,7 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "NotificationsOff" -> Icons.Rounded.NotificationsOff
     "TouchApp" -> Icons.Rounded.TouchApp
     "Security" -> Icons.Rounded.Security
+    "BatteryChargingFull" -> Icons.Rounded.BatteryChargingFull
     "Info" -> Icons.Rounded.Info
     else -> featureIcon(name)
 }

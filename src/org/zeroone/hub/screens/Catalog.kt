@@ -75,6 +75,7 @@ object Routes {
     const val SMART_APP_DISPLAY = "smart_app_display"
     const val NOTIFICATION_FILTER = "notification_filter"
     const val BUTTON_ACTIONS = "button_actions"
+    const val CHARGING_HISTORY = "charging_history"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches

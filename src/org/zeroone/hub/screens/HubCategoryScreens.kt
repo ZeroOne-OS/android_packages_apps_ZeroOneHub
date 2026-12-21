@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FontDownload
@@ -652,6 +653,13 @@ fun SystemCategoryScreen(
                 serene = serene,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HubSereneWellRow(
+                        title = stringResource(R.string.ch_title),
+                        summary = stringResource(R.string.ch_home_summary),
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        serene = serene,
+                        onClick = { onOpen(Routes.CHARGING_HISTORY) },
+                    )
                     HubSereneWellRow(
                         title = stringResource(R.string.abc_title),
                         summary = stringResource(R.string.abc_home_summary),

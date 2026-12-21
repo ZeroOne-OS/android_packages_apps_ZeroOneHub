@@ -29,6 +29,7 @@ import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.ButtonActionsScreen
+import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
 import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
@@ -88,6 +89,7 @@ class HubActivity : ComponentActivity() {
                 val startRoute = when (page) {
                     Routes.ICON_PACKS -> Routes.ICON_PACKS
                     Routes.LOCK_STUDIO -> Routes.LOCK_STUDIO
+                    Routes.CHARGING_HISTORY -> Routes.CHARGING_HISTORY
                     else -> Routes.HOME
                 }
                 LaunchedEffect(page) {
@@ -232,6 +234,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.SMART_APP_DISPLAY) { SmartAppDisplayScreen(onBack = back) }
                     composable(Routes.NOTIFICATION_FILTER) { NotificationFilterScreen(onBack = back) }
                     composable(Routes.BUTTON_ACTIONS) { ButtonActionsScreen(onBack = back) }
+                    composable(Routes.CHARGING_HISTORY) { ChargingHistoryScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,
