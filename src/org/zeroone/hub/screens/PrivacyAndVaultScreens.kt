@@ -295,6 +295,7 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.heroCardSelectedBg else serene.heroCardBg,
+                            contentColor = serene.heroOnContent,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.6f)) else null,
                         ) {
                             Text(
@@ -327,6 +328,7 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -365,6 +367,7 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (e.retracted) BorderStroke(1.dp, retractCol.copy(alpha = 0.45f)) else null,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -590,6 +593,7 @@ fun ClipboardHistoryScreen(onBack: () -> Unit) {
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (clip.pinned) BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)) else null,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -758,6 +762,7 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                         },
                         shape = CircleShape,
                         color = if (sel) serene.tonalActive else serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                     ) {
                         Text(
@@ -802,6 +807,7 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
@@ -839,6 +845,7 @@ fun PrivacyRadarScreen(onBack: () -> Unit) {
                                         },
                                         shape = CircleShape,
                                         color = if (ev.isRestricted) colors.errorContainer else serene.card,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
                                     ) {
                                         Text(
                                             text = stringResource(

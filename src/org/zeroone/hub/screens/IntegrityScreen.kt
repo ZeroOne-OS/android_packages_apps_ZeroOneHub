@@ -626,6 +626,7 @@ fun IntegrityScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -782,6 +783,7 @@ fun IntegrityScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.tonalActive,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -811,6 +813,7 @@ fun IntegrityScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -935,6 +938,7 @@ fun IntegrityScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -983,6 +987,7 @@ fun IntegrityScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -1230,6 +1235,7 @@ fun IntegrityScreen(
                         Surface(
                             shape = RoundedCornerShape(20.dp),
                             color = serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(
@@ -1349,6 +1355,7 @@ private fun IntegrityHeroStat(
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = serene.heroCardBg,
+        contentColor = serene.heroOnContent,
         modifier = modifier,
     ) {
         Column(

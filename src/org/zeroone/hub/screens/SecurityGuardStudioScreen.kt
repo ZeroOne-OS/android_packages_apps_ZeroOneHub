@@ -309,6 +309,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -342,6 +343,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -391,6 +393,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); wifiIdleMin = m; saveIdleRadio() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -420,6 +423,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); btIdleMin = m; saveIdleRadio() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -465,6 +469,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -516,6 +521,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                                 },
                                 shape = RoundedCornerShape(14.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (isBlocked) BorderStroke(1.dp, colors.error.copy(alpha = 0.5f)) else null,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -587,6 +593,7 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(

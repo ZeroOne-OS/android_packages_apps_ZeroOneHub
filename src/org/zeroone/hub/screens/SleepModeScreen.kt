@@ -191,6 +191,7 @@ fun SleepModeScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (selected) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -223,6 +224,7 @@ fun SleepModeScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -291,6 +293,7 @@ internal fun SleepToggleRow(
         },
         shape = RoundedCornerShape(16.dp),
         color = serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

@@ -295,6 +295,7 @@ fun ZeroFreezeScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -421,6 +422,7 @@ fun AppDpiStudioScreen(onBack: () -> Unit) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(Modifier.padding(14.dp)) {
@@ -482,6 +484,7 @@ fun AppDpiStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Text(
                                 text = stringResource(R.string.dpi_reset_app),
@@ -517,6 +520,7 @@ fun AppDpiStudioScreen(onBack: () -> Unit) {
                             },
                             shape = RoundedCornerShape(16.dp),
                             color = if (isEditing) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (ov != null) BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)) else null,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -647,6 +651,7 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                             },
                             shape = RoundedCornerShape(16.dp),
                             color = if (sel) serene.heroCardSelectedBg else serene.heroCardBg,
+                            contentColor = serene.heroOnContent,
                             border = if (sel) BorderStroke(1.2.dp, colors.primary.copy(alpha = 0.65f)) else null,
                             modifier = Modifier.weight(1f),
                         ) {
@@ -692,6 +697,7 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                             },
                             shape = RoundedCornerShape(16.dp),
                             color = serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (mode != 0) BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)) else null,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -712,6 +718,7 @@ fun PerfProfilesScreen(onBack: () -> Unit) {
                                 Surface(
                                     shape = CircleShape,
                                     color = if (mode != 0) serene.tonalActive else serene.card,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                 ) {
                                     Text(
                                         text = when (mode) {
@@ -779,6 +786,7 @@ internal fun AppSwitchRow(
         onClick = { onCheckedChange(!checked) },
         shape = RoundedCornerShape(16.dp),
         color = serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = if (checked) BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f)) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {

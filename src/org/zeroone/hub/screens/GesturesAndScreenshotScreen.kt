@@ -260,6 +260,7 @@ fun GesturesAndScreenshotScreen(
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -345,6 +346,7 @@ fun GesturesAndScreenshotScreen(
                     },
                     shape = CircleShape,
                     color = serene.well,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
@@ -386,6 +388,7 @@ private fun ActionPickerRow(
                 },
                 shape = CircleShape,
                 color = if (sel) serene.tonalActive else serene.well,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
             ) {
                 Text(

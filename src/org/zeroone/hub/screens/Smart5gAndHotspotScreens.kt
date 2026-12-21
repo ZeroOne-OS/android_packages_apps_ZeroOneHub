@@ -178,6 +178,7 @@ fun Smart5gScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -213,6 +214,7 @@ fun Smart5gScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -311,6 +313,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = serene.heroCardBg,
+                        contentColor = serene.heroOnContent,
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(Modifier.padding(12.dp)) {
@@ -330,6 +333,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = serene.heroCardBg,
+                        contentColor = serene.heroOnContent,
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(Modifier.padding(12.dp)) {
@@ -379,6 +383,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -415,6 +420,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -443,6 +449,7 @@ fun HotspotGuardScreen(onBack: () -> Unit) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(

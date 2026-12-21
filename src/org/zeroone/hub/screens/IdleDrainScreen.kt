@@ -326,6 +326,7 @@ fun IdleDrainScreen(
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 color = if (isSel) serene.tonalActive.copy(alpha = 0.6f) else serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (isSel) BorderStroke(1.2.dp, colors.primary.copy(alpha = 0.5f)) else null,
                                 modifier = Modifier.fillMaxWidth().squishable(scaleDown = 0.985f),
                             ) {
@@ -437,7 +438,7 @@ private fun IdleMetricBox(
     serene: HubSerenePalette,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, contentColor = serene.heroOnContent, modifier = modifier) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),

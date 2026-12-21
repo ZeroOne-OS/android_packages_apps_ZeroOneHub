@@ -505,6 +505,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                             onClick = { playChannelTestPulse(context, channel) },
                             shape = RoundedCornerShape(14.dp),
                             color = serene.heroCardBg,
+                            contentColor = serene.heroOnContent,
                             modifier = Modifier
                                 .weight(1f)
                                 .alpha(if (chActive) 1f else 0.45f),
@@ -598,6 +599,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (selected) colors.primary else serene.well,
+                            contentColor = if (selected) colors.onPrimary else MaterialTheme.colorScheme.onSurface,
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
@@ -641,6 +643,7 @@ fun HapticsStudioScreen(onBack: () -> Unit) {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
                             color = serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(

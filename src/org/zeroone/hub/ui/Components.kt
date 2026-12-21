@@ -99,6 +99,7 @@ fun HubTopBarCircleButton(
         onClick = onClick,
         shape = CircleShape,
         color = if (serene.isDark) serene.well else serene.card,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .size(40.dp)
             .squishable(scaleDown = 0.92f),

@@ -159,6 +159,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -186,6 +187,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                                 },
                                 shape = CircleShape,
                                 color = if (sel) serene.tonalActive else serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                             ) {
                                 Text(
@@ -227,6 +229,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -266,6 +269,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -323,6 +327,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(
@@ -347,6 +352,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                                 },
                                 shape = CircleShape,
                                 color = if (sel) serene.tonalActive else serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                             ) {
                                 Text(
@@ -387,6 +393,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (forceCutout || ori != 0) BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)) else null,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -414,6 +421,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                                     },
                                     shape = CircleShape,
                                     color = if (forceCutout) serene.tonalActive else serene.card,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                 ) {
                                     Text(
                                         text = stringResource(R.string.daod_chip_cutout),
@@ -438,6 +446,7 @@ fun DisplayAndAodStudioScreen(onBack: () -> Unit) {
                                     },
                                     shape = CircleShape,
                                     color = if (ori != 0) serene.tonalActive else serene.card,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                 ) {
                                     Text(
                                         text = when (ori) {

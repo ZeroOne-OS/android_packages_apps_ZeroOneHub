@@ -782,6 +782,7 @@ private fun SessionHeroCard(
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = serene.heroCardBg,
+                    contentColor = serene.heroOnContent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -820,6 +821,7 @@ private fun HeroMetricWell(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = serene.heroCardBg,
+        contentColor = serene.heroOnContent,
         modifier = modifier,
     ) {
         Column(
@@ -873,6 +875,7 @@ private fun DetailChipWell(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = serene.heroCardBg,
+        contentColor = serene.heroOnContent,
         modifier = modifier,
     ) {
         Column(
@@ -976,6 +979,7 @@ private fun PowerAndTempCurveCard(
                 enabled = canSwitchScope,
                 shape = CircleShape,
                 color = serene.well,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 border = BorderStroke(
                     1.dp,
                     colors.outlineVariant.copy(alpha = if (serene.isDark) 0.35f else 0.55f),
@@ -999,6 +1003,7 @@ private fun PowerAndTempCurveCard(
         Surface(
             shape = CircleShape,
             color = serene.well,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -1066,6 +1071,7 @@ private fun PowerAndTempCurveCard(
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = serene.well,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -1497,6 +1503,7 @@ private fun InsightWell(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
     ) {
         Column(
@@ -1566,6 +1573,7 @@ private fun RecentSessionsCard(
                 onClick = onViewAll,
                 shape = RoundedCornerShape(16.dp),
                 color = serene.well,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .squishable(scaleDown = 0.98f),
@@ -1616,6 +1624,7 @@ private fun SessionHistoryRow(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = if (selected) serene.tonalActive.copy(alpha = if (serene.isDark) 0.55f else 0.72f) else serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = if (selected) BorderStroke(1.2.dp, colors.primary.copy(alpha = 0.55f)) else null,
         modifier = Modifier
             .fillMaxWidth()
@@ -1652,6 +1661,7 @@ private fun SessionHistoryRow(
                 Surface(
                     shape = CircleShape,
                     color = serene.card.copy(alpha = 0.85f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Text(
                         text = "${session.startLevel}% → ${session.endLevel}%",
@@ -1827,6 +1837,7 @@ private fun FilterPill(
         onClick = onClick,
         shape = CircleShape,
         color = if (selected) serene.tonalActive else serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
     ) {
         Text(

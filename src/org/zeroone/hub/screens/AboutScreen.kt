@@ -241,6 +241,7 @@ private fun AboutHeroStat(
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = serene.heroPillBg,
+        contentColor = serene.heroOnContent,
         modifier = modifier,
     ) {
         Column(

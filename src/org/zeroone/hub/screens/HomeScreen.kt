@@ -560,6 +560,7 @@ private fun MasterSystemStyleSilkHero(
                     onClick = { onSelect(choice.id) },
                     shape = RoundedCornerShape(20.dp),
                     color = if (selected) serene.heroCardSelectedBg else serene.heroCardBg,
+                    contentColor = serene.heroOnContent,
                     border = if (selected) BorderStroke(1.6.dp, colors.primary) else null,
                     modifier = Modifier.weight(1f),
                 ) {

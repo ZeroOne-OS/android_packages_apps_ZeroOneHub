@@ -163,7 +163,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, modifier = Modifier.weight(1f)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, contentColor = serene.heroOnContent, modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(12.dp)) {
                             Text(stringResource(R.string.dcare_ram_free), style = MaterialTheme.typography.labelSmall, color = serene.heroOnContent.copy(alpha = 0.72f))
                             Text(
@@ -174,7 +174,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             )
                         }
                     }
-                    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, modifier = Modifier.weight(1f)) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = serene.heroCardBg, contentColor = serene.heroOnContent, modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(12.dp)) {
                             Text(stringResource(R.string.dcare_storage_free), style = MaterialTheme.typography.labelSmall, color = serene.heroOnContent.copy(alpha = 0.72f))
                             Text(
@@ -230,6 +230,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); highPct = pct; saveAlerts() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(if (pct == 0) stringResource(R.string.state_off) else "$pct%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -246,6 +247,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); lowPct = pct; saveAlerts() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(if (pct == 0) stringResource(R.string.state_off) else "$pct%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -296,6 +298,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); rebootDay = d; saveReboot() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -307,6 +310,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             onClick = { haptic(Haptic.CLICK); rebootHour = hr; saveReboot() },
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
                         ) {
                             Text(String.format(Locale.US, "%02d:00", hr), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -329,6 +333,7 @@ fun DeviceCareScreen(onBack: () -> Unit) {
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(

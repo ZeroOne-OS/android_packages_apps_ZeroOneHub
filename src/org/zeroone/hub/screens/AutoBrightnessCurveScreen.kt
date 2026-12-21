@@ -608,6 +608,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = serene.well,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -692,6 +693,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                             },
                             shape = CircleShape,
                             color = if (selected) colors.primary else serene.well,
+                            contentColor = if (selected) colors.onPrimary else MaterialTheme.colorScheme.onSurface,
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
@@ -720,6 +722,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = serene.well,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -800,6 +803,7 @@ fun AutoBrightnessCurveScreen(onBack: () -> Unit) {
                             },
                             shape = RoundedCornerShape(14.dp),
                             color = if (selected) colors.primaryContainer else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Column(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

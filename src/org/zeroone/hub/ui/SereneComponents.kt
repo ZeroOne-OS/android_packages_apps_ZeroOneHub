@@ -273,6 +273,7 @@ fun HubSilkHeroCard(
     Surface(
         shape = RoundedCornerShape(32.dp),
         color = Color.Transparent,
+        contentColor = serene.heroOnContent,
         modifier = modifier.fillMaxWidth(),
     ) {
         Box(
@@ -305,6 +306,7 @@ fun HubGlassChip(
     Surface(
         shape = CircleShape,
         color = serene.heroPillBg,
+        contentColor = serene.heroOnContent,
         modifier = modifier,
     ) {
         Row(
@@ -331,6 +333,7 @@ fun HubSereneSectionCard(
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = serene.card,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -370,6 +373,7 @@ fun HubSereneSectionCard(
                     Surface(
                         shape = CircleShape,
                         color = serene.tonalActive,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ) {
                         Text(
                             text = badge,
@@ -420,6 +424,7 @@ fun HubSereneWellRow(
     Surface(
         shape = shape,
         color = serene.well,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .fillMaxWidth()
             .then(clickMod),
@@ -638,6 +643,7 @@ fun HubFloatingCapsuleDock(
         Surface(
             shape = CircleShape,
             color = serene.dockContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             border = BorderStroke(1.dp, serene.dockBorder),
             modifier = Modifier.shadow(
                 elevation = if (serene.isDark) 16.dp else 10.dp,
