@@ -1768,4 +1768,40 @@
     <string name="dcare_day_wed">Wednesday</string>
     <string name="dcare_day_sat">Saturday</string>
     <string name="dcare_large_title">Large Files (&gt;50 MB)</string>
+
+    <!-- 8 Clean Additions: Idle Radio Guard, NFC Timer, Recents Hide, Incognito IME, Caffeine, Quick Note, Mono/Balance, Auto-Answer & Spam -->
+    <string name="sec_radio_title">Idle Radio Guard &amp; NFC Timer</string>
+    <string name="sec_radio_wifi_label">Turn off disconnected Wi-Fi when screen off</string>
+    <string name="sec_radio_bt_label">Turn off disconnected Bluetooth when screen off</string>
+    <string name="sec_nfc_title">NFC Auto-Off Timer</string>
+    <string name="nfc_tile_title">NFC</string>
+    <string name="nfc_tile_unavail">Unavailable</string>
+    <string name="nfc_timer_lock">On lock</string>
+    <string name="nfc_timer_min">Auto-off %1$dm</string>
+    <string name="sec_tab_recents">Hide Recents</string>
+    <string name="sec_tab_incognito">Incognito IME</string>
+    <string name="sec_recents_hide_on">Recents preview masked with private app card</string>
+    <string name="sec_recents_hide_off">Normal Recents thumbnail preview</string>
+    <string name="sec_incognito_on">Forces incognito keyboard (no typing learning)</string>
+    <string name="sec_incognito_off">Normal keyboard learning behavior</string>
+    <string name="caff_tile_title">Caffeine</string>
+    <string name="caff_tile_inf">Until screen off</string>
+    <string name="qnote_title">Quick Note</string>
+    <string name="qnote_tile_sub">Floating pad</string>
+    <string name="qnote_hint">Jot down quick notes, account numbers, or reminders…</string>
+    <string name="qnote_copy">Copy</string>
+    <string name="qnote_copied">Note copied to clipboard</string>
+    <string name="qnote_share">Share</string>
+    <string name="qnote_clear">Clear</string>
+    <string name="snd_mono_title">One-Ear Mono Audio</string>
+    <string name="snd_mono_sub">Combine left and right channels when wearing a single earbud or TWS</string>
+    <string name="snd_balance_label">Left / Right audio balance: %1$d%%</string>
+    <string name="snd_bal_left">Full Left</string>
+    <string name="snd_bal_center">Balanced</string>
+    <string name="snd_bal_right">Full Right</string>
+    <string name="snd_auto_answer_title">Headset Auto-Answer &amp; Spam Filter</string>
+    <string name="snd_auto_answer_sub">Automatically answer incoming calls after a delay while connected to a headset or riding intercom</string>
+    <string name="snd_spam_title">Spam Prefix Blocker</string>
+    <string name="snd_spam_sub">Automatically reject incoming calls starting with these prefixes (supports 0 / +62)</string>
+    <string name="snd_spam_hint">e.g. 021509 or +622130</string>
 </resources>

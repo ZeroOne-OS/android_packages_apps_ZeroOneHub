@@ -26,13 +26,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.KeyboardHide
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.UsbOff
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -155,8 +159,37 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                 .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         )
     }
-    var appTab by remember { mutableStateOf(0) } // 0 = Fake Empty Sandbox, 1 = VPN Split-Tunnel
+    var recentsHidePkgs by remember {
+        mutableStateOf(
+            readSysString(context, "zeroone_recents_hide_packages")
+                .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        )
+    }
+    var incognitoImePkgs by remember {
+        mutableStateOf(
+            readSysString(context, "zeroone_incognito_ime_packages")
+                .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        )
+    }
+    var appTab by remember { mutableStateOf(0) } // 0=Sandbox, 1=VPN, 2=Recents Hide, 3=Incognito IME
     var query by remember { mutableStateOf("") }
+
+    // Idle Radio Guard & NFC Auto-Off Timer
+    val initRadio = remember {
+        runCatching { JSONObject(readSysString(context, "zeroone_idle_radio_config", "{}")) }
+            .getOrElse { JSONObject() }
+    }
+    var wifiIdleMin by remember { mutableStateOf(initRadio.optInt("wifiIdleMin", 0)) }
+    var btIdleMin by remember { mutableStateOf(initRadio.optInt("btIdleMin", 0)) }
+    var nfcAutoOffMin by remember { mutableStateOf(readSysInt(context, "zeroone_nfc_auto_off_min", 0)) }
+
+    fun saveIdleRadio() {
+        val j = JSONObject().apply {
+            put("wifiIdleMin", wifiIdleMin)
+            put("btIdleMin", btIdleMin)
+        }
+        writeSysString(context, "zeroone_idle_radio_config", j.toString())
+    }
 
     LaunchedEffect(Unit) {
         wakelocks = withContext(Dispatchers.IO) { loadWakelocks() }
@@ -335,6 +368,117 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
             }
         }
 
+        // Idle Radio Guard & NFC Auto-Off Timer
+        item(key = "sec_radio_nfc") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.sec_radio_title),
+                icon = Icons.Rounded.WifiOff,
+                serene = serene,
+            ) {
+                Text(
+                    text = stringResource(R.string.sec_radio_wifi_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(0, 10, 15, 30).forEach { m ->
+                        val sel = wifiIdleMin == m
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); wifiIdleMin = m; saveIdleRadio() },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(
+                                text = if (m == 0) stringResource(R.string.state_off) else "${m}m",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.sec_radio_bt_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(0, 10, 15, 30).forEach { m ->
+                        val sel = btIdleMin == m
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); btIdleMin = m; saveIdleRadio() },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(
+                                text = if (m == 0) stringResource(R.string.state_off) else "${m}m",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Nfc, null, tint = colors.primary, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = stringResource(R.string.sec_nfc_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(
+                        0 to stringResource(R.string.state_off),
+                        2 to "2m",
+                        5 to "5m",
+                        10 to "10m",
+                        -1 to stringResource(R.string.nfc_timer_lock),
+                    ).forEach { (m, lbl) ->
+                        val sel = nfcAutoOffMin == m
+                        Surface(
+                            onClick = {
+                                haptic(Haptic.CLICK)
+                                nfcAutoOffMin = m
+                                writeSysInt(context, "zeroone_nfc_auto_off_min", m)
+                            },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(
+                                text = lbl,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // #4 Wakelock Blocker
         item(key = "sec_wakelock") {
             HubSereneSectionCard(
@@ -413,20 +557,27 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
             }
         }
 
-        // #3 Fake Empty Data Sandbox & #24 VPN Split-Tunnel App Controls
+        // #3 Fake Empty Data, #24 VPN Split-Tunnel, Hide Recents & Incognito Keyboard
         item(key = "sec_app_tabs") {
             HubSereneSectionCard(
                 title = stringResource(R.string.sec_app_privacy_title),
-                icon = if (appTab == 0) Icons.Rounded.PrivacyTip else Icons.Rounded.VpnKey,
+                icon = when (appTab) {
+                    1 -> Icons.Rounded.VpnKey
+                    2 -> Icons.Rounded.VisibilityOff
+                    3 -> Icons.Rounded.KeyboardHide
+                    else -> Icons.Rounded.PrivacyTip
+                },
                 serene = serene,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
                         0 to stringResource(R.string.sec_tab_sandbox),
                         1 to stringResource(R.string.sec_tab_vpn),
+                        2 to stringResource(R.string.sec_tab_recents),
+                        3 to stringResource(R.string.sec_tab_incognito),
                     ).forEach { (idx, lbl) ->
                         val sel = appTab == idx
                         Surface(
@@ -437,14 +588,13 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                             shape = CircleShape,
                             color = if (sel) serene.tonalActive else serene.well,
                             border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                            modifier = Modifier.weight(1f),
                         ) {
                             Text(
                                 text = lbl,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (sel) colors.onSurface else colors.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             )
                         }
                     }
@@ -453,8 +603,13 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
                 HubAppSearchBar(query = query, onQueryChange = { query = it }, serene = serene)
                 Spacer(Modifier.height(10.dp))
 
-                val filtered = remember(apps, query, appTab, sandboxPkgs, vpnBypassPkgs) {
-                    val activeSet = if (appTab == 0) sandboxPkgs else vpnBypassPkgs
+                val filtered = remember(apps, query, appTab, sandboxPkgs, vpnBypassPkgs, recentsHidePkgs, incognitoImePkgs) {
+                    val activeSet = when (appTab) {
+                        1 -> vpnBypassPkgs
+                        2 -> recentsHidePkgs
+                        3 -> incognitoImePkgs
+                        else -> sandboxPkgs
+                    }
                     apps.filter {
                         query.isBlank() || it.label.contains(query, true) || it.packageName.contains(query, true)
                     }.sortedWith(compareByDescending<ManagedAppInfo> { it.packageName in activeSet }.thenBy { it.label.lowercase() })
@@ -462,41 +617,61 @@ fun SecurityGuardStudioScreen(onBack: () -> Unit) {
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     filtered.take(40).forEach { app ->
-                        val isOn = if (appTab == 0) app.packageName in sandboxPkgs else app.packageName in vpnBypassPkgs
+                        val isOn = when (appTab) {
+                            1 -> app.packageName in vpnBypassPkgs
+                            2 -> app.packageName in recentsHidePkgs
+                            3 -> app.packageName in incognitoImePkgs
+                            else -> app.packageName in sandboxPkgs
+                        }
                         AppSwitchRow(
                             app = app,
                             subtitle = stringResource(
-                                if (appTab == 0) {
-                                    if (isOn) R.string.sec_sandbox_on else R.string.sec_sandbox_off
-                                } else {
-                                    if (isOn) R.string.sec_vpn_bypass_on else R.string.sec_vpn_bypass_off
+                                when (appTab) {
+                                    1 -> if (isOn) R.string.sec_vpn_bypass_on else R.string.sec_vpn_bypass_off
+                                    2 -> if (isOn) R.string.sec_recents_hide_on else R.string.sec_recents_hide_off
+                                    3 -> if (isOn) R.string.sec_incognito_on else R.string.sec_incognito_off
+                                    else -> if (isOn) R.string.sec_sandbox_on else R.string.sec_sandbox_off
                                 }
                             ),
                             checked = isOn,
                             serene = serene,
                             onCheckedChange = { on ->
                                 haptic(if (on) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                if (appTab == 0) {
-                                    val next = sandboxPkgs.toMutableSet()
-                                    if (on) next.add(app.packageName) else next.remove(app.packageName)
-                                    sandboxPkgs = next
-                                    writeSysString(context, "zeroone_fake_empty_packages", next.sorted().joinToString(","))
-                                    // Also enforce AppOps MODE_IGNORED for Contacts/SMS/CallLog (returns empty cursor without crashing)
-                                    val ops = context.getSystemService(AppOpsManager::class.java)
-                                    val mode = if (on) AppOpsManager.MODE_IGNORED else AppOpsManager.MODE_ALLOWED
-                                    listOf(
-                                        AppOpsManager.OPSTR_READ_CONTACTS,
-                                        AppOpsManager.OPSTR_READ_SMS,
-                                        AppOpsManager.OPSTR_READ_CALL_LOG,
-                                        AppOpsManager.OPSTR_READ_CALENDAR,
-                                    ).forEach { op ->
-                                        runCatching { ops?.setMode(op, app.uid, app.packageName, mode) }
+                                when (appTab) {
+                                    0 -> {
+                                        val next = sandboxPkgs.toMutableSet()
+                                        if (on) next.add(app.packageName) else next.remove(app.packageName)
+                                        sandboxPkgs = next
+                                        writeSysString(context, "zeroone_fake_empty_packages", next.sorted().joinToString(","))
+                                        val ops = context.getSystemService(AppOpsManager::class.java)
+                                        val mode = if (on) AppOpsManager.MODE_IGNORED else AppOpsManager.MODE_ALLOWED
+                                        listOf(
+                                            AppOpsManager.OPSTR_READ_CONTACTS,
+                                            AppOpsManager.OPSTR_READ_SMS,
+                                            AppOpsManager.OPSTR_READ_CALL_LOG,
+                                            AppOpsManager.OPSTR_READ_CALENDAR,
+                                        ).forEach { op ->
+                                            runCatching { ops?.setMode(op, app.uid, app.packageName, mode) }
+                                        }
                                     }
-                                } else {
-                                    val next = vpnBypassPkgs.toMutableSet()
-                                    if (on) next.add(app.packageName) else next.remove(app.packageName)
-                                    vpnBypassPkgs = next
-                                    writeSysString(context, "zeroone_vpn_bypass_packages", next.sorted().joinToString(","))
+                                    1 -> {
+                                        val next = vpnBypassPkgs.toMutableSet()
+                                        if (on) next.add(app.packageName) else next.remove(app.packageName)
+                                        vpnBypassPkgs = next
+                                        writeSysString(context, "zeroone_vpn_bypass_packages", next.sorted().joinToString(","))
+                                    }
+                                    2 -> {
+                                        val next = recentsHidePkgs.toMutableSet()
+                                        if (on) next.add(app.packageName) else next.remove(app.packageName)
+                                        recentsHidePkgs = next
+                                        writeSysString(context, "zeroone_recents_hide_packages", next.sorted().joinToString(","))
+                                    }
+                                    3 -> {
+                                        val next = incognitoImePkgs.toMutableSet()
+                                        if (on) next.add(app.packageName) else next.remove(app.packageName)
+                                        incognitoImePkgs = next
+                                        writeSysString(context, "zeroone_incognito_ime_packages", next.sorted().joinToString(","))
+                                    }
                                 }
                             },
                         )

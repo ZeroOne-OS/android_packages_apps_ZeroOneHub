@@ -110,7 +110,9 @@ class HubActivity : ComponentActivity() {
                         "org.zeroone.hub.tiles.PerfProfileTileService" -> Routes.PERF_PROFILES
                         "org.zeroone.hub.tiles.ClipboardHistoryTileService" -> Routes.CLIPBOARD_HISTORY
                         "org.zeroone.hub.tiles.PrivateDnsTileService" -> Routes.SECURITY_GUARD
+                        "org.zeroone.hub.tiles.NfcAutoOffTileService" -> Routes.SECURITY_GUARD
                         "org.zeroone.hub.tiles.SmartPixelsTileService" -> Routes.DISPLAY_AOD_STUDIO
+                        "org.zeroone.hub.tiles.CaffeineTileService" -> Routes.DISPLAY_AOD_STUDIO
                         else -> null
                     }
                 }

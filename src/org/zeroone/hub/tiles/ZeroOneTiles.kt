@@ -255,3 +255,113 @@ class SmartPixelsTileService : TileService() {
         tile.updateTile()
     }
 }
+
+/** Quick Settings tile cycling Caffeine keep-awake: Off -> 5m -> 15m -> 30m -> ∞ -> Off. */
+class CaffeineTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        refresh()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val cur = Settings.System.getInt(contentResolver, KEY_CAFFEINE, 0)
+        val next = when (cur) {
+            0 -> 5
+            5 -> 15
+            15 -> 30
+            30 -> -1
+            else -> 0
+        }
+        Settings.System.putInt(contentResolver, KEY_CAFFEINE, next)
+        refresh()
+    }
+
+    private fun refresh() {
+        val tile = qsTile ?: return
+        val mins = Settings.System.getInt(contentResolver, KEY_CAFFEINE, 0)
+        tile.label = getString(R.string.caff_tile_title)
+        tile.state = if (mins == 0) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        tile.subtitle = when {
+            mins == 0 -> getString(R.string.state_off)
+            mins < 0 -> getString(R.string.caff_tile_inf)
+            else -> "${mins}m"
+        }
+        tile.updateTile()
+    }
+
+    companion object {
+        private const val KEY_CAFFEINE = "zeroone_caffeine_minutes"
+    }
+}
+
+/** Quick Settings tile toggling NFC with active Auto-Off timer indicator. */
+class NfcAutoOffTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        refresh()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val nfc = runCatching { android.nfc.NfcAdapter.getDefaultAdapter(this) }.getOrNull()
+        if (nfc == null) {
+            refresh()
+            return
+        }
+        runCatching {
+            if (nfc.isEnabled) nfc.disable() else nfc.enable()
+        }
+        refresh()
+    }
+
+    private fun refresh() {
+        val tile = qsTile ?: return
+        val nfc = runCatching { android.nfc.NfcAdapter.getDefaultAdapter(this) }.getOrNull()
+        tile.label = getString(R.string.nfc_tile_title)
+        if (nfc == null) {
+            tile.state = Tile.STATE_UNAVAILABLE
+            tile.subtitle = getString(R.string.nfc_tile_unavail)
+            tile.updateTile()
+            return
+        }
+        val on = runCatching { nfc.isEnabled }.getOrDefault(false)
+        val timerMin = Settings.System.getInt(contentResolver, "zeroone_nfc_auto_off_min", 0)
+        tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.subtitle = when {
+            !on -> getString(R.string.state_off)
+            timerMin == -1 -> getString(R.string.nfc_timer_lock)
+            timerMin > 0 -> getString(R.string.nfc_timer_min, timerMin)
+            else -> getString(R.string.state_on)
+        }
+        tile.updateTile()
+    }
+}
+
+/** Quick Settings tile launching the translucent Floating Quick Note scratchpad. */
+class QuickNoteTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        val tile = qsTile ?: return
+        tile.label = getString(R.string.qnote_title)
+        tile.state = Tile.STATE_INACTIVE
+        tile.subtitle = getString(R.string.qnote_tile_sub)
+        tile.updateTile()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val intent = Intent(this, org.zeroone.hub.QuickNoteActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val pi = PendingIntent.getActivity(
+            this,
+            "zeroone_quick_note".hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        runCatching { startActivityAndCollapse(pi) }
+    }
+}

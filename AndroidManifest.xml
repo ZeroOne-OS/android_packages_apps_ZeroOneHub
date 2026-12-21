@@ -53,6 +53,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Floating Quick Note scratchpad launched from QS Tile -->
+        <activity
+            android:name="org.zeroone.hub.QuickNoteActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ZeroOneHub.FloatingNote"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:windowSoftInputMode="adjustResize"
+            android:label="@string/qnote_title" />
+
         <!-- Keeps a fingerprint picked in the Hub on that Pixel's newest build -->
         <service
             android:name="org.zeroone.hub.PifRefreshJob"
@@ -128,6 +138,39 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_smart_pixels"
             android:label="@string/daod_sp_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.CaffeineTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_caffeine"
+            android:label="@string/caff_tile_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.NfcAutoOffTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_nfc_timer"
+            android:label="@string/nfc_tile_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.QuickNoteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_quick_note"
+            android:label="@string/qnote_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

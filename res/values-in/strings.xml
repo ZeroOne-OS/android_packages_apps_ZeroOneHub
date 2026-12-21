@@ -1666,4 +1666,40 @@
     <string name="dcare_day_wed">Rabu</string>
     <string name="dcare_day_sat">Sabtu</string>
     <string name="dcare_large_title">File Besar (&gt;50 MB)</string>
+
+    <!-- 8 Clean Additions: Idle Radio Guard, NFC Timer, Recents Hide, Incognito IME, Caffeine, Quick Note, Mono/Balance, Auto-Answer & Spam -->
+    <string name="sec_radio_title">Penjaga Radio Nganggur &amp; Timer NFC</string>
+    <string name="sec_radio_wifi_label">Matikan Wi-Fi tak terhubung saat layar mati</string>
+    <string name="sec_radio_bt_label">Matikan Bluetooth tak terhubung saat layar mati</string>
+    <string name="sec_nfc_title">Timer Mati Otomatis NFC</string>
+    <string name="nfc_tile_title">NFC</string>
+    <string name="nfc_tile_unavail">Tidak tersedia</string>
+    <string name="nfc_timer_lock">Saat terkunci</string>
+    <string name="nfc_timer_min">Mati otomatis %1$dm</string>
+    <string name="sec_tab_recents">Sembunyi Recents</string>
+    <string name="sec_tab_incognito">Keyboard Samaran</string>
+    <string name="sec_recents_hide_on">Pratinjau Recents disamarkan dengan kartu privat</string>
+    <string name="sec_recents_hide_off">Pratinjau Recents normal</string>
+    <string name="sec_incognito_on">Paksa keyboard mode samaran (tanpa belajar ketikan)</string>
+    <string name="sec_incognito_off">Perilaku keyboard normal</string>
+    <string name="caff_tile_title">Caffeine</string>
+    <string name="caff_tile_inf">Sampai layar mati</string>
+    <string name="qnote_title">Catatan Cepat</string>
+    <string name="qnote_tile_sub">Catatan melayang</string>
+    <string name="qnote_hint">Tulis catatan cepat, nomor rekening, atau pengingat…</string>
+    <string name="qnote_copy">Salin</string>
+    <string name="qnote_copied">Catatan disalin ke clipboard</string>
+    <string name="qnote_share">Bagikan</string>
+    <string name="qnote_clear">Hapus</string>
+    <string name="snd_mono_title">Audio Mono Satu Telinga</string>
+    <string name="snd_mono_sub">Gabungkan kanal kiri dan kanan saat memakai satu sisi earphone atau TWS</string>
+    <string name="snd_balance_label">Keseimbangan kiri / kanan: %1$d%%</string>
+    <string name="snd_bal_left">Penuh Kiri</string>
+    <string name="snd_bal_center">Seimbang</string>
+    <string name="snd_bal_right">Penuh Kanan</string>
+    <string name="snd_auto_answer_title">Jawab Otomatis Headset &amp; Blokir Spam</string>
+    <string name="snd_auto_answer_sub">Angkat panggilan masuk otomatis setelah jeda saat terhubung ke headset atau interkom berkendara</string>
+    <string name="snd_spam_title">Pemblokir Awalan Nomor Spam</string>
+    <string name="snd_spam_sub">Tolak otomatis panggilan masuk dengan awalan nomor berikut (mendukung 0 / +62)</string>
+    <string name="snd_spam_hint">mis. 021509 atau +622130</string>
 </resources>
