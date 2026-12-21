@@ -95,7 +95,7 @@ private data class QuickSpoofCombo(
 
 // Matches exact keys in frameworks/base/.../AdvancedAppSpoofUtils.java
 private val GPU_PRESETS = listOf(
-    "" to "None (Native)",
+    "" to "",
     "adreno840" to "Adreno 840",
     "adreno830" to "Adreno 830",
     "adreno750" to "Adreno 750",
@@ -119,7 +119,7 @@ private val GPU_PRESETS = listOf(
 )
 
 private val CPU_PRESETS = listOf(
-    "" to "None (Native)",
+    "" to "",
     "sd8elitegen5" to "Snapdragon 8 Elite Gen 5",
     "sd8elite" to "Snapdragon 8 Elite",
     "sd8gen3" to "Snapdragon 8 Gen 3",
@@ -603,7 +603,7 @@ private fun EditSpoofEntryDialog(
                                 color = if (selected) colors.secondaryContainer else colors.surfaceContainerHighest,
                             ) {
                                 Text(
-                                    text = label,
+                                    text = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -635,7 +635,7 @@ private fun EditSpoofEntryDialog(
                                 color = if (selected) colors.tertiaryContainer else colors.surfaceContainerHighest,
                             ) {
                                 Text(
-                                    text = label,
+                                    text = if (key.isEmpty()) stringResource(R.string.spoof_native) else label,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) colors.onTertiaryContainer else colors.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),

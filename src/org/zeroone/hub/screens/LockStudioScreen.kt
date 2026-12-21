@@ -107,6 +107,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -117,6 +118,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.hub.R
 import org.zeroone.hub.data.LOCK_STUDIO_PRESET_CATALOG
 import org.zeroone.hub.data.LOCK_STUDIO_PRESET_CATEGORIES
 import org.zeroone.hub.data.LockStudioAiSegmenter
@@ -147,97 +149,106 @@ private val STUDIO_SWATCHES = listOf(
     0xFF1E293B.toInt(),
 )
 
-private val LAYOUT_LABELS = listOf(
-    "Stacked",
-    "Horizontal",
-    "Giant Bleed",
-    "Diagonal",
-    "Editorial",
-    "Asymmetric",
-    "Vertical",
-    "Glass Pill",
-    "Split Bar",
-    "Analog",
-    "Dot Matrix",
-    "Word",
-    "Magazine",
-    "Orbit",
+private val LAYOUT_LABELS: List<String>
+    @Composable get() = listOf(
+    stringResource(R.string.ls_stacked),
+    stringResource(R.string.ls_horizontal),
+    stringResource(R.string.ls_giant_bleed),
+    stringResource(R.string.ls_diagonal),
+    stringResource(R.string.ls_editorial),
+    stringResource(R.string.ls_asymmetric),
+    stringResource(R.string.ls_vertical),
+    stringResource(R.string.ls_glass_pill),
+    stringResource(R.string.ls_split_bar),
+    stringResource(R.string.ls_analog),
+    stringResource(R.string.ls_dot_matrix),
+    stringResource(R.string.ls_word),
+    stringResource(R.string.ls_magazine),
+    stringResource(R.string.ls_orbit),
 )
 
-private val FONT_LABELS = listOf(
-    "Sans",
-    "Serif",
-    "Condensed",
-    "Mono",
-    "Geometric",
-    "Slab",
-    "Script",
+private val FONT_LABELS: List<String>
+    @Composable get() = listOf(
+    stringResource(R.string.ls_sans),
+    stringResource(R.string.ls_serif),
+    stringResource(R.string.ls_condensed),
+    stringResource(R.string.ls_mono),
+    stringResource(R.string.ls_geometric),
+    stringResource(R.string.ls_slab),
+    stringResource(R.string.ls_script),
 )
 
-private val MATERIAL_LABELS = listOf(
-    "Solid",
-    "Liquid Glass",
-    "Gyro Metal",
-    "Prism Foil",
-    "Hollow",
-    "Neon Glow",
-    "Duotone",
-    "Gradient",
-    "Mercury",
-    "Aurora",
-    "Frosted",
+private val MATERIAL_LABELS: List<String>
+    @Composable get() = listOf(
+    stringResource(R.string.ls_solid),
+    stringResource(R.string.ls_liquid_glass),
+    stringResource(R.string.ls_gyro_metal),
+    stringResource(R.string.ls_prism_foil),
+    stringResource(R.string.ls_hollow),
+    stringResource(R.string.ls_neon_glow),
+    stringResource(R.string.ls_duotone),
+    stringResource(R.string.ls_gradient),
+    stringResource(R.string.ls_mercury),
+    stringResource(R.string.ls_aurora),
+    stringResource(R.string.ls_frosted),
 )
 
-private val BACKDROP_LABELS = listOf(
-    "Original",
-    "Color-Pop B&W",
-    "Cinema",
-    "Poster",
-    "Matte Frame",
+private val BACKDROP_LABELS: List<String>
+    @Composable get() = listOf(
+    stringResource(R.string.ls_original),
+    stringResource(R.string.ls_color_pop_b_w),
+    stringResource(R.string.ls_cinema),
+    stringResource(R.string.ls_poster),
+    stringResource(R.string.ls_matte_frame),
 )
 
-private val AMBIENT_LABELS = listOf(
-    "Off",
-    "Bokeh",
-    "Starlight",
-    "Aurora",
-    "Rain",
+private val AMBIENT_LABELS: List<String>
+    @Composable get() = listOf(
+    stringResource(R.string.ls_off),
+    stringResource(R.string.ls_bokeh),
+    stringResource(R.string.ls_starlight),
+    stringResource(R.string.ls_aurora),
+    stringResource(R.string.ls_rain),
 )
 
+@Composable
 private fun materialHint(material: Int): String = when (material) {
-    LockStudioConst.MATERIAL_LIQUID_GLASS -> "Crystalline frosted glass with live gyro specular rim"
-    LockStudioConst.MATERIAL_GYRO_METALLIC -> "Brushed titanium/gold foil reflecting phone tilt"
-    LockStudioConst.MATERIAL_IRIDESCENT -> "Optical thin-film rainbow prism driven by gyro"
-    LockStudioConst.MATERIAL_HOLLOW -> "Crisp outline-only numerals with customizable stroke"
-    LockStudioConst.MATERIAL_NEON -> "Bright white core with vivid outer neon aura"
-    LockStudioConst.MATERIAL_DUOTONE -> "Solid hours paired with hollow accent minutes"
-    LockStudioConst.MATERIAL_GRADIENT -> "Smooth two-tone diagonal gradient blend"
-    LockStudioConst.MATERIAL_LIQUID_CHROME -> "Mirror-polished undulating liquid mercury horizon"
-    LockStudioConst.MATERIAL_AURORA_SILK -> "Live animated northern-lights silk inside numerals"
-    LockStudioConst.MATERIAL_FROSTED_GLASS -> "Milky VisionOS/HyperOS frosted acrylic bevel"
-    else -> "Clean, sharp solid typography"
+    LockStudioConst.MATERIAL_LIQUID_GLASS -> stringResource(R.string.ls_crystalline_frosted_glass_with_live)
+    LockStudioConst.MATERIAL_GYRO_METALLIC -> stringResource(R.string.ls_brushed_titanium_gold_foil_reflecting)
+    LockStudioConst.MATERIAL_IRIDESCENT -> stringResource(R.string.ls_optical_thin_film_rainbow_prism)
+    LockStudioConst.MATERIAL_HOLLOW -> stringResource(R.string.ls_crisp_outline_only_numerals_with)
+    LockStudioConst.MATERIAL_NEON -> stringResource(R.string.ls_bright_white_core_with_vivid)
+    LockStudioConst.MATERIAL_DUOTONE -> stringResource(R.string.ls_solid_hours_paired_with_hollow)
+    LockStudioConst.MATERIAL_GRADIENT -> stringResource(R.string.ls_smooth_two_tone_diagonal_gradient)
+    LockStudioConst.MATERIAL_LIQUID_CHROME -> stringResource(R.string.ls_mirror_polished_undulating_liquid_mercury)
+    LockStudioConst.MATERIAL_AURORA_SILK -> stringResource(R.string.ls_live_animated_northern_lights_silk)
+    LockStudioConst.MATERIAL_FROSTED_GLASS -> stringResource(R.string.ls_milky_visionos_hyperos_frosted_acrylic)
+    else -> stringResource(R.string.ls_clean_sharp_solid_typography)
 }
 
+@Composable
 private fun backdropHint(style: Int): String = when (style) {
-    LockStudioConst.BACKDROP_COLOR_POP_BW -> "Leica B&W background while your AI Depth subject stays in full vivid color!"
-    LockStudioConst.BACKDROP_CINEMA -> "Warm cinema teal-and-amber film color grade with soft vignette."
-    LockStudioConst.BACKDROP_POSTER -> "Bold editorial duotone poster tinted with your clock accent."
-    LockStudioConst.BACKDROP_MATTE_FRAME -> "HyperOS Magazine gallery mat frame with crisp inner photo card."
-    else -> "Unmodified original lockscreen wallpaper."
+    LockStudioConst.BACKDROP_COLOR_POP_BW -> stringResource(R.string.ls_leica_b_w_background_while)
+    LockStudioConst.BACKDROP_CINEMA -> stringResource(R.string.ls_warm_cinema_teal_and_amber)
+    LockStudioConst.BACKDROP_POSTER -> stringResource(R.string.ls_bold_editorial_duotone_poster_tinted)
+    LockStudioConst.BACKDROP_MATTE_FRAME -> stringResource(R.string.ls_hyperos_magazine_gallery_mat_frame)
+    else -> stringResource(R.string.ls_unmodified_original_lockscreen_wallpaper)
 }
 
+@Composable
 private fun ambientHint(effect: Int): String = when (effect) {
-    LockStudioConst.AMBIENT_BOKEH -> "Dreamy floating depth-of-field light orbs reacting to phone tilt."
-    LockStudioConst.AMBIENT_STARLIGHT -> "Gentle twinkling micro-sparks rising behind the clock."
-    LockStudioConst.AMBIENT_AURORA -> "Flowing silky northern-lights waves gliding behind the subject."
-    LockStudioConst.AMBIENT_RAIN -> "Subtle diagonal atmospheric rain-light streaks (auto-paused on AOD)."
-    else -> "No atmospheric particle overlay."
+    LockStudioConst.AMBIENT_BOKEH -> stringResource(R.string.ls_dreamy_floating_depth_of_field)
+    LockStudioConst.AMBIENT_STARLIGHT -> stringResource(R.string.ls_gentle_twinkling_micro_sparks_rising)
+    LockStudioConst.AMBIENT_AURORA -> stringResource(R.string.ls_flowing_silky_northern_lights_waves)
+    LockStudioConst.AMBIENT_RAIN -> stringResource(R.string.ls_subtle_diagonal_atmospheric_rain_light)
+    else -> stringResource(R.string.ls_no_atmospheric_particle_overlay)
 }
 
+@Composable
 private fun notifBehaviorHint(behavior: Int): String = when (behavior) {
-    LockStudioConst.NOTIF_FADE_AND_COMPACT -> "Clock shrinks smoothly to the top header so notifications sit cleanly below."
-    LockStudioConst.NOTIF_FADE_DEPTH_ONLY -> "Subject cutout fades out while the clock keeps its size and spacing."
-    else -> "Depth cutout stays visible; notifications avoid colliding with the clock."
+    LockStudioConst.NOTIF_FADE_AND_COMPACT -> stringResource(R.string.ls_clock_shrinks_smoothly_to_the)
+    LockStudioConst.NOTIF_FADE_DEPTH_ONLY -> stringResource(R.string.ls_subject_cutout_fades_out_while)
+    else -> stringResource(R.string.ls_depth_cutout_stays_visible_notifications)
 }
 
 @Composable
@@ -422,7 +433,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
                 updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
                 reloadTick++
-                Toast.makeText(context, "Depth cutout imported", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_depth_cutout_imported), Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(context, err, Toast.LENGTH_LONG).show()
             }
@@ -444,9 +455,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 wallpaperStaleBanner = false
                 val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
                 updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
-                Toast.makeText(context, "Lockscreen wallpaper updated · Ready to style", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_lockscreen_wallpaper_updated_ready_to), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Could not apply selected wallpaper", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_could_not_apply_selected_wallpaper), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -465,9 +476,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 wallpaperStaleBanner = false
                 val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
                 updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
-                Toast.makeText(context, "Home & Lock wallpaper updated", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_home_lock_wallpaper_updated), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Could not apply selected wallpaper", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_could_not_apply_selected_wallpaper), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -484,7 +495,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 maskEditorDefaultWallpaper = true
                 maskEditorSource = bmp
             } else {
-                Toast.makeText(context, "Could not load selected image", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.ls_could_not_load_selected_image), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -514,11 +525,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         reloadTick++
                         Toast.makeText(
                             context,
-                            "AI Cutout applied (${res.elapsedMs} ms)",
+                            context.getString(R.string.ls_ai_cutout_applied_ms, res.elapsedMs),
                             Toast.LENGTH_SHORT,
                         ).show()
                     } else {
-                        Toast.makeText(context, "Failed to save AI cutout", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ls_failed_to_save_ai_cutout), Toast.LENGTH_SHORT).show()
                     }
                 }
                 is LockStudioAiSegmenter.Result.Failure -> {
@@ -532,7 +543,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     fun matchWallpaperColors() {
         val wp = wallpaperBmp
         if (wp == null) {
-            Toast.makeText(context, "Set or pick a wallpaper first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.ls_set_or_pick_a_wallpaper), Toast.LENGTH_SHORT).show()
             return
         }
         haptic(Haptic.CLICK)
@@ -548,7 +559,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     secondaryColor = sCol,
                 )
             }
-            Toast.makeText(context, "Matched palette from wallpaper", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.ls_matched_palette_from_wallpaper), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -610,9 +621,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         wallpaperStaleBanner = false
                         updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
                         reloadTick++
-                        Toast.makeText(context, "Depth cutout saved", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ls_depth_cutout_saved), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Failed to save depth cutout", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ls_failed_to_save_depth_cutout), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -624,11 +635,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
         val code = remember(config) { config.encodeShareCode() }
         AlertDialog(
             onDismissRequest = { showShareDialog = false },
-            title = { Text("Share Lock Studio Preset") },
+            title = { Text(stringResource(R.string.ls_share_lock_studio_preset)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Copy this 0neClock code and share it with friends. Anyone on ZeroOne OS can paste it in Import.",
+                        stringResource(R.string.ls_copy_this_0neclock_code_and),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -650,16 +661,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 Button(onClick = {
                     val cm = context.getSystemService(ClipboardManager::class.java)
                     cm?.setPrimaryClip(ClipData.newPlainText("ZeroOne Lock Studio Preset", code))
-                    Toast.makeText(context, "Preset code copied", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.ls_preset_code_copied), Toast.LENGTH_SHORT).show()
                     showShareDialog = false
                 }) {
                     Icon(Icons.Rounded.ContentCopy, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Copy code")
+                    Text(stringResource(R.string.ls_copy_code))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showShareDialog = false }) { Text("Close") }
+                TextButton(onClick = { showShareDialog = false }) { Text(stringResource(R.string.ls_close)) }
             },
         )
     }
@@ -668,11 +679,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
     if (showWallpaperDialog) {
         AlertDialog(
             onDismissRequest = { showWallpaperDialog = false },
-            title = { Text("Change Lockscreen Wallpaper") },
+            title = { Text(stringResource(R.string.ls_change_lockscreen_wallpaper)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Pick a photo directly to stay in Lock Studio with instant live preview, or browse Wallpaper & Style (changes sync automatically when you return).",
+                        stringResource(R.string.ls_pick_a_photo_directly_to),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -685,7 +696,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Rounded.Image, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Pick Photo · Lockscreen Only")
+                        Text(stringResource(R.string.ls_pick_photo_lockscreen_only))
                     }
                     FilledTonalButton(
                         onClick = {
@@ -696,7 +707,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Rounded.Wallpaper, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Pick Photo · Home & Lockscreen")
+                        Text(stringResource(R.string.ls_pick_photo_home_lockscreen))
                     }
                     OutlinedButton(
                         onClick = {
@@ -718,12 +729,12 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Browse Wallpaper & Style")
+                        Text(stringResource(R.string.ls_browse_wallpaper_style))
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showWallpaperDialog = false }) { Text("Close") }
+                TextButton(onClick = { showWallpaperDialog = false }) { Text(stringResource(R.string.ls_close)) }
             },
         )
     }
@@ -732,11 +743,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            title = { Text("Import 0neClock Preset") },
+            title = { Text(stringResource(R.string.ls_import_0neclock_preset)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Paste a 0NE1:... code or raw JSON preset:",
+                        stringResource(R.string.ls_paste_a_0ne1_code_or),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -760,16 +771,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         updateConfig { parsed }
                         importText = ""
                         showImportDialog = false
-                        Toast.makeText(context, "Imported \"${parsed.presetName}\"", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ls_imported, parsed.presetName), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Invalid preset code", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ls_invalid_preset_code), Toast.LENGTH_SHORT).show()
                     }
                 }) {
-                    Text("Apply")
+                    Text(stringResource(R.string.ls_apply))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showImportDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showImportDialog = false }) { Text(stringResource(R.string.ls_cancel)) }
             },
         )
     }
@@ -805,7 +816,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 ) {
                     HubTopBarCircleButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.ls_back),
                         onClick = onBack,
                     )
 
@@ -820,12 +831,12 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             modifier = Modifier.padding(3.dp),
                         ) {
                             ModeSegmentPill(
-                                label = "Simple",
+                                label = stringResource(R.string.ls_simple),
                                 selected = !advancedMode,
                                 onClick = { setMode(false) },
                             )
                             ModeSegmentPill(
-                                label = "Advanced",
+                                label = stringResource(R.string.ls_advanced),
                                 selected = advancedMode,
                                 onClick = { setMode(true) },
                             )
@@ -839,7 +850,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         if (advancedMode && undoStack.isNotEmpty()) {
                             HubTopBarCircleButton(
                                 icon = Icons.Rounded.Undo,
-                                contentDescription = "Undo",
+                                contentDescription = stringResource(R.string.ls_undo),
                                 onClick = { performUndo() },
                             )
                         }
@@ -871,7 +882,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         ),
                                 )
                                 Text(
-                                    text = if (config.enabled) "Live" else "Off",
+                                    text = if (config.enabled) stringResource(R.string.ls_live) else stringResource(R.string.ls_off),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (config.enabled) MaterialTheme.colorScheme.onPrimary
@@ -948,7 +959,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         Icons.Rounded.OpenInFull,
-                                        contentDescription = "Fullscreen preview",
+                                        contentDescription = stringResource(R.string.ls_fullscreen_preview),
                                         tint = Color.White,
                                         modifier = Modifier.size(14.dp),
                                     )
@@ -969,7 +980,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         },
                                 ) {
                                     Text(
-                                        text = "Tap to Enable",
+                                        text = stringResource(R.string.ls_tap_to_enable),
                                         color = Color.White,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.SemiBold,
@@ -995,7 +1006,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                 ) {
                                     Text(
-                                        text = config.presetName,
+                                        text = if (config.presetName == "Custom") stringResource(R.string.ls_custom) else config.presetName,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -1009,7 +1020,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = "Drag to move · Pinch to resize",
+                                        text = stringResource(R.string.ls_drag_to_move_pinch_to),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1034,7 +1045,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 )
                                 PreviewToolPill(
                                     icon = Icons.Rounded.Notifications,
-                                    label = "Notif",
+                                    label = stringResource(R.string.ls_notif),
                                     active = notifPreview,
                                     onClick = {
                                         haptic(Haptic.CLICK)
@@ -1050,7 +1061,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             ) {
                                 PreviewToolPill(
                                     icon = Icons.Rounded.ScreenRotation,
-                                    label = if (manualTiltMode) "Tilt" else "Gyro",
+                                    label = if (manualTiltMode) stringResource(R.string.ls_tilt) else stringResource(R.string.ls_gyro),
                                     active = manualTiltMode,
                                     onClick = {
                                         haptic(Haptic.CLICK)
@@ -1064,7 +1075,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 )
                                 PreviewToolPill(
                                     icon = Icons.Rounded.RestartAlt,
-                                    label = "Center",
+                                    label = stringResource(R.string.ls_center),
                                     active = false,
                                     onClick = {
                                         haptic(Haptic.CLICK)
@@ -1081,7 +1092,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             ) {
                                 PreviewToolPill(
                                     icon = Icons.Rounded.Wallpaper,
-                                    label = "Wall",
+                                    label = stringResource(R.string.ls_wall),
                                     active = false,
                                     onClick = {
                                         haptic(Haptic.CLICK)
@@ -1091,7 +1102,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 )
                                 PreviewToolPill(
                                     icon = Icons.Rounded.Share,
-                                    label = "Share",
+                                    label = stringResource(R.string.ls_share),
                                     active = false,
                                     onClick = {
                                         haptic(Haptic.CLICK)
@@ -1110,7 +1121,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                         ) {
                             Text(
-                                "3D Tilt",
+                                stringResource(R.string.ls_3d_tilt),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -1185,20 +1196,20 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "New wallpaper synced",
+                                            text = stringResource(R.string.ls_new_wallpaper_synced),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         )
                                         Text(
-                                            text = "Tap to refresh AI Depth & Match Colors",
+                                            text = stringResource(R.string.ls_tap_to_refresh_ai_depth),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
                                         )
                                     }
                                     Icon(
                                         Icons.Rounded.Close,
-                                        contentDescription = "Dismiss",
+                                        contentDescription = stringResource(R.string.ls_dismiss),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier
                                             .size(18.dp)
@@ -1261,7 +1272,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         ) {
                                             Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text("Match Colors", fontSize = 12.sp)
+                                            Text(stringResource(R.string.ls_match_colors), fontSize = 12.sp)
                                         }
                                         FilledTonalButton(
                                             onClick = { applyMagicRemix() },
@@ -1269,16 +1280,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         ) {
                                             Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text("Magic Remix", fontSize = 12.sp)
+                                            Text(stringResource(R.string.ls_magic_remix), fontSize = 12.sp)
                                         }
                                     }
                                 }
 
                                 item(key = "simple_quick_tune") {
-                                    StudioSectionCard(title = "Quick Customize") {
+                                    StudioSectionCard(title = stringResource(R.string.ls_quick_customize)) {
                                         StudioSlider(
-                                            title = "Clock Size",
-                                            hint = "Or pinch directly on preview · Tap value to reset",
+                                            title = stringResource(R.string.ls_clock_size),
+                                            hint = stringResource(R.string.ls_or_pinch_directly_on_preview),
                                             valueText = "${(config.scale * 100).toInt()}%",
                                             value = config.scale,
                                             range = 0.55f..1.80f,
@@ -1288,30 +1299,30 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             },
                                         ) { v -> updateConfig { it.copy(scale = v) } }
 
-                                        ChipStrip("Material Finish", MATERIAL_LABELS, config.material) { idx ->
+                                        ChipStrip(stringResource(R.string.ls_material_finish), MATERIAL_LABELS, config.material) { idx ->
                                             haptic(Haptic.CLICK)
                                             updateConfig { it.copy(material = idx, presetName = "Custom") }
                                         }
 
-                                        ChipStrip("Backdrop Art", BACKDROP_LABELS, config.backdropStyle) { idx ->
+                                        ChipStrip(stringResource(R.string.ls_backdrop_art), BACKDROP_LABELS, config.backdropStyle) { idx ->
                                             haptic(Haptic.CLICK)
                                             updateConfig { it.copy(backdropStyle = idx) }
                                         }
 
-                                        ChipStrip("Ambient FX", AMBIENT_LABELS, config.ambientEffect) { idx ->
+                                        ChipStrip(stringResource(R.string.ls_ambient_fx), AMBIENT_LABELS, config.ambientEffect) { idx ->
                                             haptic(Haptic.CLICK)
                                             updateConfig { it.copy(ambientEffect = idx) }
                                         }
 
-                                        ChipStrip("Color", listOf("Adaptive Monet", "Pure White", "Custom"), config.colorMode) { idx ->
+                                        ChipStrip(stringResource(R.string.ls_color), listOf(stringResource(R.string.ls_adaptive_monet), stringResource(R.string.ls_pure_white), stringResource(R.string.ls_custom)), config.colorMode) { idx ->
                                             haptic(Haptic.CLICK)
                                             updateConfig { it.copy(colorMode = idx) }
                                         }
                                         if (config.colorMode == LockStudioConst.COLOR_CUSTOM) {
-                                            ColorSwatchRow("Primary Color", config.primaryColor) { c ->
+                                            ColorSwatchRow(stringResource(R.string.ls_primary_color), config.primaryColor) { c ->
                                                 updateConfig { it.copy(primaryColor = c) }
                                             }
-                                            ColorSwatchRow("Accent / Glow", config.secondaryColor) { c ->
+                                            ColorSwatchRow(stringResource(R.string.ls_accent_glow), config.secondaryColor) { c ->
                                                 updateConfig { it.copy(secondaryColor = c) }
                                             }
                                         }
@@ -1319,10 +1330,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 }
 
                                 item(key = "simple_depth") {
-                                    StudioSectionCard(title = "3D Depth Effect") {
+                                    StudioSectionCard(title = stringResource(R.string.ls_3d_depth_effect)) {
                                         StudioSwitchRow(
-                                            title = "Subject Over Clock",
-                                            summary = if (subjectImg != null) "Depth cutout active over clock" else "Auto-cut wallpaper subject with on-device AI",
+                                            title = stringResource(R.string.ls_subject_over_clock),
+                                            summary = if (subjectImg != null) stringResource(R.string.ls_depth_cutout_active_over_clock) else stringResource(R.string.ls_auto_cut_wallpaper_subject_with),
                                             checked = config.depthEnabled,
                                         ) { on ->
                                             if (on && subjectImg == null && !aiBusy) {
@@ -1344,11 +1355,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     modifier = Modifier.size(16.dp),
                                                 )
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("Cutting out subject...", fontSize = 13.sp)
+                                                Text(stringResource(R.string.ls_cutting_out_subject), fontSize = 13.sp)
                                             } else {
                                                 Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
                                                 Spacer(Modifier.width(8.dp))
-                                                Text("1-Tap AI Depth Cutout", fontSize = 13.sp)
+                                                Text(stringResource(R.string.ls_1_tap_ai_depth_cutout), fontSize = 13.sp)
                                             }
                                         }
 
@@ -1360,7 +1371,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             ) {
                                                 Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
-                                                Text(if (subjectImg != null) "Refine Brush" else "Brush Studio", fontSize = 12.sp)
+                                                Text(if (subjectImg != null) stringResource(R.string.ls_refine_brush) else stringResource(R.string.ls_brush_studio), fontSize = 12.sp)
                                             }
                                             FilledTonalButton(
                                                 enabled = !aiBusy,
@@ -1369,23 +1380,23 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             ) {
                                                 Icon(Icons.Rounded.Image, null, Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
-                                                Text("Pick Photo", fontSize = 12.sp)
+                                                Text(stringResource(R.string.ls_pick_photo), fontSize = 12.sp)
                                             }
                                         }
                                     }
                                 }
 
                                 item(key = "simple_basics") {
-                                    StudioSectionCard(title = "Basics") {
+                                    StudioSectionCard(title = stringResource(R.string.ls_basics)) {
                                         StudioSwitchRow(
-                                            title = "Show Date",
-                                            summary = "Display styled date strip with clock",
+                                            title = stringResource(R.string.ls_show_date),
+                                            summary = stringResource(R.string.ls_display_styled_date_strip_with),
                                             checked = config.showDate,
                                         ) { on -> updateConfig { it.copy(showDate = on) } }
 
                                         StudioSwitchRow(
-                                            title = "Show Seconds",
-                                            summary = "Live seconds counter while screen is awake",
+                                            title = stringResource(R.string.ls_show_seconds),
+                                            summary = stringResource(R.string.ls_live_seconds_counter_while_screen),
                                             checked = config.showSeconds,
                                         ) { on -> updateConfig { it.copy(showSeconds = on) } }
 
@@ -1398,7 +1409,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             ) {
                                                 Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
-                                                Text("Import Code", fontSize = 12.sp)
+                                                Text(stringResource(R.string.ls_import_code), fontSize = 12.sp)
                                             }
                                             OutlinedButton(
                                                 onClick = { setMode(true) },
@@ -1406,7 +1417,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             ) {
                                                 Icon(Icons.Rounded.Tune, null, Modifier.size(16.dp))
                                                 Spacer(Modifier.width(6.dp))
-                                                Text("Advanced", fontSize = 12.sp)
+                                                Text(stringResource(R.string.ls_advanced), fontSize = 12.sp)
                                             }
                                         }
                                     }
@@ -1419,12 +1430,12 @@ fun LockStudioScreen(onBack: () -> Unit) {
                             // ADVANCED MODE: Pinned 6-Icon Dock + Guided Pro Tools
                             // -------------------------------------------------
                             val advTabs = listOf(
-                                Triple(0, "Presets", Icons.Rounded.AutoAwesome),
-                                Triple(1, "Type", Icons.Rounded.FontDownload),
-                                Triple(2, "Finish", Icons.Rounded.Palette),
-                                Triple(3, "Scene", Icons.Rounded.BlurOn),
-                                Triple(4, "Depth", Icons.Rounded.Layers),
-                                Triple(5, "Extras", Icons.Rounded.Tune),
+                                Triple(0, stringResource(R.string.ls_presets), Icons.Rounded.AutoAwesome),
+                                Triple(1, stringResource(R.string.ls_type), Icons.Rounded.FontDownload),
+                                Triple(2, stringResource(R.string.ls_finish), Icons.Rounded.Palette),
+                                Triple(3, stringResource(R.string.ls_scene), Icons.Rounded.BlurOn),
+                                Triple(4, stringResource(R.string.ls_depth), Icons.Rounded.Layers),
+                                Triple(5, stringResource(R.string.ls_extras), Icons.Rounded.Tune),
                             )
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1512,7 +1523,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             )
                                         }
                                         item(key = "adv_share_import") {
-                                            StudioSectionCard(title = "Magic Remix & 0neClock Recipes") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_magic_remix_0neclock_recipes)) {
                                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                                     FilledTonalButton(
                                                         onClick = { applyMagicRemix() },
@@ -1520,7 +1531,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Magic Remix", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_magic_remix), fontSize = 12.sp)
                                                     }
                                                     FilledTonalButton(
                                                         onClick = { matchWallpaperColors() },
@@ -1528,7 +1539,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Match Wall", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_match_wall), fontSize = 12.sp)
                                                     }
                                                 }
                                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1538,7 +1549,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Share, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Share Code", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_share_code), fontSize = 12.sp)
                                                     }
                                                     OutlinedButton(
                                                         onClick = { showImportDialog = true },
@@ -1546,7 +1557,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Import Code", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_import_code), fontSize = 12.sp)
                                                     }
                                                 }
                                             }
@@ -1556,24 +1567,24 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     // TAB 1: TYPOGRAPHY & GEOMETRY
                                     1 -> {
                                         item(key = "adv_type_layout") {
-                                            StudioSectionCard(title = "Layout & Font") {
-                                                ChipStrip("Clock Layout", LAYOUT_LABELS, config.layout) { idx ->
+                                            StudioSectionCard(title = stringResource(R.string.ls_layout_font)) {
+                                                ChipStrip(stringResource(R.string.ls_clock_layout), LAYOUT_LABELS, config.layout) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(layout = idx, presetName = "Custom") }
                                                 }
-                                                ChipStrip("Font Family", FONT_LABELS, config.fontFamily) { idx ->
+                                                ChipStrip(stringResource(R.string.ls_font_family), FONT_LABELS, config.fontFamily) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(fontFamily = idx) }
                                                 }
-                                                ChipStrip("Alignment", listOf("Center", "Left", "Right"), config.alignment) { idx ->
+                                                ChipStrip(stringResource(R.string.ls_alignment), listOf(stringResource(R.string.ls_center), stringResource(R.string.ls_left), stringResource(R.string.ls_right)), config.alignment) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(alignment = idx) }
                                                 }
-                                                ChipStrip("Time Format", listOf("System", "24h", "12h"), config.use24h) { idx ->
+                                                ChipStrip(stringResource(R.string.ls_time_format), listOf(stringResource(R.string.ls_system), "24h", "12h"), config.use24h) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(use24h = idx) }
                                                 }
-                                                StudioSwitchRow("Show Seconds", "Live seconds on active lockscreen", config.showSeconds) { on ->
+                                                StudioSwitchRow(stringResource(R.string.ls_show_seconds), stringResource(R.string.ls_live_seconds_on_active_lockscreen), config.showSeconds) { on ->
                                                     updateConfig { it.copy(showSeconds = on) }
                                                 }
                                             }
@@ -1588,10 +1599,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 LockStudioConst.LAYOUT_VERTICAL,
                                                 LockStudioConst.LAYOUT_WORD_CLOCK,
                                             )
-                                            StudioSectionCard(title = "Precision Typography (tap value to reset)") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_precision_typography_tap_value_to)) {
                                                 StudioSlider(
-                                                    title = "Scale",
-                                                    hint = "Overall clock size",
+                                                    title = stringResource(R.string.ls_scale),
+                                                    hint = stringResource(R.string.ls_overall_clock_size),
                                                     valueText = "${(config.scale * 100).toInt()}%",
                                                     value = config.scale,
                                                     range = 0.50f..2.0f,
@@ -1599,8 +1610,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(scale = v) } }
 
                                                 StudioSlider(
-                                                    title = "Weight",
-                                                    hint = "Digit stroke thickness (100 thin – 900 black)",
+                                                    title = stringResource(R.string.ls_weight),
+                                                    hint = stringResource(R.string.ls_digit_stroke_thickness_100_thin),
                                                     valueText = "${config.fontWeight}",
                                                     value = config.fontWeight.toFloat(),
                                                     range = 100f..900f,
@@ -1608,17 +1619,17 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(fontWeight = (v / 50f).toInt() * 50) } }
 
                                                 StudioSlider(
-                                                    title = "Hour Weight",
-                                                    hint = "Contrast bold hours against lighter minutes",
-                                                    valueText = if (config.hourWeight < 0) "Match" else "${config.hourWeight}",
+                                                    title = stringResource(R.string.ls_hour_weight),
+                                                    hint = stringResource(R.string.ls_contrast_bold_hours_against_lighter),
+                                                    valueText = if (config.hourWeight < 0) stringResource(R.string.ls_match) else "${config.hourWeight}",
                                                     value = if (config.hourWeight < 0) config.fontWeight.toFloat() else config.hourWeight.toFloat(),
                                                     range = 100f..900f,
                                                     onReset = { updateConfig { it.copy(hourWeight = -1) } },
                                                 ) { v -> updateConfig { it.copy(hourWeight = (v / 50f).toInt() * 50) } }
 
                                                 StudioSlider(
-                                                    title = "Stretch X",
-                                                    hint = "Condense or widen glyph width",
+                                                    title = stringResource(R.string.ls_stretch_x),
+                                                    hint = stringResource(R.string.ls_condense_or_widen_glyph_width),
                                                     valueText = "${(config.stretchX * 100).toInt()}%",
                                                     value = config.stretchX,
                                                     range = 0.65f..1.45f,
@@ -1626,8 +1637,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(stretchX = v) } }
 
                                                 StudioSlider(
-                                                    title = "Slant",
-                                                    hint = "Italicize digits left or right",
+                                                    title = stringResource(R.string.ls_slant),
+                                                    hint = stringResource(R.string.ls_italicize_digits_left_or_right),
                                                     valueText = "${config.slantDeg.toInt()}°",
                                                     value = config.slantDeg,
                                                     range = -18f..18f,
@@ -1635,8 +1646,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(slantDeg = v) } }
 
                                                 StudioSlider(
-                                                    title = "Rotation",
-                                                    hint = "Tilt entire clock angle",
+                                                    title = stringResource(R.string.ls_rotation),
+                                                    hint = stringResource(R.string.ls_tilt_entire_clock_angle),
                                                     valueText = "${config.rotationDeg.toInt()}°",
                                                     value = config.rotationDeg,
                                                     range = -30f..30f,
@@ -1644,8 +1655,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(rotationDeg = v) } }
 
                                                 StudioSlider(
-                                                    title = "Letter Spacing",
-                                                    hint = "Horizontal tracking between characters",
+                                                    title = stringResource(R.string.ls_letter_spacing),
+                                                    hint = stringResource(R.string.ls_horizontal_tracking_between_characters),
                                                     valueText = "${config.letterSpacing.toInt()}",
                                                     value = config.letterSpacing,
                                                     range = -6f..22f,
@@ -1654,8 +1665,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
 
                                                 if (isMultiLine) {
                                                     StudioSlider(
-                                                        title = "Line Tightness",
-                                                        hint = "Vertical spacing between stacked rows",
+                                                        title = stringResource(R.string.ls_line_tightness),
+                                                        hint = stringResource(R.string.ls_vertical_spacing_between_stacked_rows),
                                                         valueText = "${(config.lineHeightScale * 100).toInt()}%",
                                                         value = config.lineHeightScale,
                                                         range = 0.72f..1.20f,
@@ -1669,8 +1680,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     // TAB 2: AGSL FINISH, COLOR & LIGHTING
                                     2 -> {
                                         item(key = "adv_finish_mat") {
-                                            StudioSectionCard(title = "AGSL Material Shader") {
-                                                ChipStrip("Surface Material", MATERIAL_LABELS, config.material) { idx ->
+                                            StudioSectionCard(title = stringResource(R.string.ls_agsl_material_shader)) {
+                                                ChipStrip(stringResource(R.string.ls_surface_material), MATERIAL_LABELS, config.material) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(material = idx, presetName = "Custom") }
                                                 }
@@ -1679,15 +1690,15 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.primary,
                                                 )
-                                                ChipStrip("Color Mode", listOf("Adaptive Monet", "Pure White", "Custom"), config.colorMode) { idx ->
+                                                ChipStrip(stringResource(R.string.ls_color_mode), listOf(stringResource(R.string.ls_adaptive_monet), stringResource(R.string.ls_pure_white), stringResource(R.string.ls_custom)), config.colorMode) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(colorMode = idx) }
                                                 }
                                                 if (config.colorMode == LockStudioConst.COLOR_CUSTOM) {
-                                                    ColorSwatchRow("Primary Color", config.primaryColor) { c ->
+                                                    ColorSwatchRow(stringResource(R.string.ls_primary_color), config.primaryColor) { c ->
                                                         updateConfig { it.copy(primaryColor = c) }
                                                     }
-                                                    ColorSwatchRow("Accent / Glow Color", config.secondaryColor) { c ->
+                                                    ColorSwatchRow(stringResource(R.string.ls_accent_glow_color), config.secondaryColor) { c ->
                                                         updateConfig { it.copy(secondaryColor = c) }
                                                     }
                                                 }
@@ -1697,16 +1708,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) {
                                                     Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text("Auto-Extract Colors from Wallpaper", fontSize = 12.sp)
+                                                    Text(stringResource(R.string.ls_auto_extract_colors_from_wallpaper), fontSize = 12.sp)
                                                 }
                                             }
                                         }
 
                                         item(key = "adv_finish_lighting") {
-                                            StudioSectionCard(title = "Lighting, Stroke & AOD") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_lighting_stroke_aod)) {
                                                 StudioSlider(
-                                                    title = "Opacity",
-                                                    hint = "Transparency over wallpaper",
+                                                    title = stringResource(R.string.ls_opacity),
+                                                    hint = stringResource(R.string.ls_transparency_over_wallpaper),
                                                     valueText = "${(config.opacity * 100).toInt()}%",
                                                     value = config.opacity,
                                                     range = 0.25f..1.0f,
@@ -1717,8 +1728,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     config.material == LockStudioConst.MATERIAL_DUOTONE
                                                 ) {
                                                     StudioSlider(
-                                                        title = "Outline Width",
-                                                        hint = "Border thickness for Hollow / Duotone digits",
+                                                        title = stringResource(R.string.ls_outline_width),
+                                                        hint = stringResource(R.string.ls_border_thickness_for_hollow_duotone),
                                                         valueText = "${config.strokeWidth.toInt()} dp",
                                                         value = config.strokeWidth,
                                                         range = 1.5f..10f,
@@ -1727,8 +1738,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 }
 
                                                 StudioSlider(
-                                                    title = if (config.material == LockStudioConst.MATERIAL_NEON) "Neon Glow Radius" else "Drop Shadow Radius",
-                                                    hint = "Soft separation from bright wallpapers",
+                                                    title = if (config.material == LockStudioConst.MATERIAL_NEON) stringResource(R.string.ls_neon_glow_radius) else stringResource(R.string.ls_drop_shadow_radius),
+                                                    hint = stringResource(R.string.ls_soft_separation_from_bright_wallpapers),
                                                     valueText = "${config.shadowRadius.toInt()}",
                                                     value = config.shadowRadius,
                                                     range = 0f..32f,
@@ -1737,8 +1748,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
 
                                                 if (config.material != LockStudioConst.MATERIAL_NEON) {
                                                     StudioSlider(
-                                                        title = "Shadow Strength",
-                                                        hint = "Intensity of backdrop drop shadow",
+                                                        title = stringResource(R.string.ls_shadow_strength),
+                                                        hint = stringResource(R.string.ls_intensity_of_backdrop_drop_shadow),
                                                         valueText = "${(config.shadowOpacity * 100).toInt()}%",
                                                         value = config.shadowOpacity,
                                                         range = 0f..0.9f,
@@ -1747,8 +1758,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 }
 
                                                 StudioSwitchRow(
-                                                    title = "AOD Outline Morph",
-                                                    summary = "Morphs into thin anti-burn-in outline on Always-On Display",
+                                                    title = stringResource(R.string.ls_aod_outline_morph),
+                                                    summary = stringResource(R.string.ls_morphs_into_thin_anti_burn),
                                                     checked = config.aodOutlineMorph,
                                                 ) { on -> updateConfig { it.copy(aodOutlineMorph = on) } }
                                             }
@@ -1758,8 +1769,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     // TAB 3: SCENE ART (BACKDROP FILTERS + LIVE ATMOSPHERIC FX)
                                     3 -> {
                                         item(key = "adv_scene_backdrop") {
-                                            StudioSectionCard(title = "Editorial Backdrop Art") {
-                                                ChipStrip("Backdrop Style", BACKDROP_LABELS, config.backdropStyle) { idx ->
+                                            StudioSectionCard(title = stringResource(R.string.ls_editorial_backdrop_art)) {
+                                                ChipStrip(stringResource(R.string.ls_backdrop_style), BACKDROP_LABELS, config.backdropStyle) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(backdropStyle = idx) }
                                                 }
@@ -1769,8 +1780,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     color = MaterialTheme.colorScheme.primary,
                                                 )
                                                 StudioSlider(
-                                                    title = "Backdrop Bokeh Blur",
-                                                    hint = "Blur background behind clock & depth subject",
+                                                    title = stringResource(R.string.ls_backdrop_bokeh_blur),
+                                                    hint = stringResource(R.string.ls_blur_background_behind_clock_depth),
                                                     valueText = "${config.bgBlur.toInt()}",
                                                     value = config.bgBlur,
                                                     range = 0f..22f,
@@ -1778,8 +1789,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(bgBlur = v) } }
 
                                                 StudioSlider(
-                                                    title = "Backdrop Dim",
-                                                    hint = "Darken wallpaper for crisp clock legibility",
+                                                    title = stringResource(R.string.ls_backdrop_dim),
+                                                    hint = stringResource(R.string.ls_darken_wallpaper_for_crisp_clock),
                                                     valueText = "${(config.bgDim * 100).toInt()}%",
                                                     value = config.bgDim,
                                                     range = 0f..0.60f,
@@ -1788,8 +1799,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                             }
                                         }
                                         item(key = "adv_scene_ambient") {
-                                            StudioSectionCard(title = "Live Atmospheric FX (120fps · 0% AOD drain)") {
-                                                ChipStrip("Ambient Effect", AMBIENT_LABELS, config.ambientEffect) { idx ->
+                                            StudioSectionCard(title = stringResource(R.string.ls_live_atmospheric_fx_120fps_0)) {
+                                                ChipStrip(stringResource(R.string.ls_ambient_effect), AMBIENT_LABELS, config.ambientEffect) { idx ->
                                                     haptic(Haptic.CLICK)
                                                     updateConfig { it.copy(ambientEffect = idx) }
                                                 }
@@ -1805,10 +1816,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     // TAB 4: GUIDED 3-STEP DEPTH & 3D PARALLAX
                                     4 -> {
                                         item(key = "adv_depth_step1") {
-                                            StudioSectionCard(title = "Step 1 · Subject Cutout") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_step_1_subject_cutout)) {
                                                 StudioSwitchRow(
-                                                    title = "Enable Depth Layer",
-                                                    summary = if (subjectImg != null) "Foreground subject active over clock" else "Generate or import a cutout below",
+                                                    title = stringResource(R.string.ls_enable_depth_layer),
+                                                    summary = if (subjectImg != null) stringResource(R.string.ls_foreground_subject_active_over_clock) else stringResource(R.string.ls_generate_or_import_a_cutout),
                                                     checked = config.depthEnabled,
                                                 ) { on ->
                                                     if (on && subjectImg == null && !aiBusy) {
@@ -1830,11 +1841,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                             modifier = Modifier.size(16.dp),
                                                         )
                                                         Spacer(Modifier.width(8.dp))
-                                                        Text("Segmenting Wallpaper...", fontSize = 13.sp)
+                                                        Text(stringResource(R.string.ls_segmenting_wallpaper), fontSize = 13.sp)
                                                     } else {
                                                         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
                                                         Spacer(Modifier.width(8.dp))
-                                                        Text("1-Tap AI Cutout (Current Wallpaper)", fontSize = 13.sp)
+                                                        Text(stringResource(R.string.ls_1_tap_ai_cutout_current), fontSize = 13.sp)
                                                     }
                                                 }
 
@@ -1846,7 +1857,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text(if (subjectImg != null) "Refine Brush" else "Brush Studio", fontSize = 12.sp)
+                                                        Text(if (subjectImg != null) stringResource(R.string.ls_refine_brush) else stringResource(R.string.ls_brush_studio), fontSize = 12.sp)
                                                     }
                                                     FilledTonalButton(
                                                         enabled = !aiBusy,
@@ -1855,7 +1866,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Image, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("AI Pick Photo", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_ai_pick_photo), fontSize = 12.sp)
                                                     }
                                                 }
 
@@ -1867,7 +1878,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) {
                                                         Icon(Icons.Rounded.Layers, null, Modifier.size(16.dp))
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Import PNG Cutout", fontSize = 12.sp)
+                                                        Text(stringResource(R.string.ls_import_png_cutout), fontSize = 12.sp)
                                                     }
                                                     if (subjectImg != null) {
                                                         OutlinedButton(
@@ -1886,10 +1897,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         }
 
                                         item(key = "adv_depth_step2") {
-                                            StudioSectionCard(title = "Step 2 · 3D Parallax & Atmosphere") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_step_2_3d_parallax_atmosphere)) {
                                                 StudioSlider(
-                                                    title = "3D Gyro Parallax",
-                                                    hint = "How much subject & clock shift when tilting phone",
+                                                    title = stringResource(R.string.ls_3d_gyro_parallax),
+                                                    hint = stringResource(R.string.ls_how_much_subject_clock_shift),
                                                     valueText = "${(config.parallaxStrength * 100).toInt()}%",
                                                     value = config.parallaxStrength,
                                                     range = 0f..1.0f,
@@ -1897,8 +1908,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(parallaxStrength = v) } }
 
                                                 StudioSlider(
-                                                    title = "Subject-Cast Shadow",
-                                                    hint = "Soft ambient shadow dropped by subject onto clock",
+                                                    title = stringResource(R.string.ls_subject_cast_shadow),
+                                                    hint = stringResource(R.string.ls_soft_ambient_shadow_dropped_by),
                                                     valueText = "${(config.subjectCastShadow * 100).toInt()}%",
                                                     value = config.subjectCastShadow,
                                                     range = 0f..1.0f,
@@ -1906,8 +1917,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(subjectCastShadow = v) } }
 
                                                 StudioSlider(
-                                                    title = "Edge Feather",
-                                                    hint = "Soften cutout silhouette edges",
+                                                    title = stringResource(R.string.ls_edge_feather),
+                                                    hint = stringResource(R.string.ls_soften_cutout_silhouette_edges),
                                                     valueText = "${config.depthFeatherPx.toInt()} px",
                                                     value = config.depthFeatherPx,
                                                     range = 0f..12f,
@@ -1915,8 +1926,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(depthFeatherPx = v) } }
 
                                                 StudioSlider(
-                                                    title = "Backdrop Bokeh",
-                                                    hint = "Blur background behind clock & subject",
+                                                    title = stringResource(R.string.ls_backdrop_bokeh),
+                                                    hint = stringResource(R.string.ls_blur_background_behind_clock_subject),
                                                     valueText = "${config.bgBlur.toInt()}",
                                                     value = config.bgBlur,
                                                     range = 0f..22f,
@@ -1924,8 +1935,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 ) { v -> updateConfig { it.copy(bgBlur = v) } }
 
                                                 StudioSlider(
-                                                    title = "Backdrop Dim",
-                                                    hint = "Darken wallpaper for better clock contrast",
+                                                    title = stringResource(R.string.ls_backdrop_dim),
+                                                    hint = stringResource(R.string.ls_darken_wallpaper_for_better_clock),
                                                     valueText = "${(config.bgDim * 100).toInt()}%",
                                                     value = config.bgDim,
                                                     range = 0f..0.60f,
@@ -1935,11 +1946,11 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                         }
 
                                         item(key = "adv_depth_step3") {
-                                            StudioSectionCard(title = "Step 3 · Cutout Alignment & Notifications") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_step_3_cutout_alignment_notifications)) {
                                                 if (subjectImg != null || config.depthEnabled) {
                                                     StudioSlider(
-                                                        title = "Subject Scale",
-                                                        hint = "Fine-match foreground cutout to wallpaper",
+                                                        title = stringResource(R.string.ls_subject_scale),
+                                                        hint = stringResource(R.string.ls_fine_match_foreground_cutout_to),
                                                         valueText = "${(config.depthScale * 100).toInt()}%",
                                                         value = config.depthScale,
                                                         range = 0.85f..1.25f,
@@ -1947,8 +1958,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) { v -> updateConfig { it.copy(depthScale = v) } }
 
                                                     StudioSlider(
-                                                        title = "Subject X Offset",
-                                                        hint = "Horizontal cutout nudge",
+                                                        title = stringResource(R.string.ls_subject_x_offset),
+                                                        hint = stringResource(R.string.ls_horizontal_cutout_nudge),
                                                         valueText = "${(config.depthOffsetX * 100).toInt()}%",
                                                         value = config.depthOffsetX,
                                                         range = -0.20f..0.20f,
@@ -1956,8 +1967,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) { v -> updateConfig { it.copy(depthOffsetX = v) } }
 
                                                     StudioSlider(
-                                                        title = "Subject Y Offset",
-                                                        hint = "Vertical cutout nudge",
+                                                        title = stringResource(R.string.ls_subject_y_offset),
+                                                        hint = stringResource(R.string.ls_vertical_cutout_nudge),
                                                         valueText = "${(config.depthOffsetY * 100).toInt()}%",
                                                         value = config.depthOffsetY,
                                                         range = -0.20f..0.20f,
@@ -1965,8 +1976,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                     ) { v -> updateConfig { it.copy(depthOffsetY = v) } }
 
                                                     StudioSlider(
-                                                        title = "Subject Opacity",
-                                                        hint = "Blend cutout seamlessly",
+                                                        title = stringResource(R.string.ls_subject_opacity),
+                                                        hint = stringResource(R.string.ls_blend_cutout_seamlessly),
                                                         valueText = "${(config.depthOpacity * 100).toInt()}%",
                                                         value = config.depthOpacity,
                                                         range = 0.35f..1.0f,
@@ -1975,8 +1986,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 }
 
                                                 ChipStrip(
-                                                    "When Notifications Arrive",
-                                                    listOf("Fade + Compact", "Fade Depth", "Keep Depth"),
+                                                    stringResource(R.string.ls_when_notifications_arrive),
+                                                    listOf(stringResource(R.string.ls_fade_compact), stringResource(R.string.ls_fade_depth), stringResource(R.string.ls_keep_depth)),
                                                     config.notifBehavior,
                                                 ) { idx ->
                                                     haptic(Haptic.CLICK)
@@ -1994,16 +2005,16 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                     // TAB 4: DATE, TAGLINE & MAINTENANCE
                                     else -> {
                                         item(key = "adv_extras_date") {
-                                            StudioSectionCard(title = "Date & Signature") {
-                                                StudioSwitchRow("Show Date Strip", "Integrated custom-styled date on lockscreen", config.showDate) { on ->
+                                            StudioSectionCard(title = stringResource(R.string.ls_date_signature)) {
+                                                StudioSwitchRow(stringResource(R.string.ls_show_date_strip), stringResource(R.string.ls_integrated_custom_styled_date_on), config.showDate) { on ->
                                                     updateConfig { it.copy(showDate = on) }
                                                 }
                                                 if (config.showDate) {
-                                                    ChipStrip("Date Position", listOf("Above", "Below", "Editorial Rule"), config.datePosition) { idx ->
+                                                    ChipStrip(stringResource(R.string.ls_date_position), listOf(stringResource(R.string.ls_above), stringResource(R.string.ls_below), stringResource(R.string.ls_editorial_rule)), config.datePosition) { idx ->
                                                         haptic(Haptic.CLICK)
                                                         updateConfig { it.copy(datePosition = idx) }
                                                     }
-                                                    ChipStrip("Date Format", listOf("Thu, Dec 17", "EDITORIAL", "17.12.2026", "12/17 (Thu)"), config.dateFormat) { idx ->
+                                                    ChipStrip(stringResource(R.string.ls_date_format), listOf("Thu, Dec 17", "EDITORIAL", "17.12.2026", "12/17 (Thu)"), config.dateFormat) { idx ->
                                                         haptic(Haptic.CLICK)
                                                         updateConfig { it.copy(dateFormat = idx) }
                                                     }
@@ -2011,26 +2022,26 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                                 OutlinedTextField(
                                                     value = config.tagline,
                                                     onValueChange = { txt -> updateConfig { it.copy(tagline = txt.take(48)) } },
-                                                    label = { Text("Signature Tagline (optional)") },
-                                                    placeholder = { Text("e.g. 0NE EDITION · POCO F7") },
+                                                    label = { Text(stringResource(R.string.ls_signature_tagline_optional)) },
+                                                    placeholder = { Text(stringResource(R.string.ls_e_g_0ne_edition_poco)) },
                                                     singleLine = true,
                                                     modifier = Modifier.fillMaxWidth(),
                                                 )
                                             }
                                         }
                                         item(key = "adv_extras_reset") {
-                                            StudioSectionCard(title = "Reset") {
+                                            StudioSectionCard(title = stringResource(R.string.ls_reset)) {
                                                 OutlinedButton(
                                                     onClick = {
                                                         haptic(Haptic.CLICK)
                                                         updateConfig { LockStudioConfig(enabled = it.enabled) }
-                                                        Toast.makeText(context, "Clock settings reset", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(context, context.getString(R.string.ls_clock_settings_reset), Toast.LENGTH_SHORT).show()
                                                     },
                                                     modifier = Modifier.fillMaxWidth(),
                                                 ) {
                                                     Icon(Icons.Rounded.Refresh, null, Modifier.size(16.dp))
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text("Reset Clock to Default")
+                                                    Text(stringResource(R.string.ls_reset_clock_to_default))
                                                 }
                                             }
                                         }
@@ -2072,13 +2083,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     ) {
                         Column {
                             Text(
-                                text = config.presetName,
+                                text = if (config.presetName == "Custom") stringResource(R.string.ls_custom) else config.presetName,
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "Drag clock to position · Double-tap to recenter",
+                                text = stringResource(R.string.ls_drag_clock_to_position_double),
                                 color = Color.White.copy(alpha = 0.7f),
                                 style = MaterialTheme.typography.labelSmall,
                             )
@@ -2095,7 +2106,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Close, "Close preview", tint = Color.White, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Close, stringResource(R.string.ls_close_preview), tint = Color.White, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -2132,13 +2143,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         FilterChip(
                             selected = aodPreview,
                             onClick = { aodPreview = !aodPreview },
-                            label = { Text("AOD") },
+                            label = { Text(stringResource(R.string.ls_aod)) },
                             leadingIcon = { Icon(Icons.Rounded.DarkMode, null, Modifier.size(16.dp)) },
                         )
                         FilterChip(
                             selected = notifPreview,
                             onClick = { notifPreview = !notifPreview },
-                            label = { Text("Notif") },
+                            label = { Text(stringResource(R.string.ls_notif)) },
                             leadingIcon = { Icon(Icons.Rounded.Notifications, null, Modifier.size(16.dp)) },
                         )
                         FilterChip(
@@ -2147,13 +2158,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
                                 manualTiltMode = !manualTiltMode
                                 if (!manualTiltMode) { manualTiltX = 0f; manualTiltY = 0f }
                             },
-                            label = { Text(if (manualTiltMode) "Manual Tilt" else "Live Gyro") },
+                            label = { Text(if (manualTiltMode) stringResource(R.string.ls_manual_tilt) else stringResource(R.string.ls_live_gyro)) },
                             leadingIcon = { Icon(Icons.Rounded.ScreenRotation, null, Modifier.size(16.dp)) },
                         )
                         FilterChip(
                             selected = config.enabled,
                             onClick = { updateConfig(recordUndo = false) { it.copy(enabled = !it.enabled) } },
-                            label = { Text(if (config.enabled) "Applied Live" else "Apply Now") },
+                            label = { Text(if (config.enabled) stringResource(R.string.ls_applied_live) else stringResource(R.string.ls_apply_now)) },
                             leadingIcon = { Icon(Icons.Rounded.Check, null, Modifier.size(16.dp)) },
                         )
                     }
@@ -2247,6 +2258,16 @@ private fun PreviewToolPill(
 }
 
 @Composable
+private fun presetCategoryLabel(category: String): String = when (category) {
+    "Signature" -> stringResource(R.string.ls_signature)
+    "Glass" -> stringResource(R.string.ls_glass)
+    "Editorial" -> stringResource(R.string.ls_editorial)
+    "Minimal" -> stringResource(R.string.ls_minimal)
+    "Tech" -> stringResource(R.string.ls_tech)
+    else -> stringResource(R.string.ls_all)
+}
+
+@Composable
 private fun PresetGalleryBlock(
     selectedCategory: String,
     onSelectCategory: (String) -> Unit,
@@ -2262,12 +2283,12 @@ private fun PresetGalleryBlock(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                "Clock Presets",
+                stringResource(R.string.ls_clock_presets),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "${visiblePresets.size} styles",
+                stringResource(R.string.ls_styles, visiblePresets.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2283,7 +2304,7 @@ private fun PresetGalleryBlock(
                 FilterChip(
                     selected = selectedCategory == cat,
                     onClick = { onSelectCategory(cat) },
-                    label = { Text("$cat ($count)", fontSize = 11.sp) },
+                    label = { Text("${presetCategoryLabel(cat)} ($count)", fontSize = 11.sp) },
                 )
             }
         }

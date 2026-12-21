@@ -67,6 +67,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,7 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.tan
 import kotlinx.coroutines.delay
+import org.zeroone.hub.R
 import org.zeroone.hub.data.LockStudioConfig
 import org.zeroone.hub.data.LockStudioConst
 
@@ -541,7 +543,7 @@ fun LockStudioPreviewCanvas(
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text("ZeroOne OS", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Notification clears clock automatically", color = Color(0xCCFFFFFF), fontSize = 10.sp)
+                    Text(stringResource(R.string.ls_notification_clears_clock_automatically), color = Color(0xCCFFFFFF), fontSize = 10.sp)
                 }
             }
         }

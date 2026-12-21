@@ -74,6 +74,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -84,6 +85,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.hub.R
 import org.zeroone.hub.data.LockStudioAiSegmenter
 
 private const val TOOL_BRUSH_KEEP = 0
@@ -158,7 +160,7 @@ fun DepthMaskEditorDialog(
         if (busy) return
         if (recordUndo) pushUndo()
         busy = true
-        statusText = "Running on-device AI cutout..."
+        statusText = context.getString(R.string.ls_running_on_device_ai_cutout)
         scope.launch {
             val res = withContext(Dispatchers.Default) {
                 LockStudioAiSegmenter.segmentSubject(
@@ -175,7 +177,7 @@ fun DepthMaskEditorDialog(
                     c.drawBitmap(res.maskBitmap, 0f, 0f, null)
                     res.maskBitmap.recycle()
                     maskTick++
-                    statusText = "AI cutout ready (${res.elapsedMs} ms) · Refine with brush or Save"
+                    statusText = context.getString(R.string.ls_ai_cutout_ready_ms_refine, res.elapsedMs)
                 }
                 is LockStudioAiSegmenter.Result.Failure -> {
                     statusText = null
@@ -250,15 +252,15 @@ fun DepthMaskEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ls_close))
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Depth Mask Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.ls_depth_mask_studio), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(
                             statusText ?: if (activeTool == TOOL_WAND_ERASE || activeTool == TOOL_WAND_KEEP) {
-                                "Tap background or subject to magic-select"
+                                stringResource(R.string.ls_tap_background_or_subject_to)
                             } else {
-                                "Paint green = keep in front of clock"
+                                stringResource(R.string.ls_paint_green_keep_in_front)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -270,7 +272,7 @@ fun DepthMaskEditorDialog(
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("AI Cut", fontSize = 12.sp)
+                        Text(stringResource(R.string.ls_ai_cut), fontSize = 12.sp)
                     }
                     IconButton(
                         enabled = undoStack.isNotEmpty() && !busy,
@@ -283,7 +285,7 @@ fun DepthMaskEditorDialog(
                             maskTick++
                         },
                     ) {
-                        Icon(Icons.Rounded.Undo, contentDescription = "Undo")
+                        Icon(Icons.Rounded.Undo, contentDescription = stringResource(R.string.ls_undo))
                     }
                     IconButton(
                         enabled = !busy,
@@ -293,12 +295,12 @@ fun DepthMaskEditorDialog(
                             maskTick++
                         },
                     ) {
-                        Icon(Icons.Rounded.InvertColors, contentDescription = "Invert")
+                        Icon(Icons.Rounded.InvertColors, contentDescription = stringResource(R.string.ls_invert))
                     }
                     IconButton(onClick = { previewCutoutOnly = !previewCutoutOnly }) {
                         Icon(
                             Icons.Rounded.Visibility,
-                            contentDescription = "Preview",
+                            contentDescription = stringResource(R.string.ls_preview),
                             tint = if (previewCutoutOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -416,7 +418,7 @@ fun DepthMaskEditorDialog(
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     CircularProgressIndicator(color = Color.White)
                                     Spacer(Modifier.height(10.dp))
-                                    Text("Segmenting subject...", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                                    Text(stringResource(R.string.ls_segmenting_subject), color = Color.White, style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                         }
@@ -433,28 +435,28 @@ fun DepthMaskEditorDialog(
                     FilterChip(
                         selected = activeTool == TOOL_WAND_ERASE,
                         onClick = { activeTool = TOOL_WAND_ERASE },
-                        label = { Text("Wand BG", fontSize = 11.sp) },
+                        label = { Text(stringResource(R.string.ls_wand_bg), fontSize = 11.sp) },
                         leadingIcon = { Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp)) },
                         modifier = Modifier.weight(1f),
                     )
                     FilterChip(
                         selected = activeTool == TOOL_WAND_KEEP,
                         onClick = { activeTool = TOOL_WAND_KEEP },
-                        label = { Text("Wand Sub", fontSize = 11.sp) },
+                        label = { Text(stringResource(R.string.ls_wand_sub), fontSize = 11.sp) },
                         leadingIcon = { Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp)) },
                         modifier = Modifier.weight(1f),
                     )
                     FilterChip(
                         selected = activeTool == TOOL_BRUSH_KEEP,
                         onClick = { activeTool = TOOL_BRUSH_KEEP },
-                        label = { Text("Keep", fontSize = 11.sp) },
+                        label = { Text(stringResource(R.string.ls_keep), fontSize = 11.sp) },
                         leadingIcon = { Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp)) },
                         modifier = Modifier.weight(1f),
                     )
                     FilterChip(
                         selected = activeTool == TOOL_BRUSH_ERASE,
                         onClick = { activeTool = TOOL_BRUSH_ERASE },
-                        label = { Text("Erase", fontSize = 11.sp) },
+                        label = { Text(stringResource(R.string.ls_erase), fontSize = 11.sp) },
                         leadingIcon = { Icon(Icons.Rounded.CleaningServices, null, Modifier.size(16.dp)) },
                         modifier = Modifier.weight(1f),
                     )
@@ -464,7 +466,7 @@ fun DepthMaskEditorDialog(
                 val isWand = activeTool == TOOL_WAND_ERASE || activeTool == TOOL_WAND_KEEP
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        if (isWand) "Tolerance ${wandTolerance.toInt()}" else "Brush ${brushRadiusPx.toInt()}",
+                        if (isWand) stringResource(R.string.ls_tolerance, wandTolerance.toInt()) else stringResource(R.string.ls_brush, brushRadiusPx.toInt()),
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.width(86.dp),
                     )
@@ -484,7 +486,7 @@ fun DepthMaskEditorDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = applyAsWallpaper, onCheckedChange = { applyAsWallpaper = it })
                         Spacer(Modifier.width(8.dp))
-                        Text("Set photo as lock wallpaper", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.ls_set_photo_as_lock_wallpaper), style = MaterialTheme.typography.bodySmall)
                     }
                     Button(
                         enabled = !busy,
@@ -495,7 +497,7 @@ fun DepthMaskEditorDialog(
                     ) {
                         Icon(Icons.Rounded.Check, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Save Mask")
+                        Text(stringResource(R.string.ls_save_mask))
                     }
                 }
             }

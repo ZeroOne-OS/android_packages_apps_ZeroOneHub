@@ -22,6 +22,7 @@ import androidx.compose.runtime.Immutable
 import java.io.File
 import java.io.FileOutputStream
 import org.json.JSONObject
+import org.zeroone.hub.R
 
 object LockStudioConst {
     const val SECURE_CONFIG = "zeroone_lock_studio_config"
@@ -1092,14 +1093,14 @@ object LockStudioStore {
      * Returns null on success or an error reason string.
      */
     fun importTransparentPng(context: Context, uri: Uri): String? {
-        val bmp = decodeUriBitmap(context, uri, nativeMaxDim(context)) ?: return "Could not decode image."
+        val bmp = decodeUriBitmap(context, uri, nativeMaxDim(context)) ?: return context.getString(R.string.ls_could_not_decode_image)
         if (!hasTransparency(bmp)) {
             bmp.recycle()
-            return "Image has no transparent background. Use a transparent PNG or open Mask Brush Studio."
+            return context.getString(R.string.ls_image_has_no_transparent_background)
         }
         val ok = writePngAtomic(bmp, LockStudioConst.SUBJECT_FILE)
         bmp.recycle()
-        if (!ok) return "Failed to save cutout file."
+        if (!ok) return context.getString(R.string.ls_failed_to_save_cutout_file)
         bumpMaskRevision(context)
         return null
     }

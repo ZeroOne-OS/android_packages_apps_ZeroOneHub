@@ -20,6 +20,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import org.tensorflow.lite.Interpreter
+import org.zeroone.hub.R
 
 /**
  * On-device universal subject segmentation powered by U2-Net-P (Apache-2.0, 4.4 MB TFLite)
@@ -184,7 +185,7 @@ object LockStudioAiSegmenter {
                 val span = maxV - minV
                 if (span < 1e-4f || span.isNaN() || span.isInfinite()) {
                     return@synchronized Result.Failure(
-                        "No distinct foreground subject found. Use Brush or Magic Wand instead."
+                        context.getString(R.string.ls_no_distinct_foreground_subject_found)
                     )
                 }
 
@@ -263,7 +264,7 @@ object LockStudioAiSegmenter {
                 Result.Success(finalMask, fgRatio, elapsed)
             } catch (t: Throwable) {
                 Log.e(TAG, "AI subject segmentation failed", t)
-                Result.Failure("AI cutout failed: ${t.message ?: t.javaClass.simpleName}")
+                Result.Failure(context.getString(R.string.ls_ai_cutout_failed, t.message ?: t.javaClass.simpleName))
             }
         }
     }

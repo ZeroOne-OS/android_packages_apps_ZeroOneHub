@@ -21,6 +21,7 @@ import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import org.zeroone.hub.R
 
 data class StoreThemeItem(
     val id: String,
@@ -115,7 +116,7 @@ class ThemeStoreRepository(private val context: Context) {
             StoreCatalogResult.Success(out.sortedBy { it.name.lowercase(Locale.ROOT) })
         } catch (e: Exception) {
             Log.w(TAG, "fetchCatalog failed", e)
-            StoreCatalogResult.Error(e.message ?: "Network error")
+            StoreCatalogResult.Error(e.message ?: context.getString(R.string.ts_network_error))
         } finally {
             conn?.disconnect()
         }
@@ -126,7 +127,7 @@ class ThemeStoreRepository(private val context: Context) {
         onProgress: (Float) -> Unit,
     ): StoreInstallResult {
         if (!isAllowedUrl(item.downloadUrl)) {
-            return StoreInstallResult.Failed("Untrusted download URL")
+            return StoreInstallResult.Failed(context.getString(R.string.ts_untrusted_download_url))
         }
         val cacheDir = File(context.cacheDir, "theme_store").apply { mkdirs() }
         val safeName = item.id.replace(Regex("[^a-zA-Z0-9._-]"), "_")
@@ -152,21 +153,21 @@ class ThemeStoreRepository(private val context: Context) {
                 ) {
                     val loc = conn.getHeaderField("Location")?.trim().orEmpty()
                     if (redirects >= 2 || !isAllowedRedirectUrl(loc)) {
-                        return StoreInstallResult.Failed("Untrusted redirect")
+                        return StoreInstallResult.Failed(context.getString(R.string.ts_untrusted_redirect))
                     }
                     currentUrl = loc
                     redirects++
                     continue
                 }
                 if (code != HttpURLConnection.HTTP_OK) {
-                    return StoreInstallResult.Failed("Download failed (HTTP $code)")
+                    return StoreInstallResult.Failed(context.getString(R.string.ts_download_failed_http, code))
                 }
                 break
             }
-            val activeConn = conn ?: return StoreInstallResult.Failed("Connection error")
+            val activeConn = conn ?: return StoreInstallResult.Failed(context.getString(R.string.ts_connection_error))
             val expectedLen = activeConn.contentLengthLong.takeIf { it > 0 } ?: item.fileSizeBytes
             if (expectedLen > MAX_APK_BYTES) {
-                return StoreInstallResult.Failed("APK exceeds size limit")
+                return StoreInstallResult.Failed(context.getString(R.string.ts_apk_exceeds_size_limit))
             }
             var totalRead = 0L
             activeConn.inputStream.use { input ->
@@ -177,7 +178,7 @@ class ThemeStoreRepository(private val context: Context) {
                         if (n <= 0) break
                         totalRead += n
                         if (totalRead > MAX_APK_BYTES) {
-                            return StoreInstallResult.Failed("APK exceeds size limit")
+                            return StoreInstallResult.Failed(context.getString(R.string.ts_apk_exceeds_size_limit))
                         }
                         output.write(buf, 0, n)
                         if (expectedLen > 0) {
@@ -187,7 +188,7 @@ class ThemeStoreRepository(private val context: Context) {
                 }
             }
             if (totalRead <= 0L) {
-                return StoreInstallResult.Failed("Empty APK download")
+                return StoreInstallResult.Failed(context.getString(R.string.ts_empty_apk_download))
             }
             onProgress(0.85f)
             val result = installApkViaSession(apkFile)
@@ -195,7 +196,7 @@ class ThemeStoreRepository(private val context: Context) {
             result
         } catch (e: Exception) {
             Log.e(TAG, "downloadAndInstall failed for ${item.packageName}", e)
-            StoreInstallResult.Failed(e.message ?: "Install error")
+            StoreInstallResult.Failed(e.message ?: context.getString(R.string.ts_install_error))
         } finally {
             conn?.disconnect()
             runCatching { apkFile.delete() }
@@ -212,7 +213,7 @@ class ThemeStoreRepository(private val context: Context) {
                 if (status == PackageInstaller.STATUS_SUCCESS) {
                     deferred.complete(StoreInstallResult.Success)
                 } else {
-                    deferred.complete(StoreInstallResult.Failed(msg ?: "Uninstall status $status"))
+                    deferred.complete(StoreInstallResult.Failed(msg ?: context.getString(R.string.ts_uninstall_status, status)))
                 }
             }
         }
@@ -227,10 +228,10 @@ class ThemeStoreRepository(private val context: Context) {
             )
             pm.packageInstaller.uninstall(packageName, pi.intentSender)
             withTimeoutOrNull(INSTALL_TIMEOUT_MS) { deferred.await() }
-                ?: StoreInstallResult.Failed("Uninstall timed out")
+                ?: StoreInstallResult.Failed(context.getString(R.string.ts_uninstall_timed_out))
         } catch (e: Exception) {
             Log.e(TAG, "uninstall failed for $packageName", e)
-            StoreInstallResult.Failed(e.message ?: "Uninstall error")
+            StoreInstallResult.Failed(e.message ?: context.getString(R.string.ts_uninstall_error))
         } finally {
             runCatching { context.unregisterReceiver(receiver) }
         }
@@ -249,7 +250,7 @@ class ThemeStoreRepository(private val context: Context) {
                 if (status == PackageInstaller.STATUS_SUCCESS) {
                     deferred.complete(StoreInstallResult.Success)
                 } else {
-                    deferred.complete(StoreInstallResult.Failed(msg ?: "Install status $status"))
+                    deferred.complete(StoreInstallResult.Failed(msg ?: context.getString(R.string.ts_install_status, status)))
                 }
             }
         }
@@ -272,11 +273,11 @@ class ThemeStoreRepository(private val context: Context) {
                 session.commit(pi.intentSender)
             }
             withTimeoutOrNull(INSTALL_TIMEOUT_MS) { deferred.await() }
-                ?: StoreInstallResult.Failed("Install timed out")
+                ?: StoreInstallResult.Failed(context.getString(R.string.ts_install_timed_out))
         } catch (e: Exception) {
             runCatching { installer.abandonSession(sessionId) }
             Log.e(TAG, "installApkViaSession failed", e)
-            StoreInstallResult.Failed(e.message ?: "Install error")
+            StoreInstallResult.Failed(e.message ?: context.getString(R.string.ts_install_error))
         } finally {
             runCatching { context.unregisterReceiver(receiver) }
         }

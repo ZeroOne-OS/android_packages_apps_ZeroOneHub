@@ -46,21 +46,22 @@ import org.zeroone.hub.ui.rememberHubSerenePalette
 private data class Credit(val name: String, val what: String)
 
 // Projects & contributors whose work ZeroOne OS carries. Names are not translated.
-private val CREDITS = listOf(
-    Credit("LineageOS", "Base system, Settings, recovery, and build system"),
-    Credit("AxionOS", "Cloax private space, App lock, and Dual apps"),
-    Credit("LMODroid", "Freeform windows and lock screen clock styles"),
-    Credit("Paranoid Android", "Paranoid Sense face unlock"),
+private val CREDITS: List<Credit>
+    @Composable get() = listOf(
+    Credit("LineageOS", stringResource(R.string.about_base_system_settings_recovery_and)),
+    Credit("AxionOS", stringResource(R.string.about_cloax_private_space_app_lock)),
+    Credit("LMODroid", stringResource(R.string.about_freeform_windows_and_lock_screen)),
+    Credit("Paranoid Android", stringResource(R.string.about_paranoid_sense_face_unlock)),
     Credit("Kieron Quinn", "Smartspacer"),
     Credit("TheParasiteProject", "Columbus Quick Tap"),
     Credit("AOSP", "Android Open Source Project"),
-    Credit("CodeLinaro (CLO)", "BoostFramework and QTI performance hooks"),
-    Credit("DerpFest", "CLO framework port, PropImitationHooks, keybox attestation, and Updater base"),
-    Credit("Infinity X", "Play Integrity alignment and Zero Launcher base"),
+    Credit("CodeLinaro (CLO)", stringResource(R.string.about_boostframework_and_qti_performance_hooks)),
+    Credit("DerpFest", stringResource(R.string.about_clo_framework_port_propimitationhooks_keybox)),
+    Credit("Infinity X", stringResource(R.string.about_play_integrity_alignment_and_zero)),
     Credit("PixelOS", "Pixel GMS"),
-    Credit("LunarisAOSP", "Dolby Atmos integration"),
+    Credit("LunarisAOSP", stringResource(R.string.about_dolby_atmos_integration)),
     Credit(
-        "PropImitationHooks authors",
+        stringResource(R.string.about_propimitationhooks_authors),
         "Adithya R, Jyotiraditya Panda, basamaryan, bheatleyyy, Abhay Singh Gill, aswin7469, " +
             "Simão Gomes Viana, Akash Srivastava, XiaoTong6666, uwu-gl, kenway214, tejas101k, " +
             "NurKeinNeid and others",
@@ -80,7 +81,7 @@ fun AboutScreen(
     val version = SystemProperties.get("ro.zeroone.version").ifBlank { Build.VERSION.RELEASE }
     val maintainer = SystemProperties.get("ro.zeroone.maintainer", "").trim()
     val middleStatValue = maintainer.ifBlank { Build.VERSION.RELEASE }
-    val middleStatLabel = if (maintainer.isNotBlank()) "Maintainer" else "Android"
+    val middleStatLabel = if (maintainer.isNotBlank()) stringResource(R.string.about_maintainer) else "Android"
 
     HubPage(title = "", onBack = onBack, showLargeTitle = false) {
         // 1. Serene Silk-Wave '0ne' Wordmark Hero + 3 Frosted Glass Stat Tiles

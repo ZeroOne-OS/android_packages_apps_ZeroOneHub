@@ -85,7 +85,7 @@ private val TIMEOUT_OPTIONS = listOf(
 )
 
 private val SNOOZE_OPTIONS = listOf(
-    0 to "Off",
+    0 to "",
     60_000 to "1m",
     180_000 to "3m",
     300_000 to "5m",
@@ -728,7 +728,7 @@ fun HeadsUpScreen(onBack: () -> Unit) {
                                     color = if (selected) colors.primary else colors.surfaceContainerHighest,
                                 ) {
                                     Text(
-                                        text = label,
+                                        text = if (ms == 0) stringResource(R.string.hu_snooze_off) else label,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
