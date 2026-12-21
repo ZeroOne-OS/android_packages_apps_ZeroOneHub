@@ -1341,4 +1341,190 @@
     <string name="ch_plug_usb">USB</string>
     <string name="ch_plug_wireless">Nirkabel</string>
     <string name="ch_plug_dock">Dock</string>
+
+    <!-- System Power & Battery category -->
+    <string name="hub_system_sec_power">Baterai, Daya &amp; Jaringan</string>
+
+    <!-- 1. Idle Drain & Deep Sleep Monitor -->
+    <string name="idle_title">Idle Drain &amp; Deep Sleep</string>
+    <string name="idle_subtitle">Pantau konsumsi baterai saat layar mati, rasio deep sleep, dan waktu bangun</string>
+    <string name="idle_home_summary">Analitik drain %/jam saat tidur, rasio deep sleep, dan layar mati</string>
+    <string name="idle_chip_session">Sesi idle</string>
+    <string name="idle_chip_since_boot">Sejak boot</string>
+    <string name="idle_chip_boot_sleep">Deep sleep boot: %1$d%%</string>
+    <string name="idle_hero_title">Ringkasan Layar Mati</string>
+    <string name="idle_metric_drain_hr">Drain / jam</string>
+    <string name="idle_metric_deep_sleep">Deep Sleep</string>
+    <string name="idle_metric_awake">Aktif</string>
+    <string name="idle_empty_title">Belum ada sesi idle tercatat</string>
+    <string name="idle_empty_body">Biarkan layar mati tanpa dicas minimal 10 menit. ZeroOne mencatat idle drain dan deep sleep tanpa wakeup tambahan.</string>
+    <string name="idle_curve_title">Tren Idle Drain &amp; Deep Sleep</string>
+    <string name="idle_curve_footer">Rata-rata 7 sesi: %1$s drain · %2$d%% deep sleep</string>
+    <string name="idle_recent_title">Sesi Idle Terbaru</string>
+    <string name="idle_row_sleep">Deep sleep %1$d%% · Aktif %2$s</string>
+    <string name="idle_companion_title">Pendamping pengisian</string>
+    <string name="idle_clear_title">Hapus riwayat idle drain?</string>
+    <string name="idle_clear_msg">Semua catatan sesi idle drain akan dihapus permanen.</string>
+
+    <!-- 2. Sleep Mode -->
+    <string name="sleep_title">Mode Tidur</string>
+    <string name="sleep_subtitle">Hemat baterai otomatis saat tidur dan pulihkan jaringan saat bangun</string>
+    <string name="sleep_home_summary">Penghemat baterai terjadwal dengan pemulihan Wi-Fi, data, BT &amp; AOD otomatis</string>
+    <string name="sleep_tile_active">Aktif</string>
+    <string name="sleep_tile_armed">Siaga</string>
+    <string name="sleep_hero_title">Perisai Baterai Semalaman</string>
+    <string name="sleep_hero_body">Menunggu layar mati terlebih dahulu dan tidak pernah memutus panggilan aktif. Semua pengaturan kembali otomatis saat bangun atau setelah reboot.</string>
+    <string name="sleep_sec_schedule">Jadwal &amp; jeda tunggu</string>
+    <string name="sleep_sched_manual">Manual saja</string>
+    <string name="sleep_delay_label">Tunggu setelah layar mati: %1$d mnt</string>
+    <string name="sleep_delay_instant">Langsung</string>
+    <string name="sleep_sec_actions">Aksi saat Mode Tidur</string>
+    <string name="sleep_opt_wifi">Matikan Wi-Fi</string>
+    <string name="sleep_opt_data">Matikan Data Seluler</string>
+    <string name="sleep_opt_bt">Matikan Bluetooth</string>
+    <string name="sleep_opt_aod">Matikan Always-On Display</string>
+    <string name="sleep_opt_sync">Jeda sinkronisasi otomatis</string>
+    <string name="sleep_opt_saver">Aktifkan Penghemat Baterai</string>
+    <string name="sleep_opt_pause_charging">Jeda Mode Tidur saat dicas</string>
+
+    <!-- 3. Smart 5G -->
+    <string name="s5g_title">Smart 5G</string>
+    <string name="s5g_subtitle">Turun otomatis ke 4G/LTE saat layar mati atau baterai rendah</string>
+    <string name="s5g_home_summary">Hemat baterai siaga dengan turun otomatis dari 5G ke 4G saat idle</string>
+    <string name="s5g_status_4g">Mode hemat 4G aktif</string>
+    <string name="s5g_status_active">Memantau</string>
+    <string name="s5g_hero_title">Penghematan Daya 5G Cerdas</string>
+    <string name="s5g_hero_body">Menggunakan kontrol jaringan resmi Android tanpa mengubah pilihan jaringan SIM utama dan tidak memutus panggilan aktif.</string>
+    <string name="s5g_sec_rules">Pemicu otomatis ke 4G</string>
+    <string name="s5g_screen_off_label">Turun ke 4G setelah layar mati</string>
+    <string name="s5g_low_batt_label">Turun ke 4G saat baterai rendah</string>
+    <string name="s5g_keep_charging_title">Tetap 5G saat mengisi daya</string>
+    <string name="s5g_keep_charging_sub">Pertahankan kecepatan 5G penuh selama charger terpasang</string>
+
+    <!-- 4. Hotspot Guard -->
+    <string name="hs_title">Hotspot Guard</string>
+    <string name="hs_subtitle">Jaga kuota dengan batas data per sesi dan mati otomatis saat kosong</string>
+    <string name="hs_home_summary">Batas kuota hotspot, mati otomatis saat idle, &amp; daftar perangkat konek</string>
+    <string name="hs_status_active">Hotspot aktif</string>
+    <string name="hs_status_standby">Siaga</string>
+    <string name="hs_hero_title">Pengawas Hotspot Langsung</string>
+    <string name="hs_metric_clients">Tersambung</string>
+    <string name="hs_metric_session_data">Data Sesi</string>
+    <string name="hs_sec_data_limit">Batas kuota per sesi</string>
+    <string name="hs_unlimited">Tanpa batas</string>
+    <string name="hs_sec_idle_off">Matikan otomatis jika 0 perangkat tersambung</string>
+    <string name="hs_sec_clients">Perangkat tersambung</string>
+    <string name="hs_client_label">Perangkat #%1$d</string>
+
+    <!-- 5. Auto-Start & Background Manager -->
+    <string name="autostart_title">Manajer Auto-Start</string>
+    <string name="autostart_subtitle">Cegah aplikasi berjalan otomatis di latar belakang atau saat menyala</string>
+    <string name="autostart_home_summary">Atur izin jalan otomatis &amp; latar belakang per aplikasi tanpa root</string>
+    <string name="autostart_restricted_count">%1$d aplikasi dibatasi</string>
+    <string name="autostart_hero_title">Kontrol Jalankan Latar Belakang</string>
+    <string name="autostart_hero_body">Memakai pembatasan latar belakang AppOps bawaan Android tanpa root. Biarkan aplikasi chat tetap diizinkan agar notifikasi lancar.</string>
+    <string name="autostart_sec_apps">Aplikasi terpasang</string>
+    <string name="autostart_state_blocked">Auto-start latar belakang dibatasi</string>
+    <string name="autostart_state_allowed">Diizinkan di latar belakang</string>
+
+    <!-- 6. ZeroFreeze -->
+    <string name="freeze_title">ZeroFreeze</string>
+    <string name="freeze_subtitle">Hibernasi otomatis aplikasi boros saat layar mati — tanpa root</string>
+    <string name="freeze_home_summary">Bekukan aplikasi latar belakang pilihan saat layar mati atau via QS Tile</string>
+    <string name="freeze_tile_count">%1$d aplikasi</string>
+    <string name="freeze_tile_triggered">Membekukan %1$d app</string>
+    <string name="freeze_tile_empty">Pilih aplikasi</string>
+    <string name="freeze_hero_title">Hibernasi Latar Belakang Cerdas</string>
+    <string name="freeze_hero_body">Menghentikan aplikasi pilihan setelah layar mati sambil melindungi aplikasi aktif, pemutar musik, navigasi, keyboard, dan launcher.</string>
+    <string name="freeze_now_btn">Bekukan pilihan sekarang</string>
+    <string name="freeze_last_run">Terakhir membekukan %1$d aplikasi</string>
+    <string name="freeze_sec_delay">Jeda beku otomatis setelah layar mati</string>
+    <string name="freeze_delay_manual">Manual saja</string>
+    <string name="freeze_sec_apps">Aplikasi yang dibekukan</string>
+
+    <!-- 7. Per-App DPI & Font Scale Studio -->
+    <string name="dpi_title">DPI &amp; Font Per-Aplikasi</string>
+    <string name="dpi_subtitle">Atur kepadatan tampilan dan ukuran teks khusus untuk tiap aplikasi</string>
+    <string name="dpi_home_summary">Skala DPI dan ukuran font kustom per aplikasi dengan pratinjau langsung</string>
+    <string name="dpi_active_count">%1$d aplikasi dikustom</string>
+    <string name="dpi_hero_title">Studio Skala Per-Aplikasi</string>
+    <string name="dpi_hero_body">Sesuaikan kepadatan UI atau teks untuk aplikasi tertentu tanpa mengubah ukuran layar global. Buka ulang aplikasi untuk menerapkan.</string>
+    <string name="dpi_preview_sample">Pratinjau teks UI · Keterbacaan ringkas atau lega</string>
+    <string name="dpi_scale_label">Skala DPI tampilan: %1$d%%</string>
+    <string name="dpi_font_label">Skala font: %1$d%%</string>
+    <string name="dpi_reset_app">Kembalikan default</string>
+    <string name="dpi_sec_apps">Pilih aplikasi untuk disesuaikan</string>
+    <string name="dpi_default_label">Default sistem (100%)</string>
+
+    <!-- 8. Quick Performance / Thermal Profiles -->
+    <string name="perf_title">Profil Performa</string>
+    <string name="perf_subtitle">Ganti mode Eco, Seimbang, atau Turbo secara global atau per aplikasi</string>
+    <string name="perf_home_summary">Profil Eco / Seimbang / Turbo 1-ketuk dengan batas keamanan suhu</string>
+    <string name="perf_mode_eco">Eco</string>
+    <string name="perf_mode_balanced">Seimbang</string>
+    <string name="perf_mode_turbo">Turbo</string>
+    <string name="perf_hero_title">Daya &amp; Kecepatan Adaptif</string>
+    <string name="perf_hero_body">Mode Turbo otomatis turun ke Seimbang di suhu 43°C atau baterai di bawah 15% demi keamanan perangkat. Game tetap ditangani ZeroEngine.</string>
+    <string name="perf_sec_apps">Override per aplikasi (ketuk untuk ganti)</string>
+    <string name="perf_app_follow">Ikuti global</string>
+
+    <!-- 9. Per-App Sensor Blocker -->
+    <string name="sblock_title">Pemblokir Sensor</string>
+    <string name="sblock_subtitle">Blokir sensor gerak per aplikasi untuk hentikan iklan goyang HP</string>
+    <string name="sblock_home_summary">Blokir akselerometer &amp; giroskop per app tanpa mematikan rotasi otomatis</string>
+    <string name="sblock_count_chip">%1$d app diblokir</string>
+    <string name="sblock_hero_title">Anti Iklan Goyang E-Commerce</string>
+    <string name="sblock_hero_body">Mencegah aplikasi belanja atau berita membaca akselerometer, giroskop, dan sensor langkah tanpa mengganggu rotasi layar sistem atau kamera.</string>
+    <string name="sblock_sec_apps">Pilih aplikasi untuk blokir sensor gerak</string>
+    <string name="sblock_state_blocked">Sensor gerak diblokir</string>
+    <string name="sblock_state_allowed">Sensor diizinkan</string>
+
+    <!-- 10. Notification Vault -->
+    <string name="nvault_title">Brankas Notifikasi</string>
+    <string name="nvault_subtitle">Arsip lokal notifikasi yang bisa dicari &amp; penangkap pesan terhapus</string>
+    <string name="nvault_home_summary">Lihat kembali notifikasi terlewat dan pesan chat yang ditarik/dihapus</string>
+    <string name="nvault_count_chip">%1$d tersimpan · %2$d dihapus</string>
+    <string name="nvault_hero_title">Arsip Pesan &amp; Notifikasi Lokal</string>
+    <string name="nvault_keep_days">Simpan %1$d hari</string>
+    <string name="nvault_tab_retracted">Dihapus / Ditarik</string>
+    <string name="nvault_tab_pinned">Disematkan</string>
+    <string name="nvault_sec_entries">Notifikasi tersimpan</string>
+    <string name="nvault_badge_retracted">Dihapus</string>
+    <string name="nvault_empty">Belum ada notifikasi terekam</string>
+    <string name="nvault_clear_title">Hapus notifikasi tidak disematkan?</string>
+    <string name="nvault_clear_msg">Riwayat notifikasi biasa akan dihapus. Notifikasi yang disematkan tetap aman.</string>
+
+    <!-- 11. Smart Clipboard History -->
+    <string name="clip_hist_title">Riwayat Clipboard</string>
+    <string name="clip_hist_subtitle">Tempel cepat salinan terbaru &amp; template disematkan tanpa simpan OTP/sandi</string>
+    <string name="clip_hist_home_summary">Riwayat salinan lokal, template teks favorit, &amp; QS Tile Tempel Cepat</string>
+    <string name="clip_hist_tile_label">Tempel Cepat</string>
+    <string name="clip_hist_tile_sub_on">Buka brankas</string>
+    <string name="clip_hist_count_chip">%1$d klip tersimpan</string>
+    <string name="clip_hist_hero_title">Brankas Tempel Cepat</string>
+    <string name="clip_hist_hero_body">Ketuk item mana saja untuk langsung menyalin. Teks sensitif (OTP &amp; pengelola sandi) otomatis dilewati.</string>
+    <string name="clip_hist_sec_clips">Salinan &amp; template tersimpan</string>
+    <string name="clip_hist_empty">Salin teks apa saja atau ketuk + untuk tambah template disematkan</string>
+    <string name="clip_hist_copied">Disalin ke clipboard</string>
+    <string name="clip_hist_add_template">Tambah template disematkan</string>
+    <string name="clip_hist_template_hint">Alamat, nomor rekening, email, atau balasan cepat…</string>
+    <string name="clip_hist_save_pin">Simpan &amp; Sematkan</string>
+
+    <!-- 12. Privacy Radar -->
+    <string name="pradar_title">Radar Privasi</string>
+    <string name="pradar_subtitle">Linimasa 24 jam akses kamera, mikrofon, lokasi, clipboard, kontak, dan SMS</string>
+    <string name="pradar_home_summary">Pantau aplikasi yang mengakses sensor sensitif &amp; batasi dalam 1 ketuk</string>
+    <string name="pradar_count_chip">%1$d akses (24 jam)</string>
+    <string name="pradar_hero_title">Radar Izin 24 Jam</string>
+    <string name="pradar_hero_body">Audit langsung dari AppOps Android yang menampilkan akses izin sensitif terbaru beserta tombol blokir instan 1 ketuk.</string>
+    <string name="pradar_cat_camera">Kamera</string>
+    <string name="pradar_cat_mic">Mikrofon</string>
+    <string name="pradar_cat_location">Lokasi</string>
+    <string name="pradar_cat_clipboard">Clipboard</string>
+    <string name="pradar_cat_contacts">Kontak</string>
+    <string name="pradar_cat_sms">SMS</string>
+    <string name="pradar_sec_timeline">Akses terbaru</string>
+    <string name="pradar_empty">Tidak ada akses sensitif tercatat dalam 24 jam terakhir</string>
+    <string name="pradar_restrict">Batasi</string>
+    <string name="pradar_blocked">Diblokir</string>
 </resources>

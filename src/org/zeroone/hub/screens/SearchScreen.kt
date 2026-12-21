@@ -24,25 +24,33 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NetworkCell
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.TouchApp
@@ -50,6 +58,7 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -281,6 +290,15 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "TouchApp" -> Icons.Rounded.TouchApp
     "Security" -> Icons.Rounded.Security
     "BatteryChargingFull" -> Icons.Rounded.BatteryChargingFull
+    "Bedtime" -> Icons.Rounded.Bedtime
+    "NetworkCell" -> Icons.Rounded.NetworkCell
+    "WifiTethering" -> Icons.Rounded.WifiTethering
+    "PowerSettingsNew" -> Icons.Rounded.PowerSettingsNew
+    "AcUnit" -> Icons.Rounded.AcUnit
+    "AspectRatio" -> Icons.Rounded.AspectRatio
+    "SensorsOff" -> Icons.Rounded.SensorsOff
+    "ContentPaste" -> Icons.Rounded.ContentPaste
+    "Radar" -> Icons.Rounded.Radar
     "Info" -> Icons.Rounded.Info
     else -> featureIcon(name)
 }

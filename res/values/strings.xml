@@ -1443,4 +1443,190 @@
     <string name="ch_plug_usb">USB</string>
     <string name="ch_plug_wireless">Wireless</string>
     <string name="ch_plug_dock">Dock</string>
+
+    <!-- System Power & Battery category -->
+    <string name="hub_system_sec_power">Battery, Power &amp; Network</string>
+
+    <!-- 1. Idle Drain & Deep Sleep Monitor -->
+    <string name="idle_title">Idle Drain &amp; Deep Sleep</string>
+    <string name="idle_subtitle">Monitor screen-off battery drain, overnight deep sleep ratio, and wake time</string>
+    <string name="idle_home_summary">Overnight drain %/hr, deep sleep ratio, and screen-off awake analytics</string>
+    <string name="idle_chip_session">Idle session</string>
+    <string name="idle_chip_since_boot">Since boot</string>
+    <string name="idle_chip_boot_sleep">Boot deep sleep: %1$d%%</string>
+    <string name="idle_hero_title">Screen-Off Idle Summary</string>
+    <string name="idle_metric_drain_hr">Drain / hr</string>
+    <string name="idle_metric_deep_sleep">Deep Sleep</string>
+    <string name="idle_metric_awake">Awake</string>
+    <string name="idle_empty_title">No idle sessions recorded yet</string>
+    <string name="idle_empty_body">Leave your screen off unplugged for at least 10 minutes. ZeroOne logs idle drain and deep sleep with zero extra wakeups.</string>
+    <string name="idle_curve_title">Idle Drain &amp; Deep Sleep Trend</string>
+    <string name="idle_curve_footer">7-session avg: %1$s drain · %2$d%% deep sleep</string>
+    <string name="idle_recent_title">Recent Idle Sessions</string>
+    <string name="idle_row_sleep">Deep sleep %1$d%% · Awake %2$s</string>
+    <string name="idle_companion_title">Charging companion</string>
+    <string name="idle_clear_title">Clear idle drain history?</string>
+    <string name="idle_clear_msg">All recorded screen-off drain sessions will be permanently removed.</string>
+
+    <!-- 2. Sleep Mode -->
+    <string name="sleep_title">Sleep Mode</string>
+    <string name="sleep_subtitle">Automatically save battery overnight and restore your radios when you wake</string>
+    <string name="sleep_home_summary">Scheduled deep-idle power saver with automatic radio &amp; AOD restore</string>
+    <string name="sleep_tile_active">Active</string>
+    <string name="sleep_tile_armed">Armed</string>
+    <string name="sleep_hero_title">Overnight Battery Shield</string>
+    <string name="sleep_hero_body">Waits until your screen stays off and never interrupts active calls. All toggles restore automatically when Sleep Mode ends or after a reboot.</string>
+    <string name="sleep_sec_schedule">Schedule &amp; grace delay</string>
+    <string name="sleep_sched_manual">Manual only</string>
+    <string name="sleep_delay_label">Wait after screen turns off: %1$d min</string>
+    <string name="sleep_delay_instant">Instant</string>
+    <string name="sleep_sec_actions">Actions during Sleep Mode</string>
+    <string name="sleep_opt_wifi">Turn off Wi-Fi</string>
+    <string name="sleep_opt_data">Turn off Mobile Data</string>
+    <string name="sleep_opt_bt">Turn off Bluetooth</string>
+    <string name="sleep_opt_aod">Pause Always-On Display</string>
+    <string name="sleep_opt_sync">Pause background auto-sync</string>
+    <string name="sleep_opt_saver">Enable Battery Saver</string>
+    <string name="sleep_opt_pause_charging">Pause Sleep Mode while charging</string>
+
+    <!-- 3. Smart 5G -->
+    <string name="s5g_title">Smart 5G</string>
+    <string name="s5g_subtitle">Automatically drop to 4G/LTE when screen is off or battery runs low</string>
+    <string name="s5g_home_summary">Save standby battery by downshifting 5G to 4G on idle or low battery</string>
+    <string name="s5g_status_4g">4G saver active</string>
+    <string name="s5g_status_active">Monitoring</string>
+    <string name="s5g_hero_title">Intelligent 5G Power Saving</string>
+    <string name="s5g_hero_body">Uses Android power-reason network control without touching your preferred SIM mode, and never interrupts active calls.</string>
+    <string name="s5g_sec_rules">Auto-4G triggers</string>
+    <string name="s5g_screen_off_label">Switch to 4G after screen off</string>
+    <string name="s5g_low_batt_label">Switch to 4G on low battery</string>
+    <string name="s5g_keep_charging_title">Keep 5G while charging</string>
+    <string name="s5g_keep_charging_sub">Stay on full 5G speed whenever the charger is plugged in</string>
+
+    <!-- 4. Hotspot Guard -->
+    <string name="hs_title">Hotspot Guard</string>
+    <string name="hs_subtitle">Protect your data plan with per-session limits and automatic idle turn-off</string>
+    <string name="hs_home_summary">Hotspot data cap, idle auto-off, and connected client monitor</string>
+    <string name="hs_status_active">Hotspot active</string>
+    <string name="hs_status_standby">Standby</string>
+    <string name="hs_hero_title">Live Tethering Guard</string>
+    <string name="hs_metric_clients">Connected</string>
+    <string name="hs_metric_session_data">Session Data</string>
+    <string name="hs_sec_data_limit">Per-session data limit</string>
+    <string name="hs_unlimited">Unlimited</string>
+    <string name="hs_sec_idle_off">Auto-off when no devices connected</string>
+    <string name="hs_sec_clients">Connected devices</string>
+    <string name="hs_client_label">Device #%1$d</string>
+
+    <!-- 5. Auto-Start & Background Manager -->
+    <string name="autostart_title">Auto-Start Manager</string>
+    <string name="autostart_subtitle">Prevent apps from launching silently in the background or at boot</string>
+    <string name="autostart_home_summary">Control background startup &amp; auto-run permissions per app</string>
+    <string name="autostart_restricted_count">%1$d apps restricted</string>
+    <string name="autostart_hero_title">Background Launch Control</string>
+    <string name="autostart_hero_body">Uses native Android AppOps background restriction without root. Keep messaging apps unrestricted for instant notifications.</string>
+    <string name="autostart_sec_apps">Installed apps</string>
+    <string name="autostart_state_blocked">Background startup restricted</string>
+    <string name="autostart_state_allowed">Allowed in background</string>
+
+    <!-- 6. ZeroFreeze -->
+    <string name="freeze_title">ZeroFreeze</string>
+    <string name="freeze_subtitle">Auto-hibernate power-hungry apps when the screen turns off — no root needed</string>
+    <string name="freeze_home_summary">Auto-freeze chosen background apps on screen off or 1-tap QS tile</string>
+    <string name="freeze_tile_count">%1$d apps</string>
+    <string name="freeze_tile_triggered">Froze %1$d apps</string>
+    <string name="freeze_tile_empty">Select apps</string>
+    <string name="freeze_hero_title">Smart Background Hibernation</string>
+    <string name="freeze_hero_body">Safely stops chosen apps after screen-off while automatically protecting foreground apps, active media, navigation, keyboard, and launcher.</string>
+    <string name="freeze_now_btn">Freeze selected now</string>
+    <string name="freeze_last_run">Last sweep froze %1$d apps</string>
+    <string name="freeze_sec_delay">Auto-freeze delay after screen off</string>
+    <string name="freeze_delay_manual">Manual only</string>
+    <string name="freeze_sec_apps">Apps to freeze</string>
+
+    <!-- 7. Per-App DPI & Font Scale Studio -->
+    <string name="dpi_title">Per-App DPI &amp; Font</string>
+    <string name="dpi_subtitle">Adjust display density and font scale individually for any app</string>
+    <string name="dpi_home_summary">Custom DPI and text scale overrides per app with live preview</string>
+    <string name="dpi_active_count">%1$d custom apps</string>
+    <string name="dpi_hero_title">Per-App Scaling Studio</string>
+    <string name="dpi_hero_body">Fine-tune UI density or text size for specific apps without changing your global display size. Reopen the app to apply changes.</string>
+    <string name="dpi_preview_sample">Sample UI preview · Compact or spacious readability</string>
+    <string name="dpi_scale_label">Display DPI scale: %1$d%%</string>
+    <string name="dpi_font_label">Font scale: %1$d%%</string>
+    <string name="dpi_reset_app">Reset to default</string>
+    <string name="dpi_sec_apps">Choose an app to customize</string>
+    <string name="dpi_default_label">System default (100%)</string>
+
+    <!-- 8. Quick Performance / Thermal Profiles -->
+    <string name="perf_title">Performance Profiles</string>
+    <string name="perf_subtitle">Switch Eco, Balanced, or Turbo modes globally or per non-game app</string>
+    <string name="perf_home_summary">1-tap Eco / Balanced / Turbo profiles with thermal safety cutoff</string>
+    <string name="perf_mode_eco">Eco</string>
+    <string name="perf_mode_balanced">Balanced</string>
+    <string name="perf_mode_turbo">Turbo</string>
+    <string name="perf_hero_title">Adaptive Power &amp; Speed</string>
+    <string name="perf_hero_body">Turbo automatically steps back to Balanced at 43°C or under 15% battery to keep hardware safe. Games continue using ZeroEngine.</string>
+    <string name="perf_sec_apps">Per-app overrides (tap to cycle)</string>
+    <string name="perf_app_follow">Follow global</string>
+
+    <!-- 9. Per-App Sensor Blocker -->
+    <string name="sblock_title">Sensor Blocker</string>
+    <string name="sblock_subtitle">Block motion &amp; shake sensors per app to stop shake-to-open ads</string>
+    <string name="sblock_home_summary">Block accelerometer &amp; gyro per app without disabling system auto-rotate</string>
+    <string name="sblock_count_chip">%1$d apps blocked</string>
+    <string name="sblock_hero_title">Anti Shake-to-Open Ads</string>
+    <string name="sblock_hero_body">Stops selected shopping and news apps from reading accelerometer, gyroscope, or step sensors while keeping system auto-rotate and camera untouched.</string>
+    <string name="sblock_sec_apps">Choose apps to block motion sensors</string>
+    <string name="sblock_state_blocked">Motion sensors blocked</string>
+    <string name="sblock_state_allowed">Sensors allowed</string>
+
+    <!-- 10. Notification Vault -->
+    <string name="nvault_title">Notification Vault</string>
+    <string name="nvault_subtitle">Searchable local archive of notifications and retracted/deleted messages</string>
+    <string name="nvault_home_summary">Recover dismissed notifications and deleted chat messages locally</string>
+    <string name="nvault_count_chip">%1$d saved · %2$d deleted</string>
+    <string name="nvault_hero_title">Local Message &amp; Alert Archive</string>
+    <string name="nvault_keep_days">Keep %1$d days</string>
+    <string name="nvault_tab_retracted">Deleted / Retracted</string>
+    <string name="nvault_tab_pinned">Pinned</string>
+    <string name="nvault_sec_entries">Archived notifications</string>
+    <string name="nvault_badge_retracted">Deleted</string>
+    <string name="nvault_empty">No notifications captured yet</string>
+    <string name="nvault_clear_title">Clear unpinned notifications?</string>
+    <string name="nvault_clear_msg">Unpinned notification logs will be removed. Pinned notifications stay saved.</string>
+
+    <!-- 11. Smart Clipboard History -->
+    <string name="clip_hist_title">Clipboard History</string>
+    <string name="clip_hist_subtitle">Quick-paste recent clips and pinned templates while skipping passwords &amp; OTPs</string>
+    <string name="clip_hist_home_summary">Local clip history, pinned text templates, and Quick Paste QS tile</string>
+    <string name="clip_hist_tile_label">Quick Paste</string>
+    <string name="clip_hist_tile_sub_on">Open vault</string>
+    <string name="clip_hist_count_chip">%1$d clips saved</string>
+    <string name="clip_hist_hero_title">Quick Paste Vault</string>
+    <string name="clip_hist_hero_body">Tap any item to copy immediately. Sensitive clips (OTPs &amp; password managers) are automatically skipped.</string>
+    <string name="clip_hist_sec_clips">Saved clips &amp; templates</string>
+    <string name="clip_hist_empty">Copy any text or tap + to add a pinned template</string>
+    <string name="clip_hist_copied">Copied to clipboard</string>
+    <string name="clip_hist_add_template">Add pinned template</string>
+    <string name="clip_hist_template_hint">Address, bank account, email, or quick reply…</string>
+    <string name="clip_hist_save_pin">Save &amp; Pin</string>
+
+    <!-- 12. Privacy Radar -->
+    <string name="pradar_title">Privacy Radar</string>
+    <string name="pradar_subtitle">24-hour timeline of camera, mic, location, clipboard, contacts, and SMS access</string>
+    <string name="pradar_home_summary">See which apps accessed sensitive sensors &amp; revoke with 1 tap</string>
+    <string name="pradar_count_chip">%1$d accesses (24h)</string>
+    <string name="pradar_hero_title">24-Hour Permission Radar</string>
+    <string name="pradar_hero_body">Live audit from Android AppOps showing recent sensitive permission accesses across your apps with instant 1-tap restriction.</string>
+    <string name="pradar_cat_camera">Camera</string>
+    <string name="pradar_cat_mic">Microphone</string>
+    <string name="pradar_cat_location">Location</string>
+    <string name="pradar_cat_clipboard">Clipboard</string>
+    <string name="pradar_cat_contacts">Contacts</string>
+    <string name="pradar_cat_sms">SMS</string>
+    <string name="pradar_sec_timeline">Recent accesses</string>
+    <string name="pradar_empty">No sensitive accesses recorded in the last 24 hours</string>
+    <string name="pradar_restrict">Restrict</string>
+    <string name="pradar_blocked">Blocked</string>
 </resources>

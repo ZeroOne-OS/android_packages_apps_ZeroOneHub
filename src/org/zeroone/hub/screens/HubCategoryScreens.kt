@@ -21,25 +21,35 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.NetworkCell
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
@@ -50,6 +60,7 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -513,6 +524,34 @@ fun PrivacyCategoryScreen(
                         serene = serene,
                         onClick = { onOpen(Routes.CLIPBOARD_GUARD) },
                     )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.clip_hist_title),
+                        summary = stringResource(R.string.clip_hist_home_summary),
+                        icon = Icons.Rounded.ContentPaste,
+                        serene = serene,
+                        onClick = { onOpen(Routes.CLIPBOARD_HISTORY) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.sblock_title),
+                        summary = stringResource(R.string.sblock_home_summary),
+                        icon = Icons.Rounded.SensorsOff,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SENSOR_BLOCKER) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.nvault_title),
+                        summary = stringResource(R.string.nvault_home_summary),
+                        icon = Icons.Rounded.Notifications,
+                        serene = serene,
+                        onClick = { onOpen(Routes.NOTIF_VAULT) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.pradar_title),
+                        summary = stringResource(R.string.pradar_home_summary),
+                        icon = Icons.Rounded.Radar,
+                        serene = serene,
+                        onClick = { onOpen(Routes.PRIVACY_RADAR) },
+                    )
                 }
             }
         }
@@ -524,6 +563,20 @@ fun PrivacyCategoryScreen(
                 serene = serene,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HubSereneWellRow(
+                        title = stringResource(R.string.autostart_title),
+                        summary = stringResource(R.string.autostart_home_summary),
+                        icon = Icons.Rounded.PowerSettingsNew,
+                        serene = serene,
+                        onClick = { onOpen(Routes.AUTO_START) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.freeze_title),
+                        summary = stringResource(R.string.freeze_home_summary),
+                        icon = Icons.Rounded.AcUnit,
+                        serene = serene,
+                        onClick = { onOpen(Routes.ZERO_FREEZE) },
+                    )
                     if (sidebarIntent != null) {
                         HubSereneWellRow(
                             title = stringResource(R.string.sidebar_title),
@@ -646,10 +699,10 @@ fun SystemCategoryScreen(
             }
         }
 
-        item(key = "cat_system_tweaks") {
+        item(key = "cat_system_power") {
             HubSereneSectionCard(
-                title = stringResource(R.string.hub_system_sec_system),
-                icon = Icons.Rounded.Tune,
+                title = stringResource(R.string.hub_system_sec_power),
+                icon = Icons.Rounded.Bolt,
                 serene = serene,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -659,6 +712,59 @@ fun SystemCategoryScreen(
                         icon = Icons.Rounded.BatteryChargingFull,
                         serene = serene,
                         onClick = { onOpen(Routes.CHARGING_HISTORY) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.idle_title),
+                        summary = stringResource(R.string.idle_home_summary),
+                        icon = Icons.Rounded.Bedtime,
+                        serene = serene,
+                        onClick = { onOpen(Routes.IDLE_DRAIN) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.sleep_title),
+                        summary = stringResource(R.string.sleep_home_summary),
+                        icon = Icons.Rounded.Bedtime,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SLEEP_MODE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.s5g_title),
+                        summary = stringResource(R.string.s5g_home_summary),
+                        icon = Icons.Rounded.NetworkCell,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SMART_5G) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.hs_title),
+                        summary = stringResource(R.string.hs_home_summary),
+                        icon = Icons.Rounded.WifiTethering,
+                        serene = serene,
+                        onClick = { onOpen(Routes.HOTSPOT_GUARD) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.perf_title),
+                        summary = stringResource(R.string.perf_home_summary),
+                        icon = Icons.Rounded.Speed,
+                        serene = serene,
+                        onClick = { onOpen(Routes.PERF_PROFILES) },
+                    )
+                }
+            }
+        }
+
+        item(key = "cat_system_tweaks") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.hub_system_sec_system),
+                icon = Icons.Rounded.Tune,
+                serene = serene,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HubSereneWellRow(
+                        title = stringResource(R.string.dpi_title),
+                        summary = stringResource(R.string.dpi_home_summary),
+                        icon = Icons.Rounded.AspectRatio,
+                        serene = serene,
+                        onClick = { onOpen(Routes.APP_DPI) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.abc_title),

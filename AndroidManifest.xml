@@ -47,6 +47,10 @@
                 <action android:name="org.zeroone.hub.OPEN" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <!-- Keeps a fingerprint picked in the Hub on that Pixel's newest build -->
@@ -62,5 +66,50 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Quick Settings Tiles for Sleep Mode, ZeroFreeze, Perf Profiles, and Clipboard History -->
+        <service
+            android:name="org.zeroone.hub.tiles.SleepModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_sleep_mode"
+            android:label="@string/sleep_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.ZeroFreezeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_zerofreeze"
+            android:label="@string/freeze_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.PerfProfileTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_perf_profile"
+            android:label="@string/perf_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.ClipboardHistoryTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_clipboard_history"
+            android:label="@string/clip_hist_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

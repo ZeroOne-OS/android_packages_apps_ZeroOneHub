@@ -5,6 +5,8 @@
 
 package org.zeroone.hub
 
+import android.content.ComponentName
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,34 +26,46 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.zeroone.hub.screens.AboutScreen
+import org.zeroone.hub.screens.AppDpiStudioScreen
 import org.zeroone.hub.screens.AppRefreshRateScreen
 import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
+import org.zeroone.hub.screens.AutoStartManagerScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.ButtonActionsScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
+import org.zeroone.hub.screens.ClipboardHistoryScreen
 import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.HapticsStudioScreen
 import org.zeroone.hub.screens.HeadsUpScreen
+import org.zeroone.hub.screens.HotspotGuardScreen
 import org.zeroone.hub.screens.IconPacksScreen
+import org.zeroone.hub.screens.IdleDrainScreen
 import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.NetworkFirewallScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
 import org.zeroone.hub.screens.NotificationFilterScreen
+import org.zeroone.hub.screens.NotificationVaultScreen
+import org.zeroone.hub.screens.PerfProfilesScreen
+import org.zeroone.hub.screens.PrivacyRadarScreen
 import org.zeroone.hub.screens.ProfileBackupScreen
 import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
+import org.zeroone.hub.screens.SensorBlockerScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
+import org.zeroone.hub.screens.SleepModeScreen
+import org.zeroone.hub.screens.Smart5gScreen
 import org.zeroone.hub.screens.SmartAppDisplayScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
+import org.zeroone.hub.screens.ZeroFreezeScreen
 import org.zeroone.hub.screens.AnimationsScreen
 import org.zeroone.hub.screens.BootAnimationScreen
 import org.zeroone.hub.screens.ChangelogScreen
@@ -83,13 +97,26 @@ class HubActivity : ComponentActivity() {
                 val back: () -> Unit = { if (!nav.popBackStack()) finish() }
                 // Settings opens a page directly (ZeroOneHubLink: org.zeroone.hub.extra.PAGE),
                 // e.g. "feature/qs" or "integrity"; back from it returns to the Hub's home
-                val page = remember { intent?.getStringExtra(EXTRA_PAGE) }
-                // Direct deep-link from StatusBarTuner -> Icon Packs or Lockscreen/Settings -> Lock Studio
-                // starts straight on that screen so Back returns cleanly without stacking Hub Home.
+                val tileRoute = remember {
+                    val comp = intent?.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
+                    when (comp?.className) {
+                        "org.zeroone.hub.tiles.SleepModeTileService" -> Routes.SLEEP_MODE
+                        "org.zeroone.hub.tiles.ZeroFreezeTileService" -> Routes.ZERO_FREEZE
+                        "org.zeroone.hub.tiles.PerfProfileTileService" -> Routes.PERF_PROFILES
+                        "org.zeroone.hub.tiles.ClipboardHistoryTileService" -> Routes.CLIPBOARD_HISTORY
+                        else -> null
+                    }
+                }
+                val page = remember { tileRoute ?: intent?.getStringExtra(EXTRA_PAGE) }
                 val startRoute = when (page) {
                     Routes.ICON_PACKS -> Routes.ICON_PACKS
                     Routes.LOCK_STUDIO -> Routes.LOCK_STUDIO
                     Routes.CHARGING_HISTORY -> Routes.CHARGING_HISTORY
+                    Routes.IDLE_DRAIN -> Routes.IDLE_DRAIN
+                    Routes.SLEEP_MODE -> Routes.SLEEP_MODE
+                    Routes.ZERO_FREEZE -> Routes.ZERO_FREEZE
+                    Routes.PERF_PROFILES -> Routes.PERF_PROFILES
+                    Routes.CLIPBOARD_HISTORY -> Routes.CLIPBOARD_HISTORY
                     else -> Routes.HOME
                 }
                 LaunchedEffect(page) {
@@ -235,6 +262,23 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.NOTIFICATION_FILTER) { NotificationFilterScreen(onBack = back) }
                     composable(Routes.BUTTON_ACTIONS) { ButtonActionsScreen(onBack = back) }
                     composable(Routes.CHARGING_HISTORY) { ChargingHistoryScreen(onBack = back) }
+                    composable(Routes.IDLE_DRAIN) {
+                        IdleDrainScreen(
+                            onOpenChargingHistory = { nav.navigate(Routes.CHARGING_HISTORY) },
+                            onBack = back,
+                        )
+                    }
+                    composable(Routes.SLEEP_MODE) { SleepModeScreen(onBack = back) }
+                    composable(Routes.SMART_5G) { Smart5gScreen(onBack = back) }
+                    composable(Routes.HOTSPOT_GUARD) { HotspotGuardScreen(onBack = back) }
+                    composable(Routes.AUTO_START) { AutoStartManagerScreen(onBack = back) }
+                    composable(Routes.ZERO_FREEZE) { ZeroFreezeScreen(onBack = back) }
+                    composable(Routes.APP_DPI) { AppDpiStudioScreen(onBack = back) }
+                    composable(Routes.PERF_PROFILES) { PerfProfilesScreen(onBack = back) }
+                    composable(Routes.SENSOR_BLOCKER) { SensorBlockerScreen(onBack = back) }
+                    composable(Routes.NOTIF_VAULT) { NotificationVaultScreen(onBack = back) }
+                    composable(Routes.CLIPBOARD_HISTORY) { ClipboardHistoryScreen(onBack = back) }
+                    composable(Routes.PRIVACY_RADAR) { PrivacyRadarScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,
