@@ -111,5 +111,27 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.PrivateDnsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_private_dns"
+            android:label="@string/sec_dns_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.SmartPixelsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_smart_pixels"
+            android:label="@string/daod_sp_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

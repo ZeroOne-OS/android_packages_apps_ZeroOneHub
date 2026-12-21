@@ -178,3 +178,80 @@ class ClipboardHistoryTileService : TileService() {
         private const val KEY_ENABLED = "zeroone_clipboard_history_enabled"
     }
 }
+
+/** Quick Settings tile cycling Private DNS: Off -> AdGuard -> Cloudflare -> Auto. */
+class PrivateDnsTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        refresh()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val cr = contentResolver
+        val curMode = Settings.Global.getString(cr, Settings.Global.PRIVATE_DNS_MODE).orEmpty()
+        val curHost = Settings.Global.getString(cr, Settings.Global.PRIVATE_DNS_SPECIFIER).orEmpty()
+        when {
+            curMode == "off" -> {
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_SPECIFIER, "dns.adguard-dns.com")
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_MODE, "hostname")
+            }
+            curMode == "hostname" && curHost.contains("adguard") -> {
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_SPECIFIER, "1dot1dot1dot1.cloudflare-dns.com")
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_MODE, "hostname")
+            }
+            curMode == "hostname" -> {
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_MODE, "opportunistic")
+            }
+            else -> {
+                Settings.Global.putString(cr, Settings.Global.PRIVATE_DNS_MODE, "off")
+            }
+        }
+        refresh()
+    }
+
+    private fun refresh() {
+        val tile = qsTile ?: return
+        val cr = contentResolver
+        val mode = Settings.Global.getString(cr, Settings.Global.PRIVATE_DNS_MODE).orEmpty()
+        val host = Settings.Global.getString(cr, Settings.Global.PRIVATE_DNS_SPECIFIER).orEmpty()
+        tile.label = getString(R.string.sec_dns_title)
+        tile.state = if (mode == "off") Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        tile.subtitle = when {
+            mode == "off" -> getString(R.string.state_off)
+            mode == "hostname" && host.contains("adguard") -> "AdGuard"
+            mode == "hostname" && host.contains("cloudflare") -> "Cloudflare"
+            mode == "hostname" && host.isNotBlank() -> host
+            else -> getString(R.string.sec_dns_auto)
+        }
+        tile.updateTile()
+    }
+}
+
+/** Quick Settings tile toggling Smart Pixels AMOLED battery extender. */
+class SmartPixelsTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        refresh()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val cur = Settings.System.getInt(contentResolver, "zeroone_smart_pixels_mode", 0)
+        val next = if (cur == 0) 1 else 0
+        Settings.System.putInt(contentResolver, "zeroone_smart_pixels_mode", next)
+        refresh()
+    }
+
+    private fun refresh() {
+        val tile = qsTile ?: return
+        val mode = Settings.System.getInt(contentResolver, "zeroone_smart_pixels_mode", 0)
+        val pct = Settings.System.getInt(contentResolver, "zeroone_smart_pixels_pct", 25)
+        tile.label = getString(R.string.daod_sp_title)
+        tile.state = if (mode == 0) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        tile.subtitle = if (mode == 0) getString(R.string.state_off) else "$pct%"
+        tile.updateTile()
+    }
+}

@@ -32,12 +32,16 @@ import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCell
+import androidx.compose.material.icons.rounded.NightlightRound
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
@@ -282,6 +286,13 @@ fun InterfaceCategoryScreen(
                         trailingValue = activeRecentsStyleLabel,
                         serene = serene,
                         onClick = { onOpen(Routes.RECENTS_STYLE) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.daod_title),
+                        summary = stringResource(R.string.daod_home_summary),
+                        icon = Icons.Rounded.NightlightRound,
+                        serene = serene,
+                        onClick = { onOpen(Routes.DISPLAY_AOD_STUDIO) },
                     )
                 }
             }
@@ -552,6 +563,13 @@ fun PrivacyCategoryScreen(
                         serene = serene,
                         onClick = { onOpen(Routes.PRIVACY_RADAR) },
                     )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.sec_studio_title),
+                        summary = stringResource(R.string.sec_studio_home_summary),
+                        icon = Icons.Rounded.Security,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SECURITY_GUARD) },
+                    )
                 }
             }
         }
@@ -748,6 +766,13 @@ fun SystemCategoryScreen(
                         serene = serene,
                         onClick = { onOpen(Routes.PERF_PROFILES) },
                     )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.dcare_title),
+                        summary = stringResource(R.string.dcare_home_summary),
+                        icon = Icons.Rounded.HealthAndSafety,
+                        serene = serene,
+                        onClick = { onOpen(Routes.DEVICE_CARE) },
+                    )
                 }
             }
         }
@@ -807,6 +832,20 @@ fun SystemCategoryScreen(
                         icon = Icons.Rounded.TouchApp,
                         serene = serene,
                         onClick = { onOpen(Routes.BUTTON_ACTIONS) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.snd_title),
+                        summary = stringResource(R.string.snd_home_summary),
+                        icon = Icons.Rounded.GraphicEq,
+                        serene = serene,
+                        onClick = { onOpen(Routes.SOUND_CALL_STUDIO) },
+                    )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.gest_title),
+                        summary = stringResource(R.string.gest_home_summary),
+                        icon = Icons.Rounded.Gesture,
+                        serene = serene,
+                        onClick = { onOpen(Routes.GESTURES_STUDIO) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.profile_backup_title),

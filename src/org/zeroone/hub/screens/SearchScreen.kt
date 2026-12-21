@@ -37,9 +37,13 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCell
+import androidx.compose.material.icons.rounded.NightlightRound
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
@@ -299,6 +303,10 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "SensorsOff" -> Icons.Rounded.SensorsOff
     "ContentPaste" -> Icons.Rounded.ContentPaste
     "Radar" -> Icons.Rounded.Radar
+    "NightlightRound" -> Icons.Rounded.NightlightRound
+    "GraphicEq" -> Icons.Rounded.GraphicEq
+    "Gesture" -> Icons.Rounded.Gesture
+    "HealthAndSafety" -> Icons.Rounded.HealthAndSafety
     "Info" -> Icons.Rounded.Info
     else -> featureIcon(name)
 }

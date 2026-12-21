@@ -88,6 +88,11 @@ object Routes {
     const val NOTIF_VAULT = "notif_vault"
     const val CLIPBOARD_HISTORY = "clipboard_history"
     const val PRIVACY_RADAR = "privacy_radar"
+    const val SECURITY_GUARD = "security_guard"
+    const val DISPLAY_AOD_STUDIO = "display_aod_studio"
+    const val SOUND_CALL_STUDIO = "sound_call_studio"
+    const val GESTURES_STUDIO = "gestures_studio"
+    const val DEVICE_CARE = "device_care"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches

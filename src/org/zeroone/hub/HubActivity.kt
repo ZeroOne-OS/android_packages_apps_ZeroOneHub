@@ -36,10 +36,13 @@ import org.zeroone.hub.screens.ButtonActionsScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
 import org.zeroone.hub.screens.ClipboardHistoryScreen
+import org.zeroone.hub.screens.DeviceCareScreen
+import org.zeroone.hub.screens.DisplayAndAodStudioScreen
 import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
+import org.zeroone.hub.screens.GesturesAndScreenshotScreen
 import org.zeroone.hub.screens.HapticsStudioScreen
 import org.zeroone.hub.screens.HeadsUpScreen
 import org.zeroone.hub.screens.HotspotGuardScreen
@@ -59,11 +62,13 @@ import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
+import org.zeroone.hub.screens.SecurityGuardStudioScreen
 import org.zeroone.hub.screens.SensorBlockerScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.SleepModeScreen
 import org.zeroone.hub.screens.Smart5gScreen
 import org.zeroone.hub.screens.SmartAppDisplayScreen
+import org.zeroone.hub.screens.SoundAndCallStudioScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.ZeroFreezeScreen
 import org.zeroone.hub.screens.AnimationsScreen
@@ -104,6 +109,8 @@ class HubActivity : ComponentActivity() {
                         "org.zeroone.hub.tiles.ZeroFreezeTileService" -> Routes.ZERO_FREEZE
                         "org.zeroone.hub.tiles.PerfProfileTileService" -> Routes.PERF_PROFILES
                         "org.zeroone.hub.tiles.ClipboardHistoryTileService" -> Routes.CLIPBOARD_HISTORY
+                        "org.zeroone.hub.tiles.PrivateDnsTileService" -> Routes.SECURITY_GUARD
+                        "org.zeroone.hub.tiles.SmartPixelsTileService" -> Routes.DISPLAY_AOD_STUDIO
                         else -> null
                     }
                 }
@@ -117,6 +124,11 @@ class HubActivity : ComponentActivity() {
                     Routes.ZERO_FREEZE -> Routes.ZERO_FREEZE
                     Routes.PERF_PROFILES -> Routes.PERF_PROFILES
                     Routes.CLIPBOARD_HISTORY -> Routes.CLIPBOARD_HISTORY
+                    Routes.SECURITY_GUARD -> Routes.SECURITY_GUARD
+                    Routes.DISPLAY_AOD_STUDIO -> Routes.DISPLAY_AOD_STUDIO
+                    Routes.SOUND_CALL_STUDIO -> Routes.SOUND_CALL_STUDIO
+                    Routes.GESTURES_STUDIO -> Routes.GESTURES_STUDIO
+                    Routes.DEVICE_CARE -> Routes.DEVICE_CARE
                     else -> Routes.HOME
                 }
                 LaunchedEffect(page) {
@@ -279,6 +291,16 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.NOTIF_VAULT) { NotificationVaultScreen(onBack = back) }
                     composable(Routes.CLIPBOARD_HISTORY) { ClipboardHistoryScreen(onBack = back) }
                     composable(Routes.PRIVACY_RADAR) { PrivacyRadarScreen(onBack = back) }
+                    composable(Routes.SECURITY_GUARD) { SecurityGuardStudioScreen(onBack = back) }
+                    composable(Routes.DISPLAY_AOD_STUDIO) { DisplayAndAodStudioScreen(onBack = back) }
+                    composable(Routes.SOUND_CALL_STUDIO) { SoundAndCallStudioScreen(onBack = back) }
+                    composable(Routes.GESTURES_STUDIO) {
+                        GesturesAndScreenshotScreen(
+                            onOpenClipboardHistory = { nav.navigate(Routes.CLIPBOARD_HISTORY) },
+                            onBack = back,
+                        )
+                    }
+                    composable(Routes.DEVICE_CARE) { DeviceCareScreen(onBack = back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,
