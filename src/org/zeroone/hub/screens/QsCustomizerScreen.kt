@@ -124,7 +124,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
     var columns by remember {
         mutableIntStateOf(
             runCatching { Settings.System.getInt(cr, Settings.System.QS_LAYOUT_COLUMNS, 4) }
-                .getOrDefault(4).coerceIn(3, 5)
+                .getOrDefault(4).coerceIn(2, 5)
         )
     }
     var tileSize by remember { mutableIntStateOf(getSecInt(KEY_TILE_SIZE, 0)) }
@@ -376,25 +376,29 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
 
                 val isPill = tileShape == 2
+                val previewInPill = (isPill && columns <= 3 && labelsMode != 0) || (columns <= 2 && labelsMode != 0)
                 val tileH = when (tileSize) {
-                    1 -> if (isPill) 30.dp else 38.dp
-                    2 -> if (isPill) 38.dp else 50.dp
-                    else -> if (isPill) 34.dp else 44.dp
+                    1 -> if (previewInPill) 34.dp else if (isPill) 30.dp else 38.dp
+                    2 -> if (previewInPill) 42.dp else if (isPill) 38.dp else 50.dp
+                    else -> if (previewInPill) 38.dp else if (isPill) 34.dp else 44.dp
                 }
+                val previewLabels = listOf("Torch", "Modes", "Alarm", "NFC", "Cast")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (isPill) 8.dp else 0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isPill || columns <= 2) 8.dp else 0.dp),
                 ) {
                     repeat(columns) { idx ->
                         val active = idx == 0 || idx == 2
                         val r = if (active) previewActiveTileRadius else previewTileRadius
                         val shape = RoundedCornerShape(r)
                         Box(
-                            modifier = (if (isPill) Modifier.weight(1f).height(tileH) else Modifier.weight(1f)),
+                            modifier = Modifier.weight(1f),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
-                                modifier = (if (isPill) Modifier.fillMaxWidth().height(tileH) else Modifier.size(tileH))
+                                modifier = (if (previewInPill || columns <= 2) Modifier.fillMaxWidth().height(tileH)
+                                else if (isPill) Modifier.width(tileH * 1.4f).height(tileH)
+                                else Modifier.size(tileH))
                                     .clip(shape)
                                     .background(if (active) previewActiveBg else previewInactiveBg)
                                     .then(
@@ -403,12 +407,34 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = if (idx % 2 == 0) Icons.Rounded.FlashlightOn else Icons.Rounded.MusicNote,
-                                    contentDescription = null,
-                                    tint = if (active) previewActiveInk else serene.heroOnContent,
-                                    modifier = Modifier.size(18.dp),
-                                )
+                                if (previewInPill) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = if (idx % 2 == 0) Icons.Rounded.FlashlightOn else Icons.Rounded.MusicNote,
+                                            contentDescription = null,
+                                            tint = if (active) previewActiveInk else serene.heroOnContent,
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                        Text(
+                                            text = previewLabels.getOrElse(idx) { "Tile" },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (active) previewActiveInk else serene.heroOnContent,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                } else {
+                                    Icon(
+                                        imageVector = if (idx % 2 == 0) Icons.Rounded.FlashlightOn else Icons.Rounded.MusicNote,
+                                        contentDescription = null,
+                                        tint = if (active) previewActiveInk else serene.heroOnContent,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -436,7 +462,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                         Text(stringResource(R.string.qsc_recipe_crystal), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
                     }
                     Surface(
-                        onClick = { applyRecipe(3, 0, 2, 1, 2, 24, 24, 85, 1, 0, 0, 0, 0, 3, 2, false, 0) },
+                        onClick = { applyRecipe(3, 0, 0, 1, 2, 24, 24, 85, 1, 0, 0, 0, 0, 3, 2, false, 0) },
                         shape = CircleShape,
                         color = serene.well,
                         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -473,7 +499,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.qsc_columns_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(3, 4, 5).forEach { col ->
+                    listOf(2, 3, 4, 5).forEach { col ->
                         val sel = columns == col
                         Surface(
                             onClick = {
