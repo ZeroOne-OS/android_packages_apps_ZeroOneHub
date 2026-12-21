@@ -20,20 +20,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -75,6 +83,15 @@ private const val KEY_MEDIA_STYLE = "zeroone_qs_cc_media_style"
 private const val KEY_MEDIA_BAR = "zeroone_qs_cc_media_bar"
 private const val KEY_SHOW_WIDGET = "zeroone_qs_cc_show_widget"
 private const val KEY_FOOTER_TELEM = "zeroone_qs_cc_footer_telemetry"
+private const val KEY_RIM_STYLE = "zeroone_qs_cc_rim_style"
+private const val KEY_MORPH_STYLE = "zeroone_qs_cc_morph_style"
+private const val KEY_TILE_SPACING = "zeroone_qs_cc_tile_spacing"
+
+private const val MOD_MEDIA = "zeroone_qs_cc_show_media"
+private const val MOD_SLIDERS = "zeroone_qs_cc_show_sliders"
+private const val MOD_RINGER = "zeroone_qs_cc_show_ringer"
+private const val MOD_WIDE = "zeroone_qs_cc_show_wide_row"
+private const val MOD_SMARTHUB = "zeroone_qs_cc_show_smarthub"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -88,6 +105,22 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
     fun getSecInt(key: String, def: Int) = runCatching { Settings.Secure.getInt(cr, key, def) }.getOrDefault(def)
     fun putSecInt(key: String, value: Int) { runCatching { Settings.Secure.putInt(cr, key, value) } }
 
+    var activePreset by remember { mutableIntStateOf(getSecInt(KEY_QS_CC_STYLE, 0)) }
+    fun readModule(key: String, defOn: Boolean): Boolean {
+        val perPreset = getSecInt("$key.$activePreset", -1)
+        if (perPreset == 0) return false
+        if (perPreset == 1) return true
+        val legacy = getSecInt(key, -1)
+        return when (legacy) {
+            0 -> false
+            1 -> true
+            else -> defOn
+        }
+    }
+    fun writeModule(key: String, enabled: Boolean) {
+        putSecInt("$key.$activePreset", if (enabled) 1 else 0)
+    }
+
     var columns by remember {
         mutableIntStateOf(
             runCatching { Settings.System.getInt(cr, Settings.System.QS_LAYOUT_COLUMNS, 4) }
@@ -95,10 +128,14 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
         )
     }
     var tileSize by remember { mutableIntStateOf(getSecInt(KEY_TILE_SIZE, 0)) }
+    var tileSpacing by remember { mutableIntStateOf(getSecInt(KEY_TILE_SPACING, 0)) }
+    var labelsMode by remember { mutableIntStateOf(getSecInt(KEY_QS_CC_SHOW_LABELS, -1)) }
     var tileShape by remember { mutableIntStateOf(getSecInt(KEY_TILE_SHAPE, 0)) }
     var tileRadius by remember { mutableIntStateOf(getSecInt(KEY_TILE_RADIUS, 20).coerceIn(0, 32)) }
     var cardRadius by remember { mutableIntStateOf(getSecInt(KEY_CARD_RADIUS, -1)) }
     var opacity by remember { mutableIntStateOf(getSecInt(KEY_OPACITY, 100).coerceIn(40, 100)) }
+    var rimStyle by remember { mutableIntStateOf(getSecInt(KEY_RIM_STYLE, 0)) }
+    var morphStyle by remember { mutableIntStateOf(getSecInt(KEY_MORPH_STYLE, 0)) }
     var activeColor by remember { mutableIntStateOf(getSecInt(KEY_ACTIVE_COLOR, 0)) }
     var inactiveColor by remember { mutableIntStateOf(getSecInt(KEY_INACTIVE_COLOR, 0)) }
     var sliderPct by remember { mutableIntStateOf(getSecInt(KEY_SLIDER_PCT, 0)) }
@@ -107,13 +144,20 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
     var showWidget by remember { mutableStateOf(getSecInt(KEY_SHOW_WIDGET, 0) == 1) }
     var footerTelem by remember { mutableIntStateOf(getSecInt(KEY_FOOTER_TELEM, 0)) }
 
+    var modMedia by remember(activePreset) { mutableStateOf(readModule(MOD_MEDIA, activePreset != 10)) }
+    var modSliders by remember(activePreset) { mutableStateOf(readModule(MOD_SLIDERS, true)) }
+    var modRinger by remember(activePreset) { mutableStateOf(readModule(MOD_RINGER, activePreset in setOf(1, 2, 5, 8, 9, 11))) }
+    var modWide by remember(activePreset) { mutableStateOf(readModule(MOD_WIDE, activePreset in setOf(1, 5))) }
+    var modSmartHub by remember(activePreset) { mutableStateOf(readModule(MOD_SMARTHUB, activePreset == 3)) }
+
     val previewTileRadius = when (tileShape) {
         1, 2 -> 99.dp
-        3 -> 18.dp
-        4 -> 10.dp
+        3 -> 16.dp
+        4 -> 9.dp
         5 -> tileRadius.dp
-        else -> 20.dp
+        else -> 18.dp
     }
+    val previewActiveTileRadius = if (morphStyle == 1 && tileShape != 2) 13.dp else previewTileRadius
     val previewCardRadius = if (cardRadius in 4..36) cardRadius.dp else 20.dp
     val previewActiveBg = when (activeColor) {
         0, 1 -> colors.primary
@@ -130,12 +174,76 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
     } else {
         Color.White
     }
+    val previewBorderColor: Color? = when (rimStyle) {
+        1 -> null
+        2 -> Color.White.copy(alpha = 0.34f)
+        3 -> previewActiveBg.copy(alpha = 0.72f)
+        else -> null
+    }
+
+    fun applyRecipe(
+        cols: Int, sz: Int, sp: Int, lbl: Int, sh: Int, tr: Int, crDp: Int,
+        op: Int, rim: Int, morph: Int, actCol: Int, inactCol: Int,
+        sPct: Int, mStyle: Int, mBar: Int, wid: Boolean, fTelem: Int,
+    ) {
+        haptic(Haptic.CLICK)
+        if (activePreset == 0) {
+            activePreset = 10 // Activate ZeroOne Glass automatically if currently on AOSP Default
+            putSecInt(KEY_QS_CC_STYLE, 10)
+        }
+        columns = cols; runCatching { Settings.System.putInt(cr, Settings.System.QS_LAYOUT_COLUMNS, cols) }
+        tileSize = sz; putSecInt(KEY_TILE_SIZE, sz)
+        tileSpacing = sp; putSecInt(KEY_TILE_SPACING, sp)
+        labelsMode = lbl; putSecInt(KEY_QS_CC_SHOW_LABELS, lbl)
+        tileShape = sh; putSecInt(KEY_TILE_SHAPE, sh)
+        tileRadius = tr; putSecInt(KEY_TILE_RADIUS, tr)
+        cardRadius = crDp; putSecInt(KEY_CARD_RADIUS, crDp)
+        opacity = op; putSecInt(KEY_OPACITY, op)
+        rimStyle = rim; putSecInt(KEY_RIM_STYLE, rim)
+        morphStyle = morph; putSecInt(KEY_MORPH_STYLE, morph)
+        activeColor = actCol; putSecInt(KEY_ACTIVE_COLOR, actCol)
+        inactiveColor = inactCol; putSecInt(KEY_INACTIVE_COLOR, inactCol)
+        sliderPct = sPct; putSecInt(KEY_SLIDER_PCT, sPct)
+        mediaStyle = mStyle; putSecInt(KEY_MEDIA_STYLE, mStyle)
+        mediaBar = mBar; putSecInt(KEY_MEDIA_BAR, mBar)
+        showWidget = wid; putSecInt(KEY_SHOW_WIDGET, if (wid) 1 else 0)
+        footerTelem = fTelem; putSecInt(KEY_FOOTER_TELEM, fTelem)
+    }
 
     HubPage(
         title = stringResource(R.string.qsc_title),
         subtitle = stringResource(R.string.qsc_subtitle),
         onBack = onBack,
     ) {
+        // Smart activation banner when user is still on Preset 0 (AOSP Default)
+        if (activePreset == 0) {
+            item(key = "qsc_default_banner") {
+                HubSereneSectionCard(
+                    title = stringResource(R.string.qsc_default_warn_title),
+                    icon = Icons.Rounded.Info,
+                    serene = serene,
+                ) {
+                    Text(
+                        text = stringResource(R.string.qsc_default_warn_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            activePreset = 10
+                            putSecInt(KEY_QS_CC_STYLE, 10)
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.qsc_enable_cc_btn))
+                    }
+                }
+            }
+        }
+
         // Live Mini Control Center Preview Hero
         item(key = "qsc_preview") {
             HubSilkHeroCard(serene = serene) {
@@ -156,16 +264,23 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                     Surface(
                         onClick = {
                             haptic(Haptic.CLICK)
-                            tileSize = 0; tileShape = 0; tileRadius = 20; cardRadius = -1
-                            opacity = 100; activeColor = 0; inactiveColor = 0
+                            tileSize = 0; tileSpacing = 0; labelsMode = -1
+                            tileShape = 0; tileRadius = 20; cardRadius = -1
+                            opacity = 100; rimStyle = 0; morphStyle = 0
+                            activeColor = 0; inactiveColor = 0
                             sliderPct = 0; mediaStyle = 0; mediaBar = 0
                             showWidget = false; footerTelem = 0
                             listOf(
-                                KEY_TILE_SIZE to 0, KEY_TILE_SHAPE to 0, KEY_TILE_RADIUS to 20,
-                                KEY_CARD_RADIUS to -1, KEY_OPACITY to 100, KEY_ACTIVE_COLOR to 0,
-                                KEY_INACTIVE_COLOR to 0, KEY_SLIDER_PCT to 0, KEY_MEDIA_STYLE to 0,
-                                KEY_MEDIA_BAR to 0, KEY_SHOW_WIDGET to 0, KEY_FOOTER_TELEM to 0,
+                                KEY_TILE_SIZE to 0, KEY_TILE_SPACING to 0, KEY_QS_CC_SHOW_LABELS to -1,
+                                KEY_TILE_SHAPE to 0, KEY_TILE_RADIUS to 20, KEY_CARD_RADIUS to -1,
+                                KEY_OPACITY to 100, KEY_RIM_STYLE to 0, KEY_MORPH_STYLE to 0,
+                                KEY_ACTIVE_COLOR to 0, KEY_INACTIVE_COLOR to 0,
+                                KEY_SLIDER_PCT to 0, KEY_MEDIA_STYLE to 0, KEY_MEDIA_BAR to 0,
+                                KEY_SHOW_WIDGET to 0, KEY_FOOTER_TELEM to 0,
                             ).forEach { (k, v) -> putSecInt(k, v) }
+                            listOf(MOD_MEDIA, MOD_SLIDERS, MOD_RINGER, MOD_WIDE, MOD_SMARTHUB).forEach { k ->
+                                runCatching { Settings.Secure.putString(cr, "$k.$activePreset", null) }
+                            }
                         },
                         shape = CircleShape,
                         color = serene.heroPillBg,
@@ -184,13 +299,16 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
 
                 Spacer(Modifier.height(12.dp))
 
-                // Optional mini widget card preview
                 if (showWidget) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(previewCardRadius))
                             .background(previewInactiveBg)
+                            .then(
+                                if (previewBorderColor != null) Modifier.border(1.dp, previewBorderColor, RoundedCornerShape(previewCardRadius))
+                                else Modifier
+                            )
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +329,6 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(10.dp))
                 }
 
-                // Mini hero pills preview
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -221,6 +338,10 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                             .weight(1f)
                             .clip(RoundedCornerShape(previewCardRadius))
                             .background(previewActiveBg)
+                            .then(
+                                if (previewBorderColor != null) Modifier.border(1.dp, previewBorderColor, RoundedCornerShape(previewCardRadius))
+                                else Modifier
+                            )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -233,6 +354,10 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                             .weight(1f)
                             .clip(RoundedCornerShape(previewCardRadius))
                             .background(previewInactiveBg)
+                            .then(
+                                if (previewBorderColor != null) Modifier.border(1.dp, previewBorderColor, RoundedCornerShape(previewCardRadius))
+                                else Modifier
+                            )
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -244,38 +369,95 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
 
                 Spacer(Modifier.height(10.dp))
 
-                // Mini tile grid preview reflecting columns, size & shape
-                val tilePreviewDp = when (tileSize) {
-                    1 -> 38.dp
-                    2 -> 50.dp
-                    else -> 44.dp
+                val isPill = tileShape == 2
+                val tileH = when (tileSize) {
+                    1 -> if (isPill) 30.dp else 38.dp
+                    2 -> if (isPill) 38.dp else 50.dp
+                    else -> if (isPill) 34.dp else 44.dp
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    horizontalArrangement = Arrangement.spacedBy(if (isPill) 8.dp else 0.dp),
                 ) {
                     repeat(columns) { idx ->
                         val active = idx == 0 || idx == 2
+                        val r = if (active) previewActiveTileRadius else previewTileRadius
+                        val shape = RoundedCornerShape(r)
                         Box(
-                            modifier = Modifier
-                                .size(tilePreviewDp)
-                                .clip(RoundedCornerShape(previewTileRadius))
-                                .background(if (active) previewActiveBg else previewInactiveBg),
+                            modifier = (if (isPill) Modifier.weight(1f).height(tileH) else Modifier.weight(1f)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = if (idx % 2 == 0) Icons.Rounded.FlashlightOn else Icons.Rounded.MusicNote,
-                                contentDescription = null,
-                                tint = if (active) previewActiveInk else serene.heroOnContent,
-                                modifier = Modifier.size(18.dp),
-                            )
+                            Box(
+                                modifier = (if (isPill) Modifier.fillMaxWidth().height(tileH) else Modifier.size(tileH))
+                                    .clip(shape)
+                                    .background(if (active) previewActiveBg else previewInactiveBg)
+                                    .then(
+                                        if (previewBorderColor != null) Modifier.border(1.dp, previewBorderColor, shape)
+                                        else Modifier
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (idx % 2 == 0) Icons.Rounded.FlashlightOn else Icons.Rounded.MusicNote,
+                                    contentDescription = null,
+                                    tint = if (active) previewActiveInk else serene.heroOnContent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
                 }
             }
         }
 
-        // 1. Grid Columns & Tile Size
+        // One-Tap Curated Studio Recipes
+        item(key = "qsc_recipes") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.qsc_sec_recipes),
+                icon = Icons.Rounded.AutoAwesome,
+                serene = serene,
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Surface(
+                        onClick = { applyRecipe(4, 0, 0, -1, 3, 20, 24, 65, 2, 0, 0, 0, 1, 2, 0, true, 1) },
+                        shape = CircleShape,
+                        color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(stringResource(R.string.qsc_recipe_crystal), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                    }
+                    Surface(
+                        onClick = { applyRecipe(3, 0, 2, 1, 2, 24, 24, 85, 1, 0, 0, 0, 0, 3, 2, false, 0) },
+                        shape = CircleShape,
+                        color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(stringResource(R.string.qsc_recipe_capsule), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                    }
+                    Surface(
+                        onClick = { applyRecipe(5, 1, 1, 0, 4, 12, 16, 85, 2, 0, 0, 0, 1, 2, 2, false, 3) },
+                        shape = CircleShape,
+                        color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(stringResource(R.string.qsc_recipe_compact), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                    }
+                    Surface(
+                        onClick = { applyRecipe(4, 2, 0, 1, 1, 20, 26, 90, 3, 1, 1, 1, 0, 1, 1, true, 3) },
+                        shape = CircleShape,
+                        color = serene.well,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(stringResource(R.string.qsc_recipe_monet), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                    }
+                }
+            }
+        }
+
+        // 1. Grid Columns, Tile Size, Spacing & Labels
         item(key = "qsc_grid") {
             HubSereneSectionCard(
                 title = stringResource(R.string.qsc_sec_grid),
@@ -329,10 +511,54 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                         }
                     }
                 }
+
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.qsc_spacing_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        1 to stringResource(R.string.qsc_spacing_tight),
+                        0 to stringResource(R.string.qsc_spacing_normal),
+                        2 to stringResource(R.string.qsc_spacing_spacious),
+                    ).forEach { (sp, lbl) ->
+                        val sel = tileSpacing == sp
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); tileSpacing = sp; putSecInt(KEY_TILE_SPACING, sp) },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.zeroone_qs_cc_labels_title), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        -1 to stringResource(R.string.qsc_preset_default),
+                        1 to stringResource(R.string.qsc_labels_show),
+                        0 to stringResource(R.string.qsc_labels_hide),
+                    ).forEach { (m, lbl) ->
+                        val sel = labelsMode == m
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); labelsMode = m; putSecInt(KEY_QS_CC_SHOW_LABELS, m) },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp))
+                        }
+                    }
+                }
             }
         }
 
-        // 2. Tile Shape, Corner Radius & Glass Opacity
+        // 2. Tile Shape, Corner Radius, Rim, Morph & Glass Opacity
         item(key = "qsc_shape") {
             HubSereneSectionCard(
                 title = stringResource(R.string.qsc_sec_shape),
@@ -375,6 +601,44 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                         },
                         valueRange = 0f..32f,
                     )
+                }
+
+                Spacer(Modifier.height(10.dp))
+                SleepToggleRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.qsc_morph_title),
+                    subtitle = stringResource(R.string.qsc_morph_sub),
+                    checked = morphStyle == 1,
+                    serene = serene,
+                ) {
+                    morphStyle = if (it) 1 else 0
+                    putSecInt(KEY_MORPH_STYLE, morphStyle)
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.qsc_rim_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(
+                        0 to stringResource(R.string.qsc_preset_default),
+                        1 to stringResource(R.string.qsc_rim_none),
+                        2 to stringResource(R.string.qsc_rim_glass),
+                        3 to stringResource(R.string.qsc_rim_glow),
+                    ).forEach { (r, lbl) ->
+                        val sel = rimStyle == r
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); rimStyle = r; putSecInt(KEY_RIM_STYLE, r) },
+                            shape = CircleShape,
+                            color = if (sel) serene.tonalActive else serene.well,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                        ) {
+                            Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(10.dp))
@@ -484,22 +748,51 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
             }
         }
 
-        // 4. Native QS Widgets, Sliders & Media Styling
+        // 4. Modular Control Center Widgets & Cards (synced 2-way with Edit Mode)
         item(key = "qsc_widgets") {
             HubSereneSectionCard(
                 title = stringResource(R.string.qsc_sec_widgets),
                 icon = Icons.Rounded.Widgets,
                 serene = serene,
             ) {
-                SleepToggleRow(
-                    icon = Icons.Rounded.Widgets,
-                    title = stringResource(R.string.qsc_widget_date_title),
-                    subtitle = stringResource(R.string.qsc_widget_date_sub),
-                    checked = showWidget,
-                    serene = serene,
-                ) {
-                    showWidget = it
-                    putSecInt(KEY_SHOW_WIDGET, if (it) 1 else 0)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SleepToggleRow(
+                        icon = Icons.Rounded.Widgets,
+                        title = stringResource(R.string.qsc_widget_date_title),
+                        subtitle = stringResource(R.string.qsc_widget_date_sub),
+                        checked = showWidget,
+                        serene = serene,
+                    ) { showWidget = it; putSecInt(KEY_SHOW_WIDGET, if (it) 1 else 0) }
+                    SleepToggleRow(
+                        icon = Icons.Rounded.MusicNote,
+                        title = stringResource(R.string.qsc_mod_media),
+                        checked = modMedia,
+                        serene = serene,
+                    ) { modMedia = it; writeModule(MOD_MEDIA, it) }
+                    SleepToggleRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.qsc_mod_sliders),
+                        checked = modSliders,
+                        serene = serene,
+                    ) { modSliders = it; writeModule(MOD_SLIDERS, it) }
+                    SleepToggleRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        title = stringResource(R.string.qsc_mod_ringer),
+                        checked = modRinger,
+                        serene = serene,
+                    ) { modRinger = it; writeModule(MOD_RINGER, it) }
+                    SleepToggleRow(
+                        icon = Icons.Rounded.ViewAgenda,
+                        title = stringResource(R.string.qsc_mod_wide),
+                        checked = modWide,
+                        serene = serene,
+                    ) { modWide = it; writeModule(MOD_WIDE, it) }
+                    SleepToggleRow(
+                        icon = Icons.Rounded.Devices,
+                        title = stringResource(R.string.qsc_mod_smarthub),
+                        checked = modSmartHub,
+                        serene = serene,
+                    ) { modSmartHub = it; writeModule(MOD_SMARTHUB, it) }
                 }
 
                 Spacer(Modifier.height(12.dp))
