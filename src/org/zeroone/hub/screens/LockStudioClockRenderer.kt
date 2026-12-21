@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -236,11 +237,16 @@ fun LockStudioPreviewCanvas(
     onDragOffset: ((newOffsetX: Float, newOffsetY: Float) -> Unit)? = null,
     onPinchScale: ((newScale: Float) -> Unit)? = null,
     onDoubleTapReset: (() -> Unit)? = null,
+    /** A single tap at (x, y) on a canvas of (w, h) px, for the editor's tap-the-clock. */
+    onTapAt: ((x: Float, y: Float, w: Float, h: Float) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
     var isDragging by remember { mutableStateOf(false) }
+    // The tap detector below is installed once; read the latest callbacks through these.
+    val latestOnTapAt by rememberUpdatedState(onTapAt)
+    val latestOnDoubleTapReset by rememberUpdatedState(onDoubleTapReset)
 
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(config.showSeconds) {
@@ -306,10 +312,18 @@ fun LockStudioPreviewCanvas(
                         }
                         .pointerInput(Unit) {
                             detectTapGestures(
-                                onTap = { isDragging = false },
+                                onTap = { pos ->
+                                    isDragging = false
+                                    latestOnTapAt?.invoke(
+                                        pos.x,
+                                        pos.y,
+                                        canvasSize.width.toFloat(),
+                                        canvasSize.height.toFloat(),
+                                    )
+                                },
                                 onDoubleTap = {
                                     isDragging = false
-                                    onDoubleTapReset?.invoke()
+                                    latestOnDoubleTapReset?.invoke()
                                 },
                             )
                         }
@@ -1245,6 +1259,10 @@ private fun applyArgbAlpha(argb: Int, alphaFraction: Float): Int {
     return AndroidColor.argb(a, AndroidColor.red(argb), AndroidColor.green(argb), AndroidColor.blue(argb))
 }
 
+/** The typeface the clock uses for [fontFamily] at [weight], for font samples in the editor. */
+internal fun lockStudioTypeface(fontFamily: Int, weight: Int): Typeface =
+    resolvePreviewTypeface(fontFamily, weight, 0f)
+
 private fun resolvePreviewTypeface(fontFamily: Int, weight: Int, slantDeg: Float): Typeface {
     val base = when (fontFamily) {
         LockStudioConst.FONT_SERIF -> Typeface.SERIF
@@ -1428,6 +1446,53 @@ private fun computePreviewClockPlacement(
         effectiveScale = effectiveScale,
         topScreenPx = anchorY + curTop,
         bottomScreenPx = anchorY + curBottom,
+    )
+}
+
+/**
+ * The clock block's box on a [w] x [h] px screen, laid out as [PreviewClockCanvas] and the
+ * lockscreen lay it out (rotation ignored). Depth Auto-fit measures the subject against it.
+ */
+internal fun lockStudioClockBox(config: LockStudioConfig, w: Float, h: Float, density: Float): RectF {
+    val uiScale = (w / (390f * density)).coerceIn(0.32f, 1.35f)
+    val sd = density * uiScale
+    val p = computePreviewClockPlacement(
+        config = config,
+        w = w,
+        h = h,
+        scaledDensity = sd,
+        statusBarPx = 44f * sd,
+        compactProgress = 0f,
+    )
+    // Widest line of the layout as a share of the screen width at scale 1 (sizes as drawn below).
+    val widthShare = when (config.layout) {
+        LockStudioConst.LAYOUT_HORIZONTAL -> 0.75f
+        LockStudioConst.LAYOUT_GIANT_BLEED -> 0.66f
+        LockStudioConst.LAYOUT_DIAGONAL -> 0.62f
+        LockStudioConst.LAYOUT_EDITORIAL -> 0.46f
+        LockStudioConst.LAYOUT_ASYMMETRIC -> 0.60f
+        LockStudioConst.LAYOUT_VERTICAL -> 0.34f
+        LockStudioConst.LAYOUT_MINIMAL_PILL -> 0.62f
+        LockStudioConst.LAYOUT_SPLIT_BAR -> 0.72f
+        LockStudioConst.LAYOUT_ANALOG_HYBRID -> 0.50f
+        LockStudioConst.LAYOUT_DOT_MATRIX -> 0.74f
+        LockStudioConst.LAYOUT_WORD_CLOCK -> 0.70f
+        LockStudioConst.LAYOUT_MAGAZINE_FRAME -> 0.72f
+        LockStudioConst.LAYOUT_ORBIT_RINGS -> 0.54f
+        else -> 0.48f
+    }
+    val half = (w * widthShare * p.effectiveScale * config.stretchX / 2f).coerceAtMost(w / 2f)
+    val alignX = when (config.alignment) {
+        1 -> -w * 0.36f + half
+        2 -> w * 0.36f - half
+        else -> 0f
+    }
+    val cx = p.anchorX + alignX
+    return RectF(
+        (cx - half).coerceAtLeast(0f),
+        p.topScreenPx.coerceAtLeast(0f),
+        (cx + half).coerceAtMost(w),
+        p.bottomScreenPx.coerceAtMost(h),
     )
 }
 

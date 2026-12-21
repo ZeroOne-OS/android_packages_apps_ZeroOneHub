@@ -16,14 +16,21 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,62 +39,56 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Brush
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.OpenInFull
-import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -102,20 +103,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
@@ -129,9 +146,6 @@ import org.zeroone.hub.ui.HubTopBarCircleButton
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
-
-private const val STUDIO_PREFS = "zeroone_lock_studio_ui"
-private const val PREF_ADVANCED_MODE = "advanced_mode"
 
 private val STUDIO_SWATCHES = listOf(
     0xFFFFFFFF.toInt(),
@@ -148,6 +162,16 @@ private val STUDIO_SWATCHES = listOf(
     0xFF2DD4BF.toInt(),
     0xFF1E293B.toInt(),
 )
+
+/** The editor's chrome over the wallpaper, always dark like the lockscreen itself. */
+private val SHEET_BG = Color(0xF2161B20)
+private val CHROME_BG = Color(0x8C14181E)
+private val WELL_BG = Color(0xFF1F262B)
+private val MUTED = Color(0xFFA9B6BC)
+
+private enum class StudioSheet { NONE, CLOCK, DEPTH, MORE }
+
+private enum class MoreSection { PRESETS, LAYOUT_DATE, FINE_TYPE, FINISH, SCENE, SUBJECT, PREVIEW }
 
 private val LAYOUT_LABELS: List<String>
     @Composable get() = listOf(
@@ -227,15 +251,6 @@ private fun materialHint(material: Int): String = when (material) {
 }
 
 @Composable
-private fun backdropHint(style: Int): String = when (style) {
-    LockStudioConst.BACKDROP_COLOR_POP_BW -> stringResource(R.string.ls_leica_b_w_background_while)
-    LockStudioConst.BACKDROP_CINEMA -> stringResource(R.string.ls_warm_cinema_teal_and_amber)
-    LockStudioConst.BACKDROP_POSTER -> stringResource(R.string.ls_bold_editorial_duotone_poster_tinted)
-    LockStudioConst.BACKDROP_MATTE_FRAME -> stringResource(R.string.ls_hyperos_magazine_gallery_mat_frame)
-    else -> stringResource(R.string.ls_unmodified_original_lockscreen_wallpaper)
-}
-
-@Composable
 private fun ambientHint(effect: Int): String = when (effect) {
     LockStudioConst.AMBIENT_BOKEH -> stringResource(R.string.ls_dreamy_floating_depth_of_field)
     LockStudioConst.AMBIENT_STARLIGHT -> stringResource(R.string.ls_gentle_twinkling_micro_sparks_rising)
@@ -306,28 +321,51 @@ private fun rememberLiveStudioGyro(active: Boolean): Pair<Float, Float> {
     return tiltX to tiltY
 }
 
+/** Keeps the person's depth tuning when another clock style is applied. */
+private fun LockStudioConfig.withStyleOf(preset: LockStudioConfig): LockStudioConfig = preset.copy(
+    enabled = true,
+    depthEnabled = depthEnabled,
+    depthWallpaperId = depthWallpaperId,
+    depthScale = depthScale,
+    depthOffsetX = depthOffsetX,
+    depthOffsetY = depthOffsetY,
+    depthOpacity = depthOpacity,
+    depthFeatherPx = depthFeatherPx,
+    subjectCastShadow = subjectCastShadow,
+    parallaxStrength = parallaxStrength,
+    depthFit = depthFit,
+    fitDy = 0f,
+    fitScale = 1f,
+    fitFront = false,
+    fitManual = false,
+)
+
+/**
+ * Lock Studio, laid out like the iOS lockscreen editor: a gallery of lock screens, then a
+ * full-screen editor where the clock is tapped to change it, the photo style is swiped, and
+ * Depth and More open as sheets over the live preview.
+ */
 @Composable
 fun LockStudioScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
-    val serene = rememberHubSerenePalette()
-
-    val prefs = remember(context) { context.getSharedPreferences(STUDIO_PREFS, Context.MODE_PRIVATE) }
-    var advancedMode by remember { mutableStateOf(prefs.getBoolean(PREF_ADVANCED_MODE, false)) }
+    val density = LocalDensity.current.density
 
     var config by remember { mutableStateOf(LockStudioStore.loadConfig(context)) }
     var undoStack by remember { mutableStateOf<List<LockStudioConfig>>(emptyList()) }
     var lastUndoPushMs by remember { mutableLongStateOf(0L) }
 
-    var activeTab by remember { mutableIntStateOf(0) } // 0 Presets, 1 Type, 2 Finish, 3 Depth, 4 Extras
+    var editing by remember { mutableStateOf(false) }
+    var editSnapshot by remember { mutableStateOf<LockStudioConfig?>(null) }
+    var sheet by remember { mutableStateOf(StudioSheet.NONE) }
+    var moreSection by remember { mutableStateOf<MoreSection?>(null) }
     var selectedCategory by remember { mutableStateOf("All") }
     var aodPreview by remember { mutableStateOf(false) }
     var notifPreview by remember { mutableStateOf(false) }
     var manualTiltMode by remember { mutableStateOf(false) }
     var manualTiltX by remember { mutableFloatStateOf(0f) }
     var manualTiltY by remember { mutableFloatStateOf(0f) }
-    var fullscreenPreview by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
     var showWallpaperDialog by remember { mutableStateOf(false) }
@@ -345,8 +383,14 @@ fun LockStudioScreen(onBack: () -> Unit) {
     var aiBusy by remember { mutableStateOf(false) }
     var reloadTick by remember { mutableIntStateOf(0) }
 
-    // Live hardware gyro drives real-time glass/metallic/depth shimmer unless manual tilt or AOD is active
-    val (liveGyroX, liveGyroY) = rememberLiveStudioGyro(active = !manualTiltMode && !aodPreview)
+    // The lockscreen's own size: the preview, Auto-fit and the cutout all work in it.
+    val screenSize = remember(context) {
+        val b = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        IntSize(b.width().coerceAtLeast(1), b.height().coerceAtLeast(1))
+    }
+    val screenAspect = screenSize.width.toFloat() / screenSize.height
+
+    val (liveGyroX, liveGyroY) = rememberLiveStudioGyro(active = editing && !manualTiltMode && !aodPreview)
     val effectiveTiltX = if (manualTiltMode) manualTiltX else liveGyroX
     val effectiveTiltY = if (manualTiltMode) manualTiltY else liveGyroY
 
@@ -393,20 +437,13 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
     }
 
-    fun setMode(isAdvanced: Boolean) {
-        if (advancedMode == isAdvanced) return
-        haptic(Haptic.CLICK)
-        advancedMode = isAdvanced
-        prefs.edit().putBoolean(PREF_ADVANCED_MODE, isAdvanced).apply()
-    }
-
     fun updateConfig(recordUndo: Boolean = true, transform: (LockStudioConfig) -> LockStudioConfig) {
         val prev = config
         val next = transform(prev)
         if (next == prev) return
         if (recordUndo) {
             val now = System.currentTimeMillis()
-            // Debounce continuous slider drags so one drag = one clean Undo step
+            // One slider drag is one undo step.
             if (now - lastUndoPushMs > 650L) {
                 undoStack = (undoStack + prev).takeLast(20)
                 lastUndoPushMs = now
@@ -425,13 +462,62 @@ fun LockStudioScreen(onBack: () -> Unit) {
         LockStudioStore.saveConfig(context, last)
     }
 
+    // ---------------------------------------------------------------------------------------
+    // Keep the clock readable: measure the subject over the clock and fit the clock around it.
+    // ---------------------------------------------------------------------------------------
+    var subjectGrid by remember { mutableStateOf<LockStudioDepthFit.SubjectGrid?>(null) }
+    var coverage by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(subjectBmp, config.depthScale, config.depthOffsetX, config.depthOffsetY) {
+        val sub = subjectBmp
+        subjectGrid = if (sub == null) null else withContext(Dispatchers.Default) {
+            LockStudioDepthFit.buildGrid(
+                subject = sub,
+                screenW = screenSize.width,
+                screenH = screenSize.height,
+                depthScale = config.depthScale,
+                depthOffsetX = config.depthOffsetX,
+                depthOffsetY = config.depthOffsetY,
+            )
+        }
+    }
+    val fitInputs = listOf<Any>(
+        config.layout, config.scale, config.offsetX, config.offsetY, config.fontFamily,
+        config.stretchX, config.lineHeightScale, config.showDate, config.datePosition,
+        config.tagline.isNotBlank(), config.alignment, config.depthEnabled, config.depthFit,
+        config.fitManual,
+    )
+    LaunchedEffect(subjectGrid, fitInputs) {
+        val grid = subjectGrid
+        if (grid == null || !config.depthEnabled) {
+            coverage = 0f
+            return@LaunchedEffect
+        }
+        delay(120)
+        val base = config
+        val w = screenSize.width.toFloat()
+        val h = screenSize.height.toFloat()
+        if (base.depthFit == LockStudioConst.FIT_AUTO && !base.fitManual) {
+            val fit = withContext(Dispatchers.Default) { LockStudioDepthFit.fit(base, grid, w, h, density) }
+            coverage = fit.coverage
+            if (fit.dy != base.fitDy || fit.scale != base.fitScale || fit.front != base.fitFront) {
+                updateConfig(recordUndo = false) {
+                    it.copy(fitDy = fit.dy, fitScale = fit.scale, fitFront = fit.front)
+                }
+            }
+        } else {
+            coverage = withContext(Dispatchers.Default) {
+                LockStudioDepthFit.coverage(base.copy(depthFit = LockStudioConst.FIT_OFF), grid, w, h, density)
+            }
+        }
+    }
+
     val pngCutoutPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val err = withContext(Dispatchers.IO) { LockStudioStore.importTransparentPng(context, uri) }
             if (err == null) {
                 val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
-                updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
+                updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId, fitManual = false) }
                 reloadTick++
                 Toast.makeText(context, context.getString(R.string.ls_depth_cutout_imported), Toast.LENGTH_SHORT).show()
             } else {
@@ -440,46 +526,36 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
     }
 
-    // Direct 1-flow Wallpaper Pickers (Lockscreen only OR Lock + Home) right inside Lock Studio
+    fun onWallpaperApplied(appliedBmp: Bitmap?, messageRes: Int) {
+        if (appliedBmp != null) {
+            wallpaperBmp = appliedBmp
+            wallpaperImg = appliedBmp.asImageBitmap()
+            subjectBmp = null
+            subjectImg = null
+            wallpaperStaleBanner = false
+            scope.launch {
+                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
+                updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
+            }
+            Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, context.getString(R.string.ls_could_not_apply_selected_wallpaper), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     val lockWallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val appliedBmp = withContext(Dispatchers.IO) {
-                LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = false)
-            }
-            if (appliedBmp != null) {
-                wallpaperBmp = appliedBmp
-                wallpaperImg = appliedBmp.asImageBitmap()
-                subjectBmp = null
-                subjectImg = null
-                wallpaperStaleBanner = false
-                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
-                updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
-                Toast.makeText(context, context.getString(R.string.ls_lockscreen_wallpaper_updated_ready_to), Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, context.getString(R.string.ls_could_not_apply_selected_wallpaper), Toast.LENGTH_SHORT).show()
-            }
+            val bmp = withContext(Dispatchers.IO) { LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = false) }
+            onWallpaperApplied(bmp, R.string.ls_lockscreen_wallpaper_updated_ready_to)
         }
     }
 
     val bothWallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val appliedBmp = withContext(Dispatchers.IO) {
-                LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = true)
-            }
-            if (appliedBmp != null) {
-                wallpaperBmp = appliedBmp
-                wallpaperImg = appliedBmp.asImageBitmap()
-                subjectBmp = null
-                subjectImg = null
-                wallpaperStaleBanner = false
-                val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
-                updateConfig { it.copy(enabled = true, depthEnabled = false, depthWallpaperId = wpId) }
-                Toast.makeText(context, context.getString(R.string.ls_home_lock_wallpaper_updated), Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, context.getString(R.string.ls_could_not_apply_selected_wallpaper), Toast.LENGTH_SHORT).show()
-            }
+            val bmp = withContext(Dispatchers.IO) { LockStudioStore.applyWallpaperFromUri(context, uri, alsoHome = true) }
+            onWallpaperApplied(bmp, R.string.ls_home_lock_wallpaper_updated)
         }
     }
 
@@ -506,6 +582,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
             photoForMaskPicker.launch(arrayOf("image/*"))
             return
         }
+        if (aiBusy) return
         haptic(Haptic.CLICK)
         aiBusy = true
         scope.launch {
@@ -521,13 +598,8 @@ fun LockStudioScreen(onBack: () -> Unit) {
                     if (saved) {
                         val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
                         wallpaperStaleBanner = false
-                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
+                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId, fitManual = false) }
                         reloadTick++
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.ls_ai_cutout_applied_ms, res.elapsedMs),
-                            Toast.LENGTH_SHORT,
-                        ).show()
                     } else {
                         Toast.makeText(context, context.getString(R.string.ls_failed_to_save_ai_cutout), Toast.LENGTH_SHORT).show()
                     }
@@ -548,18 +620,10 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
         haptic(Haptic.CLICK)
         scope.launch {
-            val (pCol, sCol) = withContext(Dispatchers.Default) {
-                LockStudioStore.extractWallpaperPalette(wp)
-            }
+            val (pCol, sCol) = withContext(Dispatchers.Default) { LockStudioStore.extractWallpaperPalette(wp) }
             updateConfig {
-                it.copy(
-                    enabled = true,
-                    colorMode = LockStudioConst.COLOR_CUSTOM,
-                    primaryColor = pCol,
-                    secondaryColor = sCol,
-                )
+                it.copy(enabled = true, colorMode = LockStudioConst.COLOR_CUSTOM, primaryColor = pCol, secondaryColor = sCol)
             }
-            Toast.makeText(context, context.getString(R.string.ls_matched_palette_from_wallpaper), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -567,19 +631,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         haptic(Haptic.CLICK)
         val pool = LOCK_STUDIO_PRESET_CATALOG.filter { it.config.presetName != config.presetName }
         val picked = pool.randomOrNull()?.config ?: return
-        updateConfig {
-            picked.copy(
-                enabled = true,
-                depthEnabled = it.depthEnabled,
-                depthScale = it.depthScale,
-                depthOffsetX = it.depthOffsetX,
-                depthOffsetY = it.depthOffsetY,
-                depthOpacity = it.depthOpacity,
-                depthFeatherPx = it.depthFeatherPx,
-                subjectCastShadow = it.subjectCastShadow,
-                parallaxStrength = it.parallaxStrength,
-            )
-        }
+        updateConfig { it.withStyleOf(picked) }
     }
 
     fun openBrushStudio() {
@@ -594,7 +646,38 @@ fun LockStudioScreen(onBack: () -> Unit) {
         }
     }
 
-    // Full-screen interactive AI + Mask Brush editor dialog
+    fun removeCutout() {
+        LockStudioStore.clearDepthFiles(context)
+        reloadTick++
+        updateConfig { it.copy(depthEnabled = false) }
+    }
+
+    fun openEditor(preset: LockStudioConfig?) {
+        // Snapshot first: Cancel also undoes a style picked in the gallery.
+        editSnapshot = config
+        if (preset != null) updateConfig { it.withStyleOf(preset) }
+        sheet = StudioSheet.NONE
+        moreSection = null
+        editing = true
+        if (!config.enabled) updateConfig(recordUndo = false) { it.copy(enabled = true) }
+    }
+
+    fun finishEditor(keep: Boolean) {
+        val snap = editSnapshot
+        if (!keep && snap != null && snap != config) {
+            config = snap
+            LockStudioStore.saveConfig(context, snap)
+        }
+        editSnapshot = null
+        sheet = StudioSheet.NONE
+        moreSection = null
+        aodPreview = false
+        notifPreview = false
+        manualTiltMode = false
+        editing = false
+    }
+
+    // The brush editor, full screen over everything.
     val editSrc = maskEditorSource
     if (editSrc != null) {
         DepthMaskEditorDialog(
@@ -612,16 +695,19 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 maskEditorInitialMask = null
                 maskEditorAutoAi = false
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) {
-                        LockStudioStore.saveMaskedSubject(context, editSrc, mask, applyWallpaper)
+                    val ok = withContext(Dispatchers.Default) {
+                        // The brush works at about 720 px: snap its edges to the photo at full size.
+                        val full = LockStudioAiSegmenter.refineMask(editSrc, mask)
+                        mask.recycle()
+                        val saved = LockStudioStore.saveMaskedSubject(context, editSrc, full, applyWallpaper)
+                        full.recycle()
+                        saved
                     }
-                    mask.recycle()
                     if (ok) {
                         val wpId = withContext(Dispatchers.IO) { LockStudioStore.getCurrentLockWallpaperId(context) }
                         wallpaperStaleBanner = false
-                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId) }
+                        updateConfig { it.copy(enabled = true, depthEnabled = true, depthWallpaperId = wpId, fitManual = false) }
                         reloadTick++
-                        Toast.makeText(context, context.getString(R.string.ls_depth_cutout_saved), Toast.LENGTH_SHORT).show()
                     } else {
                         Toast.makeText(context, context.getString(R.string.ls_failed_to_save_depth_cutout), Toast.LENGTH_SHORT).show()
                     }
@@ -630,7 +716,6 @@ fun LockStudioScreen(onBack: () -> Unit) {
         )
     }
 
-    // Share / Export Preset Dialog
     if (showShareDialog) {
         val code = remember(config) { config.encodeShareCode() }
         AlertDialog(
@@ -643,10 +728,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = RoundedCornerShape(14.dp)) {
                         Text(
                             text = code,
                             fontSize = 11.sp,
@@ -675,7 +757,6 @@ fun LockStudioScreen(onBack: () -> Unit) {
         )
     }
 
-    // Seamless In-Studio Wallpaper Picker Dialog
     if (showWallpaperDialog) {
         AlertDialog(
             onDismissRequest = { showWallpaperDialog = false },
@@ -713,15 +794,14 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         onClick = {
                             showWallpaperDialog = false
                             runCatching {
-                                val intent = Intent(Intent.ACTION_SET_WALLPAPER)
-                                    .setPackage("com.google.android.apps.wallpaper")
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(intent)
+                                context.startActivity(
+                                    Intent(Intent.ACTION_SET_WALLPAPER)
+                                        .setPackage("com.google.android.apps.wallpaper")
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
                             }.onFailure {
                                 runCatching {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    )
+                                    context.startActivity(Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 }
                             }
                         },
@@ -739,7 +819,6 @@ fun LockStudioScreen(onBack: () -> Unit) {
         )
     }
 
-    // Import Preset Dialog
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
@@ -768,7 +847,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         currentDepth = config.depthEnabled,
                     )
                     if (parsed != null) {
-                        updateConfig { parsed }
+                        updateConfig { cur -> cur.withStyleOf(parsed).copy(presetName = parsed.presetName) }
                         importText = ""
                         showImportDialog = false
                         Toast.makeText(context, context.getString(R.string.ls_imported, parsed.presetName), Toast.LENGTH_SHORT).show()
@@ -785,1399 +864,399 @@ fun LockStudioScreen(onBack: () -> Unit) {
         )
     }
 
-    val visiblePresets = remember(selectedCategory) {
-        if (selectedCategory == "All") {
-            LOCK_STUDIO_PRESET_CATALOG
-        } else {
-            LOCK_STUDIO_PRESET_CATALOG.filter { it.category == selectedCategory }
+    BackHandler(enabled = editing) {
+        when {
+            moreSection != null -> moreSection = null
+            sheet != StudioSheet.NONE -> sheet = StudioSheet.NONE
+            else -> finishEditor(keep = true)
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            containerColor = serene.canvas,
-            modifier = Modifier.fillMaxSize(),
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .padding(bottom = innerPadding.calculateBottomPadding()),
-            ) {
-                // =============================================================
-                // 1. COMPACT STUDIO TOP BAR: Back · Simple/Advanced · Undo · Live
-                // =============================================================
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    HubTopBarCircleButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.ls_back),
-                        onClick = onBack,
+    if (!editing) {
+        LockStudioGallery(
+            config = config,
+            wallpaperImg = wallpaperImg,
+            subjectImg = subjectImg,
+            screenAspect = screenAspect,
+            selectedCategory = selectedCategory,
+            onSelectCategory = {
+                haptic(Haptic.CLICK)
+                selectedCategory = it
+            },
+            staleBanner = wallpaperStaleBanner,
+            onStaleRefresh = {
+                wallpaperStaleBanner = false
+                matchWallpaperColors()
+                runOneTapAiCutout()
+            },
+            onStaleDismiss = {
+                wallpaperStaleBanner = false
+                LockStudioStore.clearDepthFiles(context)
+                updateConfig { it.copy(depthEnabled = false) }
+            },
+            onToggleEnabled = { on ->
+                haptic(Haptic.CLICK)
+                updateConfig(recordUndo = false) { it.copy(enabled = on) }
+            },
+            onBack = onBack,
+            onChangeWallpaper = { showWallpaperDialog = true },
+            onCustomize = { preset ->
+                haptic(Haptic.CLICK)
+                openEditor(preset)
+            },
+        )
+        return
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // The editor
+    // ---------------------------------------------------------------------------------------
+    val editorScheme = remember(context) {
+        runCatching { dynamicDarkColorScheme(context) }.getOrElse { darkColorScheme() }
+    }
+    MaterialTheme(colorScheme = editorScheme) {
+        val accent = MaterialTheme.colorScheme.primary
+        val onAccent = MaterialTheme.colorScheme.onPrimary
+        val shown = config.effective()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black),
+        ) {
+            LockStudioPreviewCanvas(
+                config = shown,
+                wallpaper = wallpaperImg,
+                subjectCutout = subjectImg,
+                aodPreview = aodPreview,
+                notifPreview = notifPreview,
+                tiltX = effectiveTiltX,
+                tiltY = effectiveTiltY,
+                interactiveDrag = sheet == StudioSheet.NONE,
+                onDragOffset = { nx, ny ->
+                    // What the person sees becomes their own placement; Auto-fit then only reports.
+                    updateConfig {
+                        it.copy(
+                            offsetX = nx,
+                            offsetY = ny,
+                            scale = shown.scale,
+                            fitDy = 0f,
+                            fitScale = 1f,
+                            fitFront = false,
+                            fitManual = it.depthEnabled && it.depthFit == LockStudioConst.FIT_AUTO,
+                        )
+                    }
+                },
+                onPinchScale = { ns ->
+                    updateConfig {
+                        it.copy(
+                            scale = ns,
+                            offsetY = shown.offsetY,
+                            fitDy = 0f,
+                            fitScale = 1f,
+                            fitFront = false,
+                            fitManual = it.depthEnabled && it.depthFit == LockStudioConst.FIT_AUTO,
+                        )
+                    }
+                },
+                onDoubleTapReset = {
+                    haptic(Haptic.CLICK)
+                    updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f, fitManual = false) }
+                },
+                onTapAt = { x, y, w, h ->
+                    if (sheet != StudioSheet.NONE) {
+                        sheet = StudioSheet.NONE
+                        moreSection = null
+                    } else if (lockStudioClockBox(shown, w, h, density).contains(x, y)) {
+                        haptic(Haptic.CLICK)
+                        sheet = StudioSheet.CLOCK
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            // Dashed outline: the clock can be tapped.
+            if (sheet == StudioSheet.NONE && !aodPreview) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val box = lockStudioClockBox(shown, size.width, size.height, density)
+                    val pad = 10.dp.toPx()
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.55f),
+                        topLeft = Offset(box.left - pad, box.top - pad),
+                        size = Size(box.width() + pad * 2, box.height() + pad * 2),
+                        cornerRadius = CornerRadius(22.dp.toPx()),
+                        style = Stroke(
+                            width = 1.5.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx())),
+                        ),
                     )
-
-                    // Sleek Simple / Advanced Mode Segmented Pill
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = CircleShape,
-                        modifier = Modifier.height(38.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(3.dp),
-                        ) {
-                            ModeSegmentPill(
-                                label = stringResource(R.string.ls_simple),
-                                selected = !advancedMode,
-                                onClick = { setMode(false) },
-                            )
-                            ModeSegmentPill(
-                                label = stringResource(R.string.ls_advanced),
-                                selected = advancedMode,
-                                onClick = { setMode(true) },
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (advancedMode && undoStack.isNotEmpty()) {
-                            HubTopBarCircleButton(
-                                icon = Icons.Rounded.Undo,
-                                contentDescription = stringResource(R.string.ls_undo),
-                                onClick = { performUndo() },
-                            )
-                        }
-
-                        // Compact Live / Off Master Toggle Pill
-                        Surface(
-                            color = if (config.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .height(36.dp)
-                                .clip(CircleShape)
-                                .clickable {
-                                    haptic(Haptic.CLICK)
-                                    updateConfig(recordUndo = false) { it.copy(enabled = !it.enabled) }
-                                },
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (config.enabled) MaterialTheme.colorScheme.onPrimary
-                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                        ),
-                                )
-                                Text(
-                                    text = if (config.enabled) stringResource(R.string.ls_live) else stringResource(R.string.ls_off),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (config.enabled) MaterialTheme.colorScheme.onPrimary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
                 }
+            }
 
-                // =============================================================
-                // 2. PINNED LIVE INTERACTIVE PREVIEW STAGE (Always Visible!)
-                // =============================================================
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.42f)
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    ) {
-                        // Left: Interactive WYSIWYG Live Phone Canvas
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(9f / 19.5f)
-                                .border(
-                                    width = 2.dp,
-                                    color = if (config.enabled) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                                    else MaterialTheme.colorScheme.outlineVariant,
-                                    shape = RoundedCornerShape(28.dp),
-                                ),
-                        ) {
-                            LockStudioPreviewCanvas(
-                                config = config,
-                                wallpaper = wallpaperImg,
-                                subjectCutout = subjectImg,
-                                aodPreview = aodPreview,
-                                notifPreview = notifPreview,
-                                tiltX = effectiveTiltX,
-                                tiltY = effectiveTiltY,
-                                interactiveDrag = true,
-                                onDragOffset = { nx, ny ->
-                                    updateConfig { it.copy(offsetX = nx, offsetY = ny) }
-                                },
-                                onPinchScale = { ns ->
-                                    updateConfig { it.copy(scale = ns) }
-                                },
-                                onDoubleTapReset = {
-                                    haptic(Haptic.CLICK)
-                                    updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f) }
-                                },
-                                modifier = Modifier.fillMaxSize(),
-                            )
-
-                            // Top-right fullscreen expand button
-                            Surface(
-                                color = Color(0x8810131C),
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(8.dp)
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        haptic(Haptic.CLICK)
-                                        fullscreenPreview = true
-                                    },
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Rounded.OpenInFull,
-                                        contentDescription = stringResource(R.string.ls_fullscreen_preview),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
-                            }
-
-                            if (!config.enabled) {
-                                Surface(
-                                    color = Color(0xB810131C),
-                                    shape = CircleShape,
-                                    modifier = Modifier
-                                        .align(Alignment.TopCenter)
-                                        .padding(top = 8.dp)
-                                        .clip(CircleShape)
-                                        .clickable {
-                                            haptic(Haptic.CLICK)
-                                            updateConfig(recordUndo = false) { it.copy(enabled = true) }
-                                        },
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.ls_tap_to_enable),
-                                        color = Color.White,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    )
-                                }
-                            }
-                        }
-
-                        // Right: Compact Live Telemetry & Preview Controls Rail
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            // Active Style Summary Badge
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(18.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                ) {
-                                    Text(
-                                        text = if (config.presetName == "Custom") stringResource(R.string.ls_custom) else config.presetName,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = "${LAYOUT_LABELS.getOrElse(config.layout) { "Clock" }} · ${MATERIAL_LABELS.getOrElse(config.material) { "Style" }}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.ls_drag_to_move_pinch_to),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-
-                            // Live Preview Environment Toggles (AOD, Notif, 3D Tilt)
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.DarkMode,
-                                    label = "AOD",
-                                    active = aodPreview,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        aodPreview = !aodPreview
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.Notifications,
-                                    label = stringResource(R.string.ls_notif),
-                                    active = notifPreview,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        notifPreview = !notifPreview
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.ScreenRotation,
-                                    label = if (manualTiltMode) stringResource(R.string.ls_tilt) else stringResource(R.string.ls_gyro),
-                                    active = manualTiltMode,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        manualTiltMode = !manualTiltMode
-                                        if (!manualTiltMode) {
-                                            manualTiltX = 0f
-                                            manualTiltY = 0f
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.RestartAlt,
-                                    label = stringResource(R.string.ls_center),
-                                    active = false,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f) }
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-
-                            // Wallpaper & Share Quick Row
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.Wallpaper,
-                                    label = stringResource(R.string.ls_wall),
-                                    active = false,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        showWallpaperDialog = true
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                PreviewToolPill(
-                                    icon = Icons.Rounded.Share,
-                                    label = stringResource(R.string.ls_share),
-                                    active = false,
-                                    onClick = {
-                                        haptic(Haptic.CLICK)
-                                        showShareDialog = true
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        }
-                    }
-
-                    // Slim inline 3D Tilt Scrubber when manual tilt testing is toggled on
-                    AnimatedVisibility(visible = manualTiltMode) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.ls_3d_tilt),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.width(48.dp),
-                            )
-                            Slider(
-                                value = manualTiltX,
-                                onValueChange = {
-                                    manualTiltX = it
-                                    manualTiltY = it * 0.45f
-                                },
-                                valueRange = -1f..1f,
-                                modifier = Modifier.weight(1f).height(28.dp),
-                            )
-                        }
-                    }
+            // Cancel / Done
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                ChromePill(text = stringResource(R.string.ls_cancel), onClick = { finishEditor(keep = false) })
+                Spacer(Modifier.weight(1f))
+                if (undoStack.isNotEmpty()) {
+                    ChromeIconButton(
+                        icon = Icons.AutoMirrored.Rounded.Undo,
+                        contentDescription = stringResource(R.string.ls_undo),
+                        onClick = { performUndo() },
+                    )
+                    Spacer(Modifier.width(8.dp))
                 }
+                ChromePill(
+                    text = stringResource(R.string.ls_done),
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        finishEditor(keep = true)
+                    },
+                    background = accent,
+                    content = onAccent,
+                )
+            }
 
-                // =============================================================
-                // 3. SCROLLABLE CONTROL SHEET (Simple Mode OR Advanced Mode)
-                // =============================================================
+            // How much of the clock the subject covers
+            val showChip = config.depthEnabled && subjectImg != null && sheet == StudioSheet.NONE &&
+                config.depthFit != LockStudioConst.FIT_CLOCK_FRONT && !aodPreview
+            if (showChip) {
+                val pct = (coverage * 100).roundToInt()
+                val front = config.depthFit == LockStudioConst.FIT_AUTO && config.fitFront && !config.fitManual
+                val bad = !front && coverage > LockStudioDepthFit.MAX_COVER
+                val canFix = bad && config.depthFit == LockStudioConst.FIT_AUTO && config.fitManual
+                val text = when {
+                    front -> stringResource(R.string.ls_cover_front)
+                    canFix -> stringResource(R.string.ls_cover_bad_fix, pct)
+                    bad -> stringResource(R.string.ls_cover_bad, pct)
+                    else -> stringResource(R.string.ls_cover_ok, pct)
+                }
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                    tonalElevation = 2.dp,
+                    color = if (bad || front) Color(0xF2FFC478) else accent.copy(alpha = 0.92f),
+                    contentColor = if (bad || front) Color(0xFF3A2400) else onAccent,
+                    shape = CircleShape,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.58f),
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 64.dp)
+                        .clip(CircleShape)
+                        .then(
+                            if (canFix) {
+                                Modifier.clickable {
+                                    haptic(Haptic.CLICK)
+                                    updateConfig { it.copy(fitManual = false) }
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                 ) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        // Subtle sheet grab handle
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 4.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(36.dp)
-                                    .height(4.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.outlineVariant),
-                            )
-                        }
-
-                        // Seamless sync banner when user picked a new wallpaper in Wallpaper & Style
-                        AnimatedVisibility(visible = wallpaperStaleBanner) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .clickable {
-                                        wallpaperStaleBanner = false
-                                        matchWallpaperColors()
-                                        runOneTapAiCutout()
-                                    },
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.AutoAwesome,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = stringResource(R.string.ls_new_wallpaper_synced),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ls_tap_to_refresh_ai_depth),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
-                                        )
-                                    }
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = stringResource(R.string.ls_dismiss),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .clickable {
-                                                wallpaperStaleBanner = false
-                                                LockStudioStore.clearDepthFiles(context)
-                                                updateConfig { it.copy(depthEnabled = false) }
-                                            },
-                                    )
-                                }
-                            }
-                        }
-
-                        if (!advancedMode) {
-                            // -------------------------------------------------
-                            // SIMPLE MODE: Effortless Presets + 5 Essentials
-                            // -------------------------------------------------
-                            LazyColumn(
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                item(key = "simple_presets") {
-                                    PresetGalleryBlock(
-                                        selectedCategory = selectedCategory,
-                                        onSelectCategory = {
-                                            haptic(Haptic.CLICK)
-                                            selectedCategory = it
-                                        },
-                                        visiblePresets = visiblePresets,
-                                        currentPresetName = config.presetName,
-                                        wallpaperImg = wallpaperImg,
-                                        onApplyPreset = { preset ->
-                                            haptic(Haptic.CLICK)
-                                            updateConfig {
-                                                preset.copy(
-                                                    enabled = true,
-                                                    depthEnabled = it.depthEnabled,
-                                                    depthScale = it.depthScale,
-                                                    depthOffsetX = it.depthOffsetX,
-                                                    depthOffsetY = it.depthOffsetY,
-                                                    depthOpacity = it.depthOpacity,
-                                                    depthFeatherPx = it.depthFeatherPx,
-                                                    subjectCastShadow = it.subjectCastShadow,
-                                                    parallaxStrength = it.parallaxStrength,
-                                                )
-                                            }
-                                        },
-                                    )
-                                }
-
-                                item(key = "simple_magic_bar") {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        FilledTonalButton(
-                                            onClick = { matchWallpaperColors() },
-                                            modifier = Modifier.weight(1f),
-                                        ) {
-                                            Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(stringResource(R.string.ls_match_colors), fontSize = 12.sp)
-                                        }
-                                        FilledTonalButton(
-                                            onClick = { applyMagicRemix() },
-                                            modifier = Modifier.weight(1f),
-                                        ) {
-                                            Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(stringResource(R.string.ls_magic_remix), fontSize = 12.sp)
-                                        }
-                                    }
-                                }
-
-                                item(key = "simple_quick_tune") {
-                                    StudioSectionCard(title = stringResource(R.string.ls_quick_customize)) {
-                                        StudioSlider(
-                                            title = stringResource(R.string.ls_clock_size),
-                                            hint = stringResource(R.string.ls_or_pinch_directly_on_preview),
-                                            valueText = "${(config.scale * 100).toInt()}%",
-                                            value = config.scale,
-                                            range = 0.55f..1.80f,
-                                            onReset = {
-                                                haptic(Haptic.CLICK)
-                                                updateConfig { it.copy(scale = 1.0f) }
-                                            },
-                                        ) { v -> updateConfig { it.copy(scale = v) } }
-
-                                        ChipStrip(stringResource(R.string.ls_material_finish), MATERIAL_LABELS, config.material) { idx ->
-                                            haptic(Haptic.CLICK)
-                                            updateConfig { it.copy(material = idx, presetName = "Custom") }
-                                        }
-
-                                        ChipStrip(stringResource(R.string.ls_backdrop_art), BACKDROP_LABELS, config.backdropStyle) { idx ->
-                                            haptic(Haptic.CLICK)
-                                            updateConfig { it.copy(backdropStyle = idx) }
-                                        }
-
-                                        ChipStrip(stringResource(R.string.ls_ambient_fx), AMBIENT_LABELS, config.ambientEffect) { idx ->
-                                            haptic(Haptic.CLICK)
-                                            updateConfig { it.copy(ambientEffect = idx) }
-                                        }
-
-                                        ChipStrip(stringResource(R.string.ls_color), listOf(stringResource(R.string.ls_adaptive_monet), stringResource(R.string.ls_pure_white), stringResource(R.string.ls_custom)), config.colorMode) { idx ->
-                                            haptic(Haptic.CLICK)
-                                            updateConfig { it.copy(colorMode = idx) }
-                                        }
-                                        if (config.colorMode == LockStudioConst.COLOR_CUSTOM) {
-                                            ColorSwatchRow(stringResource(R.string.ls_primary_color), config.primaryColor) { c ->
-                                                updateConfig { it.copy(primaryColor = c) }
-                                            }
-                                            ColorSwatchRow(stringResource(R.string.ls_accent_glow), config.secondaryColor) { c ->
-                                                updateConfig { it.copy(secondaryColor = c) }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                item(key = "simple_depth") {
-                                    StudioSectionCard(title = stringResource(R.string.ls_3d_depth_effect)) {
-                                        StudioSwitchRow(
-                                            title = stringResource(R.string.ls_subject_over_clock),
-                                            summary = if (subjectImg != null) stringResource(R.string.ls_depth_cutout_active_over_clock) else stringResource(R.string.ls_auto_cut_wallpaper_subject_with),
-                                            checked = config.depthEnabled,
-                                        ) { on ->
-                                            if (on && subjectImg == null && !aiBusy) {
-                                                runOneTapAiCutout()
-                                            } else {
-                                                updateConfig { it.copy(depthEnabled = on) }
-                                            }
-                                        }
-
-                                        Button(
-                                            enabled = !aiBusy,
-                                            onClick = { runOneTapAiCutout() },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        ) {
-                                            if (aiBusy) {
-                                                CircularProgressIndicator(
-                                                    strokeWidth = 2.dp,
-                                                    color = MaterialTheme.colorScheme.onPrimary,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(stringResource(R.string.ls_cutting_out_subject), fontSize = 13.sp)
-                                            } else {
-                                                Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(stringResource(R.string.ls_1_tap_ai_depth_cutout), fontSize = 13.sp)
-                                            }
-                                        }
-
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                            FilledTonalButton(
-                                                enabled = !aiBusy,
-                                                onClick = { openBrushStudio() },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(if (subjectImg != null) stringResource(R.string.ls_refine_brush) else stringResource(R.string.ls_brush_studio), fontSize = 12.sp)
-                                            }
-                                            FilledTonalButton(
-                                                enabled = !aiBusy,
-                                                onClick = { photoForMaskPicker.launch(arrayOf("image/*")) },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Icon(Icons.Rounded.Image, null, Modifier.size(16.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(stringResource(R.string.ls_pick_photo), fontSize = 12.sp)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                item(key = "simple_basics") {
-                                    StudioSectionCard(title = stringResource(R.string.ls_basics)) {
-                                        StudioSwitchRow(
-                                            title = stringResource(R.string.ls_show_date),
-                                            summary = stringResource(R.string.ls_display_styled_date_strip_with),
-                                            checked = config.showDate,
-                                        ) { on -> updateConfig { it.copy(showDate = on) } }
-
-                                        StudioSwitchRow(
-                                            title = stringResource(R.string.ls_show_seconds),
-                                            summary = stringResource(R.string.ls_live_seconds_counter_while_screen),
-                                            checked = config.showSeconds,
-                                        ) { on -> updateConfig { it.copy(showSeconds = on) } }
-
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                            FilledTonalButton(
-                                                onClick = { showImportDialog = true },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(stringResource(R.string.ls_import_code), fontSize = 12.sp)
-                                            }
-                                            OutlinedButton(
-                                                onClick = { setMode(true) },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Icon(Icons.Rounded.Tune, null, Modifier.size(16.dp))
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(stringResource(R.string.ls_advanced), fontSize = 12.sp)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                item(key = "simple_end_pad") { Spacer(Modifier.height(12.dp)) }
-                            }
-                        } else {
-                            // -------------------------------------------------
-                            // ADVANCED MODE: Pinned 6-Icon Dock + Guided Pro Tools
-                            // -------------------------------------------------
-                            val advTabs = listOf(
-                                Triple(0, stringResource(R.string.ls_presets), Icons.Rounded.AutoAwesome),
-                                Triple(1, stringResource(R.string.ls_type), Icons.Rounded.FontDownload),
-                                Triple(2, stringResource(R.string.ls_finish), Icons.Rounded.Palette),
-                                Triple(3, stringResource(R.string.ls_scene), Icons.Rounded.BlurOn),
-                                Triple(4, stringResource(R.string.ls_depth), Icons.Rounded.Layers),
-                                Triple(5, stringResource(R.string.ls_extras), Icons.Rounded.Tune),
-                            )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                            ) {
-                                advTabs.forEach { (id, label, icon) ->
-                                    val selected = activeTab == id
-                                    Surface(
-                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                                        shape = RoundedCornerShape(16.dp),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .clickable {
-                                                haptic(Haptic.CLICK)
-                                                activeTab = id
-                                            },
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                                            modifier = Modifier.padding(vertical = 7.dp, horizontal = 2.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = icon,
-                                                contentDescription = label,
-                                                tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                            Text(
-                                                text = label,
-                                                fontSize = 10.sp,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-
-                            LazyColumn(
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                when (activeTab) {
-                                    // TAB 0: PRESETS & RECIPES
-                                    0 -> {
-                                        item(key = "adv_presets") {
-                                            PresetGalleryBlock(
-                                                selectedCategory = selectedCategory,
-                                                onSelectCategory = {
-                                                    haptic(Haptic.CLICK)
-                                                    selectedCategory = it
-                                                },
-                                                visiblePresets = visiblePresets,
-                                                currentPresetName = config.presetName,
-                                                wallpaperImg = wallpaperImg,
-                                                onApplyPreset = { preset ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig {
-                                                        preset.copy(
-                                                            enabled = true,
-                                                            depthEnabled = it.depthEnabled,
-                                                            depthScale = it.depthScale,
-                                                            depthOffsetX = it.depthOffsetX,
-                                                            depthOffsetY = it.depthOffsetY,
-                                                            depthOpacity = it.depthOpacity,
-                                                            depthFeatherPx = it.depthFeatherPx,
-                                                            subjectCastShadow = it.subjectCastShadow,
-                                                            parallaxStrength = it.parallaxStrength,
-                                                        )
-                                                    }
-                                                },
-                                            )
-                                        }
-                                        item(key = "adv_share_import") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_magic_remix_0neclock_recipes)) {
-                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                                    FilledTonalButton(
-                                                        onClick = { applyMagicRemix() },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_magic_remix), fontSize = 12.sp)
-                                                    }
-                                                    FilledTonalButton(
-                                                        onClick = { matchWallpaperColors() },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_match_wall), fontSize = 12.sp)
-                                                    }
-                                                }
-                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                                    OutlinedButton(
-                                                        onClick = { showShareDialog = true },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.Share, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_share_code), fontSize = 12.sp)
-                                                    }
-                                                    OutlinedButton(
-                                                        onClick = { showImportDialog = true },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_import_code), fontSize = 12.sp)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    // TAB 1: TYPOGRAPHY & GEOMETRY
-                                    1 -> {
-                                        item(key = "adv_type_layout") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_layout_font)) {
-                                                ChipStrip(stringResource(R.string.ls_clock_layout), LAYOUT_LABELS, config.layout) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(layout = idx, presetName = "Custom") }
-                                                }
-                                                ChipStrip(stringResource(R.string.ls_font_family), FONT_LABELS, config.fontFamily) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(fontFamily = idx) }
-                                                }
-                                                ChipStrip(stringResource(R.string.ls_alignment), listOf(stringResource(R.string.ls_center), stringResource(R.string.ls_left), stringResource(R.string.ls_right)), config.alignment) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(alignment = idx) }
-                                                }
-                                                ChipStrip(stringResource(R.string.ls_time_format), listOf(stringResource(R.string.ls_system), "24h", "12h"), config.use24h) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(use24h = idx) }
-                                                }
-                                                StudioSwitchRow(stringResource(R.string.ls_show_seconds), stringResource(R.string.ls_live_seconds_on_active_lockscreen), config.showSeconds) { on ->
-                                                    updateConfig { it.copy(showSeconds = on) }
-                                                }
-                                            }
-                                        }
-
-                                        item(key = "adv_type_geometry") {
-                                            val isMultiLine = config.layout in listOf(
-                                                LockStudioConst.LAYOUT_STACKED,
-                                                LockStudioConst.LAYOUT_GIANT_BLEED,
-                                                LockStudioConst.LAYOUT_DIAGONAL,
-                                                LockStudioConst.LAYOUT_EDITORIAL,
-                                                LockStudioConst.LAYOUT_VERTICAL,
-                                                LockStudioConst.LAYOUT_WORD_CLOCK,
-                                            )
-                                            StudioSectionCard(title = stringResource(R.string.ls_precision_typography_tap_value_to)) {
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_scale),
-                                                    hint = stringResource(R.string.ls_overall_clock_size),
-                                                    valueText = "${(config.scale * 100).toInt()}%",
-                                                    value = config.scale,
-                                                    range = 0.50f..2.0f,
-                                                    onReset = { updateConfig { it.copy(scale = 1.0f) } },
-                                                ) { v -> updateConfig { it.copy(scale = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_weight),
-                                                    hint = stringResource(R.string.ls_digit_stroke_thickness_100_thin),
-                                                    valueText = "${config.fontWeight}",
-                                                    value = config.fontWeight.toFloat(),
-                                                    range = 100f..900f,
-                                                    onReset = { updateConfig { it.copy(fontWeight = 700) } },
-                                                ) { v -> updateConfig { it.copy(fontWeight = (v / 50f).toInt() * 50) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_hour_weight),
-                                                    hint = stringResource(R.string.ls_contrast_bold_hours_against_lighter),
-                                                    valueText = if (config.hourWeight < 0) stringResource(R.string.ls_match) else "${config.hourWeight}",
-                                                    value = if (config.hourWeight < 0) config.fontWeight.toFloat() else config.hourWeight.toFloat(),
-                                                    range = 100f..900f,
-                                                    onReset = { updateConfig { it.copy(hourWeight = -1) } },
-                                                ) { v -> updateConfig { it.copy(hourWeight = (v / 50f).toInt() * 50) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_stretch_x),
-                                                    hint = stringResource(R.string.ls_condense_or_widen_glyph_width),
-                                                    valueText = "${(config.stretchX * 100).toInt()}%",
-                                                    value = config.stretchX,
-                                                    range = 0.65f..1.45f,
-                                                    onReset = { updateConfig { it.copy(stretchX = 1.0f) } },
-                                                ) { v -> updateConfig { it.copy(stretchX = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_slant),
-                                                    hint = stringResource(R.string.ls_italicize_digits_left_or_right),
-                                                    valueText = "${config.slantDeg.toInt()}°",
-                                                    value = config.slantDeg,
-                                                    range = -18f..18f,
-                                                    onReset = { updateConfig { it.copy(slantDeg = 0f) } },
-                                                ) { v -> updateConfig { it.copy(slantDeg = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_rotation),
-                                                    hint = stringResource(R.string.ls_tilt_entire_clock_angle),
-                                                    valueText = "${config.rotationDeg.toInt()}°",
-                                                    value = config.rotationDeg,
-                                                    range = -30f..30f,
-                                                    onReset = { updateConfig { it.copy(rotationDeg = 0f) } },
-                                                ) { v -> updateConfig { it.copy(rotationDeg = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_letter_spacing),
-                                                    hint = stringResource(R.string.ls_horizontal_tracking_between_characters),
-                                                    valueText = "${config.letterSpacing.toInt()}",
-                                                    value = config.letterSpacing,
-                                                    range = -6f..22f,
-                                                    onReset = { updateConfig { it.copy(letterSpacing = 0f) } },
-                                                ) { v -> updateConfig { it.copy(letterSpacing = v) } }
-
-                                                if (isMultiLine) {
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_line_tightness),
-                                                        hint = stringResource(R.string.ls_vertical_spacing_between_stacked_rows),
-                                                        valueText = "${(config.lineHeightScale * 100).toInt()}%",
-                                                        value = config.lineHeightScale,
-                                                        range = 0.72f..1.20f,
-                                                        onReset = { updateConfig { it.copy(lineHeightScale = 0.86f) } },
-                                                    ) { v -> updateConfig { it.copy(lineHeightScale = v) } }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    // TAB 2: AGSL FINISH, COLOR & LIGHTING
-                                    2 -> {
-                                        item(key = "adv_finish_mat") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_agsl_material_shader)) {
-                                                ChipStrip(stringResource(R.string.ls_surface_material), MATERIAL_LABELS, config.material) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(material = idx, presetName = "Custom") }
-                                                }
-                                                Text(
-                                                    text = materialHint(config.material),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                )
-                                                ChipStrip(stringResource(R.string.ls_color_mode), listOf(stringResource(R.string.ls_adaptive_monet), stringResource(R.string.ls_pure_white), stringResource(R.string.ls_custom)), config.colorMode) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(colorMode = idx) }
-                                                }
-                                                if (config.colorMode == LockStudioConst.COLOR_CUSTOM) {
-                                                    ColorSwatchRow(stringResource(R.string.ls_primary_color), config.primaryColor) { c ->
-                                                        updateConfig { it.copy(primaryColor = c) }
-                                                    }
-                                                    ColorSwatchRow(stringResource(R.string.ls_accent_glow_color), config.secondaryColor) { c ->
-                                                        updateConfig { it.copy(secondaryColor = c) }
-                                                    }
-                                                }
-                                                FilledTonalButton(
-                                                    onClick = { matchWallpaperColors() },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                ) {
-                                                    Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(16.dp))
-                                                    Spacer(Modifier.width(6.dp))
-                                                    Text(stringResource(R.string.ls_auto_extract_colors_from_wallpaper), fontSize = 12.sp)
-                                                }
-                                            }
-                                        }
-
-                                        item(key = "adv_finish_lighting") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_lighting_stroke_aod)) {
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_opacity),
-                                                    hint = stringResource(R.string.ls_transparency_over_wallpaper),
-                                                    valueText = "${(config.opacity * 100).toInt()}%",
-                                                    value = config.opacity,
-                                                    range = 0.25f..1.0f,
-                                                    onReset = { updateConfig { it.copy(opacity = 0.96f) } },
-                                                ) { v -> updateConfig { it.copy(opacity = v) } }
-
-                                                if (config.material == LockStudioConst.MATERIAL_HOLLOW ||
-                                                    config.material == LockStudioConst.MATERIAL_DUOTONE
-                                                ) {
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_outline_width),
-                                                        hint = stringResource(R.string.ls_border_thickness_for_hollow_duotone),
-                                                        valueText = "${config.strokeWidth.toInt()} dp",
-                                                        value = config.strokeWidth,
-                                                        range = 1.5f..10f,
-                                                        onReset = { updateConfig { it.copy(strokeWidth = 3.5f) } },
-                                                    ) { v -> updateConfig { it.copy(strokeWidth = v) } }
-                                                }
-
-                                                StudioSlider(
-                                                    title = if (config.material == LockStudioConst.MATERIAL_NEON) stringResource(R.string.ls_neon_glow_radius) else stringResource(R.string.ls_drop_shadow_radius),
-                                                    hint = stringResource(R.string.ls_soft_separation_from_bright_wallpapers),
-                                                    valueText = "${config.shadowRadius.toInt()}",
-                                                    value = config.shadowRadius,
-                                                    range = 0f..32f,
-                                                    onReset = { updateConfig { it.copy(shadowRadius = 12f) } },
-                                                ) { v -> updateConfig { it.copy(shadowRadius = v) } }
-
-                                                if (config.material != LockStudioConst.MATERIAL_NEON) {
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_shadow_strength),
-                                                        hint = stringResource(R.string.ls_intensity_of_backdrop_drop_shadow),
-                                                        valueText = "${(config.shadowOpacity * 100).toInt()}%",
-                                                        value = config.shadowOpacity,
-                                                        range = 0f..0.9f,
-                                                        onReset = { updateConfig { it.copy(shadowOpacity = 0.36f) } },
-                                                    ) { v -> updateConfig { it.copy(shadowOpacity = v) } }
-                                                }
-
-                                                StudioSwitchRow(
-                                                    title = stringResource(R.string.ls_aod_outline_morph),
-                                                    summary = stringResource(R.string.ls_morphs_into_thin_anti_burn),
-                                                    checked = config.aodOutlineMorph,
-                                                ) { on -> updateConfig { it.copy(aodOutlineMorph = on) } }
-                                            }
-                                        }
-                                    }
-
-                                    // TAB 3: SCENE ART (BACKDROP FILTERS + LIVE ATMOSPHERIC FX)
-                                    3 -> {
-                                        item(key = "adv_scene_backdrop") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_editorial_backdrop_art)) {
-                                                ChipStrip(stringResource(R.string.ls_backdrop_style), BACKDROP_LABELS, config.backdropStyle) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(backdropStyle = idx) }
-                                                }
-                                                Text(
-                                                    text = backdropHint(config.backdropStyle),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                )
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_backdrop_bokeh_blur),
-                                                    hint = stringResource(R.string.ls_blur_background_behind_clock_depth),
-                                                    valueText = "${config.bgBlur.toInt()}",
-                                                    value = config.bgBlur,
-                                                    range = 0f..22f,
-                                                    onReset = { updateConfig { it.copy(bgBlur = 0f) } },
-                                                ) { v -> updateConfig { it.copy(bgBlur = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_backdrop_dim),
-                                                    hint = stringResource(R.string.ls_darken_wallpaper_for_crisp_clock),
-                                                    valueText = "${(config.bgDim * 100).toInt()}%",
-                                                    value = config.bgDim,
-                                                    range = 0f..0.60f,
-                                                    onReset = { updateConfig { it.copy(bgDim = 0f) } },
-                                                ) { v -> updateConfig { it.copy(bgDim = v) } }
-                                            }
-                                        }
-                                        item(key = "adv_scene_ambient") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_live_atmospheric_fx_120fps_0)) {
-                                                ChipStrip(stringResource(R.string.ls_ambient_effect), AMBIENT_LABELS, config.ambientEffect) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(ambientEffect = idx) }
-                                                }
-                                                Text(
-                                                    text = ambientHint(config.ambientEffect),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // TAB 4: GUIDED 3-STEP DEPTH & 3D PARALLAX
-                                    4 -> {
-                                        item(key = "adv_depth_step1") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_step_1_subject_cutout)) {
-                                                StudioSwitchRow(
-                                                    title = stringResource(R.string.ls_enable_depth_layer),
-                                                    summary = if (subjectImg != null) stringResource(R.string.ls_foreground_subject_active_over_clock) else stringResource(R.string.ls_generate_or_import_a_cutout),
-                                                    checked = config.depthEnabled,
-                                                ) { on ->
-                                                    if (on && subjectImg == null && !aiBusy) {
-                                                        runOneTapAiCutout()
-                                                    } else {
-                                                        updateConfig { it.copy(depthEnabled = on) }
-                                                    }
-                                                }
-
-                                                Button(
-                                                    enabled = !aiBusy,
-                                                    onClick = { runOneTapAiCutout() },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                ) {
-                                                    if (aiBusy) {
-                                                        CircularProgressIndicator(
-                                                            strokeWidth = 2.dp,
-                                                            color = MaterialTheme.colorScheme.onPrimary,
-                                                            modifier = Modifier.size(16.dp),
-                                                        )
-                                                        Spacer(Modifier.width(8.dp))
-                                                        Text(stringResource(R.string.ls_segmenting_wallpaper), fontSize = 13.sp)
-                                                    } else {
-                                                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
-                                                        Spacer(Modifier.width(8.dp))
-                                                        Text(stringResource(R.string.ls_1_tap_ai_cutout_current), fontSize = 13.sp)
-                                                    }
-                                                }
-
-                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                                    FilledTonalButton(
-                                                        enabled = !aiBusy,
-                                                        onClick = { openBrushStudio() },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.Brush, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(if (subjectImg != null) stringResource(R.string.ls_refine_brush) else stringResource(R.string.ls_brush_studio), fontSize = 12.sp)
-                                                    }
-                                                    FilledTonalButton(
-                                                        enabled = !aiBusy,
-                                                        onClick = { photoForMaskPicker.launch(arrayOf("image/*")) },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.Image, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_ai_pick_photo), fontSize = 12.sp)
-                                                    }
-                                                }
-
-                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                                    OutlinedButton(
-                                                        enabled = !aiBusy,
-                                                        onClick = { pngCutoutPicker.launch(arrayOf("image/png")) },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) {
-                                                        Icon(Icons.Rounded.Layers, null, Modifier.size(16.dp))
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(stringResource(R.string.ls_import_png_cutout), fontSize = 12.sp)
-                                                    }
-                                                    if (subjectImg != null) {
-                                                        OutlinedButton(
-                                                            enabled = !aiBusy,
-                                                            onClick = {
-                                                                LockStudioStore.clearDepthFiles(context)
-                                                                reloadTick++
-                                                                updateConfig { it.copy(depthEnabled = false) }
-                                                            },
-                                                        ) {
-                                                            Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp))
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        item(key = "adv_depth_step2") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_step_2_3d_parallax_atmosphere)) {
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_3d_gyro_parallax),
-                                                    hint = stringResource(R.string.ls_how_much_subject_clock_shift),
-                                                    valueText = "${(config.parallaxStrength * 100).toInt()}%",
-                                                    value = config.parallaxStrength,
-                                                    range = 0f..1.0f,
-                                                    onReset = { updateConfig { it.copy(parallaxStrength = 0.45f) } },
-                                                ) { v -> updateConfig { it.copy(parallaxStrength = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_subject_cast_shadow),
-                                                    hint = stringResource(R.string.ls_soft_ambient_shadow_dropped_by),
-                                                    valueText = "${(config.subjectCastShadow * 100).toInt()}%",
-                                                    value = config.subjectCastShadow,
-                                                    range = 0f..1.0f,
-                                                    onReset = { updateConfig { it.copy(subjectCastShadow = 0.45f) } },
-                                                ) { v -> updateConfig { it.copy(subjectCastShadow = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_edge_feather),
-                                                    hint = stringResource(R.string.ls_soften_cutout_silhouette_edges),
-                                                    valueText = "${config.depthFeatherPx.toInt()} px",
-                                                    value = config.depthFeatherPx,
-                                                    range = 0f..12f,
-                                                    onReset = { updateConfig { it.copy(depthFeatherPx = 2f) } },
-                                                ) { v -> updateConfig { it.copy(depthFeatherPx = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_backdrop_bokeh),
-                                                    hint = stringResource(R.string.ls_blur_background_behind_clock_subject),
-                                                    valueText = "${config.bgBlur.toInt()}",
-                                                    value = config.bgBlur,
-                                                    range = 0f..22f,
-                                                    onReset = { updateConfig { it.copy(bgBlur = 0f) } },
-                                                ) { v -> updateConfig { it.copy(bgBlur = v) } }
-
-                                                StudioSlider(
-                                                    title = stringResource(R.string.ls_backdrop_dim),
-                                                    hint = stringResource(R.string.ls_darken_wallpaper_for_better_clock),
-                                                    valueText = "${(config.bgDim * 100).toInt()}%",
-                                                    value = config.bgDim,
-                                                    range = 0f..0.60f,
-                                                    onReset = { updateConfig { it.copy(bgDim = 0f) } },
-                                                ) { v -> updateConfig { it.copy(bgDim = v) } }
-                                            }
-                                        }
-
-                                        item(key = "adv_depth_step3") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_step_3_cutout_alignment_notifications)) {
-                                                if (subjectImg != null || config.depthEnabled) {
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_subject_scale),
-                                                        hint = stringResource(R.string.ls_fine_match_foreground_cutout_to),
-                                                        valueText = "${(config.depthScale * 100).toInt()}%",
-                                                        value = config.depthScale,
-                                                        range = 0.85f..1.25f,
-                                                        onReset = { updateConfig { it.copy(depthScale = 1.0f) } },
-                                                    ) { v -> updateConfig { it.copy(depthScale = v) } }
-
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_subject_x_offset),
-                                                        hint = stringResource(R.string.ls_horizontal_cutout_nudge),
-                                                        valueText = "${(config.depthOffsetX * 100).toInt()}%",
-                                                        value = config.depthOffsetX,
-                                                        range = -0.20f..0.20f,
-                                                        onReset = { updateConfig { it.copy(depthOffsetX = 0f) } },
-                                                    ) { v -> updateConfig { it.copy(depthOffsetX = v) } }
-
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_subject_y_offset),
-                                                        hint = stringResource(R.string.ls_vertical_cutout_nudge),
-                                                        valueText = "${(config.depthOffsetY * 100).toInt()}%",
-                                                        value = config.depthOffsetY,
-                                                        range = -0.20f..0.20f,
-                                                        onReset = { updateConfig { it.copy(depthOffsetY = 0f) } },
-                                                    ) { v -> updateConfig { it.copy(depthOffsetY = v) } }
-
-                                                    StudioSlider(
-                                                        title = stringResource(R.string.ls_subject_opacity),
-                                                        hint = stringResource(R.string.ls_blend_cutout_seamlessly),
-                                                        valueText = "${(config.depthOpacity * 100).toInt()}%",
-                                                        value = config.depthOpacity,
-                                                        range = 0.35f..1.0f,
-                                                        onReset = { updateConfig { it.copy(depthOpacity = 1.0f) } },
-                                                    ) { v -> updateConfig { it.copy(depthOpacity = v) } }
-                                                }
-
-                                                ChipStrip(
-                                                    stringResource(R.string.ls_when_notifications_arrive),
-                                                    listOf(stringResource(R.string.ls_fade_compact), stringResource(R.string.ls_fade_depth), stringResource(R.string.ls_keep_depth)),
-                                                    config.notifBehavior,
-                                                ) { idx ->
-                                                    haptic(Haptic.CLICK)
-                                                    updateConfig { it.copy(notifBehavior = idx) }
-                                                }
-                                                Text(
-                                                    text = notifBehaviorHint(config.notifBehavior),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // TAB 4: DATE, TAGLINE & MAINTENANCE
-                                    else -> {
-                                        item(key = "adv_extras_date") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_date_signature)) {
-                                                StudioSwitchRow(stringResource(R.string.ls_show_date_strip), stringResource(R.string.ls_integrated_custom_styled_date_on), config.showDate) { on ->
-                                                    updateConfig { it.copy(showDate = on) }
-                                                }
-                                                if (config.showDate) {
-                                                    ChipStrip(stringResource(R.string.ls_date_position), listOf(stringResource(R.string.ls_above), stringResource(R.string.ls_below), stringResource(R.string.ls_editorial_rule)), config.datePosition) { idx ->
-                                                        haptic(Haptic.CLICK)
-                                                        updateConfig { it.copy(datePosition = idx) }
-                                                    }
-                                                    ChipStrip(stringResource(R.string.ls_date_format), listOf("Thu, Dec 17", "EDITORIAL", "17.12.2026", "12/17 (Thu)"), config.dateFormat) { idx ->
-                                                        haptic(Haptic.CLICK)
-                                                        updateConfig { it.copy(dateFormat = idx) }
-                                                    }
-                                                }
-                                                OutlinedTextField(
-                                                    value = config.tagline,
-                                                    onValueChange = { txt -> updateConfig { it.copy(tagline = txt.take(48)) } },
-                                                    label = { Text(stringResource(R.string.ls_signature_tagline_optional)) },
-                                                    placeholder = { Text(stringResource(R.string.ls_e_g_0ne_edition_poco)) },
-                                                    singleLine = true,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
-                                            }
-                                        }
-                                        item(key = "adv_extras_reset") {
-                                            StudioSectionCard(title = stringResource(R.string.ls_reset)) {
-                                                OutlinedButton(
-                                                    onClick = {
-                                                        haptic(Haptic.CLICK)
-                                                        updateConfig { LockStudioConfig(enabled = it.enabled) }
-                                                        Toast.makeText(context, context.getString(R.string.ls_clock_settings_reset), Toast.LENGTH_SHORT).show()
-                                                    },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                ) {
-                                                    Icon(Icons.Rounded.Refresh, null, Modifier.size(16.dp))
-                                                    Spacer(Modifier.width(6.dp))
-                                                    Text(stringResource(R.string.ls_reset_clock_to_default))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                item(key = "adv_end_pad") { Spacer(Modifier.height(12.dp)) }
-                            }
-                        }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    ) {
+                        Icon(Icons.Rounded.Landscape, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-        }
 
-        // =====================================================================
-        // 4. FULLSCREEN LIVE PREVIEW INSPECTION OVERLAY
-        // =====================================================================
-        BackHandler(enabled = fullscreenPreview) {
-            fullscreenPreview = false
-        }
-        if (fullscreenPreview) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xF007090F))
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+            if (aiBusy && sheet != StudioSheet.DEPTH) {
+                BusyPill(
+                    text = stringResource(R.string.ls_finding_subject),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 108.dp),
+                )
+            }
+
+            // Style switcher and toolbar
+            AnimatedVisibility(
+                visible = sheet == StudioSheet.NONE,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(bottom = 18.dp),
                 ) {
+                    val styles = BACKDROP_LABELS
+                    val styleCount = styles.size
+                    fun shiftStyle(by: Int) {
+                        haptic(Haptic.CLICK)
+                        updateConfig { it.copy(backdropStyle = (it.backdropStyle + by + styleCount) % styleCount) }
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.pointerInput(Unit) {
+                            var dragged = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { dragged = 0f },
+                                onDragEnd = {
+                                    if (abs(dragged) > 48.dp.toPx()) shiftStyle(if (dragged < 0) 1 else -1)
+                                },
+                                onHorizontalDrag = { change, amount ->
+                                    change.consume()
+                                    dragged += amount
+                                },
+                            )
+                        },
                     ) {
-                        Column {
+                        ChromeIconButton(
+                            icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.ls_previous_style),
+                            onClick = { shiftStyle(-1) },
+                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.width(180.dp),
+                        ) {
                             Text(
-                                text = if (config.presetName == "Custom") stringResource(R.string.ls_custom) else config.presetName,
+                                styles.getOrElse(config.backdropStyle) { styles[0] },
                                 color = Color.White,
-                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Text(
-                                text = stringResource(R.string.ls_drag_clock_to_position_double),
-                                color = Color.White.copy(alpha = 0.7f),
-                                style = MaterialTheme.typography.labelSmall,
+                            Text(stringResource(R.string.ls_swipe_to_change_style), color = Color(0xFFD5DEE2), fontSize = 13.sp)
+                        }
+                        ChromeIconButton(
+                            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.ls_next_style),
+                            onClick = { shiftStyle(1) },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(top = 8.dp)) {
+                        repeat(styleCount) { i ->
+                            Box(
+                                Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (i == config.backdropStyle) Color.White else Color.White.copy(alpha = 0.35f)),
                             )
                         }
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .clickable {
-                                    haptic(Haptic.CLICK)
-                                    fullscreenPreview = false
-                                },
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Close, stringResource(R.string.ls_close_preview), tint = Color.White, modifier = Modifier.size(20.dp))
-                            }
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(22.dp),
+                        modifier = Modifier.padding(top = 20.dp),
+                    ) {
+                        ToolButton(Icons.Rounded.Image, stringResource(R.string.ls_tool_photo), active = false) {
+                            haptic(Haptic.CLICK)
+                            showWallpaperDialog = true
+                        }
+                        ToolButton(Icons.Rounded.Layers, stringResource(R.string.ls_depth), active = config.depthEnabled) {
+                            haptic(Haptic.CLICK)
+                            sheet = StudioSheet.DEPTH
+                        }
+                        ToolButton(Icons.Rounded.MoreHoriz, stringResource(R.string.ls_more), active = false) {
+                            haptic(Haptic.CLICK)
+                            moreSection = null
+                            sheet = StudioSheet.MORE
                         }
                     }
+                }
+            }
 
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(9f / 19.5f)
-                            .border(2.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(32.dp)),
-                    ) {
-                        LockStudioPreviewCanvas(
-                            config = config,
-                            wallpaper = wallpaperImg,
-                            subjectCutout = subjectImg,
-                            aodPreview = aodPreview,
-                            notifPreview = notifPreview,
-                            tiltX = effectiveTiltX,
-                            tiltY = effectiveTiltY,
-                            interactiveDrag = true,
-                            onDragOffset = { nx, ny -> updateConfig { it.copy(offsetX = nx, offsetY = ny) } },
-                            onPinchScale = { ns -> updateConfig { it.copy(scale = ns) } },
-                            onDoubleTapReset = {
+            // Sheets
+            val sheetModifier = Modifier.align(Alignment.BottomCenter)
+            StudioSheetFrame(visible = sheet == StudioSheet.CLOCK, modifier = sheetModifier) {
+                SheetHeader(stringResource(R.string.ls_font_and_color)) { sheet = StudioSheet.NONE }
+                ClockSheetContent(
+                    config = config,
+                    update = { t -> updateConfig(transform = t) },
+                    onMatchWallpaper = { matchWallpaperColors() },
+                    click = { haptic(Haptic.CLICK) },
+                )
+            }
+            StudioSheetFrame(visible = sheet == StudioSheet.DEPTH, modifier = sheetModifier) {
+                SheetHeader(stringResource(R.string.ls_depth)) { sheet = StudioSheet.NONE }
+                DepthSheetContent(
+                    config = config,
+                    hasSubject = subjectImg != null,
+                    aiBusy = aiBusy,
+                    update = { t -> updateConfig(transform = t) },
+                    onToggleDepth = { on ->
+                        haptic(Haptic.CLICK)
+                        if (on && subjectImg == null) runOneTapAiCutout() else updateConfig { it.copy(depthEnabled = on) }
+                    },
+                    onFindSubject = { runOneTapAiCutout() },
+                    onRefine = { openBrushStudio() },
+                    onOtherPhoto = { photoForMaskPicker.launch(arrayOf("image/*")) },
+                    onImportPng = { pngCutoutPicker.launch(arrayOf("image/png")) },
+                    onRemove = { removeCutout() },
+                    click = { haptic(Haptic.CLICK) },
+                )
+            }
+            StudioSheetFrame(visible = sheet == StudioSheet.MORE, modifier = sheetModifier) {
+                val section = moreSection
+                if (section == null) {
+                    SheetHeader(stringResource(R.string.ls_more)) { sheet = StudioSheet.NONE }
+                    MoreSheetMenu(
+                        config = config,
+                        onOpen = {
+                            haptic(Haptic.CLICK)
+                            moreSection = it
+                        },
+                        onShare = { showShareDialog = true },
+                        onImport = { showImportDialog = true },
+                        onRemix = { applyMagicRemix() },
+                        onReset = {
+                            haptic(Haptic.CLICK)
+                            updateConfig { LockStudioConfig(enabled = it.enabled).let { d -> it.withStyleOf(d) } }
+                        },
+                    )
+                } else {
+                    SheetHeader(stringResource(moreSectionTitle(section)), onBack = { moreSection = null }) {
+                        sheet = StudioSheet.NONE
+                        moreSection = null
+                    }
+                    when (section) {
+                        MoreSection.PRESETS -> PresetGalleryBlock(
+                            selectedCategory = selectedCategory,
+                            onSelectCategory = {
                                 haptic(Haptic.CLICK)
-                                updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f) }
+                                selectedCategory = it
                             },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    ) {
-                        FilterChip(
-                            selected = aodPreview,
-                            onClick = { aodPreview = !aodPreview },
-                            label = { Text(stringResource(R.string.ls_aod)) },
-                            leadingIcon = { Icon(Icons.Rounded.DarkMode, null, Modifier.size(16.dp)) },
-                        )
-                        FilterChip(
-                            selected = notifPreview,
-                            onClick = { notifPreview = !notifPreview },
-                            label = { Text(stringResource(R.string.ls_notif)) },
-                            leadingIcon = { Icon(Icons.Rounded.Notifications, null, Modifier.size(16.dp)) },
-                        )
-                        FilterChip(
-                            selected = manualTiltMode,
-                            onClick = {
-                                manualTiltMode = !manualTiltMode
-                                if (!manualTiltMode) { manualTiltX = 0f; manualTiltY = 0f }
+                            currentPresetName = config.presetName,
+                            wallpaperImg = wallpaperImg,
+                            screenAspect = screenAspect,
+                            onApplyPreset = { preset ->
+                                haptic(Haptic.CLICK)
+                                updateConfig { it.withStyleOf(preset) }
                             },
-                            label = { Text(if (manualTiltMode) stringResource(R.string.ls_manual_tilt) else stringResource(R.string.ls_live_gyro)) },
-                            leadingIcon = { Icon(Icons.Rounded.ScreenRotation, null, Modifier.size(16.dp)) },
                         )
-                        FilterChip(
-                            selected = config.enabled,
-                            onClick = { updateConfig(recordUndo = false) { it.copy(enabled = !it.enabled) } },
-                            label = { Text(if (config.enabled) stringResource(R.string.ls_applied_live) else stringResource(R.string.ls_apply_now)) },
-                            leadingIcon = { Icon(Icons.Rounded.Check, null, Modifier.size(16.dp)) },
-                        )
-                    }
-
-                    if (manualTiltMode) {
-                        Slider(
-                            value = manualTiltX,
-                            onValueChange = {
+                        MoreSection.LAYOUT_DATE -> LayoutDateSection(config, { t -> updateConfig(transform = t) }) { haptic(Haptic.CLICK) }
+                        MoreSection.FINE_TYPE -> FineTypeSection(config) { t -> updateConfig(transform = t) }
+                        MoreSection.FINISH -> FinishSection(config, { t -> updateConfig(transform = t) }) { haptic(Haptic.CLICK) }
+                        MoreSection.SCENE -> SceneSection(config, { t -> updateConfig(transform = t) }) { haptic(Haptic.CLICK) }
+                        MoreSection.SUBJECT -> SubjectSection(config) { t -> updateConfig(transform = t) }
+                        MoreSection.PREVIEW -> PreviewSection(
+                            aod = aodPreview,
+                            notif = notifPreview,
+                            manualTilt = manualTiltMode,
+                            tilt = manualTiltX,
+                            onAod = { aodPreview = it },
+                            onNotif = { notifPreview = it },
+                            onManualTilt = {
+                                manualTiltMode = it
+                                if (!it) {
+                                    manualTiltX = 0f
+                                    manualTiltY = 0f
+                                }
+                            },
+                            onTilt = {
                                 manualTiltX = it
                                 manualTiltY = it * 0.45f
                             },
-                            valueRange = -1f..1f,
-                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
@@ -2186,74 +1265,767 @@ fun LockStudioScreen(onBack: () -> Unit) {
     }
 }
 
+private fun moreSectionTitle(section: MoreSection): Int = when (section) {
+    MoreSection.PRESETS -> R.string.ls_presets
+    MoreSection.LAYOUT_DATE -> R.string.ls_layout_and_date
+    MoreSection.FINE_TYPE -> R.string.ls_fine_tune_type
+    MoreSection.FINISH -> R.string.ls_finish_and_light
+    MoreSection.SCENE -> R.string.ls_scene
+    MoreSection.SUBJECT -> R.string.ls_subject_position
+    MoreSection.PREVIEW -> R.string.ls_preview
+}
+
+// =============================================================================================
+// Gallery
+// =============================================================================================
+
 @Composable
-private fun ModeSegmentPill(
-    label: String,
-    selected: Boolean,
+private fun LockStudioGallery(
+    config: LockStudioConfig,
+    wallpaperImg: ImageBitmap?,
+    subjectImg: ImageBitmap?,
+    screenAspect: Float,
+    selectedCategory: String,
+    onSelectCategory: (String) -> Unit,
+    staleBanner: Boolean,
+    onStaleRefresh: () -> Unit,
+    onStaleDismiss: () -> Unit,
+    onToggleEnabled: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onChangeWallpaper: () -> Unit,
+    onCustomize: (preset: LockStudioConfig?) -> Unit,
+) {
+    val serene = rememberHubSerenePalette()
+    val scope = rememberCoroutineScope()
+    val presets = remember(selectedCategory) {
+        if (selectedCategory == "All") LOCK_STUDIO_PRESET_CATALOG
+        else LOCK_STUDIO_PRESET_CATALOG.filter { it.category == selectedCategory }
+    }
+    // Page 0 is the lock screen in use; the presets follow, shown with the person's depth.
+    val pageCount = presets.size + 1
+    val pager = rememberPagerState(pageCount = { pageCount })
+    fun pageConfig(page: Int): LockStudioConfig =
+        if (page == 0) config.effective() else config.withStyleOf(presets[page - 1].config).effective()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(serene.canvas)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+        ) {
+            HubTopBarCircleButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.ls_back),
+                onClick = onBack,
+            )
+            Text(
+                stringResource(R.string.ls_lock_screens),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+            )
+            HubTopBarCircleButton(
+                icon = Icons.Rounded.Wallpaper,
+                contentDescription = stringResource(R.string.ls_change_lockscreen_wallpaper),
+                onClick = onChangeWallpaper,
+            )
+        }
+
+        Surface(
+            color = serene.card,
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clickable(role = Role.Switch) { onToggleEnabled(!config.enabled) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ls_use_lock_studio), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(
+                        stringResource(R.string.ls_use_lock_studio_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = config.enabled, onCheckedChange = onToggleEnabled)
+            }
+        }
+
+        AnimatedVisibility(visible = staleBanner) {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clickable(onClick = onStaleRefresh)
+                        .padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(horizontal = 10.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.ls_new_wallpaper_synced),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        Text(
+                            stringResource(R.string.ls_tap_to_refresh_ai_depth),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                    androidx.compose.material3.IconButton(onClick = onStaleDismiss) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.ls_dismiss), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+            }
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            LOCK_STUDIO_PRESET_CATEGORIES.forEach { cat ->
+                FilterChip(
+                    selected = selectedCategory == cat,
+                    onClick = {
+                        onSelectCategory(cat)
+                        scope.launch { pager.scrollToPage(0) }
+                    },
+                    label = { Text(presetCategoryLabel(cat)) },
+                )
+            }
+        }
+
+        HorizontalPager(
+            state = pager,
+            contentPadding = PaddingValues(horizontal = 64.dp),
+            pageSpacing = 14.dp,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+        ) { page ->
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                val cardConfig = pageConfig(page)
+                LockStudioPreviewCanvas(
+                    config = cardConfig,
+                    wallpaper = wallpaperImg,
+                    subjectCutout = subjectImg,
+                    aodPreview = false,
+                    notifPreview = false,
+                    tiltX = 0f,
+                    tiltY = 0f,
+                    interactiveDrag = false,
+                    modifier = Modifier
+                        .aspectRatio(screenAspect)
+                        .clip(RoundedCornerShape(30.dp))
+                        .clickable { onCustomize(if (page == 0) null else presets[page - 1].config) },
+                )
+            }
+        }
+
+        val page = pager.currentPage.coerceIn(0, pageCount - 1)
+        val name = if (page == 0) {
+            if (config.presetName == "Custom") stringResource(R.string.ls_custom) else config.presetName
+        } else {
+            presets[page - 1].config.presetName
+        }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+        ) {
+            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(
+                if (page == 0) stringResource(R.string.ls_in_use) else stringResource(R.string.ls_page_of, page, pageCount - 1),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(top = 12.dp),
+            ) {
+                HubTopBarCircleButton(
+                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.ls_previous_lock_screen),
+                    onClick = { scope.launch { pager.animateScrollToPage((page - 1).coerceAtLeast(0)) } },
+                )
+                Button(
+                    onClick = { onCustomize(if (page == 0) null else presets[page - 1].config) },
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Text(stringResource(R.string.ls_customize), fontWeight = FontWeight.Bold)
+                }
+                HubTopBarCircleButton(
+                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.ls_next_lock_screen),
+                    onClick = { scope.launch { pager.animateScrollToPage((page + 1).coerceAtMost(pageCount - 1)) } },
+                )
+            }
+        }
+    }
+}
+
+// =============================================================================================
+// Editor chrome
+// =============================================================================================
+
+@Composable
+private fun ChromePill(
+    text: String,
     onClick: () -> Unit,
+    background: Color = CHROME_BG,
+    content: Color = Color.White,
 ) {
     Surface(
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        onClick = onClick,
+        color = background,
+        contentColor = content,
         shape = CircleShape,
-        modifier = Modifier
-            .fillMaxHeight()
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
+        modifier = Modifier.heightIn(min = 44.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 14.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp)) {
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-private fun PreviewToolPill(
-    icon: ImageVector,
-    label: String,
-    active: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ChromeIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
     Surface(
-        color = if (active) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(14.dp),
-        modifier = modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
+        onClick = onClick,
+        color = CHROME_BG,
+        contentColor = Color.White,
+        shape = CircleShape,
+        modifier = Modifier.size(44.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 8.dp),
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+@Composable
+private fun BusyPill(text: String, modifier: Modifier = Modifier) {
+    Surface(color = CHROME_BG, contentColor = Color.White, shape = CircleShape, modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            CircularProgressIndicator(strokeWidth = 2.dp, color = Color.White, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun ToolButton(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(64.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(54.dp)
+                .clip(CircleShape)
+                .background(if (active) accent else CHROME_BG),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp),
-            )
-            Spacer(Modifier.width(5.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+            Icon(icon, null, tint = if (active) MaterialTheme.colorScheme.onPrimary else Color.White, modifier = Modifier.size(24.dp))
+        }
+        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+private fun StudioSheetFrame(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically { it } + fadeIn(),
+        exit = slideOutVertically { it } + fadeOut(),
+        modifier = modifier,
+    ) {
+        Surface(
+            color = SHEET_BG,
+            contentColor = Color.White,
+            shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 22.dp),
+            ) {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(width = 36.dp, height = 5.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.3f)),
+                )
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetHeader(title: String, onBack: (() -> Unit)? = null, onClose: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) {
+            SheetRoundButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.ls_back), onBack)
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        SheetRoundButton(Icons.Rounded.Close, stringResource(R.string.ls_close), onClose)
+    }
+}
+
+@Composable
+private fun SheetRoundButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Color(0xFF2A3338), contentColor = Color.White, shape = CircleShape, modifier = Modifier.size(40.dp)) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, Modifier.size(18.dp)) }
+    }
+}
+
+// =============================================================================================
+// Sheet contents
+// =============================================================================================
+
+@Composable
+private fun ClockSheetContent(
+    config: LockStudioConfig,
+    update: ((LockStudioConfig) -> LockStudioConfig) -> Unit,
+    onMatchWallpaper: () -> Unit,
+    click: () -> Unit,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    val fonts = FONT_LABELS
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        fonts.chunked(4).forEachIndexed { row, names ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                names.forEachIndexed { col, name ->
+                    val idx = row * 4 + col
+                    val selected = config.fontFamily == idx
+                    val family = remember(idx) { FontFamily(lockStudioTypeface(idx, 700)) }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(64.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(WELL_BG)
+                            .border(if (selected) 2.dp else 0.dp, if (selected) accent else Color.Transparent, RoundedCornerShape(16.dp))
+                            .clickable(role = Role.RadioButton) {
+                                click()
+                                update { it.copy(fontFamily = idx, presetName = "Custom") }
+                            },
+                    ) {
+                        Text("10", fontFamily = family, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text(name, fontSize = 11.sp, color = MUTED, maxLines = 1)
+                    }
+                }
+                repeat(4 - names.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+    SheetSlider(
+        title = stringResource(R.string.ls_weight),
+        valueText = "${config.fontWeight}",
+        value = config.fontWeight.toFloat(),
+        range = 100f..900f,
+    ) { v -> update { it.copy(fontWeight = (v / 50f).roundToInt() * 50, presetName = "Custom") } }
+
+    SheetLabel(stringResource(R.string.ls_color))
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    ) {
+        SwatchChip(stringResource(R.string.ls_adaptive_monet), config.colorMode == LockStudioConst.COLOR_ADAPTIVE) {
+            click()
+            update { it.copy(colorMode = LockStudioConst.COLOR_ADAPTIVE) }
+        }
+        SwatchChip(stringResource(R.string.ls_wallpaper_colors), false) { onMatchWallpaper() }
+        STUDIO_SWATCHES.forEach { argb ->
+            val selected = config.colorMode == LockStudioConst.COLOR_CUSTOM && config.primaryColor == argb ||
+                config.colorMode == LockStudioConst.COLOR_WHITE && argb == 0xFFFFFFFF.toInt()
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(Color(argb))
+                    .border(if (selected) 3.dp else 1.dp, if (selected) accent else Color.White.copy(alpha = 0.25f), CircleShape)
+                    .clickable(role = Role.RadioButton) {
+                        click()
+                        update { it.copy(colorMode = LockStudioConst.COLOR_CUSTOM, primaryColor = argb) }
+                    },
             )
         }
+    }
+
+    SheetChips(stringResource(R.string.ls_material_finish), MATERIAL_LABELS, config.material) { idx ->
+        click()
+        update { it.copy(material = idx, presetName = "Custom") }
+    }
+    Text(materialHint(config.material), fontSize = 13.sp, color = MUTED)
+    SheetChips(stringResource(R.string.ls_clock_layout), LAYOUT_LABELS, config.layout) { idx ->
+        click()
+        update { it.copy(layout = idx, presetName = "Custom") }
+    }
+    SheetSlider(
+        title = stringResource(R.string.ls_clock_size),
+        valueText = "${(config.scale * 100).roundToInt()}%",
+        value = config.scale,
+        range = 0.5f..2.0f,
+    ) { v -> update { it.copy(scale = v, fitManual = false) } }
+}
+
+@Composable
+private fun DepthSheetContent(
+    config: LockStudioConfig,
+    hasSubject: Boolean,
+    aiBusy: Boolean,
+    update: ((LockStudioConfig) -> LockStudioConfig) -> Unit,
+    onToggleDepth: (Boolean) -> Unit,
+    onFindSubject: () -> Unit,
+    onRefine: () -> Unit,
+    onOtherPhoto: () -> Unit,
+    onImportPng: () -> Unit,
+    onRemove: () -> Unit,
+    click: () -> Unit,
+) {
+    SheetSwitch(
+        title = stringResource(R.string.ls_depth_effect),
+        summary = stringResource(R.string.ls_depth_effect_summary),
+        checked = config.depthEnabled,
+        onChange = onToggleDepth,
+    )
+    if (aiBusy) BusyPill(stringResource(R.string.ls_finding_subject))
+
+    SheetLabel(stringResource(R.string.ls_keep_clock_readable))
+    SheetSegments(
+        labels = listOf(
+            stringResource(R.string.ls_fit_auto),
+            stringResource(R.string.ls_fit_front),
+            stringResource(R.string.ls_off),
+        ),
+        selected = config.depthFit,
+    ) { idx ->
+        click()
+        update { it.copy(depthFit = idx, fitManual = false) }
+    }
+    Text(
+        stringResource(
+            when (config.depthFit) {
+                LockStudioConst.FIT_AUTO -> R.string.ls_fit_auto_help
+                LockStudioConst.FIT_CLOCK_FRONT -> R.string.ls_fit_front_help
+                else -> R.string.ls_fit_off_help
+            }
+        ),
+        fontSize = 13.sp,
+        color = MUTED,
+    )
+
+    SheetRow(
+        icon = Icons.Rounded.Brush,
+        title = stringResource(R.string.ls_refine_cutout),
+        summary = stringResource(if (hasSubject) R.string.ls_refine_cutout_summary else R.string.ls_no_cutout_yet),
+        enabled = !aiBusy,
+        onClick = onRefine,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        SheetButton(stringResource(R.string.ls_find_subject_again), Icons.Rounded.AutoFixHigh, !aiBusy, Modifier.weight(1f), onFindSubject)
+        SheetButton(stringResource(R.string.ls_other_photo), Icons.Rounded.Image, !aiBusy, Modifier.weight(1f), onOtherPhoto)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        SheetButton(stringResource(R.string.ls_import_png_cutout), Icons.Rounded.Download, !aiBusy, Modifier.weight(1f), onImportPng)
+        if (hasSubject) {
+            SheetButton(stringResource(R.string.ls_remove_cutout), Icons.Rounded.DeleteOutline, !aiBusy, Modifier.weight(1f), onRemove)
+        }
+    }
+
+    SheetSlider(
+        title = stringResource(R.string.ls_motion),
+        valueText = "${(config.parallaxStrength * 100).roundToInt()}%",
+        value = config.parallaxStrength,
+        range = 0f..1f,
+    ) { v -> update { it.copy(parallaxStrength = v) } }
+    SheetSlider(
+        title = stringResource(R.string.ls_subject_shadow),
+        valueText = "${(config.subjectCastShadow * 100).roundToInt()}%",
+        value = config.subjectCastShadow,
+        range = 0f..1f,
+    ) { v -> update { it.copy(subjectCastShadow = v) } }
+    SheetSlider(
+        title = stringResource(R.string.ls_edge_softness),
+        valueText = "${config.depthFeatherPx.roundToInt()} px",
+        value = config.depthFeatherPx,
+        range = 0f..12f,
+    ) { v -> update { it.copy(depthFeatherPx = v) } }
+    SheetChips(
+        stringResource(R.string.ls_when_notifications_arrive),
+        listOf(stringResource(R.string.ls_fade_compact), stringResource(R.string.ls_fade_depth), stringResource(R.string.ls_keep_depth)),
+        config.notifBehavior,
+    ) { idx ->
+        click()
+        update { it.copy(notifBehavior = idx) }
+    }
+    Text(notifBehaviorHint(config.notifBehavior), fontSize = 13.sp, color = MUTED)
+}
+
+@Composable
+private fun MoreSheetMenu(
+    config: LockStudioConfig,
+    onOpen: (MoreSection) -> Unit,
+    onShare: () -> Unit,
+    onImport: () -> Unit,
+    onRemix: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val layout = LAYOUT_LABELS.getOrElse(config.layout) { "" }
+    val ambient = AMBIENT_LABELS.getOrElse(config.ambientEffect) { "" }
+    SheetGroup {
+        SheetNavRow(stringResource(R.string.ls_presets), config.presetName.takeIf { it != "Custom" } ?: stringResource(R.string.ls_custom)) { onOpen(MoreSection.PRESETS) }
+        SheetNavRow(stringResource(R.string.ls_layout_and_date), layout, divider = true) { onOpen(MoreSection.LAYOUT_DATE) }
+        SheetNavRow(stringResource(R.string.ls_fine_tune_type), "", divider = true) { onOpen(MoreSection.FINE_TYPE) }
+        SheetNavRow(stringResource(R.string.ls_finish_and_light), "", divider = true) { onOpen(MoreSection.FINISH) }
+        SheetNavRow(stringResource(R.string.ls_scene), ambient, divider = true) { onOpen(MoreSection.SCENE) }
+        SheetNavRow(stringResource(R.string.ls_subject_position), "", divider = true) { onOpen(MoreSection.SUBJECT) }
+        SheetNavRow(stringResource(R.string.ls_preview), "", divider = true) { onOpen(MoreSection.PREVIEW) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        SheetButton(stringResource(R.string.ls_magic_remix), Icons.Rounded.AutoAwesome, true, Modifier.weight(1f), onRemix)
+        SheetButton(stringResource(R.string.ls_reset_clock_to_default), Icons.Rounded.Refresh, true, Modifier.weight(1f), onReset)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        SheetButton(stringResource(R.string.ls_share_code), Icons.Rounded.Share, true, Modifier.weight(1f), onShare)
+        SheetButton(stringResource(R.string.ls_import_code), Icons.Rounded.Download, true, Modifier.weight(1f), onImport)
+    }
+}
+
+@Composable
+private fun LayoutDateSection(config: LockStudioConfig, update: ((LockStudioConfig) -> LockStudioConfig) -> Unit, click: () -> Unit) {
+    SheetChips(stringResource(R.string.ls_clock_layout), LAYOUT_LABELS, config.layout) { idx ->
+        click()
+        update { it.copy(layout = idx, presetName = "Custom") }
+    }
+    SheetChips(
+        stringResource(R.string.ls_alignment),
+        listOf(stringResource(R.string.ls_center), stringResource(R.string.ls_left), stringResource(R.string.ls_right)),
+        config.alignment,
+    ) { idx ->
+        click()
+        update { it.copy(alignment = idx) }
+    }
+    SheetChips(stringResource(R.string.ls_time_format), listOf(stringResource(R.string.ls_system), "24h", "12h"), config.use24h) { idx ->
+        click()
+        update { it.copy(use24h = idx) }
+    }
+    SheetSwitch(stringResource(R.string.ls_show_seconds), stringResource(R.string.ls_live_seconds_on_active_lockscreen), config.showSeconds) { on ->
+        update { it.copy(showSeconds = on) }
+    }
+    SheetSwitch(stringResource(R.string.ls_show_date_strip), stringResource(R.string.ls_integrated_custom_styled_date_on), config.showDate) { on ->
+        update { it.copy(showDate = on) }
+    }
+    if (config.showDate) {
+        SheetChips(
+            stringResource(R.string.ls_date_position),
+            listOf(stringResource(R.string.ls_above), stringResource(R.string.ls_below), stringResource(R.string.ls_editorial_rule)),
+            config.datePosition,
+        ) { idx ->
+            click()
+            update { it.copy(datePosition = idx) }
+        }
+        SheetChips(stringResource(R.string.ls_date_format), listOf("Thu, Dec 17", "EDITORIAL", "17.12.2026", "12/17 (Thu)"), config.dateFormat) { idx ->
+            click()
+            update { it.copy(dateFormat = idx) }
+        }
+    }
+    OutlinedTextField(
+        value = config.tagline,
+        onValueChange = { txt -> update { it.copy(tagline = txt.take(48)) } },
+        label = { Text(stringResource(R.string.ls_signature_tagline_optional)) },
+        placeholder = { Text(stringResource(R.string.ls_e_g_0ne_edition_poco)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun FineTypeSection(config: LockStudioConfig, update: ((LockStudioConfig) -> LockStudioConfig) -> Unit) {
+    SheetSlider(stringResource(R.string.ls_scale), "${(config.scale * 100).roundToInt()}%", config.scale, 0.5f..2.0f) { v ->
+        update { it.copy(scale = v, fitManual = false) }
+    }
+    SheetSlider(
+        stringResource(R.string.ls_hour_weight),
+        if (config.hourWeight < 0) stringResource(R.string.ls_match) else "${config.hourWeight}",
+        if (config.hourWeight < 0) config.fontWeight.toFloat() else config.hourWeight.toFloat(),
+        100f..900f,
+    ) { v -> update { it.copy(hourWeight = (v / 50f).roundToInt() * 50) } }
+    SheetSlider(stringResource(R.string.ls_stretch_x), "${(config.stretchX * 100).roundToInt()}%", config.stretchX, 0.65f..1.45f) { v ->
+        update { it.copy(stretchX = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_slant), "${config.slantDeg.roundToInt()}°", config.slantDeg, -18f..18f) { v ->
+        update { it.copy(slantDeg = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_rotation), "${config.rotationDeg.roundToInt()}°", config.rotationDeg, -30f..30f) { v ->
+        update { it.copy(rotationDeg = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_letter_spacing), "${config.letterSpacing.roundToInt()}", config.letterSpacing, -6f..22f) { v ->
+        update { it.copy(letterSpacing = v) }
+    }
+    val multiLine = config.layout in listOf(
+        LockStudioConst.LAYOUT_STACKED,
+        LockStudioConst.LAYOUT_GIANT_BLEED,
+        LockStudioConst.LAYOUT_DIAGONAL,
+        LockStudioConst.LAYOUT_EDITORIAL,
+        LockStudioConst.LAYOUT_VERTICAL,
+        LockStudioConst.LAYOUT_WORD_CLOCK,
+    )
+    if (multiLine) {
+        SheetSlider(stringResource(R.string.ls_line_tightness), "${(config.lineHeightScale * 100).roundToInt()}%", config.lineHeightScale, 0.72f..1.20f) { v ->
+            update { it.copy(lineHeightScale = v) }
+        }
+    }
+}
+
+@Composable
+private fun FinishSection(config: LockStudioConfig, update: ((LockStudioConfig) -> LockStudioConfig) -> Unit, click: () -> Unit) {
+    SheetChips(
+        stringResource(R.string.ls_color_mode),
+        listOf(stringResource(R.string.ls_adaptive_monet), stringResource(R.string.ls_pure_white), stringResource(R.string.ls_custom)),
+        config.colorMode,
+    ) { idx ->
+        click()
+        update { it.copy(colorMode = idx) }
+    }
+    if (config.colorMode == LockStudioConst.COLOR_CUSTOM) {
+        SheetLabel(stringResource(R.string.ls_accent_glow_color))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            STUDIO_SWATCHES.forEach { argb ->
+                val selected = config.secondaryColor == argb
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Color(argb))
+                        .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.25f), CircleShape)
+                        .clickable(role = Role.RadioButton) { update { it.copy(secondaryColor = argb) } },
+                )
+            }
+        }
+    }
+    SheetSlider(stringResource(R.string.ls_opacity), "${(config.opacity * 100).roundToInt()}%", config.opacity, 0.25f..1f) { v ->
+        update { it.copy(opacity = v) }
+    }
+    if (config.material == LockStudioConst.MATERIAL_HOLLOW || config.material == LockStudioConst.MATERIAL_DUOTONE) {
+        SheetSlider(stringResource(R.string.ls_outline_width), "${config.strokeWidth.roundToInt()} dp", config.strokeWidth, 1.5f..10f) { v ->
+            update { it.copy(strokeWidth = v) }
+        }
+    }
+    SheetSlider(
+        if (config.material == LockStudioConst.MATERIAL_NEON) stringResource(R.string.ls_neon_glow_radius) else stringResource(R.string.ls_drop_shadow_radius),
+        "${config.shadowRadius.roundToInt()}",
+        config.shadowRadius,
+        0f..32f,
+    ) { v -> update { it.copy(shadowRadius = v) } }
+    if (config.material != LockStudioConst.MATERIAL_NEON) {
+        SheetSlider(stringResource(R.string.ls_shadow_strength), "${(config.shadowOpacity * 100).roundToInt()}%", config.shadowOpacity, 0f..0.9f) { v ->
+            update { it.copy(shadowOpacity = v) }
+        }
+    }
+    SheetSwitch(stringResource(R.string.ls_aod_outline_morph), stringResource(R.string.ls_morphs_into_thin_anti_burn), config.aodOutlineMorph) { on ->
+        update { it.copy(aodOutlineMorph = on) }
+    }
+}
+
+@Composable
+private fun SceneSection(config: LockStudioConfig, update: ((LockStudioConfig) -> LockStudioConfig) -> Unit, click: () -> Unit) {
+    SheetChips(stringResource(R.string.ls_ambient_effect), AMBIENT_LABELS, config.ambientEffect) { idx ->
+        click()
+        update { it.copy(ambientEffect = idx) }
+    }
+    Text(ambientHint(config.ambientEffect), fontSize = 13.sp, color = MUTED)
+    SheetSlider(stringResource(R.string.ls_backdrop_bokeh_blur), "${config.bgBlur.roundToInt()}", config.bgBlur, 0f..22f) { v ->
+        update { it.copy(bgBlur = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_backdrop_dim), "${(config.bgDim * 100).roundToInt()}%", config.bgDim, 0f..0.6f) { v ->
+        update { it.copy(bgDim = v) }
+    }
+}
+
+@Composable
+private fun SubjectSection(config: LockStudioConfig, update: ((LockStudioConfig) -> LockStudioConfig) -> Unit) {
+    SheetSlider(stringResource(R.string.ls_subject_scale), "${(config.depthScale * 100).roundToInt()}%", config.depthScale, 0.85f..1.25f) { v ->
+        update { it.copy(depthScale = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_subject_x_offset), "${(config.depthOffsetX * 100).roundToInt()}%", config.depthOffsetX, -0.2f..0.2f) { v ->
+        update { it.copy(depthOffsetX = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_subject_y_offset), "${(config.depthOffsetY * 100).roundToInt()}%", config.depthOffsetY, -0.2f..0.2f) { v ->
+        update { it.copy(depthOffsetY = v) }
+    }
+    SheetSlider(stringResource(R.string.ls_subject_opacity), "${(config.depthOpacity * 100).roundToInt()}%", config.depthOpacity, 0.35f..1f) { v ->
+        update { it.copy(depthOpacity = v) }
+    }
+}
+
+@Composable
+private fun PreviewSection(
+    aod: Boolean,
+    notif: Boolean,
+    manualTilt: Boolean,
+    tilt: Float,
+    onAod: (Boolean) -> Unit,
+    onNotif: (Boolean) -> Unit,
+    onManualTilt: (Boolean) -> Unit,
+    onTilt: (Float) -> Unit,
+) {
+    SheetSwitch(stringResource(R.string.ls_preview_aod), stringResource(R.string.ls_preview_aod_summary), aod, onAod)
+    SheetSwitch(stringResource(R.string.ls_preview_notification), stringResource(R.string.ls_preview_notification_summary), notif, onNotif)
+    SheetSwitch(stringResource(R.string.ls_preview_tilt), stringResource(R.string.ls_preview_tilt_summary), manualTilt, onManualTilt)
+    if (manualTilt) {
+        Slider(value = tilt, onValueChange = onTilt, valueRange = -1f..1f)
     }
 }
 
@@ -2271,247 +2043,263 @@ private fun presetCategoryLabel(category: String): String = when (category) {
 private fun PresetGalleryBlock(
     selectedCategory: String,
     onSelectCategory: (String) -> Unit,
-    visiblePresets: List<org.zeroone.hub.data.LockStudioPreset>,
     currentPresetName: String,
     wallpaperImg: ImageBitmap?,
+    screenAspect: Float,
     onApplyPreset: (LockStudioConfig) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                stringResource(R.string.ls_clock_presets),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                stringResource(R.string.ls_styles, visiblePresets.size),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val accent = MaterialTheme.colorScheme.primary
+    val visible = remember(selectedCategory) {
+        if (selectedCategory == "All") LOCK_STUDIO_PRESET_CATALOG
+        else LOCK_STUDIO_PRESET_CATALOG.filter { it.category == selectedCategory }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+        LOCK_STUDIO_PRESET_CATEGORIES.forEach { cat ->
+            SheetChip(presetCategoryLabel(cat), selectedCategory == cat) { onSelectCategory(cat) }
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        ) {
-            LOCK_STUDIO_PRESET_CATEGORIES.forEach { cat ->
-                val count = if (cat == "All") LOCK_STUDIO_PRESET_CATALOG.size else {
-                    LOCK_STUDIO_PRESET_CATALOG.count { it.category == cat }
-                }
-                FilterChip(
-                    selected = selectedCategory == cat,
-                    onClick = { onSelectCategory(cat) },
-                    label = { Text("${presetCategoryLabel(cat)} ($count)", fontSize = 11.sp) },
-                )
-            }
-        }
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(visiblePresets, key = { it.config.presetName }) { item ->
-                val preset = item.config
-                val selected = currentPresetName == preset.presetName
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+        visible.forEach { item ->
+            val preset = item.config
+            val selected = currentPresetName == preset.presetName
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .width(96.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(if (selected) 2.dp else 0.dp, if (selected) accent else Color.Transparent, RoundedCornerShape(18.dp))
+                    .clickable { onApplyPreset(preset) }
+                    .padding(4.dp),
+            ) {
+                LockStudioPreviewCanvas(
+                    config = preset,
+                    wallpaper = wallpaperImg,
+                    subjectCutout = null,
+                    aodPreview = false,
+                    notifPreview = false,
+                    tiltX = 0f,
+                    tiltY = 0f,
+                    interactiveDrag = false,
                     modifier = Modifier
-                        .width(96.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                            else MaterialTheme.colorScheme.surfaceContainer
-                        )
-                        .border(
-                            width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                            shape = RoundedCornerShape(18.dp),
-                        )
-                        .clickable { onApplyPreset(preset) }
-                        .padding(6.dp),
-                ) {
-                    LockStudioPreviewCanvas(
-                        config = preset,
-                        wallpaper = wallpaperImg,
-                        subjectCutout = null,
-                        aodPreview = false,
-                        notifPreview = false,
-                        tiltX = 0.25f,
-                        tiltY = 0.1f,
-                        interactiveDrag = false,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(9f / 16f),
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        preset.presetName,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StudioSectionCard(
-    title: String? = null,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(22.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(14.dp),
-        ) {
-            if (!title.isNullOrBlank()) {
+                        .fillMaxWidth()
+                        .aspectRatio(screenAspect),
+                )
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ChipStrip(
-    title: String,
-    labels: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        ) {
-            labels.forEachIndexed { idx, label ->
-                FilterChip(
-                    selected = idx == selectedIndex,
-                    onClick = { onSelect(idx) },
-                    label = { Text(label, fontSize = 12.sp) },
+                    preset.presetName,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    modifier = Modifier.padding(top = 5.dp),
                 )
             }
         }
     }
 }
 
+// =============================================================================================
+// Sheet controls
+// =============================================================================================
+
 @Composable
-private fun StudioSlider(
+private fun SheetLabel(text: String) {
+    Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun SheetSlider(
     title: String,
     valueText: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,
-    hint: String? = null,
-    onReset: (() -> Unit)? = null,
     onChange: (Float) -> Unit,
 ) {
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                if (!hint.isNullOrBlank()) {
-                    Text(
-                        text = hint,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.width(8.dp))
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = CircleShape,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .then(if (onReset != null) Modifier.clickable(onClick = onReset) else Modifier),
-            ) {
-                Text(
-                    text = valueText,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(valueText, fontSize = 14.sp, color = MUTED)
         }
-        Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
-            valueRange = range,
-        )
+        Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range)
     }
 }
 
 @Composable
-private fun StudioSwitchRow(
-    title: String,
-    summary: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
+private fun SheetSwitch(title: String, summary: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 4.dp),
+            .clip(RoundedCornerShape(18.dp))
+            .background(WELL_BG)
+            .clickable(role = Role.Switch) { onChange(!checked) }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(summary, fontSize = 13.sp, color = MUTED)
         }
         Spacer(Modifier.width(10.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 
 @Composable
-private fun ColorSwatchRow(
-    title: String,
-    selectedArgb: Int,
-    onSelect: (Int) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        ) {
-            STUDIO_SWATCHES.forEach { argb ->
-                val isSelected = argb == selectedArgb
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(argb))
-                        .border(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                            shape = CircleShape,
-                        )
-                        .clickable { onSelect(argb) },
+private fun SheetChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Surface(
+        onClick = onClick,
+        color = if (selected) accent else Color(0xFF2A3338),
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White,
+        shape = CircleShape,
+        modifier = Modifier.heightIn(min = 40.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun SheetChips(title: String, labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SheetLabel(title)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            labels.forEachIndexed { i, label -> SheetChip(label, i == selected) { onSelect(i) } }
+        }
+    }
+}
+
+@Composable
+private fun SheetSegments(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(WELL_BG)
+            .padding(4.dp),
+    ) {
+        labels.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (on) accent else Color.Transparent)
+                    .clickable(role = Role.RadioButton) { onSelect(i) }
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    label,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (on) MaterialTheme.colorScheme.onPrimary else Color.White,
+                    textAlign = TextAlign.Center,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SwatchChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    SheetChip(label, selected, onClick)
+}
+
+@Composable
+private fun SheetRow(icon: ImageVector, title: String, summary: String, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(WELL_BG)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF2A3338)),
+        ) {
+            Icon(icon, null, Modifier.size(20.dp))
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp),
+        ) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(summary, fontSize = 13.sp, color = MUTED)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MUTED)
+    }
+}
+
+@Composable
+private fun SheetButton(label: String, icon: ImageVector, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        color = Color(0xFF2A3338),
+        contentColor = if (enabled) Color.White else MUTED,
+        shape = RoundedCornerShape(22.dp),
+        modifier = modifier.heightIn(min = 48.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+        ) {
+            Icon(icon, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun SheetGroup(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(WELL_BG),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun SheetNavRow(title: String, value: String, divider: Boolean = false, onClick: () -> Unit) {
+    Column {
+        if (divider) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .height(1.dp)
+                    .background(Color.White.copy(alpha = 0.09f)),
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            if (value.isNotEmpty()) {
+                Text(value, fontSize = 14.sp, color = MUTED, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MUTED, modifier = Modifier.padding(start = 4.dp))
         }
     }
 }

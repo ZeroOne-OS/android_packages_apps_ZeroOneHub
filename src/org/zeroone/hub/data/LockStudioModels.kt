@@ -91,6 +91,11 @@ object LockStudioConst {
     const val NOTIF_FADE_AND_COMPACT = 0
     const val NOTIF_FADE_DEPTH_ONLY = 1
     const val NOTIF_KEEP_DEPTH = 2
+
+    /** Depth "Keep the clock readable" modes. */
+    const val FIT_AUTO = 0
+    const val FIT_CLOCK_FRONT = 1
+    const val FIT_OFF = 2
 }
 
 @Immutable
@@ -140,22 +145,53 @@ data class LockStudioConfig(
     val ambientEffect: Int = LockStudioConst.AMBIENT_NONE,
     val parallaxStrength: Float = 0.45f,
     val notifBehavior: Int = LockStudioConst.NOTIF_FADE_AND_COMPACT,
+    // Keep the clock readable over the depth subject (see LockStudioDepthFit)
+    val depthFit: Int = LockStudioConst.FIT_AUTO,
+    val fitDy: Float = 0f,
+    val fitScale: Float = 1f,
+    val fitFront: Boolean = false,
+    /** The person placed the clock by hand: Auto-fit only reports, it does not move it. */
+    val fitManual: Boolean = false,
 ) {
+    /**
+     * What the lockscreen draws. Offset and scale are the person's own values plus the Auto-fit
+     * adjustment; "clock in front" means no subject over the clock, so depth is off there.
+     * SystemUI only ever reads these effective values, so it needs no fit logic of its own.
+     */
+    fun effective(): LockStudioConfig {
+        if (!depthEnabled) return this
+        return when (depthFit) {
+            LockStudioConst.FIT_CLOCK_FRONT -> copy(depthEnabled = false)
+            LockStudioConst.FIT_AUTO -> when {
+                fitManual -> this
+                fitFront -> copy(depthEnabled = false)
+                else -> copy(
+                    offsetY = (offsetY + fitDy).coerceIn(-0.42f, 0.42f),
+                    scale = (scale * fitScale).coerceIn(0.45f, 2.2f),
+                )
+            }
+            else -> this
+        }
+    }
+
     fun toJson(includeEnabled: Boolean = true): String = JSONObject().apply {
+        val eff = effective()
         if (includeEnabled) put("enabled", enabled)
         put("presetName", presetName)
         put("layout", layout)
         put("fontFamily", fontFamily)
         put("fontWeight", fontWeight)
         put("hourWeight", hourWeight)
-        put("scale", scale.toDouble())
+        put("scale", eff.scale.toDouble())
+        put("userScale", scale.toDouble())
         put("stretchX", stretchX.toDouble())
         put("slantDeg", slantDeg.toDouble())
         put("letterSpacing", letterSpacing.toDouble())
         put("lineHeightScale", lineHeightScale.toDouble())
         put("rotationDeg", rotationDeg.toDouble())
         put("offsetX", offsetX.toDouble())
-        put("offsetY", offsetY.toDouble())
+        put("offsetY", eff.offsetY.toDouble())
+        put("userOffsetY", offsetY.toDouble())
         put("alignment", alignment)
         put("use24h", use24h)
         put("showSeconds", showSeconds)
@@ -173,7 +209,8 @@ data class LockStudioConfig(
         put("datePosition", datePosition)
         put("dateFormat", dateFormat)
         put("tagline", tagline)
-        put("depthEnabled", depthEnabled)
+        put("depthEnabled", eff.depthEnabled)
+        put("userDepthEnabled", depthEnabled)
         put("depthWallpaperId", depthWallpaperId)
         put("depthScale", depthScale.toDouble())
         put("depthOffsetX", depthOffsetX.toDouble())
@@ -187,6 +224,11 @@ data class LockStudioConfig(
         put("ambientEffect", ambientEffect)
         put("parallaxStrength", parallaxStrength.toDouble())
         put("notifBehavior", notifBehavior)
+        put("depthFit", depthFit)
+        put("fitDy", fitDy.toDouble())
+        put("fitScale", fitScale.toDouble())
+        put("fitFront", fitFront)
+        put("fitManual", fitManual)
     }.toString()
 
     /** Compact shareable code ("0NE1:...") for sharing clock recipes in chat/Telegram. */
@@ -207,14 +249,14 @@ data class LockStudioConfig(
                     fontFamily = j.optInt("fontFamily", LockStudioConst.FONT_SANS).coerceIn(0, 6),
                     fontWeight = j.optInt("fontWeight", 700).coerceIn(100, 900),
                     hourWeight = j.optInt("hourWeight", -1).let { if (it < 0) -1 else it.coerceIn(100, 900) },
-                    scale = j.optDouble("scale", 1.0).toFloat().coerceIn(0.45f, 2.2f),
+                    scale = j.optDouble("userScale", j.optDouble("scale", 1.0)).toFloat().coerceIn(0.45f, 2.2f),
                     stretchX = j.optDouble("stretchX", 1.0).toFloat().coerceIn(0.65f, 1.45f),
                     slantDeg = j.optDouble("slantDeg", 0.0).toFloat().coerceIn(-18f, 18f),
                     letterSpacing = j.optDouble("letterSpacing", 0.0).toFloat().coerceIn(-8f, 24f),
                     lineHeightScale = j.optDouble("lineHeightScale", 0.86).toFloat().coerceIn(0.70f, 1.25f),
                     rotationDeg = j.optDouble("rotationDeg", 0.0).toFloat().coerceIn(-30f, 30f),
                     offsetX = j.optDouble("offsetX", 0.0).toFloat().coerceIn(-0.45f, 0.45f),
-                    offsetY = j.optDouble("offsetY", -0.14).toFloat().coerceIn(-0.42f, 0.42f),
+                    offsetY = j.optDouble("userOffsetY", j.optDouble("offsetY", -0.14)).toFloat().coerceIn(-0.42f, 0.42f),
                     alignment = j.optInt("alignment", 0).coerceIn(0, 2),
                     use24h = j.optInt("use24h", 0).coerceIn(0, 2),
                     showSeconds = j.optBoolean("showSeconds", false),
@@ -232,7 +274,7 @@ data class LockStudioConfig(
                     datePosition = j.optInt("datePosition", LockStudioConst.DATE_ABOVE).coerceIn(0, 2),
                     dateFormat = j.optInt("dateFormat", 0).coerceIn(0, 3),
                     tagline = j.optString("tagline", "").take(48),
-                    depthEnabled = j.optBoolean("depthEnabled", false),
+                    depthEnabled = j.optBoolean("userDepthEnabled", j.optBoolean("depthEnabled", false)),
                     depthWallpaperId = j.optInt("depthWallpaperId", -1),
                     depthScale = j.optDouble("depthScale", 1.0).toFloat().coerceIn(0.80f, 1.30f),
                     depthOffsetX = j.optDouble("depthOffsetX", 0.0).toFloat().coerceIn(-0.25f, 0.25f),
@@ -246,6 +288,11 @@ data class LockStudioConfig(
                     ambientEffect = j.optInt("ambientEffect", LockStudioConst.AMBIENT_NONE).coerceIn(0, 4),
                     parallaxStrength = j.optDouble("parallaxStrength", 0.45).toFloat().coerceIn(0f, 1.0f),
                     notifBehavior = j.optInt("notifBehavior", LockStudioConst.NOTIF_FADE_AND_COMPACT).coerceIn(0, 2),
+                    depthFit = j.optInt("depthFit", LockStudioConst.FIT_AUTO).coerceIn(0, 2),
+                    fitDy = j.optDouble("fitDy", 0.0).toFloat().coerceIn(-0.30f, 0.30f),
+                    fitScale = j.optDouble("fitScale", 1.0).toFloat().coerceIn(0.70f, 1.0f),
+                    fitFront = j.optBoolean("fitFront", false),
+                    fitManual = j.optBoolean("fitManual", false),
                 )
             }.getOrNull()
         }

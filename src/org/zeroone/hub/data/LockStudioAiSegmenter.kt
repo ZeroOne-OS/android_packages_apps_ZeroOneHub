@@ -8,7 +8,6 @@ package org.zeroone.hub.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import android.graphics.Rect
 import android.util.Log
@@ -16,6 +15,7 @@ import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -23,33 +23,53 @@ import org.tensorflow.lite.Interpreter
 import org.zeroone.hub.R
 
 /**
- * On-device universal subject segmentation powered by U2-Net-P (Apache-2.0, 4.4 MB TFLite)
- * enhanced with:
- *   1. Aspect-ratio preserving square letterbox padding (prevents 9:20 vertical squash distortion).
- *   2. Exterior-sky flood-fill interior hole closing (eliminates mist/cloud/low-contrast holes
- *      inside mountains, buildings, clothing, and portraits).
- *   3. Isolated small-island speckle removal (prevents stray clouds from chopping clock digits).
- *   4. Edge-aware O(N) Fast Guided Image Filter guided by the high-resolution wallpaper luminance
- *      so silhouettes snap crisply to real pixel edges with zero blurry halo.
+ * On-device subject cutout for Lock Studio's depth effect.
+ *
+ * Model: BiRefNet-lite (MIT licence, 1024 x 1024) when its asset is present, else U2-Net-P
+ * (Apache-2.0, 320 x 320). Then, in this order:
+ *   1. Small holes inside the subject are filled and stray pieces removed. Only holes closed
+ *      off on every side are filled, so sky seen through an arch stays sky.
+ *   2. The mask is scaled to the full output size and its edges are snapped to the photo's own
+ *      edges with a guided filter at full resolution, in strips to bound memory.
  */
 object LockStudioAiSegmenter {
     private const val TAG = "LockStudioAiSegmenter"
-    private const val MODEL_ASSET = "models/u2netp.tflite"
-    private const val INPUT_SIZE = 320
-    private const val NUM_PIXELS = INPUT_SIZE * INPUT_SIZE
-    private const val GUIDE_MAX_DIM = 720
 
-    // Standard ImageNet normalization used by U2-Net-P
-    private const val MEAN_R = 0.485f
-    private const val MEAN_G = 0.456f
-    private const val MEAN_B = 0.406f
-    private const val STD_R = 0.229f
-    private const val STD_G = 0.224f
-    private const val STD_B = 0.225f
+    private class ModelSpec(
+        val asset: String,
+        val size: Int,
+        val mean: FloatArray,
+        val std: FloatArray,
+        /** U2-Net-P divides by the brightest channel; BiRefNet by 255. */
+        val maxNormalise: Boolean,
+        /** U2-Net-P keeps the aspect ratio (letterbox); BiRefNet was trained on plain resizes. */
+        val letterbox: Boolean,
+    )
+
+    private val IMAGENET_MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
+    private val IMAGENET_STD = floatArrayOf(0.229f, 0.224f, 0.225f)
+
+    private val BIREFNET = ModelSpec(
+        asset = "models/birefnet_lite.tflite",
+        size = 1024,
+        mean = IMAGENET_MEAN,
+        std = IMAGENET_STD,
+        maxNormalise = false,
+        letterbox = false,
+    )
+    private val U2NETP = ModelSpec(
+        asset = "models/u2netp.tflite",
+        size = 320,
+        mean = IMAGENET_MEAN,
+        std = IMAGENET_STD,
+        maxNormalise = true,
+        letterbox = true,
+    )
 
     private val lock = Any()
     private var cachedInterpreter: Interpreter? = null
-    private var cachedFusedOutputIndex: Int = 3
+    private var cachedSpec: ModelSpec? = null
+    private var cachedOutputIndex = 0
 
     sealed interface Result {
         data class Success(
@@ -61,19 +81,18 @@ object LockStudioAiSegmenter {
         data class Failure(val message: String) : Result
     }
 
-    /** Releases native TFLite interpreter buffers when Lock Studio exits. */
+    /** Releases the native interpreter when Lock Studio closes. */
     fun release() {
         synchronized(lock) {
             runCatching { cachedInterpreter?.close() }
             cachedInterpreter = null
+            cachedSpec = null
         }
     }
 
     /**
-     * Runs enhanced U2-Net-P + Guided-Filter segmentation on [source] and returns a clean
-     * white-on-transparent alpha mask at [outWidth] x [outHeight].
-     *
-     * @param sensitivity 0f (strict/tight subject) .. 1f (generous/wide subject); default 0.5f.
+     * Cuts the subject out of [source]: a white mask with alpha at [outWidth] x [outHeight].
+     * @param sensitivity 0 (tight) .. 1 (generous); 0.5 is the model's own judgement.
      */
     fun segmentSubject(
         context: Context,
@@ -85,367 +104,331 @@ object LockStudioAiSegmenter {
         val t0 = System.currentTimeMillis()
         return synchronized(lock) {
             try {
-                val interpreter = getOrCreateInterpreter(context)
-                val fusedIdx = cachedFusedOutputIndex
-
-                // 1. Aspect-preserving centered letterbox into 320x320 with edge-replicated border
-                //    so tall 9:20 wallpapers are never horizontally squashed before U2-Net-P.
-                val srcW = source.width.coerceAtLeast(1)
-                val srcH = source.height.coerceAtLeast(1)
-                val fitScale = INPUT_SIZE.toFloat() / max(srcW, srcH).toFloat()
-                val roiW = (srcW * fitScale).roundToInt().coerceIn(1, INPUT_SIZE)
-                val roiH = (srcH * fitScale).roundToInt().coerceIn(1, INPUT_SIZE)
-                val padX = (INPUT_SIZE - roiW) / 2
-                val padY = (INPUT_SIZE - roiH) / 2
-
-                val letterbox = Bitmap.createBitmap(INPUT_SIZE, INPUT_SIZE, Bitmap.Config.ARGB_8888)
-                val lbCanvas = Canvas(letterbox)
-                val lbPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-                val dstRect = Rect(padX, padY, padX + roiW, padY + roiH)
-                lbCanvas.drawBitmap(source, null, dstRect, lbPaint)
-                // Replicate nearest border pixels into letterbox margins to avoid artificial black edges
-                if (padX > 0) {
-                    val leftSrc = Rect(0, 0, max(1, srcW / 32), srcH)
-                    val rightSrc = Rect(srcW - max(1, srcW / 32), 0, srcW, srcH)
-                    lbCanvas.drawBitmap(source, leftSrc, Rect(0, padY, padX, padY + roiH), lbPaint)
-                    lbCanvas.drawBitmap(source, rightSrc, Rect(padX + roiW, padY, INPUT_SIZE, padY + roiH), lbPaint)
-                }
-                if (padY > 0) {
-                    val topSrc = Rect(0, 0, srcW, max(1, srcH / 32))
-                    val botSrc = Rect(0, srcH - max(1, srcH / 32), srcW, srcH)
-                    lbCanvas.drawBitmap(source, topSrc, Rect(0, 0, INPUT_SIZE, padY), lbPaint)
-                    lbCanvas.drawBitmap(source, botSrc, Rect(0, padY + roiH, INPUT_SIZE, INPUT_SIZE), lbPaint)
-                }
-
-                val pixels = IntArray(NUM_PIXELS)
-                letterbox.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
-                letterbox.recycle()
-
-                var maxChannel = 1
-                for (i in 0 until NUM_PIXELS) {
-                    val p = pixels[i]
-                    val r = (p ushr 16) and 0xFF
-                    val g = (p ushr 8) and 0xFF
-                    val b = p and 0xFF
-                    if (r > maxChannel) maxChannel = r
-                    if (g > maxChannel) maxChannel = g
-                    if (b > maxChannel) maxChannel = b
-                }
-                val invMax = 1f / maxChannel.toFloat()
-
-                val inputBuf = ByteBuffer.allocateDirect(NUM_PIXELS * 3 * 4)
-                    .order(ByteOrder.nativeOrder())
-                for (i in 0 until NUM_PIXELS) {
-                    val p = pixels[i]
-                    val r = (((p ushr 16) and 0xFF) * invMax - MEAN_R) / STD_R
-                    val g = (((p ushr 8) and 0xFF) * invMax - MEAN_G) / STD_G
-                    val b = ((p and 0xFF) * invMax - MEAN_B) / STD_B
-                    inputBuf.putFloat(r)
-                    inputBuf.putFloat(g)
-                    inputBuf.putFloat(b)
-                }
-                inputBuf.rewind()
-
-                // 2. Allocate output buffers for all 7 U2-Net-P side outputs (d0..d6)
-                val outCount = interpreter.outputTensorCount.coerceAtLeast(1)
-                val outBuffers = Array(outCount) {
-                    ByteBuffer.allocateDirect(NUM_PIXELS * 4).order(ByteOrder.nativeOrder())
-                }
-                val outMap = HashMap<Int, Any>(outCount)
-                for (i in 0 until outCount) {
-                    outMap[i] = outBuffers[i]
-                }
-
-                // 3. Execute on-device inference (XNNPACK 4 threads)
-                interpreter.runForMultipleInputsOutputs(arrayOf(inputBuf), outMap)
-
-                // 4. Extract ROI saliency map from fused output d0
-                val d0Buf = outBuffers[fusedIdx.coerceIn(0, outCount - 1)]
-                d0Buf.rewind()
-                val fullProbs = FloatArray(NUM_PIXELS)
-                for (i in 0 until NUM_PIXELS) {
-                    fullProbs[i] = d0Buf.getFloat()
-                }
-
-                val roiN = roiW * roiH
-                val roiProbs = FloatArray(roiN)
-                var minV = Float.POSITIVE_INFINITY
-                var maxV = Float.NEGATIVE_INFINITY
-                for (y in 0 until roiH) {
-                    val srcRow = (y + padY) * INPUT_SIZE + padX
-                    val dstRow = y * roiW
-                    for (x in 0 until roiW) {
-                        val v = fullProbs[srcRow + x]
-                        roiProbs[dstRow + x] = v
-                        if (v < minV) minV = v
-                        if (v > maxV) maxV = v
-                    }
-                }
-
-                val span = maxV - minV
-                if (span < 1e-4f || span.isNaN() || span.isInfinite()) {
-                    return@synchronized Result.Failure(
+                val (interpreter, spec) = getOrCreateInterpreter(context)
+                val prob = predict(interpreter, spec, source)
+                    ?: return@synchronized Result.Failure(
                         context.getString(R.string.ls_no_distinct_foreground_subject_found)
                     )
-                }
-
-                // Normalize ROI probabilities to [0, 1]
-                val normProb = FloatArray(roiN)
-                for (i in 0 until roiN) {
-                    normProb[i] = ((roiProbs[i] - minV) / span).coerceIn(0f, 1f)
-                }
-
-                // 5. Exterior-sky flood-fill interior hole closing + small-island noise removal
-                val threshold = (0.56f - sensitivity.coerceIn(0f, 1f) * 0.28f).coerceIn(0.22f, 0.62f)
-                val cleanedProb = cleanAndFillMask(normProb, roiW, roiH, threshold)
-
-                // 6. Upscale cleaned probability mask & run Edge-Aware Fast Guided Image Filter
-                //    against the high-res wallpaper luminance so edges snap crisply to rocks/hair.
-                val guideScale = min(1f, GUIDE_MAX_DIM.toFloat() / max(srcW, srcH).toFloat())
-                val gw = (srcW * guideScale).roundToInt().coerceIn(64, GUIDE_MAX_DIM)
-                val gh = (srcH * guideScale).roundToInt().coerceIn(64, GUIDE_MAX_DIM)
-
-                val guideBmp = Bitmap.createScaledBitmap(source, gw, gh, true)
-                val guidePixels = IntArray(gw * gh)
-                guideBmp.getPixels(guidePixels, 0, gw, 0, 0, gw, gh)
-                if (guideBmp !== source) guideBmp.recycle()
-
-                val guideLuma = FloatArray(gw * gh)
-                for (i in guidePixels.indices) {
-                    val p = guidePixels[i]
-                    val r = ((p ushr 16) and 0xFF) * (1f / 255f)
-                    val g = ((p ushr 8) and 0xFF) * (1f / 255f)
-                    val b = (p and 0xFF) * (1f / 255f)
-                    guideLuma[i] = 0.299f * r + 0.587f * g + 0.114f * b
-                }
-
-                val coarseMask = bilinearUpsample(cleanedProb, roiW, roiH, gw, gh)
-                val refined = fastGuidedFilter(
-                    guide = guideLuma,
-                    src = coarseMask,
-                    w = gw,
-                    h = gh,
-                    radius = max(4, min(gw, gh) / 60),
-                    eps = 0.0025f,
-                )
-
-                // Tight S-curve matte after guided edge alignment -> razor-sharp anti-aliased cutout
-                val softHalf = 0.075f
-                val low = max(0.03f, threshold - softHalf)
-                val high = min(0.97f, threshold + softHalf)
-                val invBand = 1f / (high - low).coerceAtLeast(0.04f)
-
-                val outPixels = IntArray(gw * gh)
-                var fgCount = 0
-                for (i in refined.indices) {
-                    val t = ((refined[i] - low) * invBand).coerceIn(0f, 1f)
-                    val smooth = t * t * (3f - 2f * t)
-                    val alpha = (smooth * 255f + 0.5f).toInt().coerceIn(0, 255)
-                    if (alpha >= 128) fgCount++
-                    outPixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
-                }
-
-                val midMask = Bitmap.createBitmap(gw, gh, Bitmap.Config.ARGB_8888)
-                midMask.setPixels(outPixels, 0, gw, 0, 0, gw, gh)
-
-                val targetW = outWidth.coerceAtLeast(64)
-                val targetH = outHeight.coerceAtLeast(64)
-                val finalMask = if (targetW == gw && targetH == gh) {
-                    midMask
-                } else {
-                    Bitmap.createScaledBitmap(midMask, targetW, targetH, true).also {
-                        midMask.recycle()
-                    }
-                }
-
+                val threshold = (0.5f - (sensitivity.coerceIn(0f, 1f) - 0.5f) * 0.4f).coerceIn(0.25f, 0.75f)
+                cleanMask(prob.values, prob.w, prob.h, threshold)
+                val mask = refineToBitmap(source, prob.values, prob.w, prob.h, outWidth, outHeight, threshold)
                 val elapsed = System.currentTimeMillis() - t0
-                val fgRatio = fgCount.toFloat() / (gw * gh).toFloat()
-                Log.i(TAG, "U2-Net-P + GuidedFilter cutout in ${elapsed}ms (fg=${(fgRatio * 100).toInt()}%, guide=${gw}x${gh})")
-                Result.Success(finalMask, fgRatio, elapsed)
+                Log.i(TAG, "${spec.asset} cutout in ${elapsed}ms (fg=${(mask.second * 100).toInt()}%)")
+                Result.Success(mask.first, mask.second, elapsed)
             } catch (t: Throwable) {
-                Log.e(TAG, "AI subject segmentation failed", t)
+                Log.e(TAG, "Subject cutout failed", t)
                 Result.Failure(context.getString(R.string.ls_ai_cutout_failed, t.message ?: t.javaClass.simpleName))
             }
         }
     }
 
     /**
-     * Closes interior holes (e.g., mist/clouds/low-contrast areas inside mountains or clothing)
-     * via exterior-sky flood fill and removes tiny stray foreground noise islands.
+     * Snaps a mask made at a lower resolution (the brush editor works at about 720 px) to the
+     * edges of [source] at full resolution, so saving never softens the outline.
      */
-    private fun cleanAndFillMask(prob: FloatArray, w: Int, h: Int, threshold: Float): FloatArray {
-        val n = w * h
-        val bgThresh = (threshold - 0.08f).coerceAtLeast(0.12f)
-        val exterior = BooleanArray(n)
-        val queue = IntArray(n)
-        var head = 0
-        var tail = 0
-
-        fun seed(idx: Int) {
-            if (!exterior[idx] && prob[idx] < bgThresh) {
-                exterior[idx] = true
-                queue[tail++] = idx
-            }
-        }
-
-        // Seed exterior background from top edge and upper 75% of left/right edges (sky region)
-        for (x in 0 until w) seed(x)
-        val sideLimit = (h * 0.78f).toInt().coerceAtMost(h)
-        for (y in 0 until sideLimit) {
-            seed(y * w)
-            seed(y * w + (w - 1))
-        }
-
-        while (head < tail) {
-            val cur = queue[head++]
-            val cx = cur % w
-            val cy = cur / w
-            if (cx > 0) seed(cur - 1)
-            if (cx + 1 < w) seed(cur + 1)
-            if (cy > 0) seed(cur - w)
-            if (cy + 1 < h) seed(cur + w)
-        }
-
-        // Any pixel unreachable from the exterior sky is either solid foreground or an interior hole
-        val binary = BooleanArray(n)
-        for (i in 0 until n) {
-            binary[i] = !exterior[i]
-        }
-
-        // Remove tiny isolated foreground speckles (< 1.2% of image area) so stray clouds don't cut the clock
-        val visited = BooleanArray(n)
-        val minArea = max(16, (n * 0.012f).toInt())
-        val compBuf = IntArray(n)
-        for (i in 0 until n) {
-            if (!binary[i] || visited[i]) continue
-            var cHead = 0
-            var cTail = 0
-            visited[i] = true
-            compBuf[cTail++] = i
-            while (cHead < cTail) {
-                val cur = compBuf[cHead++]
-                val cx = cur % w
-                val cy = cur / w
-                if (cx > 0 && binary[cur - 1] && !visited[cur - 1]) {
-                    visited[cur - 1] = true; compBuf[cTail++] = cur - 1
-                }
-                if (cx + 1 < w && binary[cur + 1] && !visited[cur + 1]) {
-                    visited[cur + 1] = true; compBuf[cTail++] = cur + 1
-                }
-                if (cy > 0 && binary[cur - w] && !visited[cur - w]) {
-                    visited[cur - w] = true; compBuf[cTail++] = cur - w
-                }
-                if (cy + 1 < h && binary[cur + w] && !visited[cur + w]) {
-                    visited[cur + w] = true; compBuf[cTail++] = cur + w
-                }
-            }
-            if (cTail < minArea) {
-                for (k in 0 until cTail) {
-                    binary[compBuf[k]] = false
-                }
-            }
-        }
-
-        val out = FloatArray(n)
-        for (i in 0 until n) {
-            out[i] = if (binary[i]) {
-                // Solidly fill interior holes while keeping soft boundary confidence near edges
-                max(prob[i], 0.94f)
-            } else {
-                min(prob[i], bgThresh * 0.45f)
-            }
-        }
-        return out
+    fun refineMask(source: Bitmap, mask: Bitmap): Bitmap {
+        val mw = mask.width
+        val mh = mask.height
+        val px = IntArray(mw * mh)
+        mask.getPixels(px, 0, mw, 0, 0, mw, mh)
+        val coarse = FloatArray(px.size) { (px[it] ushr 24) / 255f }
+        return refineToBitmap(source, coarse, mw, mh, source.width, source.height, 0.5f).first
     }
 
-    private fun bilinearUpsample(src: FloatArray, sw: Int, sh: Int, dw: Int, dh: Int): FloatArray {
-        val dst = FloatArray(dw * dh)
-        val sxScale = (sw - 1).toFloat() / max(1, dw - 1).toFloat()
-        val syScale = (sh - 1).toFloat() / max(1, dh - 1).toFloat()
-        for (y in 0 until dh) {
-            val fy = y * syScale
-            val y0 = fy.toInt().coerceIn(0, sh - 1)
-            val y1 = min(y0 + 1, sh - 1)
-            val wy = fy - y0
-            val r0 = y0 * sw
-            val r1 = y1 * sw
-            val dRow = y * dw
-            for (x in 0 until dw) {
-                val fx = x * sxScale
-                val x0 = fx.toInt().coerceIn(0, sw - 1)
-                val x1 = min(x0 + 1, sw - 1)
-                val wx = fx - x0
-                val top = src[r0 + x0] * (1f - wx) + src[r0 + x1] * wx
-                val bot = src[r1 + x0] * (1f - wx) + src[r1 + x1] * wx
-                dst[dRow + x] = top * (1f - wy) + bot * wy
+    private class ProbMap(val values: FloatArray, val w: Int, val h: Int)
+
+    /** Runs the model; returns the subject probability over the whole of [source]. */
+    private fun predict(interpreter: Interpreter, spec: ModelSpec, source: Bitmap): ProbMap? {
+        val n = spec.size
+        val srcW = source.width.coerceAtLeast(1)
+        val srcH = source.height.coerceAtLeast(1)
+        var roi = Rect(0, 0, n, n)
+        val input = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(input)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        if (spec.letterbox) {
+            val fit = n.toFloat() / max(srcW, srcH)
+            val rw = (srcW * fit).roundToInt().coerceIn(1, n)
+            val rh = (srcH * fit).roundToInt().coerceIn(1, n)
+            val px = (n - rw) / 2
+            val py = (n - rh) / 2
+            roi = Rect(px, py, px + rw, py + rh)
+            canvas.drawBitmap(source, null, roi, paint)
+            // Repeat the edge pixels into the margins rather than leaving black bars.
+            if (px > 0) {
+                canvas.drawBitmap(source, Rect(0, 0, max(1, srcW / 32), srcH), Rect(0, py, px, py + rh), paint)
+                canvas.drawBitmap(source, Rect(srcW - max(1, srcW / 32), 0, srcW, srcH), Rect(px + rw, py, n, py + rh), paint)
+            }
+            if (py > 0) {
+                canvas.drawBitmap(source, Rect(0, 0, srcW, max(1, srcH / 32)), Rect(0, 0, n, py), paint)
+                canvas.drawBitmap(source, Rect(0, srcH - max(1, srcH / 32), srcW, srcH), Rect(0, py + rh, n, n), paint)
+            }
+        } else {
+            canvas.drawBitmap(source, null, Rect(0, 0, n, n), paint)
+        }
+        val pixels = IntArray(n * n)
+        input.getPixels(pixels, 0, n, 0, 0, n, n)
+        input.recycle()
+
+        var norm = 255f
+        if (spec.maxNormalise) {
+            var mx = 1
+            for (p in pixels) {
+                mx = max(mx, max((p ushr 16) and 0xFF, max((p ushr 8) and 0xFF, p and 0xFF)))
+            }
+            norm = mx.toFloat()
+        }
+
+        val inTensor = interpreter.getInputTensor(0)
+        val shape = inTensor.shape()
+        val channelsFirst = shape.size == 4 && shape[1] == 3
+        val buf = ByteBuffer.allocateDirect(n * n * 3 * 4).order(ByteOrder.nativeOrder())
+        val fb = buf.asFloatBuffer()
+        if (channelsFirst) {
+            for (c in 0 until 3) {
+                val shift = 16 - c * 8
+                val m = spec.mean[c]
+                val s = spec.std[c]
+                for (i in 0 until n * n) fb.put((((pixels[i] ushr shift) and 0xFF) / norm - m) / s)
+            }
+        } else {
+            for (i in 0 until n * n) {
+                val p = pixels[i]
+                fb.put((((p ushr 16) and 0xFF) / norm - spec.mean[0]) / spec.std[0])
+                fb.put((((p ushr 8) and 0xFF) / norm - spec.mean[1]) / spec.std[1])
+                fb.put(((p and 0xFF) / norm - spec.mean[2]) / spec.std[2])
             }
         }
-        return dst
+        buf.rewind()
+
+        val outs = HashMap<Int, Any>()
+        val outBufs = Array(interpreter.outputTensorCount) {
+            ByteBuffer.allocateDirect(interpreter.getOutputTensor(it).numBytes()).order(ByteOrder.nativeOrder())
+        }
+        outBufs.forEachIndexed { i, b -> outs[i] = b }
+        interpreter.runForMultipleInputsOutputs(arrayOf(buf), outs)
+
+        // One-channel output: [1,1,n,n] and [1,n,n,1] share the same memory order.
+        val out = outBufs[cachedOutputIndex].apply { rewind() }.asFloatBuffer()
+        val full = FloatArray(n * n) { out.get() }
+        var lo = Float.POSITIVE_INFINITY
+        var hi = Float.NEGATIVE_INFINITY
+        for (v in full) {
+            if (v < lo) lo = v
+            if (v > hi) hi = v
+        }
+        if (hi - lo < 1e-4f || lo.isNaN() || hi.isNaN()) return null
+        val logits = lo < -0.01f || hi > 1.01f
+
+        val w = roi.width()
+        val h = roi.height()
+        val values = FloatArray(w * h)
+        for (y in 0 until h) {
+            val src = (y + roi.top) * n + roi.left
+            for (x in 0 until w) {
+                val v = full[src + x]
+                values[y * w + x] = if (logits) 1f / (1f + exp(-v)) else v
+            }
+        }
+        if (spec.letterbox) {
+            // U2-Net-P's saliency map is relative: stretch it to 0..1.
+            var a = Float.POSITIVE_INFINITY
+            var b = Float.NEGATIVE_INFINITY
+            for (v in values) {
+                if (v < a) a = v
+                if (v > b) b = v
+            }
+            val span = (b - a).coerceAtLeast(1e-4f)
+            for (i in values.indices) values[i] = ((values[i] - a) / span).coerceIn(0f, 1f)
+        }
+        return ProbMap(values, w, h)
     }
 
     /**
-     * O(N) Edge-Aware Guided Image Filter (He et al.): aligns soft mask transitions directly
-     * with high-resolution luminance boundaries in [guide].
+     * Fills holes closed off on every side and smaller than 0.6% of the image, and removes
+     * pieces of subject smaller than 0.15% of the image or 4% of the largest piece, in place.
      */
-    private fun fastGuidedFilter(
-        guide: FloatArray,
-        src: FloatArray,
-        w: Int,
-        h: Int,
-        radius: Int,
-        eps: Float,
-    ): FloatArray {
+    private fun cleanMask(prob: FloatArray, w: Int, h: Int, threshold: Float) {
         val n = w * h
-        val meanI = boxFilter(guide, w, h, radius)
-        val meanP = boxFilter(src, w, h, radius)
+        val fg = BooleanArray(n) { prob[it] >= threshold }
+        val label = IntArray(n) { -1 }
+        val queue = IntArray(n)
+        val sizes = ArrayList<Int>()
+        val isFg = ArrayList<Boolean>()
+        val border = ArrayList<Boolean>()
+        for (start in 0 until n) {
+            if (label[start] >= 0) continue
+            val id = sizes.size
+            val v = fg[start]
+            var head = 0
+            var tail = 0
+            queue[tail++] = start
+            label[start] = id
+            var touches = false
+            while (head < tail) {
+                val cur = queue[head++]
+                val cx = cur % w
+                val cy = cur / w
+                if (cx == 0 || cy == 0 || cx == w - 1 || cy == h - 1) touches = true
+                if (cx > 0) tail = visit(cur - 1, v, id, fg, label, queue, tail)
+                if (cx + 1 < w) tail = visit(cur + 1, v, id, fg, label, queue, tail)
+                if (cy > 0) tail = visit(cur - w, v, id, fg, label, queue, tail)
+                if (cy + 1 < h) tail = visit(cur + w, v, id, fg, label, queue, tail)
+            }
+            sizes.add(tail)
+            isFg.add(v)
+            border.add(touches)
+        }
+        var largest = 0
+        for (k in sizes.indices) if (isFg[k] && sizes[k] > largest) largest = sizes[k]
+        val speckMax = max(n * 0.0015f, largest * 0.04f)
+        val holeMax = n * 0.006f
+        val fill = IntArray(sizes.size) { k ->
+            when {
+                isFg[k] && sizes[k] < speckMax -> 0
+                !isFg[k] && !border[k] && sizes[k] < holeMax -> 1
+                else -> -1
+            }
+        }
+        for (i in 0 until n) {
+            when (fill[label[i]]) {
+                0 -> prob[i] = 0f
+                1 -> prob[i] = 1f
+            }
+        }
+    }
 
-        val ii = FloatArray(n) { guide[it] * guide[it] }
-        val ip = FloatArray(n) { guide[it] * src[it] }
-        val meanII = boxFilter(ii, w, h, radius)
-        val meanIP = boxFilter(ip, w, h, radius)
+    private fun visit(i: Int, v: Boolean, id: Int, fg: BooleanArray, label: IntArray, queue: IntArray, tail: Int): Int {
+        if (label[i] >= 0 || fg[i] != v) return tail
+        label[i] = id
+        queue[tail] = i
+        return tail + 1
+    }
 
+    /**
+     * Scales the coarse mask to [outW] x [outH] and aligns its edges with the luminance edges of
+     * [source], strip by strip. Returns the mask and the share of the image that is subject.
+     */
+    private fun refineToBitmap(
+        source: Bitmap,
+        coarse: FloatArray,
+        cw: Int,
+        ch: Int,
+        outW: Int,
+        outH: Int,
+        threshold: Float,
+    ): Pair<Bitmap, Float> {
+        val w = outW.coerceAtLeast(16)
+        val h = outH.coerceAtLeast(16)
+        val guideSrc = if (source.width == w && source.height == h) source else Bitmap.createScaledBitmap(source, w, h, true)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+
+        // About 3 px on a 1280 px wide screen: wide enough to cover the upscaled mask's soft
+        // edge, narrow enough that low-contrast neighbours (cloud against rock) do not bleed.
+        val r = max(2, (min(w, h) / 400f).roundToInt())
+        val eps = 1e-3f
+        val pad = 2 * r + 2
+        val strip = 256
+        val lo = (threshold - 0.2f).coerceAtLeast(0.02f)
+        val hi = (threshold + 0.2f).coerceAtMost(0.98f)
+        val inv = 1f / (hi - lo)
+        var fgCount = 0L
+
+        var y0 = 0
+        while (y0 < h) {
+            val y1 = min(h, y0 + strip)
+            val a = max(0, y0 - pad)
+            val b = min(h, y1 + pad)
+            val sh = b - a
+            val px = IntArray(w * sh)
+            guideSrc.getPixels(px, 0, w, 0, a, w, sh)
+            val guide = FloatArray(w * sh)
+            for (i in px.indices) {
+                val p = px[i]
+                guide[i] = (0.299f * ((p ushr 16) and 0xFF) + 0.587f * ((p ushr 8) and 0xFF) + 0.114f * (p and 0xFF)) / 255f
+            }
+            val src = FloatArray(w * sh)
+            sampleRows(coarse, cw, ch, w, h, a, sh, src)
+            val refined = guidedFilter(guide, src, w, sh, r, eps)
+            val rows = y1 - y0
+            val outPx = IntArray(w * rows)
+            val off = (y0 - a) * w
+            for (i in 0 until w * rows) {
+                val t = ((refined[off + i] - lo) * inv).coerceIn(0f, 1f)
+                val alpha = (t * t * (3f - 2f * t) * 255f + 0.5f).toInt()
+                if (alpha >= 128) fgCount++
+                outPx[i] = (alpha shl 24) or 0x00FFFFFF
+            }
+            out.setPixels(outPx, 0, w, 0, y0, w, rows)
+            y0 = y1
+        }
+        if (guideSrc !== source) guideSrc.recycle()
+        return out to (fgCount.toFloat() / (w.toLong() * h))
+    }
+
+    /** Bilinear samples of the coarse map for rows [y0, y0 + rows) of a [w] x [h] output. */
+    private fun sampleRows(src: FloatArray, sw: Int, sh: Int, w: Int, h: Int, y0: Int, rows: Int, dst: FloatArray) {
+        val sx = sw.toFloat() / w
+        val sy = sh.toFloat() / h
+        for (yy in 0 until rows) {
+            val fy = ((y0 + yy) + 0.5f) * sy - 0.5f
+            val iy = fy.toInt().coerceIn(0, sh - 1)
+            val iy1 = min(iy + 1, sh - 1)
+            val wy = (fy - iy).coerceIn(0f, 1f)
+            val r0 = iy * sw
+            val r1 = iy1 * sw
+            val d = yy * w
+            for (x in 0 until w) {
+                val fx = (x + 0.5f) * sx - 0.5f
+                val ix = fx.toInt().coerceIn(0, sw - 1)
+                val ix1 = min(ix + 1, sw - 1)
+                val wx = (fx - ix).coerceIn(0f, 1f)
+                val top = src[r0 + ix] * (1f - wx) + src[r0 + ix1] * wx
+                val bot = src[r1 + ix] * (1f - wx) + src[r1 + ix1] * wx
+                dst[d + x] = top * (1f - wy) + bot * wy
+            }
+        }
+    }
+
+    /** Guided image filter (He et al.) with O(N) box filters. */
+    internal fun guidedFilter(guide: FloatArray, src: FloatArray, w: Int, h: Int, r: Int, eps: Float): FloatArray {
+        val n = w * h
+        val meanI = boxFilter(guide, w, h, r)
+        val meanP = boxFilter(src, w, h, r)
+        val tmp = FloatArray(n) { guide[it] * guide[it] }
+        val meanII = boxFilter(tmp, w, h, r)
+        for (i in 0 until n) tmp[i] = guide[i] * src[i]
+        val meanIP = boxFilter(tmp, w, h, r)
         val a = FloatArray(n)
-        val b = FloatArray(n)
         for (i in 0 until n) {
             val varI = (meanII[i] - meanI[i] * meanI[i]).coerceAtLeast(0f)
-            val covIP = meanIP[i] - meanI[i] * meanP[i]
-            val ai = covIP / (varI + eps)
-            a[i] = ai
-            b[i] = meanP[i] - ai * meanI[i]
+            a[i] = (meanIP[i] - meanI[i] * meanP[i]) / (varI + eps)
+            meanP[i] = meanP[i] - a[i] * meanI[i]
         }
-
-        val meanA = boxFilter(a, w, h, radius)
-        val meanB = boxFilter(b, w, h, radius)
+        val meanA = boxFilter(a, w, h, r)
+        val meanB = boxFilter(meanP, w, h, r)
         return FloatArray(n) { (meanA[it] * guide[it] + meanB[it]).coerceIn(0f, 1f) }
     }
 
-    /** Separable O(N) sliding-window box filter (horizontal then vertical). */
+    /** Separable sliding-window mean over a (2r+1) square. */
     private fun boxFilter(src: FloatArray, w: Int, h: Int, r: Int): FloatArray {
         val tmp = FloatArray(w * h)
         val dst = FloatArray(w * h)
-        // Horizontal pass
         for (y in 0 until h) {
             val row = y * w
             var sum = 0f
-            val initEnd = min(r, w - 1)
-            for (x in 0..initEnd) sum += src[row + x]
+            for (x in 0..min(r, w - 1)) sum += src[row + x]
             for (x in 0 until w) {
-                val left = max(0, x - r)
-                val right = min(w - 1, x + r)
-                tmp[row + x] = sum / (right - left + 1).toFloat()
+                tmp[row + x] = sum / (min(w - 1, x + r) - max(0, x - r) + 1)
                 if (x - r >= 0) sum -= src[row + x - r]
                 if (x + r + 1 < w) sum += src[row + x + r + 1]
             }
         }
-        // Vertical pass
         for (x in 0 until w) {
             var sum = 0f
-            val initEnd = min(r, h - 1)
-            for (y in 0..initEnd) sum += tmp[y * w + x]
+            for (y in 0..min(r, h - 1)) sum += tmp[y * w + x]
             for (y in 0 until h) {
-                val top = max(0, y - r)
-                val bot = min(h - 1, y + r)
-                dst[y * w + x] = sum / (bot - top + 1).toFloat()
+                dst[y * w + x] = sum / (min(h - 1, y + r) - max(0, y - r) + 1)
                 if (y - r >= 0) sum -= tmp[(y - r) * w + x]
                 if (y + r + 1 < h) sum += tmp[(y + r + 1) * w + x]
             }
@@ -453,48 +436,39 @@ object LockStudioAiSegmenter {
         return dst
     }
 
-    private fun getOrCreateInterpreter(context: Context): Interpreter {
-        cachedInterpreter?.let { return it }
-        val modelBuffer = loadModelBuffer(context)
-        val options = Interpreter.Options().apply {
-            setNumThreads(4)
-        }
-        val interp = Interpreter(modelBuffer, options)
-
-        // Locate primary fused mask output ("PartitionedCall:0" / signature output "1959")
-        var fusedIdx = 3.coerceAtMost((interp.outputTensorCount - 1).coerceAtLeast(0))
-        for (i in 0 until interp.outputTensorCount) {
-            val name = runCatching { interp.getOutputTensor(i).name() }.getOrDefault("")
-            if (name.endsWith(":0")) {
-                fusedIdx = i
-                break
-            }
-        }
-        cachedFusedOutputIndex = fusedIdx
-        cachedInterpreter = interp
-        return interp
-    }
-
-    private fun loadModelBuffer(context: Context): ByteBuffer {
-        runCatching {
-            context.assets.openFd(MODEL_ASSET).use { afd ->
-                FileInputStream(afd.fileDescriptor).use { fis ->
-                    return fis.channel.map(
-                        FileChannel.MapMode.READ_ONLY,
-                        afd.startOffset,
-                        afd.declaredLength,
-                    )
+    private fun getOrCreateInterpreter(context: Context): Pair<Interpreter, ModelSpec> {
+        val cached = cachedInterpreter
+        val spec0 = cachedSpec
+        if (cached != null && spec0 != null) return cached to spec0
+        for (spec in listOf(BIREFNET, U2NETP)) {
+            val buffer = runCatching { mapAsset(context, spec.asset) }.getOrNull() ?: continue
+            val interp = runCatching {
+                Interpreter(buffer, Interpreter.Options().apply { setNumThreads(4) })
+            }.onFailure { Log.w(TAG, "Cannot load ${spec.asset}", it) }.getOrNull() ?: continue
+            // U2-Net-P has seven side outputs; the fused mask is the one named "...:0".
+            var outIdx = 0
+            if (interp.outputTensorCount > 1) {
+                outIdx = min(3, interp.outputTensorCount - 1)
+                for (i in 0 until interp.outputTensorCount) {
+                    if (runCatching { interp.getOutputTensor(i).name() }.getOrDefault("").endsWith(":0")) {
+                        outIdx = i
+                        break
+                    }
                 }
             }
+            cachedInterpreter = interp
+            cachedSpec = spec
+            cachedOutputIndex = outIdx
+            return interp to spec
         }
-        context.assets.open(MODEL_ASSET).use { input ->
-            val bytes = input.readBytes()
-            return ByteBuffer.allocateDirect(bytes.size)
-                .order(ByteOrder.nativeOrder())
-                .apply {
-                    put(bytes)
-                    rewind()
-                }
-        }
+        error("no segmentation model could be loaded")
     }
+
+    /** Memory-maps an uncompressed asset (Settings keeps .tflite uncompressed). */
+    private fun mapAsset(context: Context, path: String): ByteBuffer =
+        context.assets.openFd(path).use { afd ->
+            FileInputStream(afd.fileDescriptor).use { fis ->
+                fis.channel.map(FileChannel.MapMode.READ_ONLY, afd.startOffset, afd.declaredLength)
+            }
+        }
 }
