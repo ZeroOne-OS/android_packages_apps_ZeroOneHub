@@ -6,16 +6,12 @@
 package org.zeroone.hub.screens
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -24,25 +20,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,32 +43,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
-import org.zeroone.support.expressive.ExpressiveSwitch
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
 
 internal const val KEY_NOTIF_COOLDOWN_SEC = "zeroone_notif_cooldown_sec"
 internal const val KEY_NOTIF_MUTE_KEYWORDS = "zeroone_notif_mute_keywords"
-internal const val KEY_NOTIF_COOLDOWN_EXEMPT = "zeroone_notif_cooldown_exempt"
 
 private val COOLDOWN_OPTIONS = listOf(
     0 to R.string.state_off,
@@ -87,12 +73,6 @@ private val COOLDOWN_OPTIONS = listOf(
 
 private val STARTER_PROMO_KEYWORDS = listOf(
     "promo", "flash sale", "voucher", "diskon", "cashback", "gratis ongkir",
-)
-
-private data class NotifExemptAppEntry(
-    val packageName: String,
-    val label: String,
-    val icon: ImageBitmap?,
 )
 
 private fun readKeywords(cr: ContentResolver): List<String> {
@@ -107,19 +87,9 @@ private fun writeKeywords(cr: ContentResolver, list: List<String>) {
     runCatching { Settings.System.putString(cr, KEY_NOTIF_MUTE_KEYWORDS, clean.joinToString("|")) }
 }
 
-private fun readExemptPkgs(cr: ContentResolver): Set<String> {
-    val raw = runCatching { Settings.System.getString(cr, KEY_NOTIF_COOLDOWN_EXEMPT) }.getOrNull().orEmpty()
-    if (raw.isBlank()) return emptySet()
-    return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-}
-
-private fun writeExemptPkgs(cr: ContentResolver, set: Set<String>) {
-    runCatching { Settings.System.putString(cr, KEY_NOTIF_COOLDOWN_EXEMPT, set.sorted().joinToString(",")) }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NotificationFilterScreen(onBack: () -> Unit) {
+fun NotificationFilterScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val haptic = rememberHaptic()
@@ -133,9 +103,6 @@ fun NotificationFilterScreen(onBack: () -> Unit) {
     }
     var keywords by remember { mutableStateOf(readKeywords(cr)) }
     var keywordInput by remember { mutableStateOf("") }
-    var exemptPkgs by remember { mutableStateOf(readExemptPkgs(cr)) }
-    var apps by remember { mutableStateOf<List<NotifExemptAppEntry>>(emptyList()) }
-    var searchQuery by remember { mutableStateOf("") }
 
     DisposableEffect(cr) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -144,47 +111,13 @@ fun NotificationFilterScreen(onBack: () -> Unit) {
                     Settings.System.getInt(cr, KEY_NOTIF_COOLDOWN_SEC, 0)
                 }.getOrDefault(0)
                 keywords = readKeywords(cr)
-                exemptPkgs = readExemptPkgs(cr)
             }
         }
         runCatching {
             cr.registerContentObserver(Settings.System.getUriFor(KEY_NOTIF_COOLDOWN_SEC), false, observer)
             cr.registerContentObserver(Settings.System.getUriFor(KEY_NOTIF_MUTE_KEYWORDS), false, observer)
-            cr.registerContentObserver(Settings.System.getUriFor(KEY_NOTIF_COOLDOWN_EXEMPT), false, observer)
         }
         onDispose { cr.unregisterContentObserver(observer) }
-    }
-
-    LaunchedEffect(context) {
-        apps = withContext(Dispatchers.IO) {
-            val pm = context.packageManager
-            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val resolved = pm.queryIntentActivities(intent, 0)
-            val seen = HashSet<String>()
-            val out = ArrayList<NotifExemptAppEntry>(resolved.size)
-            for (ri in resolved) {
-                val pkg = ri.activityInfo?.packageName ?: continue
-                if (!seen.add(pkg)) continue
-                val label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault(pkg)
-                val bmp = runCatching {
-                    ri.loadIcon(pm).toBitmap(width = 96, height = 96).asImageBitmap()
-                }.getOrNull()
-                out.add(NotifExemptAppEntry(pkg, label, bmp))
-            }
-            out.sortWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
-            out
-        }
-    }
-
-    val filteredApps = remember(apps, searchQuery, exemptPkgs) {
-        val q = searchQuery.trim().lowercase()
-        val list = if (q.isEmpty()) {
-            // Show exempt apps first so they're easy to see
-            apps.sortedByDescending { it.packageName in exemptPkgs }
-        } else {
-            apps.filter { it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q) }
-        }
-        list.take(40)
     }
 
     val activeCdRes = COOLDOWN_OPTIONS.firstOrNull { it.first == cooldownSec }?.second ?: R.string.state_off
@@ -406,87 +339,15 @@ fun NotificationFilterScreen(onBack: () -> Unit) {
             InfoBannerCard(summary = stringResource(R.string.nfilter_safety_note))
         }
 
-        // 5. Cooldown-Exempt Apps (shown when cooldown is enabled)
         if (cooldownSec > 0) {
-            item(key = "nf_exempt_header") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.nfilter_exempt_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.onSurface,
+            item(key = "nf_exempt") {
+                HubGroup(title = null) {
+                    HubValueRow(
+                        title = stringResource(R.string.nfilter2_exempt),
+                        summary = stringResource(R.string.nfilter2_exempt_sub),
+                        icon = Icons.Rounded.NotificationsActive,
+                        onClick = onOpenAppRules,
                     )
-                    Text(
-                        text = stringResource(R.string.nfilter_exempt_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text(stringResource(R.string.app_rr_search_hint)) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = null)
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            items(filteredApps, key = { it.packageName }) { app ->
-                val isExempt = app.packageName in exemptPkgs
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (isExempt) colors.surfaceContainerHigh else colors.surfaceContainerLow,
-                    border = if (isExempt) BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f)) else null,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        if (app.icon != null) {
-                            Image(
-                                bitmap = app.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = app.label,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = app.packageName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = isExempt,
-                            onCheckedChange = { on ->
-                                haptic(if (on) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                val next = if (on) exemptPkgs + app.packageName else exemptPkgs - app.packageName
-                                exemptPkgs = next
-                                writeExemptPkgs(cr, next)
-                            },
-                        )
-                    }
                 }
             }
         }

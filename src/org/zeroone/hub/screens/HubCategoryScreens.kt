@@ -6,6 +6,7 @@
 package org.zeroone.hub.screens
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemProperties
@@ -18,16 +19,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
@@ -46,26 +46,23 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwipeLeft
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,25 +76,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.zeroone.hub.R
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.Integrity
+import org.zeroone.hub.data.KEY_FREEZE_PACKAGES
+import org.zeroone.hub.data.readSysInt
+import org.zeroone.hub.data.readSysString
+import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
+import org.zeroone.hub.ui.HubSegmented
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSereneSplitSwitchRow
 import org.zeroone.hub.ui.HubSereneWellRow
 import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.HubTopBarCircleButton
+import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
@@ -288,7 +292,7 @@ fun InterfaceCategoryScreen(
                         onClick = { onOpen(Routes.RECENTS_STYLE) },
                     )
                     HubSereneWellRow(
-                        title = stringResource(R.string.daod_title),
+                        title = stringResource(R.string.disp2_title),
                         summary = stringResource(R.string.daod_home_summary),
                         icon = Icons.Rounded.NightlightRound,
                         serene = serene,
@@ -367,7 +371,7 @@ fun InterfaceCategoryScreen(
                         onOpenDetails = { onOpen(Routes.NETWORK_SPEED) },
                     )
                     HubSereneWellRow(
-                        title = stringResource(R.string.bat_studio_title),
+                        title = stringResource(R.string.bat2_title),
                         summary = stringResource(R.string.bat_studio_home_summary),
                         icon = Icons.Rounded.BatteryChargingFull,
                         serene = serene,
@@ -529,14 +533,7 @@ fun PrivacyCategoryScreen(
                         onClick = { onOpen(Routes.APP_SPOOF) },
                     )
                     HubSereneWellRow(
-                        title = stringResource(R.string.firewall_title),
-                        summary = stringResource(R.string.firewall_home_summary),
-                        icon = Icons.Rounded.Security,
-                        serene = serene,
-                        onClick = { onOpen(Routes.NETWORK_FIREWALL) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.clip_guard_title),
+                        title = stringResource(R.string.clip2_title),
                         summary = stringResource(R.string.clip_guard_home_summary),
                         icon = Icons.Rounded.ContentCopy,
                         serene = serene,
@@ -548,13 +545,6 @@ fun PrivacyCategoryScreen(
                         icon = Icons.Rounded.ContentPaste,
                         serene = serene,
                         onClick = { onOpen(Routes.CLIPBOARD_HISTORY) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.sblock_title),
-                        summary = stringResource(R.string.sblock_home_summary),
-                        icon = Icons.Rounded.SensorsOff,
-                        serene = serene,
-                        onClick = { onOpen(Routes.SENSOR_BLOCKER) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.nvault_title),
@@ -571,7 +561,7 @@ fun PrivacyCategoryScreen(
                         onClick = { onOpen(Routes.PRIVACY_RADAR) },
                     )
                     HubSereneWellRow(
-                        title = stringResource(R.string.sec_studio_title),
+                        title = stringResource(R.string.sec2_title),
                         summary = stringResource(R.string.sec_studio_home_summary),
                         icon = Icons.Rounded.Security,
                         serene = serene,
@@ -589,11 +579,11 @@ fun PrivacyCategoryScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     HubSereneWellRow(
-                        title = stringResource(R.string.autostart_title),
-                        summary = stringResource(R.string.autostart_home_summary),
-                        icon = Icons.Rounded.PowerSettingsNew,
+                        title = stringResource(R.string.rules_title),
+                        summary = stringResource(R.string.priv2_rules_sub),
+                        icon = Icons.Rounded.Rule,
                         serene = serene,
-                        onClick = { onOpen(Routes.AUTO_START) },
+                        onClick = { onOpen(Routes.appRules()) },
                     )
                     HubSereneWellRow(
                         title = stringResource(R.string.freeze_title),
@@ -634,35 +624,42 @@ fun PrivacyCategoryScreen(
     }
 }
 
+/** The main values of the pages listed under System, read again whenever the page is shown. */
+private class SystemState(context: Context) {
+    val profile = readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED)
+    val sleep = readSysInt(context, "zeroone_sleep_mode_enabled", 0) == 1
+    val smart5g = readSysInt(context, "zeroone_smart_5g_enabled", 0) == 1
+    val freezing = readSysString(context, KEY_FREEZE_PACKAGES).split(",").count { it.isNotBlank() }
+    val autoBrightness = runCatching {
+        Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) != 0
+    }.getOrDefault(false)
+    val saturation = readSysInt(context, KEY_COLOR_SATURATION, 100)
+    val natural = saturation == 100 &&
+        readSysString(context, KEY_COLOR_RGB).let { it.isBlank() || it == "100,100,100" }
+}
+
+/** The performance profile on top, then one compact row per page with what it is set to. */
 @Composable
 fun SystemCategoryScreen(
     onOpen: (String) -> Unit,
     onSearch: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
     val haptic = rememberHaptic()
-    val serene = rememberHubSerenePalette()
-    val colors = MaterialTheme.colorScheme
-    var resumeTick by remember { mutableIntStateOf(0) }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    var state by remember { mutableStateOf(SystemState(context)) }
+    LifecycleResumeEffect(Unit) {
+        state = SystemState(context)
+        onPauseOrDispose { }
     }
-
-    val bootStyle = remember(resumeTick) { currentBootStyle() }
-    val zeroOneVer = SystemProperties.get("ro.zeroone.version").ifBlank { Build.VERSION.RELEASE }
-    val versionChip = "v$zeroOneVer"
-    val maintainer = SystemProperties.get("ro.zeroone.maintainer", "").trim()
-    val deviceChip = if (maintainer.isNotBlank()) "${Build.DEVICE} · $maintainer" else Build.DEVICE
+    var profile by remember(state) { mutableIntStateOf(state.profile) }
+    val bootStyle = remember(state) { currentBootStyle() }
+    val version = SystemProperties.get("ro.zeroone.version").ifBlank { Build.VERSION.RELEASE }
+    val on = stringResource(R.string.state_on)
+    val off = stringResource(R.string.state_off)
 
     HubPage(
         title = stringResource(R.string.home_section_system),
-        subtitle = stringResource(R.string.hub_cat_system_summary),
         onBack = onBack,
         bottomContentPadding = 112.dp,
         actions = {
@@ -676,224 +673,98 @@ fun SystemCategoryScreen(
             )
         },
     ) {
-        item(key = "cat_system_hero") {
-            HubSilkHeroCard(serene = serene) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+        item(key = "sys_profile") {
+            HubGroup(stringResource(R.string.sys2_profile), note = stringResource(R.string.sys2_profile_sub)) {
+                HubSegmented(
+                    options = listOf(PERF_ECO, PERF_BALANCED, PERF_TURBO)
+                        .map { it to stringResource(perfProfileTitle(it)) },
+                    selected = profile,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
-                    HubGlassChip(serene = serene) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_zeroone_mark),
-                            contentDescription = null,
-                            tint = colors.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = "ZeroOne OS $zeroOneVer",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = serene.heroOnContent,
-                        )
-                    }
-                    HubGlassChip(serene = serene) {
-                        Text(
-                            text = deviceChip,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = serene.heroOnContent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    profile = it
+                    writeSysInt(context, KEY_PERF_PROFILE, it)
                 }
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = stringResource(R.string.hub_system_hero_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = stringResource(R.string.hub_system_hero_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.72f),
-                )
+                HubValueRow(stringResource(R.string.sys2_profile_apps)) { onOpen(Routes.PERF_PROFILES) }
             }
         }
-
-        item(key = "cat_system_power") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.hub_system_sec_power),
-                icon = Icons.Rounded.Bolt,
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    HubSereneWellRow(
-                        title = stringResource(R.string.ch_title),
-                        summary = stringResource(R.string.ch_home_summary),
-                        icon = Icons.Rounded.BatteryChargingFull,
-                        serene = serene,
-                        onClick = { onOpen(Routes.CHARGING_HISTORY) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.idle_title),
-                        summary = stringResource(R.string.idle_home_summary),
-                        icon = Icons.Rounded.Bedtime,
-                        serene = serene,
-                        onClick = { onOpen(Routes.IDLE_DRAIN) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.sleep_title),
-                        summary = stringResource(R.string.sleep_home_summary),
-                        icon = Icons.Rounded.Bedtime,
-                        serene = serene,
-                        onClick = { onOpen(Routes.SLEEP_MODE) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.s5g_title),
-                        summary = stringResource(R.string.s5g_home_summary),
-                        icon = Icons.Rounded.NetworkCell,
-                        serene = serene,
-                        onClick = { onOpen(Routes.SMART_5G) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.hs_title),
-                        summary = stringResource(R.string.hs_home_summary),
-                        icon = Icons.Rounded.WifiTethering,
-                        serene = serene,
-                        onClick = { onOpen(Routes.HOTSPOT_GUARD) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.perf_title),
-                        summary = stringResource(R.string.perf_home_summary),
-                        icon = Icons.Rounded.Speed,
-                        serene = serene,
-                        onClick = { onOpen(Routes.PERF_PROFILES) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.dcare_title),
-                        summary = stringResource(R.string.dcare_home_summary),
-                        icon = Icons.Rounded.HealthAndSafety,
-                        serene = serene,
-                        onClick = { onOpen(Routes.DEVICE_CARE) },
-                    )
+        item(key = "sys_battery") {
+            HubGroup(stringResource(R.string.sys2_battery)) {
+                HubValueRow(stringResource(R.string.ch_title), icon = Icons.Rounded.BatteryChargingFull) {
+                    onOpen(Routes.CHARGING_HISTORY)
+                }
+                HubValueRow(stringResource(R.string.idle_title), icon = Icons.Rounded.Bedtime) {
+                    onOpen(Routes.IDLE_DRAIN)
+                }
+                HubValueRow(
+                    stringResource(R.string.sleep_title), if (state.sleep) on else off, Icons.Rounded.NightlightRound,
+                ) { onOpen(Routes.SLEEP_MODE) }
+                HubValueRow(
+                    stringResource(R.string.freeze_title),
+                    if (state.freezing == 0) off else stringResource(R.string.rules_apps_count, state.freezing),
+                    Icons.Rounded.AcUnit,
+                ) { onOpen(Routes.ZERO_FREEZE) }
+            }
+        }
+        item(key = "sys_display") {
+            HubGroup(stringResource(R.string.sys2_display)) {
+                HubValueRow(
+                    stringResource(R.string.dcolor_title),
+                    if (state.natural) stringResource(R.string.dcolor_preset_natural) else null,
+                    Icons.Rounded.Palette,
+                ) { onOpen(Routes.DISPLAY_COLOR) }
+                HubValueRow(
+                    stringResource(R.string.abc_title),
+                    if (state.autoBrightness) on else off,
+                    Icons.Rounded.BrightnessAuto,
+                ) { onOpen(Routes.AUTO_BRIGHTNESS_CURVE) }
+                HubValueRow(stringResource(R.string.disp2_title), icon = Icons.Rounded.PhoneIphone) {
+                    onOpen(Routes.DISPLAY_AOD_STUDIO)
                 }
             }
         }
-
-        item(key = "cat_system_tweaks") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.hub_system_sec_system),
-                icon = Icons.Rounded.Tune,
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    HubSereneWellRow(
-                        title = stringResource(R.string.dpi_title),
-                        summary = stringResource(R.string.dpi_home_summary),
-                        icon = Icons.Rounded.AspectRatio,
-                        serene = serene,
-                        onClick = { onOpen(Routes.APP_DPI) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.abc_title),
-                        summary = stringResource(R.string.abc_home_summary),
-                        icon = Icons.Rounded.BrightnessAuto,
-                        serene = serene,
-                        onClick = { onOpen(Routes.AUTO_BRIGHTNESS_CURVE) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.haptics_studio_title),
-                        summary = stringResource(R.string.haptics_studio_home_summary),
-                        icon = Icons.Rounded.Vibration,
-                        serene = serene,
-                        onClick = { onOpen(Routes.HAPTICS_STUDIO) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.app_rr_title),
-                        summary = stringResource(R.string.app_rr_home_summary),
-                        icon = Icons.Rounded.Speed,
-                        serene = serene,
-                        onClick = { onOpen(Routes.APP_REFRESH_RATE) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.dcolor_title),
-                        summary = stringResource(R.string.dcolor_home_summary),
-                        icon = Icons.Rounded.Palette,
-                        serene = serene,
-                        onClick = { onOpen(Routes.DISPLAY_COLOR) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.smart_disp_title),
-                        summary = stringResource(R.string.smart_disp_home_summary),
-                        icon = Icons.Rounded.ScreenRotation,
-                        serene = serene,
-                        onClick = { onOpen(Routes.SMART_APP_DISPLAY) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.btn_actions_title),
-                        summary = stringResource(R.string.btn_actions_home_summary),
-                        icon = Icons.Rounded.TouchApp,
-                        serene = serene,
-                        onClick = { onOpen(Routes.BUTTON_ACTIONS) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.snd_title),
-                        summary = stringResource(R.string.snd_home_summary),
-                        icon = Icons.Rounded.GraphicEq,
-                        serene = serene,
-                        onClick = { onOpen(Routes.SOUND_CALL_STUDIO) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.gest_title),
-                        summary = stringResource(R.string.gest_home_summary),
-                        icon = Icons.Rounded.Gesture,
-                        serene = serene,
-                        onClick = { onOpen(Routes.GESTURES_STUDIO) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.profile_backup_title),
-                        summary = stringResource(R.string.profile_backup_home_summary),
-                        icon = Icons.Rounded.Backup,
-                        serene = serene,
-                        onClick = { onOpen(Routes.PROFILE_BACKUP) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.bootanim_title),
-                        summary = stringResource(R.string.hub_boot_subtitle),
-                        icon = Icons.Rounded.RestartAlt,
-                        trailingValue = stringResource(bootStyle.title),
-                        serene = serene,
-                        onClick = { onOpen(Routes.BOOT_ANIMATION) },
-                    )
-                    HubSereneWellRow(
-                        title = stringResource(R.string.home_misc_title),
-                        summary = stringResource(R.string.home_misc_summary),
-                        icon = Icons.Rounded.Tune,
-                        serene = serene,
-                        onClick = { onOpen(Routes.feature("misc")) },
-                    )
+        item(key = "sys_sound") {
+            HubGroup(stringResource(R.string.sys2_sound)) {
+                HubValueRow(stringResource(R.string.snd2_title), icon = Icons.Rounded.GraphicEq) {
+                    onOpen(Routes.SOUND_CALL_STUDIO)
+                }
+                HubValueRow(stringResource(R.string.gest2_title), icon = Icons.Rounded.Gesture) {
+                    onOpen(Routes.GESTURES_STUDIO)
+                }
+                HubValueRow(stringResource(R.string.haptics_studio_title), icon = Icons.Rounded.Vibration) {
+                    onOpen(Routes.HAPTICS_STUDIO)
                 }
             }
         }
-
-        item(key = "cat_system_about") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.hub_system_sec_about),
-                icon = Icons.Rounded.Info,
-                serene = serene,
-            ) {
-                HubSereneWellRow(
-                    title = stringResource(R.string.home_about_changelog_title),
-                    summary = stringResource(R.string.home_about_changelog_summary),
-                    icon = Icons.Rounded.Info,
-                    trailingValue = versionChip,
-                    serene = serene,
-                    onClick = { onOpen(Routes.ABOUT) },
-                )
+        item(key = "sys_apps") {
+            HubGroup(stringResource(R.string.sys2_apps)) {
+                HubValueRow(stringResource(R.string.rules_title), icon = Icons.Rounded.Rule) {
+                    onOpen(Routes.appRules())
+                }
+                HubValueRow(
+                    stringResource(R.string.s5g_title), if (state.smart5g) on else off, Icons.Rounded.NetworkCell,
+                ) { onOpen(Routes.SMART_5G) }
+                HubValueRow(stringResource(R.string.hs_title), icon = Icons.Rounded.WifiTethering) {
+                    onOpen(Routes.HOTSPOT_GUARD)
+                }
+            }
+        }
+        item(key = "sys_phone") {
+            HubGroup(stringResource(R.string.sys2_phone)) {
+                HubValueRow(stringResource(R.string.care2_title), icon = Icons.Rounded.HealthAndSafety) {
+                    onOpen(Routes.DEVICE_CARE)
+                }
+                HubValueRow(
+                    stringResource(R.string.bootanim_title), stringResource(bootStyle.title), Icons.Rounded.RestartAlt,
+                ) { onOpen(Routes.BOOT_ANIMATION) }
+                HubValueRow(stringResource(R.string.profile_backup_title), icon = Icons.Rounded.Backup) {
+                    onOpen(Routes.PROFILE_BACKUP)
+                }
+                HubValueRow(stringResource(R.string.home_misc_title), icon = Icons.Rounded.Tune) {
+                    onOpen(Routes.feature("misc"))
+                }
+                HubValueRow(stringResource(R.string.home_about_changelog_title), version, Icons.Rounded.Info) {
+                    onOpen(Routes.ABOUT)
+                }
             }
         }
     }

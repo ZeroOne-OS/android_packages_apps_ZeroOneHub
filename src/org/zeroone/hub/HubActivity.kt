@@ -26,14 +26,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.zeroone.hub.screens.AboutScreen
-import org.zeroone.hub.screens.AppDpiStudioScreen
-import org.zeroone.hub.screens.AppRefreshRateScreen
+import org.zeroone.hub.screens.AppRulesAppScreen
+import org.zeroone.hub.screens.AppRulesScreen
 import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
-import org.zeroone.hub.screens.AutoStartManagerScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
 import org.zeroone.hub.screens.BatteryIconStyleScreen
-import org.zeroone.hub.screens.ButtonActionsScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
 import org.zeroone.hub.screens.ClipboardHistoryScreen
@@ -52,24 +50,20 @@ import org.zeroone.hub.screens.IdleDrainScreen
 import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
-import org.zeroone.hub.screens.NetworkFirewallScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
 import org.zeroone.hub.screens.NotificationFilterScreen
 import org.zeroone.hub.screens.NotificationVaultScreen
 import org.zeroone.hub.screens.PerfProfilesScreen
 import org.zeroone.hub.screens.PrivacyRadarScreen
 import org.zeroone.hub.screens.ProfileBackupScreen
-import org.zeroone.hub.screens.QsAdvancedScreen
 import org.zeroone.hub.screens.QsCustomizerScreen
 import org.zeroone.hub.screens.QsStyleScreen
 import org.zeroone.hub.screens.RecentsStyleScreen
 import org.zeroone.hub.screens.ReVancedScreen
 import org.zeroone.hub.screens.SecurityGuardStudioScreen
-import org.zeroone.hub.screens.SensorBlockerScreen
 import org.zeroone.hub.screens.SettingsStyleScreen
 import org.zeroone.hub.screens.SleepModeScreen
 import org.zeroone.hub.screens.Smart5gScreen
-import org.zeroone.hub.screens.SmartAppDisplayScreen
 import org.zeroone.hub.screens.SoundAndCallStudioScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.ZeroFreezeScreen
@@ -161,6 +155,17 @@ class HubActivity : ComponentActivity() {
                         nav.navigate(target)
                     }
                 }
+                val openRules: (String?) -> Unit = { nav.navigate(Routes.appRules(it)) }
+                val openRulesFor: (String) -> Unit = { nav.navigate(Routes.appRulesApp(it)) }
+                val openQsLink: (String) -> Unit = { target ->
+                    when (target) {
+                        Routes.QS_CUSTOMIZER -> nav.navigate(Routes.QS_CUSTOMIZER)
+                        "heads_up" -> nav.navigate(Routes.HEADS_UP)
+                        "monet" -> nav.navigate(Routes.MONET)
+                        "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
+                        else -> nav.navigate(Routes.feature(target))
+                    }
+                }
                 Box(modifier = Modifier.fillMaxSize()) {
                     NavHost(navController = nav, startDestination = startRoute) {
                         // Opened from Settings: the arrow goes back there
@@ -222,22 +227,9 @@ class HubActivity : ComponentActivity() {
                         )
                     }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
-                    composable(Routes.QS_STYLE) {
-                        QsStyleScreen(
-                            onOpen = { target ->
-                                when (target) {
-                                    Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
-                                    Routes.QS_CUSTOMIZER -> nav.navigate(Routes.QS_CUSTOMIZER)
-                                    "heads_up" -> nav.navigate(Routes.HEADS_UP)
-                                    "monet" -> nav.navigate(Routes.MONET)
-                                    "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
-                                    else -> nav.navigate(Routes.feature(target))
-                                }
-                            },
-                            onBack = back,
-                        )
-                    }
-                    composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
+                    composable(Routes.QS_STYLE) { QsStyleScreen(onOpen = openQsLink, onBack = back) }
+                    // Its settings are on the Quick Settings page now
+                    composable(Routes.QS_ADVANCED) { QsStyleScreen(onOpen = openQsLink, onBack = back) }
                     composable(Routes.QS_CUSTOMIZER) { QsCustomizerScreen(onBack = back) }
                     composable(Routes.BATTERY_ICON_STYLE) { BatteryIconStyleScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
@@ -272,14 +264,25 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.AUTO_BRIGHTNESS_CURVE) { AutoBrightnessCurveScreen(onBack = back) }
                     composable(Routes.HAPTICS_STUDIO) { HapticsStudioScreen(onBack = back) }
                     composable(Routes.RECENTS_STYLE) { RecentsStyleScreen(onBack = back) }
-                    composable(Routes.APP_REFRESH_RATE) { AppRefreshRateScreen(onBack = back) }
+                    composable(Routes.APP_REFRESH_RATE) { AppRulesScreen("display", openRulesFor, back) }
                     composable(Routes.PROFILE_BACKUP) { ProfileBackupScreen(onBack = back) }
-                    composable(Routes.NETWORK_FIREWALL) { NetworkFirewallScreen(onBack = back) }
-                    composable(Routes.CLIPBOARD_GUARD) { ClipboardGuardScreen(onBack = back) }
-                    composable(Routes.DISPLAY_COLOR) { DisplayColorScreen(onBack = back) }
-                    composable(Routes.SMART_APP_DISPLAY) { SmartAppDisplayScreen(onBack = back) }
-                    composable(Routes.NOTIFICATION_FILTER) { NotificationFilterScreen(onBack = back) }
-                    composable(Routes.BUTTON_ACTIONS) { ButtonActionsScreen(onBack = back) }
+                    composable(Routes.NETWORK_FIREWALL) { AppRulesScreen("network", openRulesFor, back) }
+                    composable(Routes.CLIPBOARD_GUARD) {
+                        ClipboardGuardScreen(
+                            onOpenAppRules = { openRules("privacy") },
+                            onOpenHistory = { nav.navigate(Routes.CLIPBOARD_HISTORY) },
+                            onBack = back,
+                        )
+                    }
+                    composable(Routes.DISPLAY_COLOR) { DisplayColorScreen(onOpenAppRules = { openRules("display") }, onBack = back) }
+                    composable(Routes.SMART_APP_DISPLAY) { AppRulesScreen("display", openRulesFor, back) }
+                    composable(Routes.NOTIFICATION_FILTER) { NotificationFilterScreen(onOpenAppRules = { openRules("notifications") }, onBack = back) }
+                    composable(Routes.BUTTON_ACTIONS) {
+                        GesturesAndScreenshotScreen(
+                            onOpenClipboardHistory = { nav.navigate(Routes.CLIPBOARD_HISTORY) },
+                            onBack = back,
+                        )
+                    }
                     composable(Routes.CHARGING_HISTORY) { ChargingHistoryScreen(onBack = back) }
                     composable(Routes.IDLE_DRAIN) {
                         IdleDrainScreen(
@@ -290,16 +293,16 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.SLEEP_MODE) { SleepModeScreen(onBack = back) }
                     composable(Routes.SMART_5G) { Smart5gScreen(onBack = back) }
                     composable(Routes.HOTSPOT_GUARD) { HotspotGuardScreen(onBack = back) }
-                    composable(Routes.AUTO_START) { AutoStartManagerScreen(onBack = back) }
-                    composable(Routes.ZERO_FREEZE) { ZeroFreezeScreen(onBack = back) }
-                    composable(Routes.APP_DPI) { AppDpiStudioScreen(onBack = back) }
+                    composable(Routes.AUTO_START) { AppRulesScreen("battery", openRulesFor, back) }
+                    composable(Routes.ZERO_FREEZE) { ZeroFreezeScreen(onOpenAppRules = { openRules("battery") }, onBack = back) }
+                    composable(Routes.APP_DPI) { AppRulesScreen("display", openRulesFor, back) }
                     composable(Routes.PERF_PROFILES) { PerfProfilesScreen(onBack = back) }
-                    composable(Routes.SENSOR_BLOCKER) { SensorBlockerScreen(onBack = back) }
+                    composable(Routes.SENSOR_BLOCKER) { AppRulesScreen("privacy", openRulesFor, back) }
                     composable(Routes.NOTIF_VAULT) { NotificationVaultScreen(onBack = back) }
                     composable(Routes.CLIPBOARD_HISTORY) { ClipboardHistoryScreen(onBack = back) }
                     composable(Routes.PRIVACY_RADAR) { PrivacyRadarScreen(onBack = back) }
-                    composable(Routes.SECURITY_GUARD) { SecurityGuardStudioScreen(onBack = back) }
-                    composable(Routes.DISPLAY_AOD_STUDIO) { DisplayAndAodStudioScreen(onBack = back) }
+                    composable(Routes.SECURITY_GUARD) { SecurityGuardStudioScreen(onOpenAppRules = { openRules(null) }, onBack = back) }
+                    composable(Routes.DISPLAY_AOD_STUDIO) { DisplayAndAodStudioScreen(onOpenAppRules = { openRules("display") }, onBack = back) }
                     composable(Routes.SOUND_CALL_STUDIO) { SoundAndCallStudioScreen(onBack = back) }
                     composable(Routes.GESTURES_STUDIO) {
                         GesturesAndScreenshotScreen(
@@ -308,6 +311,20 @@ class HubActivity : ComponentActivity() {
                         )
                     }
                     composable(Routes.DEVICE_CARE) { DeviceCareScreen(onBack = back) }
+                    composable(
+                        Routes.APP_RULES,
+                        arguments = listOf(
+                            navArgument("filter") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                        ),
+                    ) { entry -> AppRulesScreen(entry.arguments?.getString("filter"), openRulesFor, back) }
+                    composable(
+                        Routes.APP_RULES_APP,
+                        arguments = listOf(navArgument("pkg") { type = NavType.StringType }),
+                    ) { entry -> AppRulesAppScreen(entry.arguments?.getString("pkg").orEmpty(), back) }
                     composable(Routes.CHANGELOG) { ChangelogScreen(onBack = back) }
                     composable(
                         Routes.FEATURE,
@@ -337,19 +354,7 @@ class HubActivity : ComponentActivity() {
                                 onOpenGradients = { nav.navigate(Routes.feature("gradients")) },
                                 onBack = back,
                             )
-                            "qs" -> QsStyleScreen(
-                                onOpen = { target ->
-                                    when (target) {
-                                        Routes.QS_ADVANCED -> nav.navigate(Routes.QS_ADVANCED)
-                                        Routes.QS_CUSTOMIZER -> nav.navigate(Routes.QS_CUSTOMIZER)
-                                        "heads_up" -> nav.navigate(Routes.HEADS_UP)
-                                        "monet" -> nav.navigate(Routes.MONET)
-                                        "dynamic_island_style" -> nav.navigate(Routes.DYNAMIC_ISLAND_STYLE)
-                                        else -> nav.navigate(Routes.feature(target))
-                                    }
-                                },
-                                onBack = back,
-                            )
+                            "qs" -> QsStyleScreen(onOpen = openQsLink, onBack = back)
                             else -> FeaturePageScreen(
                                 pageId = id,
                                 focus = focus,

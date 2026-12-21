@@ -95,6 +95,11 @@ object Routes {
     const val SOUND_CALL_STUDIO = "sound_call_studio"
     const val GESTURES_STUDIO = "gestures_studio"
     const val DEVICE_CARE = "device_care"
+    // filter: a group of rules to show first (display, network, privacy, battery, notifications)
+    const val APP_RULES = "app_rules?filter={filter}"
+    fun appRules(filter: String? = null) = if (filter == null) "app_rules" else "app_rules?filter=$filter"
+    const val APP_RULES_APP = "app_rules_app/{pkg}"
+    fun appRulesApp(packageName: String) = "app_rules_app/$packageName"
     const val CHANGELOG = "changelog"
     const val SEARCH = "search"
     // focus: a setting key to scroll to (from search); "feature/<id>" alone still matches

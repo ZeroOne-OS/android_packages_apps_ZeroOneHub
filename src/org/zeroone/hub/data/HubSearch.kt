@@ -33,7 +33,8 @@ object HubSearch {
 
     /**
      * A hand-built screen: its title and summary strings, the route, an icon name and the title
-     * strings of its settings. A setting's summary is its "<name>_summary" string when there is one.
+     * strings of its settings. A setting's summary is its "<name>_summary" or "<name>_sub" string when
+     * there is one.
      */
     private class Screen(
         val route: String,
@@ -41,15 +42,18 @@ object HubSearch {
         val summary: String?,
         val icon: String,
         val settings: List<String> = emptyList(),
+        /** The page this is a part of; then only its settings are listed. */
+        val parent: String? = null,
     )
 
     // Routes as in screens/Catalog.kt (kept as strings here so data/ does not depend on screens/)
     private val SCREENS = listOf(
         Screen("qs_style", "qs_style_title", "qs_style_summary", "Dashboard",
-            listOf("zeroone_qs_tile_style_title", "zeroone_shade_layout_title", "zeroone_qs_cc_split_pulldown_title", "zeroone_qs_cc_labels_title")),
-        Screen("qs_advanced", "qs_adv_title", "qs_adv_summary", "Dashboard"),
-        Screen("qs_customizer", "qsc_title", "qsc_home_summary", "Dashboard",
-            listOf("qsc_sec_grid", "qsc_sec_shape", "qsc_sec_colors", "qsc_sec_widgets", "qsc_widget_date_title")),
+            listOf("qst_style", "qsh_opening", "notif_style_section_title", "qsh_show", "qsh_header", "qsh_icon_shape",
+                "qsh_tile_style", "qsh_animation", "qsh_grid")),
+        Screen("qs_customizer", "qst_title", null, "Dashboard",
+            listOf("qst_ready", "qst_columns", "qst_size", "qst_labels", "qst_shape", "qst_morph", "qst_opacity",
+                "qst_rim", "qst_card_media", "qst_card_sliders", "qst_card_ringer", "qst_info", "qst_footer")),
         Screen("dynamic_island_style", "di_nav_title", null, "RadioButtonChecked",
             listOf("di_theme_title", "di_enable_island_title", "di_enable_title", "di_manage_events_title",
                 "di_notif_alerts_title", "di_compact_notif_title", "di_ongoing_title", "di_lockscreen_title", "di_excluded_apps_title")),
@@ -81,7 +85,7 @@ object HubSearch {
         Screen("settings_style", "settings_style_title", "settings_style_summary", "Style",
             listOf("settings_show_hero_title", "settings_show_hub_title")),
         Screen("network_speed", "net_speed_title", "net_speed_home_summary", "Speed", listOf("net_speed_enable_title")),
-        Screen("battery_icon_style", "bat_studio_title", "bat_studio_home_summary", "BatteryChargingFull",
+        Screen("battery_icon_style", "bat2_title", "bat_studio_home_summary", "BatteryChargingFull",
             listOf("bat_style_ios", "bat_style_hyperos", "bat_style_oneui", "bat_style_prism",
                 "bat_style_segments", "bat_style_gauge", "bat_style_squircle", "bat_style_portrait")),
         Screen("lyrics", "lyrics_title", "lyrics_summary", "Album",
@@ -98,15 +102,10 @@ object HubSearch {
         Screen("recents_style", "recents_style_title", "recents_style_home_summary", "ViewCarousel",
             listOf("recents_corner_ios", "recents_corner_hyperos", "recents_corner_oneui",
                 "recents_corner_pixel", "recents_style_custom_slider_title")),
-        Screen("app_refresh_rate", "app_rr_title", "app_rr_home_summary", "Speed"),
-        Screen("display_color", "dcolor_title", "dcolor_home_summary", "Palette",
-            listOf("dcolor_calibration_title", "dcolor_reading_title")),
-        Screen("smart_app_display", "smart_disp_title", "smart_disp_home_summary", "ScreenRotation",
-            listOf("smart_disp_pill_rotate", "smart_disp_pill_awake")),
+        Screen("display_color", "dcolor_title", null, "Palette",
+            listOf("dcolor_calibration_title")),
         Screen("notification_filter", "nfilter_title", "nfilter_home_summary", "NotificationsOff",
             listOf("nfilter_cd_title", "nfilter_kw_title")),
-        Screen("button_actions", "btn_actions_title", "btn_actions_home_summary", "TouchApp",
-            listOf("btn_vol_music_title", "btn_cursor_title", "btn_torch_title")),
         Screen("charging_history", "ch_title", "ch_home_summary", "BatteryChargingFull",
             listOf("ch_curve_title", "ch_recent_title", "ch_insights_title")),
         Screen("idle_drain", "idle_title", "idle_home_summary", "Bedtime",
@@ -117,36 +116,43 @@ object HubSearch {
             listOf("s5g_sec_rules", "s5g_keep_charging_title")),
         Screen("hotspot_guard", "hs_title", "hs_home_summary", "WifiTethering",
             listOf("hs_sec_data_limit", "hs_sec_idle_off")),
-        Screen("auto_start", "autostart_title", "autostart_home_summary", "PowerSettingsNew"),
         Screen("zero_freeze", "freeze_title", "freeze_home_summary", "AcUnit",
-            listOf("freeze_sec_delay", "freeze_sec_apps")),
-        Screen("app_dpi", "dpi_title", "dpi_home_summary", "AspectRatio"),
+            listOf("freeze_after", "freeze_apps", "freeze_now")),
         Screen("perf_profiles", "perf_title", "perf_home_summary", "Speed",
             listOf("perf_mode_eco", "perf_mode_balanced", "perf_mode_turbo")),
-        Screen("sensor_blocker", "sblock_title", "sblock_home_summary", "SensorsOff"),
         Screen("notif_vault", "nvault_title", "nvault_home_summary", "Notifications",
             listOf("nvault_tab_retracted", "nvault_tab_pinned")),
         Screen("clipboard_history", "clip_hist_title", "clip_hist_home_summary", "ContentPaste"),
         Screen("privacy_radar", "pradar_title", "pradar_home_summary", "Radar"),
-        Screen("security_guard", "sec_studio_title", "sec_studio_home_summary", "Security",
-            listOf("sec_power_verify_title", "sec_usb_guard_title", "sec_downgrade_title",
-                "sec_dns_title", "sec_radio_title", "sec_nfc_title", "sec_wl_title",
-                "sec_tab_sandbox", "sec_tab_vpn", "sec_tab_recents", "sec_tab_incognito")),
-        Screen("display_aod_studio", "daod_title", "daod_home_summary", "NightlightRound",
-            listOf("daod_aod_title", "daod_extradim_title", "daod_bar_title",
-                "daod_sp_title", "daod_cutout_title", "caff_tile_title")),
-        Screen("sound_call_studio", "snd_title", "snd_home_summary", "GraphicEq",
-            listOf("snd_multi_title", "snd_steps_header", "snd_sec_call", "snd_sec_headset",
-                "snd_mono_title", "snd_auto_answer_title", "snd_spam_title")),
-        Screen("gestures_studio", "gest_title", "gest_home_summary", "Gesture",
-            listOf("gest_edge_title", "gest_bt_title", "gest_flip_dnd_title",
-                "gest_chop_torch_title", "gest_shot_title")),
-        Screen("device_care", "dcare_title", "dcare_home_summary", "HealthAndSafety",
-            listOf("dcare_alert_title", "dcare_reboot_title", "dcare_large_title")),
-        Screen("network_firewall", "firewall_title", "firewall_home_summary", "Security",
-            listOf("firewall_pill_ghost", "firewall_pill_wifi", "firewall_pill_data")),
-        Screen("clipboard_guard", "clip_guard_title", "clip_guard_home_summary", "ContentCopy",
-            listOf("clip_auto_clear_title", "clip_per_app_title")),
+        Screen("security_guard", "sec2_title", null, "Security",
+            listOf("sec2_poweroff", "sec2_usb", "sec2_wifi_idle", "sec2_bt_idle", "sec2_nfc_off", "sec2_dns",
+                "sec2_captive", "sec2_downgrade", "sec2_wl")),
+        Screen("display_aod_studio", "disp2_title", null, "NightlightRound",
+            listOf("disp2_aod", "disp2_dim", "disp2_bar", "disp2_sp", "caff_tile_title")),
+        Screen("sound_call_studio", "snd2_title", null, "GraphicEq",
+            listOf("snd2_multi", "snd2_mono", "snd2_balance", "snd2_safe", "snd2_open", "snd2_vib_connect",
+                "snd2_vib_end", "snd2_flip", "snd2_answer", "snd2_block", "snd2_steps")),
+        Screen("gestures_studio", "gest2_title", null, "Gesture",
+            listOf("gest2_edge", "gest2_tap", "gest2_flip", "gest2_chop", "gest2_skip", "gest2_wake",
+                "gest2_cursor", "gest2_torch", "gest2_dt2s", "gest2_shot_sound", "gest2_shot_clean")),
+        Screen("device_care", "care2_title", null, "HealthAndSafety",
+            listOf("care2_clean", "care2_alerts", "care2_restart", "care2_large")),
+        Screen("app_rules", "rules_title", "priv2_rules_sub", "Rule"),
+        Screen("app_rules?filter=display", "rules_filter_display", null, "Rule",
+            listOf("rules_rate", "rules_rotate", "rules_awake", "rules_orientation", "rules_cutout", "rules_reading",
+                "rules_app_size", "rules_text_size"), parent = "rules_title"),
+        Screen("app_rules?filter=network", "rules_filter_network", null, "Rule",
+            listOf("rules_net_all", "rules_net_wifi", "rules_net_data", "rules_net_bg", "rules_net_vpn"),
+            parent = "rules_title"),
+        Screen("app_rules?filter=privacy", "rules_filter_privacy", null, "Rule",
+            listOf("rules_clipboard", "rules_sensors", "rules_recents", "rules_keyboard", "rules_empty"),
+            parent = "rules_title"),
+        Screen("app_rules?filter=battery", "rules_filter_battery", null, "Rule",
+            listOf("rules_autostart", "rules_freeze"), parent = "rules_title"),
+        Screen("app_rules?filter=notifications", "rules_filter_notifications", null, "Rule",
+            listOf("rules_alert"), parent = "rules_title"),
+        Screen("clipboard_guard", "clip2_title", null, "ContentCopy",
+            listOf("clip2_after", "clip_clear_now")),
         Screen("profile_backup", "profile_backup_title", "profile_backup_home_summary", "Backup",
             listOf("profile_export_title", "profile_import_title")),
         Screen("feature/misc", "home_misc_title", "home_misc_summary", "Tune"),
@@ -190,10 +196,12 @@ object HubSearch {
         SCREENS.forEach { s ->
             if (s.route == "revanced" && !revanced) return@forEach
             val title = string(context, s.title) ?: return@forEach
-            add(title, string(context, s.summary), "", s.route, null, s.icon, listOf(string(en, s.title), string(en, s.summary)))
+            val parent = string(context, s.parent)
+            val path = listOfNotNull(parent, title).joinToString(SEP)
+            if (parent == null) add(title, string(context, s.summary), "", s.route, null, s.icon, listOf(string(en, s.title), string(en, s.summary)))
             s.settings.forEach { t ->
-                val summaryName = t.removeSuffix("_title") + "_summary"
-                add(string(context, t), string(context, summaryName), title, s.route, null, s.icon,
+                val summaryName = summaryNames(t).firstOrNull { string(en, it) != null }
+                add(string(context, t), string(context, summaryName), path, s.route, null, s.icon,
                     listOf(string(en, t), string(en, summaryName)))
             }
         }
@@ -226,6 +234,8 @@ object HubSearch {
         }
         return out.values.toList()
     }
+
+    private fun summaryNames(title: String) = listOf(title.removeSuffix("_title") + "_summary", title + "_sub")
 
     /** Entries holding every word of [query], best matches (in the title, at a word start) first. */
     fun search(index: List<Entry>, query: String): List<Entry> {

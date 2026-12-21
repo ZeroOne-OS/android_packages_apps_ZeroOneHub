@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -64,15 +63,11 @@ import org.zeroone.hub.R
 import org.zeroone.hub.data.ChargingHistoryStore
 import org.zeroone.hub.data.ClipboardHistoryStore
 import org.zeroone.hub.data.ClipboardHistoryStore.ClipItem
-import org.zeroone.hub.data.ManagedAppInfo
 import org.zeroone.hub.data.NotifVaultStore
 import org.zeroone.hub.data.PrivacyRadarStore
 import org.zeroone.hub.data.PrivacyRadarStore.Category
-import org.zeroone.hub.data.ZeroOneAppLoader
 import org.zeroone.hub.data.readSysInt
-import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysInt
-import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage
@@ -83,110 +78,9 @@ import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.ExpressiveSwitch
 
-private const val KEY_SENSOR_BLOCK = "zeroone_sensor_block_packages"
 private const val KEY_VAULT_ENABLED = "zeroone_notif_vault_enabled"
 private const val KEY_VAULT_DAYS = "zeroone_notif_vault_retention_days"
 private const val KEY_CLIP_HIST_ENABLED = "zeroone_clipboard_history_enabled"
-
-// ==================== #9 PER-APP SENSOR BLOCKER (ANTI SHAKE-TO-OPEN ADS) ====================
-
-@Composable
-fun SensorBlockerScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val haptic = rememberHaptic()
-    val serene = rememberHubSerenePalette()
-    val colors = MaterialTheme.colorScheme
-
-    var apps by remember { mutableStateOf<List<ManagedAppInfo>>(emptyList()) }
-    var blockedPkgs by remember {
-        mutableStateOf(
-            readSysString(context, KEY_SENSOR_BLOCK)
-                .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        )
-    }
-    var query by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        apps = withContext(Dispatchers.IO) { ZeroOneAppLoader.loadUserApps(context) }
-    }
-
-    fun persist(next: Set<String>) {
-        blockedPkgs = next
-        writeSysString(context, KEY_SENSOR_BLOCK, next.sorted().joinToString(","))
-    }
-
-    val filtered = remember(apps, query, blockedPkgs) {
-        apps.filter {
-            query.isBlank() || it.label.contains(query, ignoreCase = true) ||
-                it.packageName.contains(query, ignoreCase = true)
-        }.sortedWith(compareByDescending<ManagedAppInfo> { it.packageName in blockedPkgs }.thenBy { it.label.lowercase() })
-    }
-
-    HubPage(
-        title = stringResource(R.string.sblock_title),
-        subtitle = stringResource(R.string.sblock_subtitle),
-        onBack = onBack,
-    ) {
-        item(key = "sb_hero") {
-            HubSilkHeroCard(serene = serene) {
-                HubGlassChip(serene = serene) {
-                    Icon(Icons.Rounded.SensorsOff, null, tint = colors.primary, modifier = Modifier.size(14.dp))
-                    Text(
-                        text = stringResource(R.string.sblock_count_chip, blockedPkgs.size),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = serene.heroOnContent,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.sblock_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.sblock_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
-                )
-            }
-        }
-
-        item(key = "sb_search") {
-            HubAppSearchBar(query = query, onQueryChange = { query = it }, serene = serene)
-        }
-
-        item(key = "sb_list") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.sblock_sec_apps),
-                icon = Icons.Rounded.SensorsOff,
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    filtered.forEach { app ->
-                        val blocked = app.packageName in blockedPkgs
-                        AppSwitchRow(
-                            app = app,
-                            subtitle = stringResource(
-                                if (blocked) R.string.sblock_state_blocked else R.string.sblock_state_allowed
-                            ),
-                            checked = blocked,
-                            serene = serene,
-                            onCheckedChange = { on ->
-                                haptic(if (on) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                                val next = blockedPkgs.toMutableSet()
-                                if (on) next.add(app.packageName) else next.remove(app.packageName)
-                                persist(next)
-                            },
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 // ==================== #10 NOTIFICATION VAULT ====================
 
@@ -313,7 +207,7 @@ fun NotificationVaultScreen(onBack: () -> Unit) {
 
         item(key = "nv_controls") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HubAppSearchBar(query = query, onQueryChange = { query = it }, serene = serene)
+                AppSearchField(query = query, onQuery = { query = it })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         VaultTab.ALL to stringResource(R.string.ch_filter_all),
@@ -566,7 +460,7 @@ fun ClipboardHistoryScreen(onBack: () -> Unit) {
         }
 
         item(key = "chist_search") {
-            HubAppSearchBar(query = query, onQueryChange = { query = it }, serene = serene)
+            AppSearchField(query = query, onQuery = { query = it })
         }
 
         item(key = "chist_list") {

@@ -6,19 +6,15 @@
 package org.zeroone.hub.screens
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -27,32 +23,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,30 +48,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
-import org.zeroone.hub.ui.InfoBannerCard
+import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHubSerenePalette
 import org.zeroone.support.expressive.Haptic
 import org.zeroone.support.expressive.rememberHaptic
 
 internal const val KEY_COLOR_RGB = "zeroone_color_rgb"
 internal const val KEY_COLOR_SATURATION = "zeroone_color_saturation"
-internal const val KEY_APP_READING_MODES = "zeroone_app_reading_modes"
 
 private data class ColorPreset(
     val id: String,
@@ -102,12 +84,6 @@ private val COLOR_PRESETS = listOf(
     ColorPreset("cinema", R.string.dcolor_preset_cinema, 100, 97, 92, 92),
 )
 
-private data class ReadingAppEntry(
-    val packageName: String,
-    val label: String,
-    val icon: ImageBitmap?,
-)
-
 private fun parseRgbSetting(cr: ContentResolver): Triple<Int, Int, Int> {
     val raw = runCatching { Settings.System.getString(cr, KEY_COLOR_RGB) }.getOrNull()
     val parts = raw?.split(",")
@@ -120,33 +96,9 @@ private fun parseRgbSetting(cr: ContentResolver): Triple<Int, Int, Int> {
     return Triple(100, 100, 100)
 }
 
-private fun readReadingModes(cr: ContentResolver): Map<String, Int> {
-    val raw = runCatching { Settings.System.getString(cr, KEY_APP_READING_MODES) }.getOrNull()
-        ?: return emptyMap()
-    val out = LinkedHashMap<String, Int>()
-    raw.split(",").forEach { entry ->
-        val eq = entry.indexOf('=')
-        if (eq > 0) {
-            val pkg = entry.substring(0, eq).trim()
-            val mode = entry.substring(eq + 1).trim().toIntOrNull()
-            if (pkg.isNotEmpty() && (mode == 1 || mode == 2)) {
-                out[pkg] = mode
-            }
-        }
-    }
-    return out
-}
-
-private fun writeReadingModes(cr: ContentResolver, map: Map<String, Int>) {
-    val serialized = map.entries
-        .filter { it.key.isNotBlank() && (it.value == 1 || it.value == 2) }
-        .joinToString(",") { "${it.key}=${it.value}" }
-    runCatching { Settings.System.putString(cr, KEY_APP_READING_MODES, serialized) }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DisplayColorScreen(onBack: () -> Unit) {
+fun DisplayColorScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val cr = context.contentResolver
     val haptic = rememberHaptic()
@@ -163,10 +115,6 @@ fun DisplayColorScreen(onBack: () -> Unit) {
                 .getOrDefault(100).coerceIn(0, 150),
         )
     }
-    var readingModes by remember { mutableStateOf(readReadingModes(cr)) }
-    var apps by remember { mutableStateOf<List<ReadingAppEntry>?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
-    var readingOnly by remember { mutableStateOf(false) }
 
     DisposableEffect(cr) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -177,36 +125,13 @@ fun DisplayColorScreen(onBack: () -> Unit) {
                 bluePct = rgb.third
                 satPct = runCatching { Settings.System.getInt(cr, KEY_COLOR_SATURATION, 100) }
                     .getOrDefault(100).coerceIn(0, 150)
-                readingModes = readReadingModes(cr)
             }
         }
         runCatching {
             cr.registerContentObserver(Settings.System.getUriFor(KEY_COLOR_RGB), false, observer)
             cr.registerContentObserver(Settings.System.getUriFor(KEY_COLOR_SATURATION), false, observer)
-            cr.registerContentObserver(Settings.System.getUriFor(KEY_APP_READING_MODES), false, observer)
         }
         onDispose { cr.unregisterContentObserver(observer) }
-    }
-
-    LaunchedEffect(context) {
-        apps = withContext(Dispatchers.IO) {
-            val pm = context.packageManager
-            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val resolved = pm.queryIntentActivities(intent, 0)
-            val seen = HashSet<String>()
-            val out = ArrayList<ReadingAppEntry>(resolved.size)
-            for (ri in resolved) {
-                val pkg = ri.activityInfo?.packageName ?: continue
-                if (!seen.add(pkg)) continue
-                val label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault(pkg)
-                val bmp = runCatching {
-                    ri.loadIcon(pm).toBitmap(width = 96, height = 96).asImageBitmap()
-                }.getOrNull()
-                out.add(ReadingAppEntry(pkg, label, bmp))
-            }
-            out.sortWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
-            out
-        }
     }
 
     fun persistColor(r: Int, g: Int, b: Int, sat: Int) {
@@ -220,33 +145,7 @@ fun DisplayColorScreen(onBack: () -> Unit) {
         }
     }
 
-    fun setAppReadingMode(pkg: String, mode: Int) {
-        val installed = apps?.mapTo(HashSet()) { it.packageName }
-        val next = LinkedHashMap<String, Int>()
-        readingModes.forEach { (k, v) ->
-            if (installed == null || k in installed) next[k] = v
-        }
-        if (mode == 0) next.remove(pkg) else next[pkg] = mode
-        readingModes = next
-        writeReadingModes(cr, next)
-    }
-
     val isColorCustomized = redPct != 100 || greenPct != 100 || bluePct != 100 || satPct != 100
-    val installedReadingCount = remember(apps, readingModes) {
-        val list = apps ?: return@remember readingModes.size
-        list.count { readingModes.containsKey(it.packageName) }
-    }
-    val filteredApps = remember(apps, readingModes, searchQuery, readingOnly) {
-        val list = apps ?: return@remember emptyList()
-        val q = searchQuery.trim().lowercase()
-        list.filter { entry ->
-            val matchFilter = !readingOnly || readingModes.containsKey(entry.packageName)
-            val matchQuery = q.isEmpty() ||
-                entry.label.lowercase().contains(q) ||
-                entry.packageName.lowercase().contains(q)
-            matchFilter && matchQuery
-        }
-    }
 
     HubPage(
         title = stringResource(R.string.dcolor_title),
@@ -443,151 +342,14 @@ fun DisplayColorScreen(onBack: () -> Unit) {
             }
         }
 
-        // 3. Per-App Reading Mode Header
-        item(key = "dcolor_reading_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MenuBook,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.dcolor_reading_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.onSurface,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.dcolor_reading_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
+        item(key = "dcolor_reading") {
+            HubGroup(title = null) {
+                HubValueRow(
+                    title = stringResource(R.string.dcolor2_reading),
+                    summary = stringResource(R.string.dcolor2_reading_sub),
+                    icon = Icons.Rounded.MenuBook,
+                    onClick = onOpenAppRules,
                 )
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.app_rr_search_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = null)
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ColorFilterPill(
-                        label = stringResource(R.string.app_rr_filter_all),
-                        selected = !readingOnly,
-                        onClick = {
-                            haptic(Haptic.CLICK)
-                            readingOnly = false
-                        },
-                    )
-                    ColorFilterPill(
-                        label = stringResource(R.string.dcolor_filter_reading, installedReadingCount),
-                        selected = readingOnly,
-                        onClick = {
-                            haptic(Haptic.CLICK)
-                            readingOnly = true
-                        },
-                    )
-                }
-            }
-        }
-
-        // 4. Per-App Reading Mode List
-        if (apps == null) {
-            item(key = "dcolor_loading") {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-        } else if (filteredApps.isEmpty()) {
-            item(key = "dcolor_empty") {
-                InfoBannerCard(summary = stringResource(R.string.app_rr_empty))
-            }
-        } else {
-            items(filteredApps, key = { it.packageName }) { app ->
-                val mode = readingModes[app.packageName] ?: 0
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (mode != 0) colors.surfaceContainerHigh else colors.surfaceContainerLow,
-                    border = if (mode != 0) BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f)) else null,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (app.icon != null) {
-                                Image(
-                                    bitmap = app.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)),
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = app.label,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = app.packageName,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                0 to R.string.state_off,
-                                1 to R.string.dcolor_reading_eink,
-                                2 to R.string.dcolor_reading_sepia,
-                            ).forEach { (id, res) ->
-                                val active = mode == id
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (active) colors.primary else colors.surfaceContainerHighest,
-                                    modifier = Modifier.clickable {
-                                        haptic(Haptic.CLICK)
-                                        setAppReadingMode(app.packageName, id)
-                                    },
-                                ) {
-                                    Text(
-                                        text = stringResource(res),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (active) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -627,30 +389,4 @@ private fun RgbChannelSlider(
             activeTrackColor = tint,
         ),
     )
-}
-
-@Composable
-private fun ColorFilterPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0.5f),
-        ),
-        modifier = Modifier.clickable(onClick = onClick),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-        )
-    }
 }

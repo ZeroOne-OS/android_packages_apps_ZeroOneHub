@@ -7,12 +7,9 @@ package org.zeroone.hub.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,15 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BatteryFull
-import androidx.compose.material.icons.rounded.BatterySaver
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
@@ -44,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -52,14 +41,22 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,37 +64,40 @@ import kotlin.math.roundToInt
 import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
 import org.zeroone.hub.ui.Haptic
-import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubChoiceRow
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.HubSereneSectionCard
-import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
 
-private data class BatteryStyleItem(
-    val id: Int,
-    val titleRes: Int,
-    val tagRes: Int,
-    val isNew: Boolean = false,
+/** The values of STATUS_BAR_BATTERY_STYLE, best first. */
+private val BATTERY_STYLES = listOf(
+    0 to R.string.bat_style_default,
+    6 to R.string.bat_style_ios,
+    7 to R.string.bat_style_hyperos,
+    8 to R.string.bat_style_oneui,
+    12 to R.string.bat_style_prism,
+    10 to R.string.bat_style_segments,
+    11 to R.string.bat_style_gauge,
+    13 to R.string.bat_style_squircle,
+    9 to R.string.bat_style_portrait,
+    1 to R.string.bat_style_circle,
+    3 to R.string.bat_style_dotted,
+    5 to R.string.bat_style_full_circle,
+    STYLE_TEXT to R.string.bat_style_text,
 )
+private const val STYLE_TEXT = 2
 
-private val BATTERY_STYLE_ITEMS = listOf(
-    BatteryStyleItem(0, R.string.bat_style_default, R.string.bat_tag_aosp),
-    BatteryStyleItem(6, R.string.bat_style_ios, R.string.bat_tag_capsule, isNew = true),
-    BatteryStyleItem(7, R.string.bat_style_hyperos, R.string.bat_tag_pill, isNew = true),
-    BatteryStyleItem(8, R.string.bat_style_oneui, R.string.bat_tag_capless, isNew = true),
-    BatteryStyleItem(12, R.string.bat_style_prism, R.string.bat_tag_zeroone, isNew = true),
-    BatteryStyleItem(10, R.string.bat_style_segments, R.string.bat_tag_minimal, isNew = true),
-    BatteryStyleItem(11, R.string.bat_style_gauge, R.string.bat_tag_ring, isNew = true),
-    BatteryStyleItem(13, R.string.bat_style_squircle, R.string.bat_tag_tank, isNew = true),
-    BatteryStyleItem(9, R.string.bat_style_portrait, R.string.bat_tag_classic, isNew = true),
-    BatteryStyleItem(1, R.string.bat_style_circle, R.string.bat_tag_ring),
-    BatteryStyleItem(3, R.string.bat_style_dotted, R.string.bat_tag_ring),
-    BatteryStyleItem(5, R.string.bat_style_full_circle, R.string.bat_tag_filled),
-    BatteryStyleItem(2, R.string.bat_style_text, R.string.bat_tag_clean),
-)
+private const val PERCENT_INSIDE = 1
+private const val PERCENT_BESIDE = 2
 
-@OptIn(ExperimentalLayoutApi::class)
+private enum class PreviewState(val title: Int) {
+    NORMAL(R.string.bat2_normal),
+    CHARGING(R.string.bat_sim_charging),
+    SAVER(R.string.bat2_saver),
+}
+
+/** The battery icon of the status bar: a large copy on top, every style below at the same level. */
 @Composable
 fun BatteryIconStyleScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -105,322 +105,160 @@ fun BatteryIconStyleScreen(onBack: () -> Unit) {
     val haptic = rememberHaptic()
     val serene = rememberHubSerenePalette()
     val colors = MaterialTheme.colorScheme
-
-    var selectedStyle by remember {
-        mutableIntStateOf(
-            runCatching {
-                LineageSettings.System.getInt(cr, LineageSettings.System.STATUS_BAR_BATTERY_STYLE, 0)
-            }.getOrDefault(0),
-        )
+    fun read(key: String) = runCatching { LineageSettings.System.getInt(cr, key, 0) }.getOrDefault(0)
+    fun save(key: String, value: Int) {
+        runCatching { LineageSettings.System.putInt(cr, key, value) }
     }
-    var percentMode by remember {
-        mutableIntStateOf(
-            runCatching {
-                LineageSettings.System.getInt(cr, LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT, 0)
-            }.getOrDefault(0).coerceIn(0, 2),
-        )
+    var style by remember { mutableIntStateOf(read(LineageSettings.System.STATUS_BAR_BATTERY_STYLE)) }
+    var percent by remember {
+        mutableIntStateOf(read(LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT).coerceIn(0, 2))
     }
+    var level by remember { mutableIntStateOf(72) }
+    var state by remember { mutableStateOf(PreviewState.NORMAL) }
 
-    // Interactive preview simulator controls
-    var previewLevel by remember { mutableIntStateOf(78) }
-    var previewCharging by remember { mutableStateOf(false) }
-    var previewSaver by remember { mutableStateOf(false) }
-
-    fun saveStyle(style: Int) {
-        haptic(Haptic.CLICK)
-        selectedStyle = style
-        runCatching {
-            LineageSettings.System.putInt(cr, LineageSettings.System.STATUS_BAR_BATTERY_STYLE, style)
-        }
-    }
-
-    fun savePercent(mode: Int) {
-        haptic(Haptic.CLICK)
-        percentMode = mode
-        runCatching {
-            LineageSettings.System.putInt(cr, LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT, mode)
-        }
-    }
-
-    HubPage(
-        title = stringResource(R.string.bat_studio_title),
-        subtitle = stringResource(R.string.bat_studio_subtitle),
-        onBack = onBack,
-    ) {
-        // 1. Live Interactive Status Bar Preview
+    HubPage(title = stringResource(R.string.bat2_title), onBack = onBack) {
         item(key = "bat_preview") {
-            HubSilkHeroCard(serene = serene) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    HubGlassChip(serene = serene) {
-                        Icon(Icons.Rounded.BatteryChargingFull, null, tint = colors.primary, modifier = Modifier.size(14.dp))
-                        Text(
-                            text = stringResource(R.string.qsc_hero_chip),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = serene.heroOnContent,
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Surface(
-                            onClick = {
-                                haptic(Haptic.CLICK)
-                                previewCharging = !previewCharging
-                                if (previewCharging) previewSaver = false
-                            },
-                            shape = CircleShape,
-                            color = if (previewCharging) Color(0xFF34C759).copy(alpha = 0.25f) else serene.heroPillBg,
-                            contentColor = serene.heroOnContent,
-                            border = if (previewCharging) BorderStroke(1.dp, Color(0xFF34C759)) else null,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Icon(Icons.Rounded.Bolt, null, modifier = Modifier.size(13.dp))
-                                Text(stringResource(R.string.bat_sim_charging), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        Surface(
-                            onClick = {
-                                haptic(Haptic.CLICK)
-                                previewSaver = !previewSaver
-                                if (previewSaver) previewCharging = false
-                            },
-                            shape = CircleShape,
-                            color = if (previewSaver) Color(0xFFFFB020).copy(alpha = 0.25f) else serene.heroPillBg,
-                            contentColor = serene.heroOnContent,
-                            border = if (previewSaver) BorderStroke(1.dp, Color(0xFFFFB020)) else null,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Icon(Icons.Rounded.BatterySaver, null, modifier = Modifier.size(13.dp))
-                                Text(stringResource(R.string.bat_sim_saver), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-
-                // Simulated status bar pill
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF0E121B))
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "20:46",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = Color(0xFF1C2A31),
+                contentColor = Color.White,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Row(
+                        modifier = Modifier.fillMaxWidth().height(64.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text("5G", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f))
-                        Icon(Icons.Rounded.SignalCellularAlt, null, tint = Color.White, modifier = Modifier.size(15.dp))
-                        Icon(Icons.Rounded.Wifi, null, tint = Color.White, modifier = Modifier.size(15.dp))
-                        Spacer(Modifier.width(2.dp))
-                        BatteryPreviewIcon(
-                            styleId = selectedStyle,
-                            level = previewLevel,
-                            showInside = percentMode == 1,
-                            charging = previewCharging,
-                            powerSave = previewSaver,
-                            ink = Color.White,
-                            heightDp = 17f,
-                        )
-                        if (selectedStyle == 2 || percentMode == 2) {
-                            Text(
-                                text = "$previewLevel%",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = when {
-                                    previewCharging -> Color(0xFF34C759)
-                                    previewSaver -> Color(0xFFFFB020)
-                                    previewLevel <= 20 -> Color(0xFFFF4F45)
-                                    else -> Color.White
-                                },
+                        Text("9:41", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Icon(Icons.Rounded.SignalCellularAlt, null, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Rounded.Wifi, null, modifier = Modifier.size(28.dp))
+                        if (percent == PERCENT_BESIDE && style != STYLE_TEXT) {
+                            Text("$level%", fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Box(Modifier.scaled(2.2f)) {
+                            BatteryPreviewIcon(
+                                styleId = style,
+                                level = level,
+                                showInside = percent == PERCENT_INSIDE,
+                                charging = state == PreviewState.CHARGING,
+                                powerSave = state == PreviewState.SAVER,
+                                ink = Color.White,
+                                heightDp = 17f,
                             )
                         }
                     }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = "$previewLevel%",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = serene.heroOnContent,
-                        modifier = Modifier.width(38.dp),
-                    )
+                    val levelName = stringResource(R.string.bat2_level)
                     Slider(
-                        value = previewLevel.toFloat(),
-                        onValueChange = { previewLevel = it.roundToInt().coerceIn(5, 100) },
-                        valueRange = 5f..100f,
-                        modifier = Modifier.weight(1f),
+                        value = level.toFloat(),
+                        onValueChange = { level = it.roundToInt() },
+                        valueRange = 1f..100f,
+                        modifier = Modifier.semantics { contentDescription = levelName },
                     )
-                }
-            }
-        }
-
-        // 2. Percentage Display Mode
-        item(key = "bat_percent") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.bat_percent_title),
-                icon = Icons.Rounded.Percent,
-                serene = serene,
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    listOf(
-                        0 to stringResource(R.string.bat_percent_hidden),
-                        1 to stringResource(R.string.bat_percent_inside),
-                        2 to stringResource(R.string.bat_percent_next),
-                    ).forEach { (mode, label) ->
-                        val sel = percentMode == mode
-                        Surface(
-                            onClick = { savePercent(mode) },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = colors.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.55f)) else null,
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            )
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(styleTitle(style)),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("$level%", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
         }
-
-        // 3. Visual Battery Icon Gallery (2-column cards)
         item(key = "bat_gallery") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.bat_gallery_title),
-                icon = Icons.Rounded.BatteryFull,
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BATTERY_STYLE_ITEMS.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            pair.forEach { item ->
-                                val selected = selectedStyle == item.id
-                                Surface(
-                                    onClick = { saveStyle(item.id) },
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = if (selected) serene.tonalActive else serene.well,
-                                    contentColor = colors.onSurface,
-                                    border = if (selected) BorderStroke(1.5.dp, colors.primary) else null,
-                                    modifier = Modifier.weight(1f),
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                BATTERY_STYLES.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { (id, title) ->
+                            val sel = style == id
+                            Surface(
+                                onClick = {
+                                    haptic(Haptic.CLICK)
+                                    style = id
+                                    save(LineageSettings.System.STATUS_BAR_BATTERY_STYLE, id)
+                                },
+                                shape = RoundedCornerShape(22.dp),
+                                color = if (sel) serene.tonalActive else serene.card,
+                                contentColor = colors.onSurface,
+                                border = if (sel) BorderStroke(2.dp, colors.primary) else null,
+                                modifier = Modifier.weight(1f)
+                                    .semantics { role = Role.RadioButton; selected = sel },
+                            ) {
+                                Column(
+                                    modifier = Modifier.height(96.dp).padding(6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Box(
-                                                modifier = Modifier.height(26.dp),
-                                                contentAlignment = Alignment.CenterStart,
-                                            ) {
-                                                BatteryPreviewIcon(
-                                                    styleId = item.id,
-                                                    level = previewLevel,
-                                                    showInside = percentMode == 1,
-                                                    charging = previewCharging,
-                                                    powerSave = previewSaver,
-                                                    ink = colors.onSurface,
-                                                    heightDp = 18f,
-                                                )
-                                            }
-                                            if (selected) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(20.dp)
-                                                        .clip(CircleShape)
-                                                        .background(colors.primary),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Check,
-                                                        contentDescription = null,
-                                                        tint = colors.onPrimary,
-                                                        modifier = Modifier.size(13.dp),
-                                                    )
-                                                }
-                                            } else if (item.isNew) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .clip(CircleShape)
-                                                        .background(colors.primary.copy(alpha = 0.16f))
-                                                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                                                ) {
-                                                    Text(
-                                                        text = "NEW",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontSize = 9.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = colors.primary,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                            Text(
-                                                text = stringResource(item.titleRes),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = stringResource(item.tagRes),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = colors.onSurfaceVariant,
-                                                maxLines = 1,
+                                    Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.scaled(if (id == STYLE_TEXT) 1.2f else 1.5f)) {
+                                            BatteryPreviewIcon(
+                                                styleId = id,
+                                                level = level,
+                                                showInside = percent == PERCENT_INSIDE,
+                                                charging = state == PreviewState.CHARGING,
+                                                powerSave = state == PreviewState.SAVER,
+                                                ink = colors.onSurface,
+                                                heightDp = 17f,
                                             )
                                         }
                                     }
+                                    Text(
+                                        stringResource(title),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                             }
-                            if (pair.size == 1) {
-                                Spacer(Modifier.weight(1f))
-                            }
                         }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
+        }
+        item(key = "bat_percent") {
+            HubGroup(title = null) {
+                HubChoiceRow(
+                    title = stringResource(R.string.bat2_percent),
+                    options = listOf(
+                        0 to stringResource(R.string.bat2_hidden),
+                        PERCENT_INSIDE to stringResource(R.string.bat2_inside),
+                        PERCENT_BESIDE to stringResource(R.string.bat2_beside),
+                    ),
+                    selected = percent,
+                    enabled = style != STYLE_TEXT,
+                ) {
+                    percent = it
+                    save(LineageSettings.System.STATUS_BAR_SHOW_BATTERY_PERCENT, it)
+                }
+            }
+        }
+        item(key = "bat_state") {
+            HubGroup(title = null) {
+                HubChoiceRow(
+                    title = stringResource(R.string.bat2_preview),
+                    options = PreviewState.entries.map { it to stringResource(it.title) },
+                    selected = state,
+                ) { state = it }
+            }
+        }
+    }
+}
+
+private fun styleTitle(style: Int) =
+    BATTERY_STYLES.firstOrNull { it.first == style }?.second ?: R.string.bat_style_default
+
+/** Draws the icon as the status bar does, enlarged, so text and strokes keep their proportions. */
+private fun Modifier.scaled(factor: Float) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    layout((placeable.width * factor).roundToInt(), (placeable.height * factor).roundToInt()) {
+        placeable.placeWithLayer(0, 0) {
+            scaleX = factor
+            scaleY = factor
+            transformOrigin = TransformOrigin(0f, 0f)
         }
     }
 }

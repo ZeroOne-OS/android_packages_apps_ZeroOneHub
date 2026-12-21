@@ -1,38 +1,44 @@
 /*
- * SPDX-FileCopyrightText: 2026 ZeroOne OS
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
  * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.zeroone.hub.screens
 
+import android.content.Context
 import android.content.Intent
 import android.os.SystemProperties
 import android.provider.MediaStore
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Screenshot
-import androidx.compose.material.icons.rounded.Swipe
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,364 +46,470 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import lineageos.providers.LineageSettings
 import org.json.JSONObject
 import org.zeroone.hub.R
 import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
-import org.zeroone.hub.ui.HubGlassChip
+import org.zeroone.hub.ui.HubChoiceRow
+import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubPage
-import org.zeroone.hub.ui.HubSereneSectionCard
-import org.zeroone.hub.ui.HubSilkHeroCard
+import org.zeroone.hub.ui.HubToggleRow
+import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
-import org.zeroone.support.expressive.ExpressiveSwitch
 
-@OptIn(ExperimentalLayoutApi::class)
+/** What a gesture can run, by the id ZeroOneOverlaysController and ZeroOneSmartSystemService know. */
+private data class GestureAction(val id: String, val title: Int, val icon: ImageVector)
+
+private val ACTIONS = listOf(
+    GestureAction("back", R.string.gest_act_back, Icons.AutoMirrored.Rounded.ArrowBack),
+    GestureAction("home", R.string.gest_act_home, Icons.Rounded.Home),
+    GestureAction("recents", R.string.gest_act_recents, Icons.Rounded.ViewCarousel),
+    GestureAction("notifications", R.string.gest_act_notif, Icons.Rounded.Notifications),
+    GestureAction("screenshot", R.string.gest_act_screenshot, Icons.Rounded.Screenshot),
+    GestureAction("torch", R.string.gest_act_torch, Icons.Rounded.FlashlightOn),
+    GestureAction("camera", R.string.gest_act_camera, Icons.Rounded.PhotoCamera),
+    GestureAction("play_pause", R.string.gest_act_play_pause, Icons.Rounded.PlayArrow),
+    GestureAction("none", R.string.gest2_none, Icons.Rounded.Block),
+)
+
+/** Back tap calls notifications "notif". */
+private fun actionOf(id: String) =
+    ACTIONS.firstOrNull { it.id == if (id == "notif") "notifications" else id } ?: ACTIONS.last()
+
+private enum class Trigger(val title: Int) {
+    IN(R.string.gest2_in),
+    UP(R.string.gest2_up),
+    DOWN(R.string.gest2_down),
+    TWO(R.string.gest2_two),
+    THREE(R.string.gest2_three),
+}
+
+private fun config(context: Context, key: String): JSONObject =
+    runCatching { JSONObject(readSysString(context, key, "{}")) }.getOrElse { JSONObject() }
+
+/** Edge swipes, back tap, motion, the hardware buttons and screenshots. */
 @Composable
-fun GesturesAndScreenshotScreen(
-    onOpenClipboardHistory: () -> Unit,
-    onBack: () -> Unit,
-) {
+fun GesturesAndScreenshotScreen(onOpenClipboardHistory: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
+    val cr = context.contentResolver
     val scope = rememberCoroutineScope()
-    val haptic = rememberHaptic()
-    val serene = rememberHubSerenePalette()
-    val colors = MaterialTheme.colorScheme
 
-    // #15 One-Handed Edge Gestures (OHO+)
-    val initEdge = remember {
-        runCatching { JSONObject(readSysString(context, "zeroone_edge_gestures_config", "{}")) }
-            .getOrElse { JSONObject() }
+    val edge = remember { config(context, "zeroone_edge_gestures_config") }
+    val tap = remember { config(context, "zeroone_back_tap_config") }
+    var edgeOn by remember { mutableStateOf(edge.optBoolean("enabled", false)) }
+    var tapOn by remember { mutableStateOf(tap.optBoolean("enabled", false)) }
+    var strength by remember { mutableIntStateOf(tap.optInt("sensitivity", 2)) }
+    var chosen by remember {
+        mutableStateOf(
+            mapOf(
+                Trigger.IN to edge.optString("rightStraight", "back"),
+                Trigger.UP to edge.optString("rightUp", "notifications"),
+                Trigger.DOWN to edge.optString("rightDown", "screenshot"),
+                Trigger.TWO to tap.optString("doubleAction", "screenshot"),
+                Trigger.THREE to tap.optString("tripleAction", "torch"),
+            ),
+        )
     }
-    var edgeEnabled by remember { mutableStateOf(initEdge.optBoolean("enabled", false)) }
-    var edgeStraight by remember { mutableStateOf(initEdge.optString("rightStraight", "back")) }
-    var edgeUp by remember { mutableStateOf(initEdge.optString("rightUp", "notifications")) }
-    var edgeDown by remember { mutableStateOf(initEdge.optString("rightDown", "screenshot")) }
+    var edgePick by remember { mutableStateOf(Trigger.IN) }
+    var tapPick by remember { mutableStateOf(Trigger.TWO) }
 
     fun saveEdge() {
-        val j = JSONObject().apply {
-            put("enabled", edgeEnabled)
-            put("leftStraight", edgeStraight)
-            put("leftUp", edgeUp)
-            put("leftDown", edgeDown)
-            put("rightStraight", edgeStraight)
-            put("rightUp", edgeUp)
-            put("rightDown", edgeDown)
+        edge.put("enabled", edgeOn)
+        for (side in listOf("left", "right")) {
+            edge.put(side + "Straight", chosen[Trigger.IN])
+            edge.put(side + "Up", chosen[Trigger.UP])
+            edge.put(side + "Down", chosen[Trigger.DOWN])
         }
-        writeSysString(context, "zeroone_edge_gestures_config", j.toString())
+        writeSysString(context, "zeroone_edge_gestures_config", edge.toString())
+    }
+    fun saveTap() {
+        tap.put("enabled", tapOn)
+            .put("doubleAction", chosen[Trigger.TWO])
+            .put("tripleAction", chosen[Trigger.THREE])
+            .put("sensitivity", strength)
+        writeSysString(context, "zeroone_back_tap_config", tap.toString())
     }
 
-    // #16 Back Tap (Quick Tap 2x / 3x)
-    val initBackTap = remember {
-        runCatching { JSONObject(readSysString(context, "zeroone_back_tap_config", "{}")) }
-            .getOrElse { JSONObject() }
-    }
-    var btEnabled by remember { mutableStateOf(initBackTap.optBoolean("enabled", false)) }
-    var btDouble by remember { mutableStateOf(initBackTap.optString("doubleAction", "screenshot")) }
-    var btTriple by remember { mutableStateOf(initBackTap.optString("tripleAction", "torch")) }
-    var btSens by remember { mutableIntStateOf(initBackTap.optInt("sensitivity", 2)) }
+    val motion = remember { config(context, "zeroone_motion_gestures_config") }
+    var flip by remember { mutableStateOf(motion.optBoolean("flipDnd", false)) }
+    var chop by remember { mutableStateOf(motion.optBoolean("chopTorch", false)) }
+    fun saveMotion() = writeSysString(
+        context, "zeroone_motion_gestures_config", motion.put("flipDnd", flip).put("chopTorch", chop).toString(),
+    )
 
-    fun saveBackTap() {
-        val j = JSONObject().apply {
-            put("enabled", btEnabled)
-            put("doubleAction", btDouble)
-            put("tripleAction", btTriple)
-            put("sensitivity", btSens)
-        }
-        writeSysString(context, "zeroone_back_tap_config", j.toString())
-    }
-
-    // #17 Flip-to-Shhh & Chop-Chop Torch
-    val initMotion = remember {
-        runCatching { JSONObject(readSysString(context, "zeroone_motion_gestures_config", "{}")) }
-            .getOrElse { JSONObject() }
-    }
-    var flipDnd by remember { mutableStateOf(initMotion.optBoolean("flipDnd", false)) }
-    var chopTorch by remember { mutableStateOf(initMotion.optBoolean("chopTorch", false)) }
-
-    fun saveMotion() {
-        val j = JSONObject().apply {
-            put("flipDnd", flipDnd)
-            put("chopTorch", chopTorch)
-        }
-        writeSysString(context, "zeroone_motion_gestures_config", j.toString())
-    }
-
-    // #18 Smart Screenshot Studio
-    var screenshotSound by remember {
+    var shotSound by remember {
         mutableStateOf(SystemProperties.getBoolean("persist.sys.zeroone.screenshot_sound", true))
     }
+    var askClean by remember { mutableStateOf(false) }
+    val cleaned = stringResource(R.string.gest_shot_cleaned)
 
-    val edgeActions = listOf(
-        "back" to stringResource(R.string.gest_act_back),
-        "recents" to stringResource(R.string.gest_act_recents),
-        "notifications" to stringResource(R.string.gest_act_notif),
-        "screenshot" to stringResource(R.string.gest_act_screenshot),
-        "torch" to stringResource(R.string.gest_act_torch),
-        "home" to stringResource(R.string.gest_act_home),
-    )
-
-    val btActions = listOf(
-        "none" to stringResource(R.string.state_off),
-        "screenshot" to stringResource(R.string.gest_act_screenshot),
-        "torch" to stringResource(R.string.gest_act_torch),
-        "camera" to stringResource(R.string.gest_act_camera),
-        "play_pause" to stringResource(R.string.gest_act_play_pause),
-        "notif" to stringResource(R.string.gest_act_notif),
-    )
-
-    HubPage(
-        title = stringResource(R.string.gest_title),
-        subtitle = stringResource(R.string.gest_subtitle),
-        onBack = onBack,
-    ) {
-        item(key = "gest_hero") {
-            HubSilkHeroCard(serene = serene) {
-                HubGlassChip(serene = serene) {
-                    Icon(Icons.Rounded.Gesture, null, tint = colors.primary, modifier = Modifier.size(14.dp))
-                    Text(
-                        text = stringResource(R.string.gest_hero_chip),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = serene.heroOnContent,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.gest_hero_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = serene.heroOnContent,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.gest_hero_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = serene.heroOnContent.copy(alpha = 0.78f),
-                )
-            }
-        }
-
-        // #15 One-Handed Edge Gestures (OHO+)
+    HubPage(title = stringResource(R.string.gest2_title), onBack = onBack) {
         item(key = "gest_edge") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.gest_edge_title),
-                icon = Icons.Rounded.Swipe,
-                serene = serene,
-                trailing = {
-                    ExpressiveSwitch(
-                        checked = edgeEnabled,
-                        onCheckedChange = {
-                            haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                            edgeEnabled = it
-                            saveEdge()
-                        },
+            HubGroup(stringResource(R.string.gest2_edge)) {
+                HubToggleRow(
+                    stringResource(R.string.gest2_edge), edgeOn, summary = stringResource(R.string.gest2_edge_sub),
+                ) { edgeOn = it; saveEdge() }
+                if (edgeOn) {
+                    TriggerPicker(
+                        triggers = listOf(Trigger.UP, Trigger.IN, Trigger.DOWN),
+                        picked = edgePick,
+                        chosen = chosen,
+                        onPick = { edgePick = it },
+                        onAction = { chosen = chosen + (edgePick to it); saveEdge() },
                     )
-                },
-            ) {
-                ActionPickerRow(stringResource(R.string.gest_dir_straight), edgeActions, edgeStraight, serene) {
-                    edgeStraight = it; saveEdge()
-                }
-                Spacer(Modifier.height(10.dp))
-                ActionPickerRow(stringResource(R.string.gest_dir_up), edgeActions, edgeUp, serene) {
-                    edgeUp = it; saveEdge()
-                }
-                Spacer(Modifier.height(10.dp))
-                ActionPickerRow(stringResource(R.string.gest_dir_down), edgeActions, edgeDown, serene) {
-                    edgeDown = it; saveEdge()
                 }
             }
         }
-
-        // #16 Back Tap (Quick Tap 2x / 3x)
-        item(key = "gest_backtap") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.gest_bt_title),
-                icon = Icons.Rounded.TouchApp,
-                serene = serene,
-                trailing = {
-                    ExpressiveSwitch(
-                        checked = btEnabled,
-                        onCheckedChange = {
-                            haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-                            btEnabled = it
-                            saveBackTap()
+        item(key = "gest_tap") {
+            HubGroup(stringResource(R.string.gest2_tap)) {
+                HubToggleRow(
+                    stringResource(R.string.gest2_tap), tapOn, summary = stringResource(R.string.gest2_tap_sub),
+                ) { tapOn = it; saveTap() }
+                if (tapOn) {
+                    TriggerPicker(
+                        triggers = listOf(Trigger.TWO, Trigger.THREE),
+                        picked = tapPick,
+                        chosen = chosen,
+                        onPick = { tapPick = it },
+                        onAction = {
+                            chosen = chosen + (tapPick to if (it == "notifications") "notif" else it)
+                            saveTap()
                         },
                     )
-                },
-            ) {
-                ActionPickerRow(stringResource(R.string.gest_bt_double), btActions, btDouble, serene) {
-                    btDouble = it; saveBackTap()
+                    HubChoiceRow(
+                        title = stringResource(R.string.gest2_strength),
+                        options = listOf(
+                            1 to stringResource(R.string.gest2_firm),
+                            2 to stringResource(R.string.gest2_medium),
+                            3 to stringResource(R.string.gest2_light),
+                        ),
+                        selected = strength,
+                    ) { strength = it; saveTap() }
                 }
-                Spacer(Modifier.height(10.dp))
-                ActionPickerRow(stringResource(R.string.gest_bt_triple), btActions, btTriple, serene) {
-                    btTriple = it; saveBackTap()
+            }
+        }
+        item(key = "gest_motion") {
+            HubGroup(stringResource(R.string.gest2_motion)) {
+                HubToggleRow(stringResource(R.string.gest2_flip), flip) { flip = it; saveMotion() }
+                HubToggleRow(stringResource(R.string.gest2_chop), chop) { chop = it; saveMotion() }
+            }
+        }
+        item(key = "gest_buttons") { ButtonsGroup() }
+        item(key = "gest_shots") {
+            HubGroup(stringResource(R.string.gest2_shots)) {
+                HubToggleRow(stringResource(R.string.gest2_shot_sound), shotSound) {
+                    shotSound = it
+                    runCatching { SystemProperties.set("persist.sys.zeroone.screenshot_sound", it.toString()) }
                 }
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.gest_bt_sens), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        1 to stringResource(R.string.gest_sens_low),
-                        2 to stringResource(R.string.gest_sens_med),
-                        3 to stringResource(R.string.gest_sens_high),
-                    ).forEach { (s, lbl) ->
-                        val sel = btSens == s
-                        Surface(
-                            onClick = {
-                                haptic(Haptic.CLICK)
-                                btSens = s
-                                saveBackTap()
-                            },
-                            shape = CircleShape,
-                            color = if (sel) serene.tonalActive else serene.well,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
-                        ) {
-                            Text(lbl, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                HubValueRow(stringResource(R.string.gest2_shot_text)) {
+                    runCatching { context.sendBroadcast(Intent("org.zeroone.action.TAKE_SCREENSHOT")) }
+                    onOpenClipboardHistory()
+                }
+                HubValueRow(stringResource(R.string.gest2_shot_clean), chevron = false) { askClean = true }
+            }
+        }
+    }
+
+    if (askClean) {
+        AlertDialog(
+            onDismissRequest = { askClean = false },
+            title = { Text(stringResource(R.string.gest2_shot_ask)) },
+            text = { Text(stringResource(R.string.gest2_shot_ask_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askClean = false
+                    scope.launch {
+                        val deleted = withContext(Dispatchers.IO) {
+                            runCatching {
+                                val before = (System.currentTimeMillis() - 7L * 86_400_000L) / 1000L
+                                cr.delete(
+                                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                                    "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ? AND " +
+                                        "${MediaStore.Images.Media.DATE_ADDED} < ?",
+                                    arrayOf("%Screenshots%", before.toString()),
+                                )
+                            }.getOrDefault(0)
+                        }
+                        Toast.makeText(context, String.format(cleaned, deleted), Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text(stringResource(R.string.gest2_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askClean = false }) { Text(stringResource(R.string.rules_cancel)) }
+            },
+        )
+    }
+}
+
+/** A drawing of the phone beside its gestures, and under them what the picked one runs. */
+@Composable
+private fun TriggerPicker(
+    triggers: List<Trigger>,
+    picked: Trigger,
+    chosen: Map<Trigger, String>,
+    onPick: (Trigger) -> Unit,
+    onAction: (String) -> Unit,
+) {
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    val serene = rememberHubSerenePalette()
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            GesturePhone(picked, Modifier.width(104.dp).aspectRatio(0.52f))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                triggers.forEach { t ->
+                    val sel = t == picked
+                    Surface(
+                        onClick = { haptic(Haptic.CLICK); onPick(t) },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (sel) serene.tonalActive else serene.well,
+                        contentColor = colors.onSurface,
+                        border = if (sel) BorderStroke(1.5.dp, colors.primary) else null,
+                        modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton; selected = sel },
+                    ) {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Text(
+                                stringResource(t.title),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.onSurfaceVariant,
+                            )
+                            Text(
+                                stringResource(actionOf(chosen[t].orEmpty()).title),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
             }
         }
-
-        // #17 Flip-to-Shhh & Chop-Chop Flashlight
-        item(key = "gest_motion") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.gest_motion_title),
-                icon = Icons.Rounded.DoNotDisturbOn,
-                serene = serene,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SleepToggleRow(
-                        icon = Icons.Rounded.DoNotDisturbOn,
-                        title = stringResource(R.string.gest_flip_dnd_title),
-                        subtitle = stringResource(R.string.gest_flip_dnd_sub),
-                        checked = flipDnd,
-                        serene = serene,
-                    ) { flipDnd = it; saveMotion() }
-                    SleepToggleRow(
-                        icon = Icons.Rounded.FlashlightOn,
-                        title = stringResource(R.string.gest_chop_torch_title),
-                        subtitle = stringResource(R.string.gest_chop_torch_sub),
-                        checked = chopTorch,
-                        serene = serene,
-                    ) { chopTorch = it; saveMotion() }
-                }
-            }
-        }
-
-        // #18 Smart Screenshot Studio & #23 Quick Screen Text Helper
-        item(key = "gest_screenshot") {
-            HubSereneSectionCard(
-                title = stringResource(R.string.gest_shot_title),
-                icon = Icons.Rounded.Screenshot,
-                serene = serene,
-            ) {
-                SleepToggleRow(
-                    icon = Icons.Rounded.VolumeOff,
-                    title = stringResource(R.string.gest_shot_sound_title),
-                    subtitle = stringResource(R.string.gest_shot_sound_sub),
-                    checked = screenshotSound,
-                    serene = serene,
-                ) {
-                    screenshotSound = it
-                    runCatching { SystemProperties.set("persist.sys.zeroone.screenshot_sound", if (it) "true" else "false") }
-                }
-                Spacer(Modifier.height(10.dp))
-                val cleanedMsg = stringResource(R.string.gest_shot_cleaned)
-                Button(
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        scope.launch {
-                            val deleted = withContext(Dispatchers.IO) {
-                                runCatching {
-                                    val cutoff = (System.currentTimeMillis() - 7L * 86_400_000L) / 1000L
-                                    context.contentResolver.delete(
-                                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                                        "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ? AND ${MediaStore.Images.Media.DATE_ADDED} < ?",
-                                        arrayOf("%Screenshots%", cutoff.toString()),
-                                    )
-                                }.getOrDefault(0)
+        Text(
+            stringResource(R.string.gest2_action, stringResource(picked.title)),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
+        )
+        val now = actionOf(chosen[picked].orEmpty())
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ACTIONS.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { action ->
+                        val sel = action == now
+                        Surface(
+                            onClick = { haptic(Haptic.CLICK); onAction(action.id) },
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (sel) colors.primary else serene.well,
+                            contentColor = if (sel) colors.onPrimary else colors.onSurface,
+                            modifier = Modifier.weight(1f).semantics { role = Role.RadioButton; selected = sel },
+                        ) {
+                            Column(
+                                modifier = Modifier.height(74.dp).padding(6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+                            ) {
+                                Icon(action.icon, null, modifier = Modifier.size(22.dp))
+                                Text(
+                                    stringResource(action.title),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            Toast.makeText(context, String.format(cleanedMsg, deleted), Toast.LENGTH_SHORT).show()
                         }
-                    },
-                    shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.gest_shot_clean_btn))
-                }
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    onClick = {
-                        haptic(Haptic.CLICK)
-                        runCatching { context.sendBroadcast(Intent("org.zeroone.action.TAKE_SCREENSHOT")) }
-                        onOpenClipboardHistory()
-                    },
-                    shape = CircleShape,
-                    color = serene.well,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.gest_text_extract_btn),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primary,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
+                    }
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionPickerRow(
-    label: String,
-    options: List<Pair<String, String>>,
-    selected: String,
-    serene: org.zeroone.hub.ui.HubSerenePalette,
-    onSelect: (String) -> Unit,
-) {
-    val haptic = rememberHaptic()
+private fun GesturePhone(trigger: Trigger, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Text(text = label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-    Spacer(Modifier.height(6.dp))
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        options.forEach { (key, title) ->
-            val sel = selected == key
-            Surface(
-                onClick = {
-                    haptic(Haptic.CLICK)
-                    onSelect(key)
-                },
-                shape = CircleShape,
-                color = if (sel) serene.tonalActive else serene.well,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+    val serene = rememberHubSerenePalette()
+    Canvas(modifier) {
+        val line = 2.dp.toPx()
+        val corner = CornerRadius(size.width * 0.17f)
+        drawRoundRect(serene.well, cornerRadius = corner)
+        drawRoundRect(
+            colors.outline,
+            topLeft = Offset(line / 2, line / 2),
+            size = Size(size.width - line, size.height - line),
+            cornerRadius = corner,
+            style = Stroke(line),
+        )
+        if (trigger == Trigger.TWO || trigger == Trigger.THREE) {
+            drawPhoneBack(colors.outline, colors.primary, if (trigger == Trigger.TWO) 2 else 3)
+        } else {
+            drawPhoneFront(colors.outline, colors.outlineVariant, colors.primary, trigger)
+        }
+    }
+}
+
+private fun DrawScope.drawPhoneFront(ink: Color, quiet: Color, accent: Color, trigger: Trigger) {
+    val w = size.width
+    val h = size.height
+    drawCircle(ink, radius = w * 0.035f, center = Offset(w / 2, h * 0.055f))
+    drawRoundRect(
+        ink,
+        topLeft = Offset(w * 0.36f, h * 0.955f),
+        size = Size(w * 0.28f, 2.dp.toPx()),
+        cornerRadius = CornerRadius(4f),
+    )
+    // The strip along each edge that answers to swipes
+    for (x in listOf(0.03f, 0.92f)) {
+        drawRoundRect(
+            accent.copy(alpha = 0.28f),
+            topLeft = Offset(w * x, h * 0.30f),
+            size = Size(w * 0.05f, h * 0.40f),
+            cornerRadius = CornerRadius(w * 0.03f),
+        )
+    }
+    val from = Offset(w * 0.90f, h * 0.50f)
+    listOf(Trigger.UP to 40.0, Trigger.IN to 0.0, Trigger.DOWN to -40.0).forEach { (t, degrees) ->
+        val on = t == trigger
+        val rad = Math.toRadians(degrees)
+        val len = w * 0.52f
+        val end = Offset(from.x - (len * cos(rad)).toFloat(), from.y - (len * sin(rad)).toFloat())
+        arrow(from, end, if (on) accent else quiet, if (on) 3.5.dp.toPx() else 2.dp.toPx())
+    }
+}
+
+private fun DrawScope.arrow(from: Offset, to: Offset, color: Color, width: Float) {
+    drawLine(color, from, to, strokeWidth = width, cap = StrokeCap.Round)
+    val dx = to.x - from.x
+    val dy = to.y - from.y
+    val len = kotlin.math.hypot(dx, dy)
+    val ux = dx / len
+    val uy = dy / len
+    val head = width * 3f
+    val path = Path().apply {
+        moveTo(to.x - ux * head - uy * head, to.y - uy * head + ux * head)
+        lineTo(to.x, to.y)
+        lineTo(to.x - ux * head + uy * head, to.y - uy * head - ux * head)
+    }
+    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawPhoneBack(ink: Color, accent: Color, taps: Int) {
+    val w = size.width
+    val h = size.height
+    drawRoundRect(
+        ink,
+        topLeft = Offset(w * 0.12f, h * 0.06f),
+        size = Size(w * 0.40f, h * 0.20f),
+        cornerRadius = CornerRadius(w * 0.12f),
+        style = Stroke(2.dp.toPx()),
+    )
+    drawCircle(ink, w * 0.065f, Offset(w * 0.24f, h * 0.12f), style = Stroke(2.dp.toPx()))
+    drawCircle(ink, w * 0.065f, Offset(w * 0.24f, h * 0.20f), style = Stroke(2.dp.toPx()))
+    val center = Offset(w / 2, h * 0.56f)
+    drawCircle(accent, w * 0.07f, center)
+    repeat(taps) { i ->
+        drawCircle(
+            accent.copy(alpha = 0.75f - i * 0.2f),
+            radius = w * (0.15f + i * 0.09f),
+            center = center,
+            style = Stroke(2.5.dp.toPx()),
+        )
+    }
+}
+
+@Composable
+private fun ButtonsGroup() {
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    fun lineage(key: String, def: Int) = runCatching { LineageSettings.System.getInt(cr, key, def) }.getOrDefault(def)
+    fun save(key: String, value: Int) {
+        runCatching { LineageSettings.System.putInt(cr, key, value) }
+    }
+    var skip by remember { mutableStateOf(lineage(LineageSettings.System.VOLBTN_MUSIC_CONTROLS, 1) != 0) }
+    var wake by remember { mutableStateOf(lineage(LineageSettings.System.VOLUME_WAKE_SCREEN, 0) != 0) }
+    var torch by remember { mutableStateOf(lineage(LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, 0) != 0) }
+    var torchOff by remember { mutableIntStateOf(lineage(LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, 0)) }
+    var dt2s by remember { mutableStateOf(lineage(LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, 1) != 0) }
+    var cursor by remember {
+        mutableIntStateOf(
+            runCatching { Settings.System.getInt(cr, Settings.System.VOLUME_KEY_CURSOR_CONTROL, 0) }
+                .getOrDefault(0).coerceIn(0, 2),
+        )
+    }
+    HubGroup(stringResource(R.string.gest2_buttons)) {
+        HubToggleRow(stringResource(R.string.gest2_skip), skip, summary = stringResource(R.string.gest2_skip_sub)) {
+            skip = it
+            save(LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0)
+        }
+        HubToggleRow(stringResource(R.string.gest2_wake), wake) {
+            wake = it
+            save(LineageSettings.System.VOLUME_WAKE_SCREEN, if (it) 1 else 0)
+        }
+        HubChoiceRow(
+            title = stringResource(R.string.gest2_cursor),
+            options = listOf(
+                0 to stringResource(R.string.disp2_off),
+                1 to stringResource(R.string.gest2_cursor_a),
+                2 to stringResource(R.string.gest2_cursor_b),
+            ),
+            selected = cursor,
+        ) {
+            cursor = it
+            runCatching { Settings.System.putInt(cr, Settings.System.VOLUME_KEY_CURSOR_CONTROL, it) }
+        }
+        HubToggleRow(stringResource(R.string.gest2_torch), torch, summary = stringResource(R.string.gest2_skip_sub)) {
+            torch = it
+            save(LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, if (it) 1 else 0)
+        }
+        if (torch) {
+            HubChoiceRow(
+                title = stringResource(R.string.gest2_torch_off),
+                options = listOf(0 to stringResource(R.string.sec2_never)) +
+                    listOf(60, 120, 300, 600).map { it to stringResource(R.string.sec2_minutes, it / 60) },
+                selected = torchOff,
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                )
+                torchOff = it
+                save(LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, it)
             }
+        }
+        HubToggleRow(stringResource(R.string.gest2_dt2s), dt2s) {
+            dt2s = it
+            save(LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, if (it) 1 else 0)
         }
     }
 }

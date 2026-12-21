@@ -76,6 +76,11 @@ import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 import org.zeroone.hub.R
+import org.zeroone.hub.data.KEY_APP_AUTO_ROTATE
+import org.zeroone.hub.data.KEY_APP_KEEP_SCREEN_ON
+import org.zeroone.hub.data.KEY_APP_READING_MODES
+import org.zeroone.hub.data.KEY_APP_REFRESH_RATES
+import org.zeroone.hub.data.KEY_NOTIF_COOLDOWN_EXEMPT
 import org.zeroone.hub.data.LockStudioConst
 import org.zeroone.hub.ui.HubGlassChip
 import org.zeroone.hub.ui.HubPage

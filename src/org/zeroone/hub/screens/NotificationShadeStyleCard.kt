@@ -15,20 +15,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,9 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
-import org.zeroone.hub.ui.ChoiceItem
-import org.zeroone.hub.ui.ChoiceList
-import org.zeroone.hub.ui.SettingsCard
+import org.zeroone.hub.ui.HubChips
+import org.zeroone.hub.ui.HubGroup
 
 internal const val KEY_NOTIF_SHADE_STYLE = "zeroone_notif_shade_style"
 
@@ -71,53 +64,23 @@ fun NotificationShadeStyleCard() {
         )
     }
 
-    val choices = listOf(
-        ChoiceItem(
-            0,
-            stringResource(R.string.notif_style_m3_title),
-            stringResource(R.string.notif_style_m3_summary),
-            Icons.Rounded.AutoAwesome,
-        ),
-        ChoiceItem(
-            1,
-            stringResource(R.string.notif_style_glass_title),
-            stringResource(R.string.notif_style_glass_summary),
-            Icons.Rounded.BlurOn,
-        ),
-        ChoiceItem(
-            2,
-            stringResource(R.string.notif_style_hyperos_title),
-            stringResource(R.string.notif_style_hyperos_summary),
-            Icons.Rounded.WaterDrop,
-        ),
-        ChoiceItem(
-            3,
-            stringResource(R.string.notif_style_outline_title),
-            stringResource(R.string.notif_style_outline_summary),
-            Icons.Rounded.CropSquare,
-        ),
-        ChoiceItem(
-            4,
-            stringResource(R.string.notif_style_liquid_acrylic_title),
-            stringResource(R.string.notif_style_liquid_acrylic_summary),
-            Icons.Rounded.WaterDrop,
-        ),
-    )
-
-    SettingsCard(
-        title = stringResource(R.string.notif_style_section_title),
-        icon = Icons.Rounded.NotificationsActive,
-    ) {
-        NotificationShadeLivePreview(style = style)
-        Spacer(Modifier.height(10.dp))
-        ChoiceList(
-            choices = choices,
-            selected = style,
-            onSelect = { next ->
+    HubGroup(stringResource(R.string.notif_style_section_title)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) { NotificationShadeLivePreview(style = style) }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            HubChips(
+                options = listOf(
+                    R.string.notif_style_m3_title,
+                    R.string.notif_style_glass_title,
+                    R.string.notif_style_hyperos_title,
+                    R.string.notif_style_outline_title,
+                    R.string.notif_style_liquid_acrylic_title,
+                ).mapIndexed { i, title -> i to stringResource(title) },
+                selected = style,
+            ) { next ->
                 style = next
                 runCatching { Settings.Secure.putInt(cr, KEY_NOTIF_SHADE_STYLE, next) }
-            },
-        )
+            }
+        }
     }
 }
 
