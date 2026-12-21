@@ -366,6 +366,13 @@ fun InterfaceCategoryScreen(
                         },
                         onOpenDetails = { onOpen(Routes.NETWORK_SPEED) },
                     )
+                    HubSereneWellRow(
+                        title = stringResource(R.string.bat_studio_title),
+                        summary = stringResource(R.string.bat_studio_home_summary),
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        serene = serene,
+                        onClick = { onOpen(Routes.BATTERY_ICON_STYLE) },
+                    )
                     if (hasStatusBarTuner) {
                         HubSereneWellRow(
                             title = stringResource(R.string.home_status_bar_title),

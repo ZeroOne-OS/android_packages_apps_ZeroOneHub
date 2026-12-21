@@ -63,6 +63,7 @@ object Routes {
     const val LYRICS = "lyrics"
     const val HEADS_UP = "heads_up"
     const val NETWORK_SPEED = "network_speed"
+    const val BATTERY_ICON_STYLE = "battery_icon_style"
     const val REVANCED = "revanced"
     const val APP_SPOOF = "app_spoof"
     const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"

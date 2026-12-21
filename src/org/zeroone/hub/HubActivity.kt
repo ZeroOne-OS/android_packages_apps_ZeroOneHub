@@ -32,6 +32,7 @@ import org.zeroone.hub.screens.AppSpoofScreen
 import org.zeroone.hub.screens.AutoBrightnessCurveScreen
 import org.zeroone.hub.screens.AutoStartManagerScreen
 import org.zeroone.hub.screens.BackArrowStyleScreen
+import org.zeroone.hub.screens.BatteryIconStyleScreen
 import org.zeroone.hub.screens.ButtonActionsScreen
 import org.zeroone.hub.screens.ChargingHistoryScreen
 import org.zeroone.hub.screens.ClipboardGuardScreen
@@ -238,6 +239,7 @@ class HubActivity : ComponentActivity() {
                     }
                     composable(Routes.QS_ADVANCED) { QsAdvancedScreen(onBack = back) }
                     composable(Routes.QS_CUSTOMIZER) { QsCustomizerScreen(onBack = back) }
+                    composable(Routes.BATTERY_ICON_STYLE) { BatteryIconStyleScreen(onBack = back) }
                     composable(Routes.DYNAMIC_ISLAND_STYLE) {
                         DynamicIslandStyleScreen(
                             onOpenLiveStatus = { nav.navigate(Routes.feature("dynamic_bar")) },
