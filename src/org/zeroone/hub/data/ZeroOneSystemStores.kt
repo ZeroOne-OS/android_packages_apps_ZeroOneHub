@@ -379,7 +379,7 @@ object ClipboardHistoryStore {
         if (trimmed.isEmpty()) return load()
         val now = System.currentTimeMillis()
         val next = buildList {
-            add(ClipItem(now ^ trimmed.hashCode(), trimmed, "template", now, pinned = true))
+            add(ClipItem(now xor trimmed.hashCode().toLong(), trimmed, "template", now, pinned = true))
             addAll(load().filterNot { it.text == trimmed })
         }
         save(next)
