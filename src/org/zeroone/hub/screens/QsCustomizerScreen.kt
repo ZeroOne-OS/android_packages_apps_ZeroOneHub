@@ -141,7 +141,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
     var sliderPct by remember { mutableIntStateOf(getSecInt(KEY_SLIDER_PCT, 0)) }
     var mediaStyle by remember { mutableIntStateOf(getSecInt(KEY_MEDIA_STYLE, 0)) }
     var mediaBar by remember { mutableIntStateOf(getSecInt(KEY_MEDIA_BAR, 0)) }
-    var showWidget by remember { mutableStateOf(getSecInt(KEY_SHOW_WIDGET, 0) == 1) }
+    var widgetMode by remember { mutableIntStateOf(getSecInt(KEY_SHOW_WIDGET, 0).coerceIn(0, 3)) }
     var footerTelem by remember { mutableIntStateOf(getSecInt(KEY_FOOTER_TELEM, 0)) }
 
     var modMedia by remember(activePreset) { mutableStateOf(readModule(MOD_MEDIA, activePreset != 10)) }
@@ -206,7 +206,8 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
         sliderPct = sPct; putSecInt(KEY_SLIDER_PCT, sPct)
         mediaStyle = mStyle; putSecInt(KEY_MEDIA_STYLE, mStyle)
         mediaBar = mBar; putSecInt(KEY_MEDIA_BAR, mBar)
-        showWidget = wid; putSecInt(KEY_SHOW_WIDGET, if (wid) 1 else 0)
+        val widInt = if (wid) 1 else 0
+        widgetMode = widInt; putSecInt(KEY_SHOW_WIDGET, widInt)
         footerTelem = fTelem; putSecInt(KEY_FOOTER_TELEM, fTelem)
     }
 
@@ -269,7 +270,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                             opacity = 100; rimStyle = 0; morphStyle = 0
                             activeColor = 0; inactiveColor = 0
                             sliderPct = 0; mediaStyle = 0; mediaBar = 0
-                            showWidget = false; footerTelem = 0
+                            widgetMode = 0; footerTelem = 0
                             listOf(
                                 KEY_TILE_SIZE to 0, KEY_TILE_SPACING to 0, KEY_QS_CC_SHOW_LABELS to -1,
                                 KEY_TILE_SHAPE to 0, KEY_TILE_RADIUS to 20, KEY_CARD_RADIUS to -1,
@@ -299,7 +300,12 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
 
                 Spacer(Modifier.height(12.dp))
 
-                if (showWidget) {
+                if (widgetMode > 0) {
+                    val (wTitle, wSub, wPill) = when (widgetMode) {
+                        2 -> Triple("Team Sync", "Tue 09:00", "⏰ Tue 06:30")
+                        3 -> Triple("Wi-Fi · fakhrads", "866 Mbps · 5 GHz · -52 dBm", "193 GB free")
+                        else -> Triple("⚡ Charging · +44.2W", "4.21V · 10500 mA · Up 14h", "33.4°C · 5.4 GB")
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -313,9 +319,9 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
-                            Text("Mon, 21 Dec", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = serene.heroOnContent)
-                            Text("⏰ 06:30", style = MaterialTheme.typography.labelSmall, color = serene.heroOnContent.copy(alpha = 0.72f))
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(wTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = serene.heroOnContent, maxLines = 1)
+                            Text(wSub, style = MaterialTheme.typography.labelSmall, color = serene.heroOnContent.copy(alpha = 0.72f), maxLines = 1)
                         }
                         Box(
                             modifier = Modifier
@@ -323,7 +329,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                                 .background(previewActiveBg.copy(alpha = 0.25f))
                                 .padding(horizontal = 9.dp, vertical = 4.dp),
                         ) {
-                            Text("82% · 33.4°C", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = serene.heroOnContent)
+                            Text(wPill, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = serene.heroOnContent, maxLines = 1)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -756,13 +762,27 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                 serene = serene,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SleepToggleRow(
-                        icon = Icons.Rounded.Widgets,
-                        title = stringResource(R.string.qsc_widget_date_title),
-                        subtitle = stringResource(R.string.qsc_widget_date_sub),
-                        checked = showWidget,
-                        serene = serene,
-                    ) { showWidget = it; putSecInt(KEY_SHOW_WIDGET, if (it) 1 else 0) }
+                    Text(stringResource(R.string.qsc_widget_date_title), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            0 to stringResource(R.string.state_off),
+                            1 to stringResource(R.string.qsc_widget_mode_power),
+                            2 to stringResource(R.string.qsc_widget_mode_agenda),
+                            3 to stringResource(R.string.qsc_widget_mode_net),
+                        ).forEach { (m, lbl) ->
+                            val sel = widgetMode == m
+                            Surface(
+                                onClick = { haptic(Haptic.CLICK); widgetMode = m; putSecInt(KEY_SHOW_WIDGET, m) },
+                                shape = CircleShape,
+                                color = if (sel) serene.tonalActive else serene.well,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                border = if (sel) BorderStroke(1.dp, colors.primary.copy(alpha = 0.5f)) else null,
+                            ) {
+                                Text(lbl, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
                     SleepToggleRow(
                         icon = Icons.Rounded.MusicNote,
                         title = stringResource(R.string.qsc_mod_media),

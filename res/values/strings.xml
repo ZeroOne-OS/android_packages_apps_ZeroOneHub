@@ -1833,8 +1833,11 @@
     <string name="qsc_active_color">Active tile &amp; slider color</string>
     <string name="qsc_inactive_color">Inactive tile &amp; glass tint</string>
     <string name="qsc_sec_widgets">Widgets, Sliders &amp; Media</string>
-    <string name="qsc_widget_date_title">Date, Next Alarm &amp; Battery Widget</string>
-    <string name="qsc_widget_date_sub">Compact Control Center card showing date, upcoming alarm, and battery telemetry</string>
+    <string name="qsc_widget_date_title">QS Info Widget Card</string>
+    <string name="qsc_widget_date_sub">Non-redundant Control Center glance card</string>
+    <string name="qsc_widget_mode_power">Power &amp; Thermal</string>
+    <string name="qsc_widget_mode_agenda">Agenda &amp; Alarm</string>
+    <string name="qsc_widget_mode_net">Network &amp; Storage</string>
     <string name="qsc_footer_telem_label">Footer live telemetry pill</string>
     <string name="qsc_telem_temp">Temp °C</string>
     <string name="qsc_telem_ram">Free RAM</string>
