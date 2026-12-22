@@ -76,9 +76,11 @@ import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -90,6 +92,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -914,7 +917,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     val editorScheme = remember(context) {
         runCatching { dynamicDarkColorScheme(context) }.getOrElse { darkColorScheme() }
     }
-    MaterialTheme(colorScheme = editorScheme) {
+    EditorTheme(editorScheme) {
         val accent = MaterialTheme.colorScheme.primary
         val onAccent = MaterialTheme.colorScheme.onPrimary
         val shown = config.effective()
@@ -1278,6 +1281,14 @@ private fun moreSectionTitle(section: MoreSection): Int = when (section) {
 // =============================================================================================
 // Gallery
 // =============================================================================================
+
+/** The editor is dark in both themes, so its text and icons are light in both. */
+@Composable
+private fun EditorTheme(scheme: ColorScheme, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(LocalContentColor provides Color.White, content = content)
+    }
+}
 
 @Composable
 private fun LockStudioGallery(
