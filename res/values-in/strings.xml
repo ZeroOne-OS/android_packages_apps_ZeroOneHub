@@ -1990,7 +1990,7 @@
     <string name="ls_flowing_silky_northern_lights_waves">Gelombang aurora halus yang mengalir di belakang subjek.</string>
     <string name="ls_subtle_diagonal_atmospheric_rain_light">Garis cahaya hujan diagonal yang halus (berhenti otomatis di AOD).</string>
     <string name="ls_no_atmospheric_particle_overlay">Tanpa efek partikel.</string>
-    <string name="ls_clock_shrinks_smoothly_to_the">Jam mengecil ke bagian atas agar notifikasi tertata rapi di bawahnya.</string>
+    <string name="ls_clock_shrinks_smoothly_to_the">Jam naik dan mengecil saat kartu notifikasi butuh tempat. Kalau cuma ikon, jam tetap besar.</string>
     <string name="ls_subject_cutout_fades_out_while">Potongan subjek memudar sementara jam mempertahankan ukuran dan jaraknya.</string>
     <string name="ls_depth_cutout_stays_visible_notifications">Potongan depth tetap terlihat; notifikasi tidak menabrak jam.</string>
     <string name="ls_depth_cutout_imported">Potongan depth diimpor</string>

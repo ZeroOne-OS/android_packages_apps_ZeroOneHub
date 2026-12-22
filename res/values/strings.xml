@@ -2016,7 +2016,7 @@
     <string name="ls_flowing_silky_northern_lights_waves">Flowing silky northern-lights waves gliding behind the subject.</string>
     <string name="ls_subtle_diagonal_atmospheric_rain_light">Subtle diagonal atmospheric rain-light streaks (auto-paused on AOD).</string>
     <string name="ls_no_atmospheric_particle_overlay">No atmospheric particle overlay.</string>
-    <string name="ls_clock_shrinks_smoothly_to_the">Clock shrinks smoothly to the top header so notifications sit cleanly below.</string>
+    <string name="ls_clock_shrinks_smoothly_to_the">Clock moves up and shrinks when notification cards need the space. It stays large when there are only icons.</string>
     <string name="ls_subject_cutout_fades_out_while">Subject cutout fades out while the clock keeps its size and spacing.</string>
     <string name="ls_depth_cutout_stays_visible_notifications">Depth cutout stays visible; notifications avoid colliding with the clock.</string>
     <string name="ls_depth_cutout_imported">Depth cutout imported</string>
