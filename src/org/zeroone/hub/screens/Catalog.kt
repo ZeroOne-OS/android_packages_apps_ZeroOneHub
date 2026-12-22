@@ -95,6 +95,12 @@ object Routes {
     const val SOUND_CALL_STUDIO = "sound_call_studio"
     const val GESTURES_STUDIO = "gestures_studio"
     const val DEVICE_CARE = "device_care"
+    const val AD_BLOCK = "ad_block"
+    const val AD_BLOCK_FIX = "ad_block_fix"
+    const val AD_BLOCK_APPS = "ad_block_apps"
+    const val AD_BLOCK_RULES = "ad_block_rules"
+    const val AD_BLOCK_LOG = "ad_block_log"
+    const val AD_BLOCK_LISTS = "ad_block_lists"
     // filter: a group of rules to show first (display, network, privacy, battery, notifications)
     const val APP_RULES = "app_rules?filter={filter}"
     fun appRules(filter: String? = null) = if (filter == null) "app_rules" else "app_rules?filter=$filter"

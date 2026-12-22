@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Style
@@ -85,6 +86,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.zeroone.hub.R
+import org.zeroone.hub.data.AdBlock
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.Integrity
@@ -429,6 +431,9 @@ fun PrivacyCategoryScreen(
                 ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }.getOrNull()
     }
+    val adBlockLabel = stringResource(
+        if (remember(resumeTick) { AdBlock.current(context).on }) R.string.state_on else R.string.state_off,
+    )
     val hasRevanced = remember { HubSettings.revancedInstalled() }
     val revancedLabel = stringResource(
         if (remember(resumeTick) { HubSettings.revancedEnabled() }) R.string.state_on else R.string.state_off,
@@ -525,6 +530,14 @@ fun PrivacyCategoryScreen(
                             onClick = { runCatching { context.startActivity(cloaxIntent) } },
                         )
                     }
+                    HubSereneWellRow(
+                        title = stringResource(R.string.ab_title),
+                        summary = stringResource(R.string.ab_home_summary),
+                        icon = Icons.Rounded.Shield,
+                        trailingValue = adBlockLabel,
+                        serene = serene,
+                        onClick = { onOpen(Routes.AD_BLOCK) },
+                    )
                     HubSereneWellRow(
                         title = stringResource(R.string.app_spoof_title),
                         summary = stringResource(R.string.app_spoof_summary),

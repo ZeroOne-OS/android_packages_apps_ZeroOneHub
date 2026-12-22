@@ -69,6 +69,12 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- Loads the ad blocking lists again, once a day on Wi-Fi -->
+        <service
+            android:name="org.zeroone.hub.AdBlockJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name="org.zeroone.hub.BootReceiver"
             android:exported="false">
@@ -116,6 +122,17 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_clipboard_history"
             android:label="@string/clip_hist_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="org.zeroone.hub.tiles.AdBlockTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_ad_block"
+            android:label="@string/ab_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

@@ -25,6 +25,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import org.zeroone.hub.screens.AdBlockAppsScreen
+import org.zeroone.hub.screens.AdBlockFixScreen
+import org.zeroone.hub.screens.AdBlockListsScreen
+import org.zeroone.hub.screens.AdBlockLogScreen
+import org.zeroone.hub.screens.AdBlockRulesScreen
+import org.zeroone.hub.screens.AdBlockScreen
 import org.zeroone.hub.screens.AboutScreen
 import org.zeroone.hub.screens.AppRulesAppScreen
 import org.zeroone.hub.screens.AppRulesScreen
@@ -105,6 +111,7 @@ class HubActivity : ComponentActivity() {
                         "org.zeroone.hub.tiles.ZeroFreezeTileService" -> Routes.ZERO_FREEZE
                         "org.zeroone.hub.tiles.PerfProfileTileService" -> Routes.PERF_PROFILES
                         "org.zeroone.hub.tiles.ClipboardHistoryTileService" -> Routes.CLIPBOARD_HISTORY
+                        "org.zeroone.hub.tiles.AdBlockTileService" -> Routes.AD_BLOCK
                         "org.zeroone.hub.tiles.PrivateDnsTileService" -> Routes.SECURITY_GUARD
                         "org.zeroone.hub.tiles.NfcAutoOffTileService" -> Routes.SECURITY_GUARD
                         "org.zeroone.hub.tiles.SmartPixelsTileService" -> Routes.DISPLAY_AOD_STUDIO
@@ -260,6 +267,12 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.HEADS_UP) { HeadsUpScreen(onBack = back) }
                     composable(Routes.NETWORK_SPEED) { NetworkSpeedScreen(onBack = back) }
                     composable(Routes.REVANCED) { ReVancedScreen(onBack = back) }
+                    composable(Routes.AD_BLOCK) { AdBlockScreen(onOpen = { nav.navigate(it) }, onBack = back) }
+                    composable(Routes.AD_BLOCK_FIX) { AdBlockFixScreen(onBack = back) }
+                    composable(Routes.AD_BLOCK_APPS) { AdBlockAppsScreen(onBack = back) }
+                    composable(Routes.AD_BLOCK_RULES) { AdBlockRulesScreen(onBack = back) }
+                    composable(Routes.AD_BLOCK_LOG) { AdBlockLogScreen(onBack = back) }
+                    composable(Routes.AD_BLOCK_LISTS) { AdBlockListsScreen(onBack = back) }
                     composable(Routes.APP_SPOOF) { AppSpoofScreen(onBack = back) }
                     composable(Routes.AUTO_BRIGHTNESS_CURVE) { AutoBrightnessCurveScreen(onBack = back) }
                     composable(Routes.HAPTICS_STUDIO) { HapticsStudioScreen(onBack = back) }

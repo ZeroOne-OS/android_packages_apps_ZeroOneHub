@@ -16,6 +16,7 @@ import android.content.Intent
 import android.util.Log
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import org.zeroone.hub.data.AdBlock
 import org.zeroone.hub.data.DuckRkp
 import org.zeroone.hub.data.PifProfiles
 
@@ -67,9 +68,11 @@ class PifRefreshJob : JobService() {
     }
 }
 
-/** Schedules PifRefreshJob after boot, for phones where the Hub has not been opened yet. */
+/** After boot, for phones where the Hub has not been opened yet: the daily jobs, and ad blocking. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) PifRefreshJob.schedule(context)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        PifRefreshJob.schedule(context)
+        AdBlock.restore(context)
     }
 }
