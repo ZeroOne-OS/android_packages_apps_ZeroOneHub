@@ -5,6 +5,10 @@
 
 package org.zeroone.hub.screens
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.icu.util.ULocale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Rule
 import androidx.compose.runtime.Composable
@@ -28,6 +32,11 @@ import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.HubValueRow
 
+/** "2.5 mm" in the language of the phone. */
+private fun millimetres(value: Float): String =
+    MeasureFormat.getInstance(ULocale.getDefault(), MeasureFormat.FormatWidth.SHORT)
+        .format(Measure(value, MeasureUnit.MILLIMETER))
+
 private fun window(raw: String) = raw.replace("-", " – ")
 
 /** Always-on display hours, extra dim, the battery line and Smart Pixels. */
@@ -38,7 +47,8 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     var aodWindow by remember { mutableStateOf(readSysString(context, "zeroone_aod_schedule_window", "07:00-23:00")) }
     var dimWindow by remember { mutableStateOf(readSysString(context, "zeroone_extra_dim_schedule", "")) }
     var barMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_mode", 0)) }
-    var barThickness by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_thickness", 2)) }
+    var barTenthsMm by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_tenths_mm", 5)) }
+    var ringThickness by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_thickness", 2)) }
     var spMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_mode", 0)) }
     var spPct by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_pct", 25)) }
 
@@ -100,17 +110,31 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                     barMode = it
                     writeSysInt(context, "zeroone_battery_bar_mode", it)
                 }
-                if (barMode != 0) {
-                    HubSliderRow(
+                when (barMode) {
+                    // A real length: people ask for a bar they can see, not for a number of dp
+                    1 -> HubSliderRow(
                         title = stringResource(R.string.disp2_bar_thick),
-                        valueText = stringResource(R.string.disp2_dp, barThickness),
-                        value = barThickness.toFloat(),
+                        valueText = millimetres(barTenthsMm / 10f),
+                        value = barTenthsMm.toFloat(),
+                        range = 5f..50f,
+                        steps = 8,
+                    ) {
+                        val tenths = (it / 5f).roundToInt() * 5
+                        if (tenths != barTenthsMm) {
+                            barTenthsMm = tenths
+                            writeSysInt(context, "zeroone_battery_bar_tenths_mm", tenths)
+                        }
+                    }
+                    2 -> HubSliderRow(
+                        title = stringResource(R.string.disp2_bar_thick),
+                        valueText = stringResource(R.string.disp2_dp, ringThickness),
+                        value = ringThickness.toFloat(),
                         range = 1f..5f,
                         steps = 3,
                     ) {
                         val dp = it.roundToInt()
-                        if (dp != barThickness) {
-                            barThickness = dp
+                        if (dp != ringThickness) {
+                            ringThickness = dp
                             writeSysInt(context, "zeroone_battery_bar_thickness", dp)
                         }
                     }

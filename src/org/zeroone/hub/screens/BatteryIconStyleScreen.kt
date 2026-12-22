@@ -36,14 +36,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,10 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,6 +92,9 @@ private const val STYLE_TEXT = 2
 
 private const val PERCENT_INSIDE = 1
 private const val PERCENT_BESIDE = 2
+
+/** Digits are round at the corners, so their box may stick out of the circle a little. */
+private const val ROUND_FIT = 1.04f
 
 private enum class PreviewState(val title: Int) {
     NORMAL(R.string.bat2_normal),
@@ -273,7 +278,7 @@ private fun BatteryPreviewIcon(
     ink: Color,
     heightDp: Float,
 ) {
-    val textMeasurer = rememberTextMeasurer()
+    val levelText = remember { BatteryLevelText() }
     if (styleId == 2) {
         Text(
             text = "$level%",
@@ -290,7 +295,7 @@ private fun BatteryPreviewIcon(
     }
 
     val aspect = when (styleId) {
-        9 -> 8.6f / 13f
+        9 -> (if (showInside) 10.4f else 8.6f) / 13f
         1, 3, 5, 11, 13 -> 1f
         else -> 2f
     }
@@ -311,24 +316,31 @@ private fun BatteryPreviewIcon(
     val trackCol = ink.copy(alpha = 0.28f)
     val frac = level.coerceIn(0, 100) / 100f
 
-    Canvas(modifier = Modifier.size(width = w, height = h)) {
+    val levelInside = showInside && level < 100
+
+    Canvas(
+        modifier = Modifier.size(width = w, height = h)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+    ) {
         fun drawCenteredLevel(
             bx: Float, by: Float, bw: Float, bh: Float,
             cx1: Float, cy1: Float, cx2: Float, cy2: Float,
-            spSize: Float,
+            maxWidth: Float,
+            maxHeight: Float = bh * LEVEL_HEIGHT,
+            condense: Float = 1f,
         ) {
-            val res = textMeasurer.measure(
-                text = level.toString(),
-                style = TextStyle(fontSize = spSize.sp, fontWeight = FontWeight.ExtraBold),
-            )
-            val tx = bx + (bw - res.size.width) / 2f
-            val ty = by + (bh - res.size.height) / 2f
-            drawText(res, color = ink, topLeft = Offset(tx, ty))
+            levelText.fit(level, maxWidth, maxHeight, condense = condense)
+            val cx = bx + bw / 2f
+            val cy = by + bh / 2f
+            levelText.draw(this, cx, cy, ink)
             if (cx2 > cx1 && cy2 > cy1) {
-                clipRect(cx1, cy1, cx2, cy2) {
-                    drawText(res, color = glyphOnFill, topLeft = Offset(tx, ty))
-                }
+                clipRect(cx1, cy1, cx2, cy2) { levelText.draw(this, cx, cy, glyphOnFill) }
             }
+        }
+
+        fun drawRoundLevel(inner: Float) {
+            levelText.fit(level, inner, inner, maxDiagonal = inner * ROUND_FIT)
+            levelText.draw(this, size.width / 2f, size.height / 2f, ink)
         }
 
         when (styleId) {
@@ -348,10 +360,10 @@ private fun BatteryPreviewIcon(
                     Size(capW, size.height * 0.40f),
                     CornerRadius(capW / 2f, capW / 2f),
                 )
-                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, 8.5f)
+                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, bw * 0.8f)
             }
             1, 3 -> { // Circle / Dotted circle
-                val sw = size.height / 6f
+                val sw = size.height / if (levelInside) 10f else 6.5f
                 val r = size.minDimension / 2f - sw / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(trackCol, r, c, style = Stroke(sw))
@@ -367,16 +379,20 @@ private fun BatteryPreviewIcon(
                         pathEffect = if (styleId == 3) PathEffect.dashPathEffect(floatArrayOf(4f, 3f), 0f) else null,
                     ),
                 )
-                if (showInside && level < 100) {
-                    val res = textMeasurer.measure(level.toString(), TextStyle(fontSize = 7.sp, fontWeight = FontWeight.Bold, color = ink))
-                    drawText(res, topLeft = Offset(c.x - res.size.width / 2f, c.y - res.size.height / 2f))
-                }
+                if (levelInside) drawRoundLevel((r - sw / 2f) * 2f)
             }
             5 -> { // Full filled circle
                 val r = size.minDimension / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(trackCol, r, c)
                 drawCircle(fillCol, r * frac, c)
+                if (levelInside) {
+                    levelText.fit(level, size.width, size.height, maxDiagonal = r * 2f * ROUND_FIT)
+                    levelText.draw(this, c.x, c.y, fillCol)
+                    clipPath(Path().apply { addOval(Rect(c, r * frac)) }) {
+                        levelText.draw(this, c.x, c.y, glyphOnFill)
+                    }
+                }
             }
             6 -> { // iOS capsule
                 val sw = (size.height * 0.085f).coerceAtLeast(1.2f)
@@ -394,7 +410,7 @@ private fun BatteryPreviewIcon(
                 clipRect(pad, pad, pad + fw, pad + ih) {
                     drawRoundRect(fillCol, Offset(pad, pad), Size(iw, ih), CornerRadius((cr - pad).coerceAtLeast(1f)))
                 }
-                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, pad, pad, pad + fw, pad + ih, 8.5f)
+                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, pad, pad, pad + fw, pad + ih, bw - pad * 3f)
             }
             7 -> { // HyperOS pill
                 val sw = (size.height * 0.105f).coerceAtLeast(1.4f)
@@ -409,7 +425,7 @@ private fun BatteryPreviewIcon(
                 }
                 drawRoundRect(ink.copy(alpha = 0.72f), Offset(sw / 2f, sw / 2f), Size(bw - sw, size.height - sw), CornerRadius(cr, cr), style = Stroke(sw))
                 drawRoundRect(ink.copy(alpha = 0.72f), Offset(bw + gap, size.height * 0.31f), Size(capW, size.height * 0.38f), CornerRadius(capW / 2f, capW / 2f))
-                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, 8.5f)
+                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, bw - sw * 4f)
             }
             8 -> { // One UI 7 capless stadium pill
                 val cr = size.height / 2f
@@ -418,7 +434,7 @@ private fun BatteryPreviewIcon(
                 clipRect(0f, 0f, fw, size.height) {
                     drawRoundRect(fillCol, Offset.Zero, size, CornerRadius(cr, cr))
                 }
-                if (showInside) drawCenteredLevel(0f, 0f, size.width, size.height, 0f, 0f, fw, size.height, 9f)
+                if (showInside) drawCenteredLevel(0f, 0f, size.width, size.height, 0f, 0f, fw, size.height, size.width - cr)
             }
             9 -> { // Classic portrait
                 val capH = size.height * 0.10f
@@ -426,7 +442,7 @@ private fun BatteryPreviewIcon(
                 val bodyTop = capH + size.height * 0.03f
                 val bh = size.height - bodyTop
                 val cr = size.width * 0.22f
-                val sw = (size.width * 0.11f).coerceAtLeast(1.2f)
+                val sw = (size.width * if (levelInside) 0.07f else 0.11f).coerceAtLeast(1.2f)
                 drawRoundRect(ink.copy(alpha = 0.55f), Offset((size.width - capW) / 2f, 0f), Size(capW, capH), CornerRadius(capH / 2f, capH / 2f))
                 drawRoundRect(trackCol, Offset(0f, bodyTop), Size(size.width, bh), CornerRadius(cr, cr))
                 val fh = bh * frac
@@ -435,6 +451,12 @@ private fun BatteryPreviewIcon(
                     drawRoundRect(fillCol, Offset(0f, bodyTop), Size(size.width, bh), CornerRadius(cr, cr))
                 }
                 drawRoundRect(ink.copy(alpha = 0.55f), Offset(sw / 2f, bodyTop + sw / 2f), Size(size.width - sw, bh - sw), CornerRadius(cr, cr), style = Stroke(sw))
+                if (levelInside) {
+                    drawCenteredLevel(
+                        0f, bodyTop, size.width, bh, 0f, ft, size.width, bodyTop + bh,
+                        size.width - sw * 3f, condense = 0.88f,
+                    )
+                }
             }
             10 -> { // 5-bar segments
                 val sw = (size.height * 0.09f).coerceAtLeast(1.2f)
@@ -450,25 +472,29 @@ private fun BatteryPreviewIcon(
                 val segW = (bw - px * 2f - segGap * 4f) / 5f
                 val segH = size.height - py * 2f
                 val scr = (segW * 0.38f).coerceAtLeast(1f)
+                // The segments step back behind a level
+                val segAlpha = if (showInside) 0.45f else 1f
                 for (i in 0 until 5) {
                     val sf = ((level - i * 20f) / 20f).coerceIn(0f, 1f)
                     val sx = px + i * (segW + segGap)
-                    drawRoundRect(trackCol, Offset(sx, py), Size(segW, segH), CornerRadius(scr, scr))
+                    drawRoundRect(trackCol.copy(alpha = trackCol.alpha * segAlpha), Offset(sx, py), Size(segW, segH), CornerRadius(scr, scr))
                     if (sf > 0.05f) {
-                        drawRoundRect(fillCol.copy(alpha = 0.35f + 0.65f * sf), Offset(sx, py), Size(segW, segH), CornerRadius(scr, scr))
+                        drawRoundRect(fillCol.copy(alpha = (0.35f + 0.65f * sf) * segAlpha), Offset(sx, py), Size(segW, segH), CornerRadius(scr, scr))
                     }
+                }
+                if (showInside) {
+                    levelText.fit(level, bw - sw * 4f, size.height * LEVEL_HEIGHT)
+                    levelText.clearRim(this, bw / 2f, size.height / 2f, sw)
+                    levelText.draw(this, bw / 2f, size.height / 2f, ink)
                 }
             }
             11 -> { // 270° Gauge Ring
-                val sw = size.height / 5.2f
+                val sw = size.height / if (levelInside) 9f else 5.2f
                 val r = size.minDimension / 2f - sw / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawArc(trackCol, 135f, 270f, false, Offset(c.x - r, c.y - r), Size(r * 2f, r * 2f), style = Stroke(sw, cap = StrokeCap.Round))
                 drawArc(fillCol, 135f, 270f * frac, false, Offset(c.x - r, c.y - r), Size(r * 2f, r * 2f), style = Stroke(sw, cap = StrokeCap.Round))
-                if (showInside && level < 100) {
-                    val res = textMeasurer.measure(level.toString(), TextStyle(fontSize = 7.sp, fontWeight = FontWeight.ExtraBold, color = ink))
-                    drawText(res, topLeft = Offset(c.x - res.size.width / 2f, c.y - res.size.height / 2f))
-                }
+                if (levelInside) drawRoundLevel((r - sw / 2f) * 2f)
             }
             12 -> { // ZeroOne Prism gloss pill
                 val sw = (size.height * 0.085f).coerceAtLeast(1.2f)
@@ -489,10 +515,10 @@ private fun BatteryPreviewIcon(
                     style = Stroke(sw),
                 )
                 drawRoundRect(ink.copy(alpha = 0.65f), Offset(bw + gap, size.height * 0.33f), Size(capW, size.height * 0.34f), CornerRadius(capW / 2f, capW / 2f))
-                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, 8.5f)
+                if (showInside) drawCenteredLevel(0f, 0f, bw, size.height, 0f, 0f, fw, size.height, bw - sw * 4f)
             }
             13 -> { // Squircle tank
-                val sw = (size.height * 0.10f).coerceAtLeast(1.3f)
+                val sw = (size.height * if (levelInside) 0.07f else 0.10f).coerceAtLeast(1.3f)
                 val cr = size.minDimension * 0.30f
                 drawRoundRect(trackCol, Offset.Zero, size, CornerRadius(cr, cr))
                 val fh = size.height * frac
@@ -501,7 +527,7 @@ private fun BatteryPreviewIcon(
                     drawRoundRect(fillCol, Offset.Zero, size, CornerRadius(cr, cr))
                 }
                 drawRoundRect(ink.copy(alpha = 0.60f), Offset(sw / 2f, sw / 2f), Size(size.width - sw, size.height - sw), CornerRadius(cr, cr), style = Stroke(sw))
-                if (showInside && level < 100) drawCenteredLevel(0f, 0f, size.width, size.height, 0f, ft, size.width, size.height, 7.5f)
+                if (levelInside) drawCenteredLevel(0f, 0f, size.width, size.height, 0f, ft, size.width, size.height, size.width - sw * 3.4f)
             }
         }
     }
