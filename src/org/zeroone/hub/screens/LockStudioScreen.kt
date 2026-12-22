@@ -16,6 +16,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -41,8 +42,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -95,6 +96,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -114,10 +116,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -134,7 +138,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -269,16 +275,48 @@ private fun notifBehaviorHint(behavior: Int): String = when (behavior) {
     else -> stringResource(R.string.ls_depth_cutout_stays_visible_notifications)
 }
 
+/**
+ * Saves the config off the main thread, and only once a slider or a drag comes to rest. SystemUI
+ * reads the whole config again after every save, so saving each step made both of them stutter.
+ */
+private class ConfigSaver(private val context: Context, private val scope: CoroutineScope) {
+    private val lock = Any()
+    private var latest: LockStudioConfig? = null
+    private var job: Job? = null
+
+    fun save(config: LockStudioConfig) {
+        synchronized(lock) { latest = config }
+        job?.cancel()
+        job = scope.launch {
+            delay(SAVE_DELAY_MS)
+            withContext(Dispatchers.IO) { write() }
+        }
+    }
+
+    /** Writes what is still waiting, now. For leaving the editor or the screen. */
+    fun flush() {
+        job?.cancel()
+        write()
+    }
+
+    private fun write() = synchronized(lock) {
+        latest?.let { LockStudioStore.saveConfig(context, it) }
+        latest = null
+    }
+
+    private companion object {
+        const val SAVE_DELAY_MS = 150L
+    }
+}
+
 @Composable
-private fun rememberLiveStudioGyro(active: Boolean): Pair<Float, Float> {
+private fun rememberLiveStudioGyro(active: Boolean): State<Offset> {
     val context = LocalContext.current
-    var tiltX by remember { mutableFloatStateOf(0f) }
-    var tiltY by remember { mutableFloatStateOf(0f) }
+    val tilt = remember { mutableStateOf(Offset.Zero) }
 
     DisposableEffect(context, active) {
         if (!active) {
-            tiltX = 0f
-            tiltY = 0f
+            tilt.value = Offset.Zero
             return@DisposableEffect onDispose {}
         }
         val sm = context.getSystemService(SensorManager::class.java)
@@ -308,8 +346,7 @@ private fun rememberLiveStudioGyro(active: Boolean): Pair<Float, Float> {
                 val dy = ((gy - refY) * 2.2f).coerceIn(-1f, 1f)
                 smoothX += (dx - smoothX) * 0.16f
                 smoothY += (dy - smoothY) * 0.16f
-                tiltX = smoothX
-                tiltY = smoothY
+                tilt.value = Offset(smoothX, smoothY)
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -321,7 +358,7 @@ private fun rememberLiveStudioGyro(active: Boolean): Pair<Float, Float> {
             runCatching { sm.unregisterListener(listener) }
         }
     }
-    return tiltX to tiltY
+    return tilt
 }
 
 /** Keeps the person's depth tuning when another clock style is applied. */
@@ -353,6 +390,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptic()
+    val view = LocalView.current
     val density = LocalDensity.current.density
 
     var config by remember { mutableStateOf(LockStudioStore.loadConfig(context)) }
@@ -393,15 +431,18 @@ fun LockStudioScreen(onBack: () -> Unit) {
     }
     val screenAspect = screenSize.width.toFloat() / screenSize.height
 
-    val (liveGyroX, liveGyroY) = rememberLiveStudioGyro(active = editing && !manualTiltMode && !aodPreview)
-    val effectiveTiltX = if (manualTiltMode) manualTiltX else liveGyroX
-    val effectiveTiltY = if (manualTiltMode) manualTiltY else liveGyroY
+    // Never read here: the sensor would recompose the whole screen many times a second.
+    val liveTilt = rememberLiveStudioGyro(active = editing && !manualTiltMode && !aodPreview)
+    val clockDrag = remember { LockStudioClockDrag() }
+    val saver = remember(context) { ConfigSaver(context.applicationContext, scope) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(context, lifecycleOwner) {
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 reloadTick++
+            } else if (event == Lifecycle.Event.ON_PAUSE) {
+                saver.flush()
             }
         }
         val wallpaperReceiver = object : BroadcastReceiver() {
@@ -420,6 +461,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
             runCatching { context.unregisterReceiver(wallpaperReceiver) }
+            saver.flush()
             LockStudioAiSegmenter.release()
         }
     }
@@ -453,7 +495,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
             }
         }
         config = next
-        LockStudioStore.saveConfig(context, next)
+        saver.save(next)
     }
 
     fun performUndo() {
@@ -462,7 +504,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
         undoStack = undoStack.dropLast(1)
         lastUndoPushMs = 0L
         config = last
-        LockStudioStore.saveConfig(context, last)
+        saver.save(last)
     }
 
     // ---------------------------------------------------------------------------------------
@@ -502,7 +544,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
         if (base.depthFit == LockStudioConst.FIT_AUTO && !base.fitManual) {
             val fit = withContext(Dispatchers.Default) { LockStudioDepthFit.fit(base, grid, w, h, density) }
             coverage = fit.coverage
-            if (fit.dy != base.fitDy || fit.scale != base.fitScale || fit.front != base.fitFront) {
+            // A drag that started meanwhile decides the place itself.
+            val changed = fit.dy != base.fitDy || fit.scale != base.fitScale || fit.front != base.fitFront
+            if (changed && !clockDrag.active) {
                 updateConfig(recordUndo = false) {
                     it.copy(fitDy = fit.dy, fitScale = fit.scale, fitFront = fit.front)
                 }
@@ -669,8 +713,9 @@ fun LockStudioScreen(onBack: () -> Unit) {
         val snap = editSnapshot
         if (!keep && snap != null && snap != config) {
             config = snap
-            LockStudioStore.saveConfig(context, snap)
+            saver.save(snap)
         }
+        saver.flush()
         editSnapshot = null
         sheet = StudioSheet.NONE
         moreSection = null
@@ -932,16 +977,18 @@ fun LockStudioScreen(onBack: () -> Unit) {
                 subjectCutout = subjectImg,
                 aodPreview = aodPreview,
                 notifPreview = notifPreview,
-                tiltX = effectiveTiltX,
-                tiltY = effectiveTiltY,
+                tilt = { if (manualTiltMode) Offset(manualTiltX, manualTiltY) else liveTilt.value },
                 interactiveDrag = sheet == StudioSheet.NONE,
-                onDragOffset = { nx, ny ->
+                drag = clockDrag,
+                onClockPlaced = { x, y, scale ->
+                    // Every drag is its own undo step.
+                    lastUndoPushMs = 0L
                     // What the person sees becomes their own placement; Auto-fit then only reports.
                     updateConfig {
                         it.copy(
-                            offsetX = nx,
-                            offsetY = ny,
-                            scale = shown.scale,
+                            offsetX = x,
+                            offsetY = y,
+                            scale = scale,
                             fitDy = 0f,
                             fitScale = 1f,
                             fitFront = false,
@@ -949,18 +996,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
                         )
                     }
                 },
-                onPinchScale = { ns ->
-                    updateConfig {
-                        it.copy(
-                            scale = ns,
-                            offsetY = shown.offsetY,
-                            fitDy = 0f,
-                            fitScale = 1f,
-                            fitFront = false,
-                            fitManual = it.depthEnabled && it.depthFit == LockStudioConst.FIT_AUTO,
-                        )
-                    }
-                },
+                onClockCentered = { view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK) },
                 onDoubleTapReset = {
                     haptic(Haptic.CLICK)
                     updateConfig { it.copy(offsetX = 0f, offsetY = -0.14f, fitManual = false) }
@@ -979,7 +1015,7 @@ fun LockStudioScreen(onBack: () -> Unit) {
 
             // Dashed outline: the clock can be tapped.
             if (sheet == StudioSheet.NONE && !aodPreview) {
-                Canvas(Modifier.fillMaxSize()) {
+                Canvas(Modifier.fillMaxSize().graphicsLayer { clockDrag.run { applyDrag() } }) {
                     val box = lockStudioClockBox(shown, size.width, size.height, density)
                     val pad = 10.dp.toPx()
                     drawRoundRect(
@@ -1450,8 +1486,6 @@ private fun LockStudioGallery(
                     subjectCutout = subjectImg,
                     aodPreview = false,
                     notifPreview = false,
-                    tiltX = 0f,
-                    tiltY = 0f,
                     interactiveDrag = false,
                     modifier = Modifier
                         .aspectRatio(screenAspect)
@@ -2088,8 +2122,6 @@ private fun PresetGalleryBlock(
                     subjectCutout = null,
                     aodPreview = false,
                     notifPreview = false,
-                    tiltX = 0f,
-                    tiltY = 0f,
                     interactiveDrag = false,
                     modifier = Modifier
                         .fillMaxWidth()

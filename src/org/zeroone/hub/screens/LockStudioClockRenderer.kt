@@ -20,7 +20,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -231,11 +230,13 @@ fun LockStudioPreviewCanvas(
     subjectCutout: ImageBitmap?,
     aodPreview: Boolean,
     notifPreview: Boolean,
-    tiltX: Float,
-    tiltY: Float,
+    /** Read while drawing only, so a moving phone does not recompose the preview. */
+    tilt: () -> Offset = { Offset.Zero },
     interactiveDrag: Boolean = true,
-    onDragOffset: ((newOffsetX: Float, newOffsetY: Float) -> Unit)? = null,
-    onPinchScale: ((newScale: Float) -> Unit)? = null,
+    /** Lets the clock be dragged and pinched; the result comes once, in [onClockPlaced]. */
+    drag: LockStudioClockDrag? = null,
+    onClockPlaced: ((offsetX: Float, offsetY: Float, scale: Float) -> Unit)? = null,
+    onClockCentered: () -> Unit = {},
     onDoubleTapReset: (() -> Unit)? = null,
     /** A single tap at (x, y) on a canvas of (w, h) px, for the editor's tap-the-clock. */
     onTapAt: ((x: Float, y: Float, w: Float, h: Float) -> Unit)? = null,
@@ -243,8 +244,10 @@ fun LockStudioPreviewCanvas(
 ) {
     val context = LocalContext.current
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
-    var isDragging by remember { mutableStateOf(false) }
-    // The tap detector below is installed once; read the latest callbacks through these.
+    // The detectors below are installed once; read the latest values through these.
+    val latestConfig by rememberUpdatedState(config)
+    val latestOnClockPlaced by rememberUpdatedState(onClockPlaced)
+    val latestOnClockCentered by rememberUpdatedState(onClockCentered)
     val latestOnTapAt by rememberUpdatedState(onTapAt)
     val latestOnDoubleTapReset by rememberUpdatedState(onDoubleTapReset)
 
@@ -288,45 +291,34 @@ fun LockStudioPreviewCanvas(
             .background(Color.Black)
             .onSizeChanged { canvasSize = it }
             .then(
-                if (interactiveDrag && onDragOffset != null) {
+                if (interactiveDrag && drag != null) {
+                    Modifier.pointerInput(drag) {
+                        detectClockDrag(
+                            drag = drag,
+                            config = { latestConfig },
+                            onCenter = { latestOnClockCentered() },
+                            onPlaced = { x, y, scale -> latestOnClockPlaced?.invoke(x, y, scale) },
+                        )
+                    }
+                } else {
                     Modifier
-                        .pointerInput(config.offsetX, config.offsetY, config.scale, canvasSize) {
-                            var curX = config.offsetX
-                            var curY = config.offsetY
-                            var curScale = config.scale
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                isDragging = true
-                                val w = canvasSize.width.coerceAtLeast(1).toFloat()
-                                val h = canvasSize.height.coerceAtLeast(1).toFloat()
-                                if (pan != Offset.Zero) {
-                                    curX = (curX + pan.x / w).coerceIn(-0.42f, 0.42f)
-                                    curY = (curY + pan.y / h).coerceIn(-0.38f, 0.40f)
-                                    val snappedX = if (abs(curX) < 0.025f) 0f else curX
-                                    onDragOffset(snappedX, curY)
-                                }
-                                if (onPinchScale != null && abs(zoom - 1f) > 0.004f) {
-                                    curScale = (curScale * zoom).coerceIn(0.50f, 2.0f)
-                                    onPinchScale(curScale)
-                                }
-                            }
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onTap = { pos ->
-                                    isDragging = false
-                                    latestOnTapAt?.invoke(
-                                        pos.x,
-                                        pos.y,
-                                        canvasSize.width.toFloat(),
-                                        canvasSize.height.toFloat(),
-                                    )
-                                },
-                                onDoubleTap = {
-                                    isDragging = false
-                                    latestOnDoubleTapReset?.invoke()
-                                },
-                            )
-                        }
+                }
+            )
+            .then(
+                if (onTapAt != null || onDoubleTapReset != null) {
+                    Modifier.pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = { pos ->
+                                latestOnTapAt?.invoke(
+                                    pos.x,
+                                    pos.y,
+                                    canvasSize.width.toFloat(),
+                                    canvasSize.height.toFloat(),
+                                )
+                            },
+                            onDoubleTap = { latestOnDoubleTapReset?.invoke() },
+                        )
+                    }
                 } else {
                     Modifier
                 }
@@ -372,8 +364,8 @@ fun LockStudioPreviewCanvas(
                                 .border(1.dp, Color(primaryArgb).copy(alpha = 0.42f), RoundedCornerShape(16.dp))
                                 .graphicsLayer {
                                     renderEffect = bgBlur
-                                    translationX = -tiltX * maxShiftPx * 0.35f
-                                    translationY = -tiltY * maxShiftPx * 0.35f
+                                    translationX = -tilt().x * maxShiftPx * 0.35f
+                                    translationY = -tilt().y * maxShiftPx * 0.35f
                                 },
                         )
                     }
@@ -390,8 +382,8 @@ fun LockStudioPreviewCanvas(
                             renderEffect = bgBlur
                             scaleX = 1.06f
                             scaleY = 1.06f
-                            translationX = -tiltX * maxShiftPx * 0.45f
-                            translationY = -tiltY * maxShiftPx * 0.45f
+                            translationX = -tilt().x * maxShiftPx * 0.45f
+                            translationY = -tilt().y * maxShiftPx * 0.45f
                         },
                 )
             } else {
@@ -422,9 +414,8 @@ fun LockStudioPreviewCanvas(
             if (config.ambientEffect != LockStudioConst.AMBIENT_NONE) {
                 PreviewAmbientEffectCanvas(
                     effect = config.ambientEffect,
-                    timeSec = animTimeSec,
-                    tiltX = tiltX,
-                    tiltY = tiltY,
+                    timeSec = { animTimeSec },
+                    tilt = tilt,
                     primaryArgb = primaryArgb,
                     secondaryArgb = secondaryArgb,
                     modifier = Modifier.fillMaxSize(),
@@ -438,16 +429,16 @@ fun LockStudioPreviewCanvas(
             nowMs = nowMs,
             primaryArgb = primaryArgb,
             secondaryArgb = secondaryArgb,
-            tiltX = tiltX,
-            tiltY = tiltY,
+            tilt = tilt,
             dozeFactor = dozeFactor,
             compactProgress = compactProgress,
-            timeSec = animTimeSec,
+            timeSec = { animTimeSec },
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    translationX = tiltX * maxShiftPx * 0.15f
-                    translationY = tiltY * maxShiftPx * 0.15f
+                    translationX = tilt().x * maxShiftPx * 0.15f
+                    translationY = tilt().y * maxShiftPx * 0.15f
+                    drag?.run { applyDrag(compactProgress) }
                 },
         )
 
@@ -455,8 +446,7 @@ fun LockStudioPreviewCanvas(
         if (subjectCutout != null && depthAlpha > 0.01f) {
             val hasSeparatedBackdrop =
                 config.bgBlur > 0.5f || config.backdropStyle != LockStudioConst.BACKDROP_ORIGINAL
-            val fgX = if (hasSeparatedBackdrop) tiltX * maxShiftPx else 0f
-            val fgY = if (hasSeparatedBackdrop) tiltY * maxShiftPx else 0f
+            val fgShiftPx = if (hasSeparatedBackdrop) maxShiftPx else 0f
             if (config.subjectCastShadow > 0.02f) {
                 val shadowBlur = remember(config.subjectCastShadow) {
                     val r = (3f + config.subjectCastShadow * 6f).coerceAtLeast(1.5f)
@@ -473,8 +463,8 @@ fun LockStudioPreviewCanvas(
                             renderEffect = shadowBlur
                             scaleX = config.depthScale
                             scaleY = config.depthScale
-                            translationX = size.width * config.depthOffsetX + fgX + 1.5f
-                            translationY = size.height * config.depthOffsetY + fgY + 3.5f
+                            translationX = size.width * config.depthOffsetX + tilt().x * fgShiftPx + 1.5f
+                            translationY = size.height * config.depthOffsetY + tilt().y * fgShiftPx + 3.5f
                             alpha = depthAlpha * config.subjectCastShadow * 0.34f
                         },
                 )
@@ -492,17 +482,17 @@ fun LockStudioPreviewCanvas(
                         renderEffect = feather
                         scaleX = config.depthScale
                         scaleY = config.depthScale
-                        translationX = size.width * config.depthOffsetX + fgX
-                        translationY = size.height * config.depthOffsetY + fgY
+                        translationX = size.width * config.depthOffsetX + tilt().x * fgShiftPx
+                        translationY = size.height * config.depthOffsetY + tilt().y * fgShiftPx
                         alpha = depthAlpha
                     },
             )
         }
 
         // Center-snap alignment guide while dragging clock
-        if (isDragging) {
+        if (drag?.active == true) {
             Canvas(Modifier.fillMaxSize()) {
-                val guideColor = if (config.offsetX == 0f) Color(0xCC38BDF8) else Color(0x55FFFFFF)
+                val guideColor = if (drag.isCentered) Color(0xCC38BDF8) else Color(0x55FFFFFF)
                 drawLine(guideColor, Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), strokeWidth = 1.5f)
             }
         }
@@ -588,11 +578,10 @@ private fun PreviewClockCanvas(
     nowMs: Long,
     primaryArgb: Int,
     secondaryArgb: Int,
-    tiltX: Float,
-    tiltY: Float,
+    tilt: () -> Offset,
     dozeFactor: Float,
     compactProgress: Float,
-    timeSec: Float = 0f,
+    timeSec: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -644,6 +633,8 @@ private fun PreviewClockCanvas(
 
         val aodMorph = config.aodOutlineMorph && dozeFactor > 0.5f
         val effectiveMat = if (aodMorph) LockStudioConst.MATERIAL_HOLLOW else config.material
+        // Read by the shiny materials only: the others need no redraw when the phone moves.
+        val tiltNow by lazy(LazyThreadSafetyMode.NONE) { tilt() }
         val effectiveOpacity = if (dozeFactor > 0.5f) 0.84f else config.opacity
         val effectiveShadowAlpha = config.shadowOpacity * (1f - dozeFactor)
 
@@ -723,7 +714,8 @@ private fun PreviewClockCanvas(
                     LockStudioConst.MATERIAL_GRADIENT -> {
                         p.style = Paint.Style.FILL
                         p.shader = buildPreviewShader(
-                            effectiveMat, sizePx * 2.4f, sizePx * 2.2f, tiltX, tiltY, primaryArgb, secondaryArgb, effectiveOpacity, timeSec,
+                            effectiveMat, sizePx * 2.4f, sizePx * 2.2f, tiltNow.x, tiltNow.y, primaryArgb, secondaryArgb, effectiveOpacity,
+                            if (effectiveMat == LockStudioConst.MATERIAL_AURORA_SILK) timeSec() else 0f,
                         )
                         p.color = finalArgb
                     }
@@ -865,7 +857,7 @@ private fun PreviewClockCanvas(
                             effectiveMat == LockStudioConst.MATERIAL_GRADIENT
                         ) {
                             shader = buildPreviewShader(
-                                effectiveMat, radius * 2f, radius * 2f, tiltX, tiltY,
+                                effectiveMat, radius * 2f, radius * 2f, tiltNow.x, tiltNow.y,
                                 primaryArgb, secondaryArgb, effectiveOpacity,
                             )
                         }
@@ -1585,9 +1577,8 @@ private fun buildPreviewBackdropFilter(style: Int, primaryArgb: Int, secondaryAr
 @Composable
 private fun PreviewAmbientEffectCanvas(
     effect: Int,
-    timeSec: Float,
-    tiltX: Float,
-    tiltY: Float,
+    timeSec: () -> Float,
+    tilt: () -> Offset,
     primaryArgb: Int,
     secondaryArgb: Int,
     modifier: Modifier = Modifier,
@@ -1599,6 +1590,8 @@ private fun PreviewAmbientEffectCanvas(
         val primaryCol = Color(primaryArgb)
         val accentCol = Color(secondaryArgb)
         val scale = (w / 412f).coerceIn(0.30f, 1.25f)
+        val timeSec = timeSec()
+        val (tiltX, tiltY) = tilt()
 
         when (effect) {
             LockStudioConst.AMBIENT_BOKEH -> {
