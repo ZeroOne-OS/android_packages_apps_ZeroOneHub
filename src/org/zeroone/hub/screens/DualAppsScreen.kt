@@ -5,7 +5,10 @@
 
 package org.zeroone.hub.screens
 
+import android.content.Context
 import android.content.Intent
+import android.os.UserHandle
+import android.os.UserManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +41,16 @@ import org.zeroone.hub.ui.SettingSwitch
 
 private data class DualApp(val pkg: String, val label: String, val uid: Int, val cloned: Boolean)
 
+/**
+ * Whether Settings > Apps > Cloned Apps made a clone profile before Dual Apps was the one way to do
+ * it. Android allows one, so Dual Apps can't have its space until that one is deleted.
+ */
+private fun hasOlderClones(context: Context): Boolean {
+    val users = context.getSystemService(UserManager::class.java) ?: return false
+    return users.getProfiles(UserHandle.myUserId())
+        .any { it.isCloneProfile && it.id != AxDualAppsManager.DUAL_APPS_USER_ID }
+}
+
 /** A second copy of an app in the dual apps space (system_server's AxDualAppsService). */
 @Composable
 fun DualAppsScreen(onBack: () -> Unit) {
@@ -48,8 +61,10 @@ fun DualAppsScreen(onBack: () -> Unit) {
     var busy by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<DualApp?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var olderClones by remember { mutableStateOf(false) }
 
     suspend fun load() {
+        olderClones = withContext(Dispatchers.IO) { hasOlderClones(context) }
         apps = withContext(Dispatchers.IO) {
             val pm = context.packageManager
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -110,7 +125,9 @@ fun DualAppsScreen(onBack: () -> Unit) {
 
     HubPage(title = stringResource(R.string.dual_apps_title), onBack = onBack) {
         item { InfoBannerCard(stringResource(R.string.dual_apps_hint)) }
-        if (failed) {
+        if (olderClones) {
+            item { InfoBannerCard(stringResource(R.string.dual_apps_older_clones)) }
+        } else if (failed) {
             item { InfoBannerCard(stringResource(R.string.dual_apps_failed)) }
         }
         val list = apps

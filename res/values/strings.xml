@@ -267,6 +267,7 @@
     <string name="dual_apps_hint">Switch an app on to get a second copy with its own account and data.</string>
     <string name="dual_apps_working">Working…</string>
     <string name="dual_apps_failed">Could not create the dual apps space.</string>
+    <string name="dual_apps_older_clones">You have apps cloned in Settings, and Android allows only one space for clones. To use Dual apps, go to Settings, Apps, Cloned Apps and choose Delete all App clones in the menu. This deletes the data of those clones.</string>
     <string name="dual_apps_remove_title">Remove the copy of %1$s?</string>
     <string name="dual_apps_remove_message">The data of the second copy is deleted.</string>
 

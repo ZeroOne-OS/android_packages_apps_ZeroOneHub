@@ -686,6 +686,7 @@
     <string name="dual_apps_hint">Aktifkan aplikasi untuk mendapat salinan kedua dengan akun dan datanya sendiri.</string>
     <string name="dual_apps_working">Memproses…</string>
     <string name="dual_apps_failed">Tidak bisa membuat ruang aplikasi ganda.</string>
+    <string name="dual_apps_older_clones">Ada aplikasi yang dikloning lewat Setelan, dan Android cuma mengizinkan satu ruang kloning. Untuk memakai Aplikasi ganda, buka Setelan, Aplikasi, Aplikasi Clone, lalu pilih Hapus semua Clone aplikasi di menunya. Data kloning itu ikut terhapus.</string>
     <string name="dual_apps_remove_title">Hapus salinan %1$s?</string>
     <string name="dual_apps_remove_message">Data salinan kedua akan dihapus.</string>
     <string name="zeroone_qs_tile_style_default">Expressive</string>
