@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockPerson
 import androidx.compose.material.icons.rounded.Memory
@@ -91,6 +92,7 @@ import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.Integrity
 import org.zeroone.hub.data.KEY_FREEZE_PACKAGES
+import org.zeroone.hub.data.RootSwitch
 import org.zeroone.hub.data.readSysInt
 import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.data.writeSysInt
@@ -646,6 +648,8 @@ private class SystemState(context: Context) {
     val autoBrightness = runCatching {
         Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) != 0
     }.getOrDefault(false)
+    val rootAvailable = RootSwitch.available()
+    val root = RootSwitch.now().started == RootSwitch.ON
     val saturation = readSysInt(context, KEY_COLOR_SATURATION, 100)
     val natural = saturation == 100 &&
         readSysString(context, KEY_COLOR_RGB).let { it.isBlank() || it == "100,100,100" }
@@ -771,6 +775,11 @@ fun SystemCategoryScreen(
                 ) { onOpen(Routes.BOOT_ANIMATION) }
                 HubValueRow(stringResource(R.string.profile_backup_title), icon = Icons.Rounded.Backup) {
                     onOpen(Routes.PROFILE_BACKUP)
+                }
+                if (state.rootAvailable) {
+                    HubValueRow(stringResource(R.string.root_title), if (state.root) on else off, Icons.Rounded.Key) {
+                        onOpen(Routes.ROOT)
+                    }
                 }
                 HubValueRow(stringResource(R.string.home_misc_title), icon = Icons.Rounded.Tune) {
                     onOpen(Routes.feature("misc"))

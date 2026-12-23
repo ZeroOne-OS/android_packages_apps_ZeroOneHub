@@ -49,6 +49,7 @@ object Routes {
     const val ANIMATIONS = "animations"
     const val ABOUT = "about"
     const val DUAL_APPS = "dual_apps"
+    const val ROOT = "root"
     const val QS_STYLE = "qs_style"
     const val QS_ADVANCED = "qs_advanced"
     const val QS_CUSTOMIZER = "qs_customizer"

@@ -45,6 +45,7 @@ import org.zeroone.hub.screens.DeviceCareScreen
 import org.zeroone.hub.screens.DisplayAndAodStudioScreen
 import org.zeroone.hub.screens.DisplayColorScreen
 import org.zeroone.hub.screens.DualAppsScreen
+import org.zeroone.hub.screens.RootScreen
 import org.zeroone.hub.screens.DynamicIslandStyleScreen
 import org.zeroone.hub.screens.FontsScreen
 import org.zeroone.hub.screens.GesturesAndScreenshotScreen
@@ -234,6 +235,7 @@ class HubActivity : ComponentActivity() {
                         )
                     }
                     composable(Routes.DUAL_APPS) { DualAppsScreen(onBack = back) }
+                    composable(Routes.ROOT) { RootScreen(onBack = back) }
                     composable(Routes.QS_STYLE) { QsStyleScreen(onOpen = openQsLink, onBack = back) }
                     // Its settings are on the Quick Settings page now
                     composable(Routes.QS_ADVANCED) { QsStyleScreen(onOpen = openQsLink, onBack = back) }

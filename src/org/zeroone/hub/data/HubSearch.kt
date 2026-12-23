@@ -158,6 +158,7 @@ object HubSearch {
         Screen("feature/misc", "home_misc_title", "home_misc_summary", "Tune"),
         Screen("app_spoof", "app_spoof_title", "app_spoof_summary", "Memory", listOf("app_spoof_enable_title")),
         Screen("dual_apps", "dual_apps_title", "dual_apps_summary", "ContentCopy"),
+        Screen("root", "root_title", "root_summary", "Key", listOf("root_manager")),
         Screen("ad_block", "ab_title", "ab_home_summary", "Shield", listOf("ab_level", "ab_ways", "ab_vpn")),
         Screen("ad_block_fix", "ab_fix", "ab_fix_row", "Shield", parent = "ab_title"),
         Screen("ad_block_apps", "ab_apps", "ab_apps_row", "Shield", parent = "ab_title"),
@@ -201,6 +202,7 @@ object HubSearch {
         val revanced = HubSettings.revancedInstalled()
         SCREENS.forEach { s ->
             if (s.route == "revanced" && !revanced) return@forEach
+            if (s.route == "root" && !RootSwitch.available()) return@forEach
             val title = string(context, s.title) ?: return@forEach
             val parent = string(context, s.parent)
             val path = listOfNotNull(parent, title).joinToString(SEP)

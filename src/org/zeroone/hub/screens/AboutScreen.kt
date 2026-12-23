@@ -67,6 +67,7 @@ private val CREDITS: List<Credit>
             "NurKeinNeid and others",
     ),
     Credit("Keystore2 keybox fallback", "XiaoTong6666, uwu-gl, WilliamSado, felix"),
+    Credit("KernelSU-Next", stringResource(R.string.about_root)),
     Credit("Recovery slot switch", "Ethan Yonker (TeamWin), Anay Wadhera, Cyber Knight and others"),
 )
 

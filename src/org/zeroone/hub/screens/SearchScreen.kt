@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NetworkCell
 import androidx.compose.material.icons.rounded.NightlightRound
@@ -290,6 +291,7 @@ private fun searchIcon(name: String): ImageVector = when (name) {
     "Rule" -> Icons.Rounded.Rule
     "Security" -> Icons.Rounded.Security
     "Shield" -> Icons.Rounded.Shield
+    "Key" -> Icons.Rounded.Key
     "BatteryChargingFull" -> Icons.Rounded.BatteryChargingFull
     "Bedtime" -> Icons.Rounded.Bedtime
     "NetworkCell" -> Icons.Rounded.NetworkCell
