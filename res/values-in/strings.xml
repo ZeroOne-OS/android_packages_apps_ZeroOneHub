@@ -1784,6 +1784,11 @@
     <string name="disp2_bar_top">Atas layar</string>
     <string name="disp2_bar_ring">Cincin kamera</string>
     <string name="disp2_bar_thick">Ketebalan</string>
+    <string name="disp2_ring_note">Cincin otomatis pas dengan kamera. Kalau meleset di HP-mu, setel di sini.</string>
+    <string name="disp2_ring_size">Ukuran</string>
+    <string name="disp2_ring_x">Kiri atau kanan</string>
+    <string name="disp2_ring_y">Atas atau bawah</string>
+    <string name="disp2_ring_reset">Reset ukuran dan posisi</string>
     <string name="disp2_dp">%1$d dp</string>
     <string name="disp2_sp">Smart Pixels</string>
     <string name="disp2_sp_when">Matikan sebagian piksel</string>

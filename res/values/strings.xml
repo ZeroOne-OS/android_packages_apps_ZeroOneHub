@@ -1810,6 +1810,11 @@
     <string name="disp2_bar_top">Top of the screen</string>
     <string name="disp2_bar_ring">Camera ring</string>
     <string name="disp2_bar_thick">Thickness</string>
+    <string name="disp2_ring_note">The ring fits the camera by itself. If it is off on your phone, adjust it here.</string>
+    <string name="disp2_ring_size">Size</string>
+    <string name="disp2_ring_x">Left or right</string>
+    <string name="disp2_ring_y">Up or down</string>
+    <string name="disp2_ring_reset">Reset size and position</string>
     <string name="disp2_dp">%1$d dp</string>
     <string name="disp2_sp">Smart Pixels</string>
     <string name="disp2_sp_when">Turn some pixels off</string>

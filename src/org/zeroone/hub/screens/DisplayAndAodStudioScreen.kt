@@ -28,6 +28,7 @@ import org.zeroone.hub.data.writeSysInt
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.HubChoiceRow
 import org.zeroone.hub.ui.HubGroup
+import org.zeroone.hub.ui.HubNoteRow
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSliderRow
 import org.zeroone.hub.ui.HubValueRow
@@ -36,6 +37,25 @@ import org.zeroone.hub.ui.HubValueRow
 private fun millimetres(value: Float): String =
     MeasureFormat.getInstance(ULocale.getDefault(), MeasureFormat.FormatWidth.SHORT)
         .format(Measure(value, MeasureUnit.MILLIMETER))
+
+/** Tenths of a millimetre, written as soon as they change: the ring on the screen follows. */
+@Composable
+private fun RingSlider(
+    title: String,
+    tenthsMm: Int,
+    range: ClosedFloatingPointRange<Float>,
+    onChange: (Int) -> Unit,
+) {
+    HubSliderRow(
+        title = title,
+        valueText = millimetres(tenthsMm / 10f),
+        value = tenthsMm.toFloat(),
+        range = range,
+    ) {
+        val tenths = it.roundToInt()
+        if (tenths != tenthsMm) onChange(tenths)
+    }
+}
 
 private fun window(raw: String) = raw.replace("-", " – ")
 
@@ -49,6 +69,9 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
     var barMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_mode", 0)) }
     var barTenthsMm by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_tenths_mm", 5)) }
     var ringThickness by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_bar_thickness", 2)) }
+    var ringSize by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_size", 0)) }
+    var ringX by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_x", 0)) }
+    var ringY by remember { mutableIntStateOf(readSysInt(context, "zeroone_battery_ring_y", 0)) }
     var spMode by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_mode", 0)) }
     var spPct by remember { mutableIntStateOf(readSysInt(context, "zeroone_smart_pixels_pct", 25)) }
 
@@ -125,17 +148,44 @@ fun DisplayAndAodStudioScreen(onOpenAppRules: () -> Unit, onBack: () -> Unit) {
                             writeSysInt(context, "zeroone_battery_bar_tenths_mm", tenths)
                         }
                     }
-                    2 -> HubSliderRow(
-                        title = stringResource(R.string.disp2_bar_thick),
-                        valueText = stringResource(R.string.disp2_dp, ringThickness),
-                        value = ringThickness.toFloat(),
-                        range = 1f..5f,
-                        steps = 3,
-                    ) {
-                        val dp = it.roundToInt()
-                        if (dp != ringThickness) {
-                            ringThickness = dp
-                            writeSysInt(context, "zeroone_battery_bar_thickness", dp)
+                    2 -> {
+                        HubSliderRow(
+                            title = stringResource(R.string.disp2_bar_thick),
+                            valueText = stringResource(R.string.disp2_dp, ringThickness),
+                            value = ringThickness.toFloat(),
+                            range = 1f..5f,
+                            steps = 3,
+                        ) {
+                            val dp = it.roundToInt()
+                            if (dp != ringThickness) {
+                                ringThickness = dp
+                                writeSysInt(context, "zeroone_battery_bar_thickness", dp)
+                            }
+                        }
+                        HubNoteRow(stringResource(R.string.disp2_ring_note))
+                        RingSlider(stringResource(R.string.disp2_ring_size), ringSize, -20f..40f) {
+                            ringSize = it
+                            writeSysInt(context, "zeroone_battery_ring_size", it)
+                        }
+                        RingSlider(stringResource(R.string.disp2_ring_x), ringX, -30f..30f) {
+                            ringX = it
+                            writeSysInt(context, "zeroone_battery_ring_x", it)
+                        }
+                        RingSlider(stringResource(R.string.disp2_ring_y), ringY, -30f..30f) {
+                            ringY = it
+                            writeSysInt(context, "zeroone_battery_ring_y", it)
+                        }
+                        HubValueRow(
+                            title = stringResource(R.string.disp2_ring_reset),
+                            enabled = ringSize != 0 || ringX != 0 || ringY != 0,
+                            chevron = false,
+                        ) {
+                            ringSize = 0
+                            ringX = 0
+                            ringY = 0
+                            writeSysInt(context, "zeroone_battery_ring_size", 0)
+                            writeSysInt(context, "zeroone_battery_ring_x", 0)
+                            writeSysInt(context, "zeroone_battery_ring_y", 0)
                         }
                     }
                 }
