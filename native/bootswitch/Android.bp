@@ -1,0 +1,38 @@
+//
+// SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// bootswitch: the root switch of ZeroOne Hub (README.md). In a ROM only with bootswitch.mk.
+
+rust_library {
+    name: "libbootswitch_core",
+    crate_name: "bootswitch_core",
+    srcs: ["src/lib.rs"],
+    host_supported: true,
+    // The names say it; the texts are where they do not
+    flags: ["-A missing-docs"],
+}
+
+rust_binary {
+    name: "bootswitch",
+    srcs: ["src/main.rs"],
+    system_ext_specific: true,
+    init_rc: ["bootswitch.rc"],
+    prefer_rlib: true,
+    rustlibs: ["libbootswitch_core"],
+    shared_libs: ["liblog"],
+}
+
+rust_test_host {
+    name: "bootswitch_core_test",
+    crate_name: "bootswitch_core",
+    srcs: ["src/lib.rs"],
+    flags: ["-A missing-docs"],
+}
+
+rust_test_host {
+    name: "bootswitch_test",
+    srcs: ["tests/switch.rs"],
+    rustlibs: ["libbootswitch_core"],
+}

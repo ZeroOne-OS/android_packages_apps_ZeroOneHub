@@ -1,0 +1,36 @@
+# bootswitch (packages/apps/ZeroOneHub/native/bootswitch): puts root into init_boot or takes it out
+# when the user moves the switch in the Hub. Runs for a moment, started by init only.
+type bootswitch, domain;
+typeattribute bootswitch coredomain;
+
+type bootswitch_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(bootswitch)
+
+# KernelSU-Next's files for this build, and the record with the clean image. No app may look at them.
+type bootswitch_file, system_file_type, file_type;
+type bootswitch_data_file, file_type, data_file_type, core_data_file_type;
+r_dir_file(bootswitch, bootswitch_file)
+allow bootswitch bootswitch_data_file:dir rw_dir_perms;
+allow bootswitch bootswitch_data_file:file create_file_perms;
+
+# The partition. The type covers boot, init_boot and their like; which one is written is fixed in
+# the program: init_boot of the running slot.
+allow bootswitch block_device:dir search;
+allow bootswitch boot_block_device:blk_file rw_file_perms;
+allowxperm bootswitch boot_block_device:blk_file ioctl { BLKROGET BLKROSET BLKFLSBUF };
+# Setting a partition writable and dropping its cache
+allow bootswitch self:global_capability_class_set sys_admin;
+
+# Whether the bootloader is unlocked, and the slot
+allow bootswitch proc_bootconfig:file r_file_perms;
+
+# The Hub (part of Settings) asks through a property and reads the answer from others. No other app
+# can see them.
+system_internal_prop(bootswitch_prop)
+set_prop(bootswitch, bootswitch_prop)
+set_prop(system_app, bootswitch_prop)
+
+# Nobody else asks, and nobody else starts it
+neverallow { domain -init -bootswitch -system_app } bootswitch_prop:property_service set;
+neverallow { domain -init } bootswitch:process { transition dyntransition };
+neverallow { domain -init -bootswitch } bootswitch_data_file:file no_rw_file_perms;

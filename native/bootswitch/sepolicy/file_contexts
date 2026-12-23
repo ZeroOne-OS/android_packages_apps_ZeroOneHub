@@ -1,0 +1,3 @@
+/(system_ext|system/system_ext)/bin/bootswitch             u:object_r:bootswitch_exec:s0
+/(system_ext|system/system_ext)/etc/bootswitch(/.*)?       u:object_r:bootswitch_file:s0
+/data/misc/bootswitch(/.*)?                                u:object_r:bootswitch_data_file:s0

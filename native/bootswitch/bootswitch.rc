@@ -1,0 +1,21 @@
+#
+# SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+# SPDX-License-Identifier: Apache-2.0
+#
+# The root switch of ZeroOne Hub (src/main.rs). Nothing here is needed to boot, nothing waits for
+# it, and it does not stay: it runs once after boot and whenever the Hub asks.
+
+on post-fs-data
+    mkdir /data/misc/bootswitch 0700 root root
+
+on property:sys.boot_completed=1
+    exec_background u:r:bootswitch:s0 root root -- /system_ext/bin/bootswitch started
+
+on property:sys.zeroone.bootswitch.request=on
+    exec_background u:r:bootswitch:s0 root root -- /system_ext/bin/bootswitch on
+
+on property:sys.zeroone.bootswitch.request=off
+    exec_background u:r:bootswitch:s0 root root -- /system_ext/bin/bootswitch off
+
+on property:sys.zeroone.bootswitch.request=status
+    exec_background u:r:bootswitch:s0 root root -- /system_ext/bin/bootswitch status
