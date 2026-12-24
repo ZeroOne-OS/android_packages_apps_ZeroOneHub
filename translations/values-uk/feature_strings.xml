@@ -61,8 +61,6 @@
     <string name="f_live_status_title">Live status</string>
     <string name="f_lockscreen_battery_info_summary">Show charger current, voltage, and battery temperature on the lockscreen while charging</string>
     <string name="f_lockscreen_battery_info_title">Lockscreen charging info</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">Show lunar calendar on the lockscreen date</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">Chinese Lunar Calendar</string>
     <string name="f_now_playing_enabled_summary">Listen for music near the phone and show the song on the lock screen. Off by default.</string>
     <string name="f_now_playing_enabled_title">Identify songs playing nearby</string>
     <string name="f_now_playing_on_demand_summary">Show a search icon on the lock screen. A long press starts a search.</string>

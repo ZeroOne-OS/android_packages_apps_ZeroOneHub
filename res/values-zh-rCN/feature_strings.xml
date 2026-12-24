@@ -113,8 +113,6 @@
     <string name="f_lockscreen_battery_info_title">锁屏充电信息</string>
     <string name="f_lockscreen_hide_status_bar_summary">启用后，锁屏界面将隐藏状态栏</string>
     <string name="f_lockscreen_hide_status_bar_title">隐藏状态栏</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">在锁屏日期上显示农历</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">显示农历</string>
     <string name="f_lockscreen_title">锁屏</string>
     <string name="f_ls_media_art_blur_level_summary">应用模糊滤镜时的模糊强度</string>
     <string name="f_ls_media_art_blur_level_title">媒体封面模糊强度</string>

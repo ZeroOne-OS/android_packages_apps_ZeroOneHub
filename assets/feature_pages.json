@@ -152,14 +152,6 @@
             {
               "type": "switch",
               "ns": "system",
-              "key": "lockscreen_show_lunar_calendar",
-              "title": "@f_lockscreen_show_lunar_calendar_title",
-              "summary": "@f_lockscreen_show_lunar_calendar_summary",
-              "default": false
-            },
-            {
-              "type": "switch",
-              "ns": "system",
               "key": "bouncer_user_switcher_enabled",
               "title": "@f_bouncer_user_switcher_title",
               "summary": "@f_bouncer_user_switcher_summary",

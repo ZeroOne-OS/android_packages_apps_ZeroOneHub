@@ -151,8 +151,6 @@
     <string name="f_lockscreen_battery_info_title">Ladeinfo auf dem Sperrbildschirm</string>
     <string name="f_lockscreen_hide_status_bar_summary">Wenn aktiviert, wird die Statusleiste auf dem Sperrbildschirm ausgeblendet</string>
     <string name="f_lockscreen_hide_status_bar_title">Statusleiste ausblenden</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">Mondkalender im Sperrbildschirm-Datum anzeigen</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">Chinesischer Mondkalender</string>
     <string name="f_lockscreen_title">Sperrbildschirm</string>
     <string name="f_ls_media_art_blur_level_summary">Unschärfe-Intensität beim Anwenden des Unschärfe-Filters</string>
     <string name="f_ls_media_art_blur_level_title">Mediencover-Unschärfe</string>

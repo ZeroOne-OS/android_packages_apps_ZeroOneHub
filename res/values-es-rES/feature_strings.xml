@@ -153,8 +153,6 @@
     <string name="f_lockscreen_battery_info_title">Información de carga en la pantalla de bloqueo</string>
     <string name="f_lockscreen_hide_status_bar_summary">Si se activa, se ocultará la barra de estado en la pantalla de bloqueo</string>
     <string name="f_lockscreen_hide_status_bar_title">Ocultar barra de estado</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">Mostrar el calendario lunar en la fecha de la pantalla de bloqueo</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">Calendario lunar chino</string>
     <string name="f_lockscreen_title">Pantalla de bloqueo</string>
     <string name="f_ls_media_art_blur_level_summary">Intensidad de Difuminado Cuando se Aplica el Filtro de Desenfoque</string>
     <string name="f_ls_media_art_blur_level_title">Nivel de Difuminado de Arte Multimedia</string>

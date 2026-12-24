@@ -147,8 +147,6 @@
     <string name="f_lockscreen_battery_info_title">鎖定螢幕充電資訊</string>
     <string name="f_lockscreen_hide_status_bar_summary">啟用後，狀態列將在鎖定畫面隱藏</string>
     <string name="f_lockscreen_hide_status_bar_title">隱藏狀態列</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">在鎖定畫面日期顯示農曆</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">農曆</string>
     <string name="f_lockscreen_title">鎖定畫面</string>
     <string name="f_ls_media_art_blur_level_summary">應用模糊濾鏡時的模糊強度</string>
     <string name="f_ls_media_art_blur_level_title">媒體藝術模糊程度</string>

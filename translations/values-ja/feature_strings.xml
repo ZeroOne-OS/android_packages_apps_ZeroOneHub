@@ -80,8 +80,6 @@
     <string name="f_lockscreen_battery_info_title">Lockscreen charging info</string>
     <string name="f_lockscreen_hide_status_bar_summary">When enabled, statusbar will be hidden on lockscreen</string>
     <string name="f_lockscreen_hide_status_bar_title">Hide Statusbar</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">Show lunar calendar on the lockscreen date</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">Chinese Lunar Calendar</string>
     <string name="f_lockscreen_title">Lockscreen</string>
     <string name="f_monet_engine_wallpaper_color_summary">Wallpaper color selector</string>
     <string name="f_monet_engine_wallpaper_color_title">Select a different accent color from your wallpaper</string>

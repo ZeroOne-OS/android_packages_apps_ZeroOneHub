@@ -198,8 +198,6 @@
     <string name="f_lockscreen_battery_info_title">Info pengisian di layar kunci</string>
     <string name="f_lockscreen_hide_status_bar_summary">Jika aktif, bilah status disembunyikan di layar kunci</string>
     <string name="f_lockscreen_hide_status_bar_title">Sembunyikan bilah status</string>
-    <string name="f_lockscreen_show_lunar_calendar_summary">Tampilkan kalender lunar pada tanggal di layar kunci</string>
-    <string name="f_lockscreen_show_lunar_calendar_title">Kalender Lunar Tionghoa</string>
     <string name="f_lockscreen_title">Layar kunci</string>
     <string name="f_monet_engine_wallpaper_color_summary">Pemilih warna wallpaper</string>
     <string name="f_monet_engine_wallpaper_color_title">Pilih warna aksen lain dari wallpaper kamu</string>
