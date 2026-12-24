@@ -237,7 +237,7 @@
             {
               "type": "switch",
               "ns": "lineage_system",
-              "key": "lockscreen_pin_scramble_layout",
+              "key": "lockscreen_scramble_pin_layout",
               "title": "@f_lockscreen_scramble_pin_title",
               "summary": "@f_lockscreen_scramble_pin_summary",
               "default": false

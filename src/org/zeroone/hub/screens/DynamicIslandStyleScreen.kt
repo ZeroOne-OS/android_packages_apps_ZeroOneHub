@@ -546,12 +546,12 @@ fun DynamicIslandStyleScreen(
                     Slider(
                         value = islandWidth.toFloat(),
                         onValueChange = { raw ->
-                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(72, 180)
+                            islandWidth = ((raw / 5f).roundToInt() * 5).coerceIn(80, 180)
                         },
                         onValueChangeFinished = {
                             runCatching { Settings.System.putInt(cr, KEY_DI_WIDTH, islandWidth) }
                         },
-                        valueRange = 72f..180f,
+                        valueRange = 80f..180f,
                         enabled = islandEnabled,
                     )
 
