@@ -69,6 +69,12 @@ data class QsLook(
         ringer = readCard(cr, Card.RINGER, style),
         wide = readCard(cr, Card.WIDE, style),
         devices = readCard(cr, Card.DEVICES, style),
+        // Until the user picks a number, each style has its own
+        columns = if (savedColumns(cr) == null && columns == defaultColumns(this.style)) {
+            defaultColumns(style)
+        } else {
+            columns
+        },
     )
 
     private fun ints(): Map<String, Int> = mapOf(
@@ -101,7 +107,7 @@ data class QsLook(
 
     /** Saves what differs from [before], which is what the settings hold now. */
     fun write(cr: ContentResolver, before: QsLook) {
-        if (columns != before.columns) {
+        if (columns != (savedColumns(cr) ?: defaultColumns(style))) {
             runCatching { Settings.System.putInt(cr, Settings.System.QS_LAYOUT_COLUMNS, columns) }
         }
         val old = before.ints()
@@ -130,10 +136,16 @@ data class QsLook(
         private fun cardDefault(card: Card, style: Int): Boolean = when (card) {
             Card.MEDIA -> style != 10
             Card.SLIDERS -> true
-            Card.RINGER -> style in setOf(1, 2, 5, 8, 9, 11)
+            Card.RINGER -> style in setOf(1, 8, 9, 11, 14)
             Card.WIDE -> style in setOf(1, 2, 5)
-            Card.DEVICES -> style in setOf(3, 6)
+            Card.DEVICES -> style in setOf(1, 3, 6)
         }
+
+        private fun defaultColumns(style: Int): Int = if (style == 15) 5 else 4
+
+        private fun savedColumns(cr: ContentResolver): Int? = runCatching {
+            Settings.System.getInt(cr, Settings.System.QS_LAYOUT_COLUMNS).coerceIn(2, 5)
+        }.getOrNull()
 
         private fun readCard(cr: ContentResolver, card: Card, style: Int): Boolean {
             fun state(key: String) = runCatching { Settings.Secure.getInt(cr, key, -1) }.getOrDefault(-1)
@@ -151,6 +163,7 @@ data class QsLook(
 
         fun base(style: Int): QsLook = QsLook(
             style = style,
+            columns = defaultColumns(style),
             media = cardDefault(Card.MEDIA, style),
             sliders = cardDefault(Card.SLIDERS, style),
             ringer = cardDefault(Card.RINGER, style),
@@ -161,8 +174,7 @@ data class QsLook(
         fun read(cr: ContentResolver): QsLook {
             fun int(key: String, def: Int) = runCatching { Settings.Secure.getInt(cr, key, def) }.getOrDefault(def)
             return QsLook(
-                columns = runCatching { Settings.System.getInt(cr, Settings.System.QS_LAYOUT_COLUMNS, 4) }
-                    .getOrDefault(4).coerceIn(2, 5),
+                columns = savedColumns(cr) ?: defaultColumns(0),
                 tileSize = int("zeroone_qs_cc_tile_size", 0),
                 tileSpacing = int("zeroone_qs_cc_tile_spacing", 0),
                 labels = int(KEY_LABELS, -1),

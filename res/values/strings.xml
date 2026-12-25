@@ -317,6 +317,14 @@
     <string name="zeroone_qs_cc_preset_m3_expressive_tag">Monet tonal</string>
     <string name="zeroone_qs_cc_preset_soft_depth">Soft Depth</string>
     <string name="zeroone_qs_cc_preset_soft_depth_tag">Ceramic depth</string>
+    <string name="zeroone_qs_cc_preset_blocks">Blocks</string>
+    <string name="zeroone_qs_cc_preset_blocks_tag">Card and squares</string>
+    <string name="zeroone_qs_cc_preset_oneui">One UI</string>
+    <string name="zeroone_qs_cc_preset_oneui_tag">Capsules</string>
+    <string name="zeroone_qs_cc_preset_nothing_stack">Nothing Stack</string>
+    <string name="zeroone_qs_cc_preset_nothing_stack_tag">Matte, player first</string>
+    <string name="zeroone_qs_cc_preset_hyper_stack">HyperOS Stack</string>
+    <string name="zeroone_qs_cc_preset_hyper_stack_tag">Pills and icon card</string>
     <string name="zeroone_qs_cc_edit_pill">Edit</string>
     <string name="zeroone_qs_cc_active_banner_title">%1$s Control Center active</string>
     <string name="zeroone_qs_cc_active_banner_summary">Top connectivity pills, full-bleed media card, and slender vertical brightness &amp; volume capsules are styled automatically. Switch to ZeroOne preset to customize classic card shapes.</string>

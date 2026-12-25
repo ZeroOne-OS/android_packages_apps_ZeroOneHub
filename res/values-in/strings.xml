@@ -718,6 +718,14 @@
     <string name="zeroone_qs_cc_preset_m3_expressive_tag">Tonal Monet</string>
     <string name="zeroone_qs_cc_preset_soft_depth">Soft Depth</string>
     <string name="zeroone_qs_cc_preset_soft_depth_tag">Kedalaman keramik</string>
+    <string name="zeroone_qs_cc_preset_blocks">Blocks</string>
+    <string name="zeroone_qs_cc_preset_blocks_tag">Kartu dan kotak</string>
+    <string name="zeroone_qs_cc_preset_oneui">One UI</string>
+    <string name="zeroone_qs_cc_preset_oneui_tag">Kapsul</string>
+    <string name="zeroone_qs_cc_preset_nothing_stack">Nothing Stack</string>
+    <string name="zeroone_qs_cc_preset_nothing_stack_tag">Doff, pemutar di atas</string>
+    <string name="zeroone_qs_cc_preset_hyper_stack">HyperOS Stack</string>
+    <string name="zeroone_qs_cc_preset_hyper_stack_tag">Pil dan kartu ikon</string>
     <string name="zeroone_qs_cc_active_banner_title">Control Center %1$s aktif</string>
     <string name="zeroone_qs_cc_active_banner_summary">Pill konektivitas di atas, kartu media selebar layar, serta kapsul kecerahan dan volume vertikal yang ramping diatur otomatis. Pilih preset ZeroOne untuk mengubah bentuk kartu klasik.</string>
     <string name="qs_style_summary">Gaya Control Center, bentuk tile, slider kecerahan, pemakaian data, dan footer</string>

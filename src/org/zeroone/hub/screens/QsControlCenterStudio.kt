@@ -50,9 +50,13 @@ internal val ZEROONE_CC_PRESETS = listOf(
     ZeroOneCcPresetMeta(0, R.string.zeroone_qs_cc_preset_default, R.string.zeroone_qs_cc_preset_default_tag, true),
     ZeroOneCcPresetMeta(11, R.string.zeroone_qs_cc_preset_liquid_acrylic, R.string.zeroone_qs_cc_preset_liquid_acrylic_tag, true),
     ZeroOneCcPresetMeta(10, R.string.zeroone_qs_cc_preset_glass, R.string.zeroone_qs_cc_preset_glass_tag, true),
+    ZeroOneCcPresetMeta(12, R.string.zeroone_qs_cc_preset_blocks, R.string.zeroone_qs_cc_preset_blocks_tag, true),
+    ZeroOneCcPresetMeta(13, R.string.zeroone_qs_cc_preset_oneui, R.string.zeroone_qs_cc_preset_oneui_tag, false),
     ZeroOneCcPresetMeta(1, R.string.zeroone_qs_cc_preset_oxygen, R.string.zeroone_qs_cc_preset_oxygen_tag, true),
     ZeroOneCcPresetMeta(3, R.string.zeroone_qs_cc_preset_hyperos, R.string.zeroone_qs_cc_preset_hyperos_tag, false),
+    ZeroOneCcPresetMeta(15, R.string.zeroone_qs_cc_preset_hyper_stack, R.string.zeroone_qs_cc_preset_hyper_stack_tag, false),
     ZeroOneCcPresetMeta(9, R.string.zeroone_qs_cc_preset_nothing, R.string.zeroone_qs_cc_preset_nothing_tag, false),
+    ZeroOneCcPresetMeta(14, R.string.zeroone_qs_cc_preset_nothing_stack, R.string.zeroone_qs_cc_preset_nothing_stack_tag, false),
     ZeroOneCcPresetMeta(2, R.string.zeroone_qs_cc_preset_coloros, R.string.zeroone_qs_cc_preset_coloros_tag, true),
     ZeroOneCcPresetMeta(4, R.string.zeroone_qs_cc_preset_ios, R.string.zeroone_qs_cc_preset_ios_tag, false),
     ZeroOneCcPresetMeta(5, R.string.zeroone_qs_cc_preset_originos, R.string.zeroone_qs_cc_preset_originos_tag, true),
@@ -482,6 +486,72 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 labelColor = if (isDark) Color.White.copy(alpha = 0.92f) else Color(0xFF191D26),
             )
         }
+        12 -> { // Blocks
+            val surface = if (isDark) Color(0x6614110F) else Color(0xB8FFFFFF)
+            val active = if (isDark) Color(0xFFFFFAF6) else scheme.primary
+            stackedPalette(
+                backdrop = if (isDark) listOf(Color(0xFF4A3A2C), Color(0xFF2A2322), Color(0xFF3A2C1C))
+                else listOf(Color(0xFFE9DDD0), Color(0xFFD6CCC4)),
+                surface = surface,
+                tile = surface,
+                ink = if (isDark) Color.White else Color(0xFF1A1C1E),
+                active = active,
+                onActive = if (isDark) scheme.inversePrimary else scheme.onPrimary,
+                sliderFill = active,
+                onSliderFill = if (isDark) scheme.inversePrimary else scheme.onPrimary,
+                corner = 24.dp,
+                pillCorner = 22.dp,
+                tileShape = RoundedCornerShape(18.dp),
+            )
+        }
+        13 -> { // One UI
+            stackedPalette(
+                backdrop = if (isDark) listOf(Color(0xFF3B302A), Color(0xFF241F22), Color(0xFF35291C))
+                else listOf(Color(0xFFE6E9EF), Color(0xFFCFD6E0)),
+                surface = if (isDark) Color(0x6614110F) else Color(0xB8FFFFFF),
+                tile = if (isDark) Color(0x40000000) else Color(0x12000000),
+                ink = if (isDark) Color.White else Color(0xFF1A1C1E),
+                active = scheme.primary,
+                onActive = scheme.onPrimary,
+                sliderFill = Color(0xF0FFFFFF),
+                onSliderFill = Color(0xFF1A1C1E),
+                track = if (isDark) Color(0x6614110F) else Color(0x99C3CAD4),
+                corner = 30.dp,
+                pillCorner = 28.dp,
+            )
+        }
+        14 -> { // Nothing Stack
+            val surface = if (isDark) Color(0xFF1C1D1F) else Color(0xFFD3D5D8)
+            val active = if (isDark) Color(0xFFE4E4E4) else Color(0xFF1A1C1E)
+            val onActive = if (isDark) Color(0xFF101113) else Color.White
+            stackedPalette(
+                backdrop = if (isDark) listOf(Color(0xFF0C0C0D), Color(0xFF111213))
+                else listOf(Color(0xFFEDEEF0), Color(0xFFE2E4E7)),
+                surface = surface,
+                tile = surface,
+                ink = if (isDark) Color.White else Color(0xFF1A1C1E),
+                active = active,
+                onActive = onActive,
+                sliderFill = active,
+                onSliderFill = onActive,
+                corner = 24.dp,
+                pillCorner = 28.dp,
+            )
+        }
+        15 -> { // HyperOS Stack
+            stackedPalette(
+                backdrop = listOf(Color(0xFF5B4636), Color(0xFF33282B), Color(0xFF4A3A22)),
+                surface = Color(0x66121318),
+                tile = Color(0x14FFFFFF),
+                ink = Color.White,
+                active = Color(0xFF1A66FF),
+                onActive = Color.White,
+                sliderFill = Color(0xF0F4F6FA),
+                onSliderFill = Color(0xFF1A1C1E),
+                corner = 26.dp,
+                pillCorner = 28.dp,
+            )
+        }
         else -> { // Default
             PreviewPalette(
                 backdrop = listOf(
@@ -514,6 +584,46 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
         }
     }
 }
+
+/** SystemUI's stackedStyle: a few colors make up the whole style. */
+private fun stackedPalette(
+    backdrop: List<Color>,
+    surface: Color,
+    tile: Color,
+    ink: Color,
+    active: Color,
+    onActive: Color,
+    sliderFill: Color,
+    onSliderFill: Color,
+    corner: Dp,
+    pillCorner: Dp,
+    track: Color = surface,
+    tileShape: Shape = CircleShape,
+) = PreviewPalette(
+    backdrop = backdrop,
+    pillCorner = pillCorner,
+    mediaCorner = corner,
+    sliderCorner = pillCorner,
+    tileShape = tileShape,
+    heroUsesDisc = true,
+    heroActiveBg = surface,
+    heroInactiveBg = surface,
+    heroDiscActive = active,
+    heroIconActive = onActive,
+    heroIconInactive = ink,
+    heroTitleActive = ink,
+    heroTitleInactive = ink,
+    sliderTrack = track,
+    sliderFill = sliderFill,
+    brightnessTint = onSliderFill,
+    volumeTint = onSliderFill,
+    tileActiveBg = active,
+    tileInactiveBg = tile,
+    tileActiveIcon = onActive,
+    tileInactiveIcon = ink,
+    borderBrush = null,
+    labelColor = ink,
+)
 
 /** A style in small, for the pickers. */
 @Composable
@@ -569,6 +679,8 @@ internal fun MiniControlCenterThumbnail(
                     }
                 }
             }
+        } else if (preset.id in STACKED_STYLES) {
+            StackedThumbnail(preset.id, palette)
         } else {
             // Flagship Bento Control Center schematic: 2 hero pills + Media/2 vertical sliders + 4-col grid
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -729,6 +841,142 @@ internal fun MiniControlCenterThumbnail(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The styles that SystemUI's ZeroOneStackedControlCenterLayout draws. */
+internal val STACKED_STYLES = 12..15
+
+@Composable
+private fun StackedThumbnail(style: Int, p: PreviewPalette) {
+    val gap = Arrangement.spacedBy(4.dp)
+    val pill: @Composable (Boolean, Modifier) -> Unit = { on, modifier ->
+        Box(
+            modifier.height(17.dp).clip(CircleShape).background(p.heroInactiveBg),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier.padding(start = 3.dp).size(11.dp).clip(CircleShape)
+                    .background(if (on) p.heroDiscActive else p.heroIconInactive.copy(alpha = 0.25f)),
+            )
+        }
+    }
+    val card: @Composable (Modifier) -> Unit = {
+        Box(it.clip(RoundedCornerShape(9.dp)).background(p.heroInactiveBg))
+    }
+    val slider: @Composable (Float, Modifier) -> Unit = { level, modifier ->
+        Box(modifier.clip(RoundedCornerShape(if (style == 12) 6.dp else 9.dp)).background(p.sliderTrack)) {
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(level)
+                    .background(p.sliderFill),
+            )
+        }
+    }
+    val tiles: @Composable (Int, Int, Dp) -> Unit = { rows, columns, size ->
+        Column(verticalArrangement = gap) {
+            repeat(rows) { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = gap) {
+                    repeat(columns) { column ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            val shape = if (style == 12) RoundedCornerShape(5.dp) else CircleShape
+                            val on = (row + 1) * 2 == column + 1 || (row == 1 && column == 0)
+                            Box(
+                                Modifier.size(size).clip(shape)
+                                    .background(if (on) p.tileActiveBg else p.tileInactiveBg),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Column(verticalArrangement = gap) {
+        when (style) {
+            12 -> {
+                Row(Modifier.fillMaxWidth().height(42.dp), horizontalArrangement = gap) {
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
+                            .background(p.heroInactiveBg).padding(4.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        repeat(3) { i ->
+                            Box(
+                                Modifier.size(9.dp).clip(CircleShape).background(
+                                    if (i == 0) p.heroDiscActive else p.heroIconInactive.copy(alpha = 0.25f),
+                                ),
+                            )
+                        }
+                    }
+                    Row(Modifier.weight(1f), horizontalArrangement = gap) {
+                        slider(0.72f, Modifier.weight(1f).fillMaxHeight())
+                        slider(0.6f, Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+                card(Modifier.fillMaxWidth().height(14.dp))
+                tiles(2, 4, 16.dp)
+            }
+            13 -> {
+                Row(horizontalArrangement = gap) {
+                    pill(true, Modifier.weight(1f))
+                    pill(false, Modifier.weight(1f))
+                }
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(p.heroInactiveBg)
+                        .padding(4.dp),
+                ) { tiles(2, 4, 11.dp) }
+                listOf(0.62f, 0.72f).forEach { level ->
+                    Row(horizontalArrangement = gap) {
+                        Box(Modifier.weight(1f).height(13.dp).clip(CircleShape).background(p.sliderTrack)) {
+                            Box(
+                                Modifier.fillMaxWidth(level).fillMaxHeight().clip(CircleShape)
+                                    .background(p.sliderFill),
+                            )
+                        }
+                        Box(Modifier.size(13.dp).clip(CircleShape).background(p.tileActiveBg))
+                    }
+                }
+            }
+            14 -> {
+                card(Modifier.fillMaxWidth().height(20.dp))
+                Row(horizontalArrangement = gap) {
+                    Column(Modifier.weight(1f), verticalArrangement = gap) {
+                        pill(true, Modifier.fillMaxWidth())
+                        pill(false, Modifier.fillMaxWidth())
+                    }
+                    card(Modifier.weight(1f).height(38.dp))
+                }
+                Row(horizontalArrangement = gap) {
+                    Row(Modifier.weight(1f).height(36.dp), horizontalArrangement = gap) {
+                        slider(0.7f, Modifier.weight(1f).fillMaxHeight())
+                        slider(0.6f, Modifier.weight(1f).fillMaxHeight())
+                    }
+                    Box(Modifier.weight(1f)) { tiles(2, 2, 16.dp) }
+                }
+            }
+            else -> {
+                Row(horizontalArrangement = gap) {
+                    card(Modifier.weight(1f).height(38.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = gap) {
+                        pill(true, Modifier.fillMaxWidth())
+                        pill(false, Modifier.fillMaxWidth())
+                    }
+                }
+                Row(horizontalArrangement = gap) {
+                    Column(Modifier.weight(1f), verticalArrangement = gap) {
+                        pill(false, Modifier.fillMaxWidth())
+                        pill(false, Modifier.fillMaxWidth())
+                    }
+                    Row(Modifier.weight(1f).height(38.dp), horizontalArrangement = gap) {
+                        slider(0.62f, Modifier.weight(1f).fillMaxHeight())
+                        slider(0.72f, Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(p.heroInactiveBg)
+                        .padding(3.dp),
+                ) { tiles(1, 5, 11.dp) }
             }
         }
     }

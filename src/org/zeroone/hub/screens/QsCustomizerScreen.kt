@@ -741,8 +741,11 @@ private fun CardsTool(studio: QsStudio) {
     HubToggleRow(stringResource(R.string.qst_card_ringer), look.ringer) { v ->
         studio.edit { copy(ringer = v) }
     }
-    HubToggleRow(stringResource(R.string.qst_card_wide), look.wide) { v ->
-        studio.edit { copy(wide = v) }
+    // These two have pills of their own in that place
+    if (look.style != 14 && look.style != 15) {
+        HubToggleRow(stringResource(R.string.qst_card_wide), look.wide) { v ->
+            studio.edit { copy(wide = v) }
+        }
     }
     HubToggleRow(stringResource(R.string.qst_card_devices), look.devices) { v ->
         studio.edit { copy(devices = v) }
