@@ -68,6 +68,7 @@ private const val KEY_THEME_STYLE = "android.theme.customization.theme_style"
 private const val KEY_COLOR_SOURCE = "android.theme.customization.color_source"
 private const val KEY_SYSTEM_PALETTE = "android.theme.customization.system_palette"
 private const val KEY_ACCENT_COLOR = "android.theme.customization.accent_color"
+private const val KEY_SEED_COLORS = "android.theme.customization.seed_color_list"
 private const val KEY_BG_COLOR = "android.theme.customization.bg_color"
 private const val KEY_LUMINANCE = "android.theme.customization.luminance_factor"
 private const val KEY_CHROMA = "android.theme.customization.chroma_factor"
@@ -162,6 +163,8 @@ private fun saveMonetState(cr: ContentResolver, userId: Int, state: MonetState) 
         obj.put(KEY_COLOR_SOURCE, "home_wallpaper")
         obj.remove(KEY_SYSTEM_PALETTE)
         obj.remove(KEY_ACCENT_COLOR)
+        // Android 17 QPR2 keeps the seeds here. Without the list it takes the wallpaper's.
+        obj.remove(KEY_SEED_COLORS)
     }
     if (state.customBgColor != null) {
         obj.put(KEY_BG_COLOR, state.customBgColor)
