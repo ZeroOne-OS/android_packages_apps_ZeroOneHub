@@ -92,6 +92,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.zeroone.hub.R
 import org.zeroone.hub.data.QsLook
+import org.zeroone.hub.data.hasQpr2Styles
 
 /** The tools of QS Studio; each part of the preview belongs to one. */
 internal enum class QsTool { LOOKS, GRID, TILES, COLOR, CARDS }
@@ -239,9 +240,10 @@ internal fun QsLookPreview(
                 modifier = Modifier.fillMaxWidth().shrinkToFit(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                when (look.style) {
-                    0 -> StandardPanel(look, c, tool, onPick)
-                    in STACKED_STYLES -> StackedPanel(look, c, tool, onPick)
+                when {
+                    look.style == 0 -> StandardPanel(look, c, tool, onPick)
+                    look.style in STACKED_STYLES || (look.style == 5 && hasQpr2Styles) ->
+                        StackedPanel(look, c, tool, onPick)
                     else -> StyledPanel(look, c, tool, onPick)
                 }
             }
@@ -466,6 +468,30 @@ private fun RingerPlate(c: LookColors, modifier: Modifier) {
     }
 }
 
+/** Vibrate, which is on, and silent. */
+@Composable
+private fun RingerPair(c: LookColors, modifier: Modifier) {
+    Row(
+        modifier = modifier.plate(c.heroInactive, c.pill, c.rimInactive),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(Icons.Rounded.Vibration to true, Icons.Rounded.NotificationsOff to false).forEach { (icon, on) ->
+            Box(
+                Modifier.size(36.dp).clip(CircleShape)
+                    .background(if (on) c.active else c.heroInactiveInk.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon, null,
+                    tint = if (on) c.palette.brightnessTint else c.heroInactiveInk,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DevicesPlate(c: LookColors, modifier: Modifier) {
     Row(
@@ -554,7 +580,8 @@ private fun HeroDisc(c: LookColors, icon: ImageVector, on: Boolean) {
 
 @Composable
 private fun MediaCard(look: QsLook, c: LookColors, modifier: Modifier) {
-    val fullArt = look.mediaStyle == 1 || (look.mediaStyle == 0 && look.style !in setOf(3, 9, 15))
+    val smallArt = look.style in setOf(3, 9, 15) || (look.style == 5 && hasQpr2Styles)
+    val fullArt = look.mediaStyle == 1 || (look.mediaStyle == 0 && !smallArt)
     val art = Brush.linearGradient(listOf(Color(0xFF6D4C7D), Color(0xFFB5654A), Color(0xFFD9A06A)))
     Box(
         modifier.plate(c.heroInactive, c.card, c.rimInactive)
@@ -780,6 +807,57 @@ private fun StackedPanel(look: QsLook, c: LookColors, tool: QsTool?, onPick: ((Q
 
     if (look.info != 0) cards(Modifier.fillMaxWidth()) { InfoCard(look.info, c) }
     when (look.style) {
+        5 -> {
+            Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = space) {
+                colors(Modifier.weight(1f)) {
+                    Column(
+                        Modifier.fillMaxSize().plate(c.heroInactive, c.card, c.rimInactive).padding(12.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        ) {
+                            HeroDisc(c, wifi.first, true)
+                            PreviewText(stringResource(wifi.second), c.heroInactiveInk)
+                        }
+                        Box(
+                            Modifier.fillMaxWidth().height(1.dp)
+                                .background(c.heroInactiveInk.copy(alpha = 0.22f)),
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                            listOf(bluetooth.first to true, cast.first to false).forEach { (icon, on) ->
+                                Box(
+                                    Modifier.size(36.dp).clip(CircleShape).background(
+                                        if (on) c.palette.heroDiscActive
+                                        else c.heroInactiveInk.copy(alpha = 0.16f),
+                                    ),
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(19.dp)) }
+                            }
+                        }
+                    }
+                }
+                if (look.media) cards(Modifier.weight(1f)) { MediaCard(look, c, Modifier.fillMaxSize()) }
+            }
+            Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = space) {
+                Column(Modifier.weight(1f), verticalArrangement = space) {
+                    if (look.ringer) {
+                        cards(Modifier.weight(1f)) { RingerPair(c, Modifier.fillMaxSize()) }
+                    } else {
+                        colors(Modifier.weight(1f)) {
+                            HeroPill(c, torch.first, torch.second, torch.third, Modifier.fillMaxSize())
+                        }
+                    }
+                    colors(Modifier.weight(1f)) {
+                        HeroPill(c, dnd.first, dnd.second, dnd.third, Modifier.fillMaxSize())
+                    }
+                }
+                if (look.sliders) sliders(true, Modifier.weight(1f))
+            }
+            if (look.devices) cards(Modifier.fillMaxWidth()) { DevicesPlate(c, Modifier.fillMaxWidth()) }
+            tiles(Modifier.fillMaxWidth()) { TileGrid(look, c, gap) }
+        }
         12 -> {
             Row(Modifier.fillMaxWidth().height(156.dp), horizontalArrangement = space) {
                 colors(Modifier.weight(1f)) {

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
+import org.zeroone.hub.data.hasQpr2Styles
 
 internal const val KEY_QS_CC_STYLE = "zeroone_qs_cc_style"
 
@@ -235,7 +236,29 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 labelColor = Color.White.copy(alpha = 0.92f),
             )
         }
-        5 -> { // OriginOS 6
+        5 -> if (hasQpr2Styles) { // OriginOS 6: clear glass, white tiles with a blue icon
+            stackedPalette(
+                backdrop = listOf(Color(0xFF2B4A7A), Color(0xFF3B4560), Color(0xFF22324A)),
+                surface = Color(0x29FFFFFF),
+                tile = Color(0x29FFFFFF),
+                ink = Color.White,
+                active = Color(0xFFF3F7FC),
+                onActive = Color(0xFF3D8BFF),
+                sliderFill = Color(0xFFF1F3F6),
+                onSliderFill = Color(0xFF3D8BFF),
+                corner = 20.dp,
+                pillCorner = 20.dp,
+            ).copy(
+                tileShape = RoundedCornerShape(15.dp),
+                activeTileShape = RoundedCornerShape(15.dp),
+                heroDiscActive = Color(0xFF3D8BFF),
+                heroIconActive = Color.White,
+                brightnessTint = Color(0xFFFFA62B),
+                borderBrush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.36f), Color.White.copy(alpha = 0.10f)),
+                ),
+            )
+        } else {
             val tinted = lerp(Color(0xFF202D44), scheme.primaryContainer, 0.32f).copy(alpha = 0.80f)
             PreviewPalette(
                 backdrop = listOf(
@@ -376,9 +399,18 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
             )
         }
         9 -> { // Nothing OS 3.0 (Monochrome matte obsidian/concrete + selective Nothing Red #D71920)
-            val matteInactive = if (isDark) Color(0xFF1F2124) else Color(0xFFC8CACD)
-            val matteActive = if (isDark) Color(0xFF3E4147) else Color(0xFFFFFFFF)
-            val onActive = if (isDark) Color.White else Color(0xFF141517)
+            val whiteWhenOn = isDark && hasQpr2Styles
+            val matteInactive = when {
+                whiteWhenOn -> Color(0xFF2B2C2F)
+                isDark -> Color(0xFF1F2124)
+                else -> Color(0xFFC8CACD)
+            }
+            val matteActive = when {
+                whiteWhenOn -> Color(0xFFE4E4E4)
+                isDark -> Color(0xFF3E4147)
+                else -> Color(0xFFFFFFFF)
+            }
+            val onActive = if (isDark && !whiteWhenOn) Color.White else Color(0xFF141517)
             val onInactive = if (isDark) Color.White.copy(alpha = 0.88f) else Color(0xFF1E2023)
             PreviewPalette(
                 backdrop = if (isDark) listOf(Color(0xFF0A0B0D), Color(0xFF131417))
@@ -396,7 +428,7 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 heroTitleActive = onActive,
                 heroTitleInactive = onInactive,
                 sliderTrack = if (isDark) Color(0xFF1B1D20) else Color(0xFFC8CACD),
-                sliderFill = if (isDark) Color(0xFF4A4D53) else Color(0xFFFFFFFF),
+                sliderFill = if (isDark && !whiteWhenOn) Color(0xFF4A4D53) else matteActive,
                 brightnessTint = onActive,
                 volumeTint = onActive,
                 tileActiveBg = matteActive,
@@ -504,7 +536,21 @@ internal fun rememberPreviewPalette(presetId: Int): PreviewPalette {
                 tileShape = RoundedCornerShape(18.dp),
             )
         }
-        13 -> { // One UI
+        13 -> if (hasQpr2Styles) { // One UI 9: grey glass, white discs with a dark icon
+            stackedPalette(
+                backdrop = listOf(Color(0xFF7D6F98), Color(0xFF6B7393), Color(0xFF8A7386)),
+                surface = Color(0x4D1B1C21),
+                tile = Color(0x4D101114),
+                ink = Color.White,
+                active = Color(0xFFF7F8FA),
+                onActive = Color(0xFF1A1C1E),
+                sliderFill = Color(0xFFF7F8FA),
+                onSliderFill = Color(0xFF1A1C1E),
+                track = Color(0x47FFFFFF),
+                corner = 30.dp,
+                pillCorner = 28.dp,
+            )
+        } else {
             stackedPalette(
                 backdrop = if (isDark) listOf(Color(0xFF3B302A), Color(0xFF241F22), Color(0xFF35291C))
                 else listOf(Color(0xFFE6E9EF), Color(0xFFCFD6E0)),

@@ -10,6 +10,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.Immutable
 
@@ -17,6 +18,9 @@ import androidx.compose.runtime.Immutable
  * How the Quick Settings panel looks: the style plus every edit made on it. SystemUI's
  * ZeroOneQsPreset reads the same settings; 0 (or -1) everywhere means "as the style has it".
  */
+/** Android 17 QPR2 (37.1), whose SystemUI draws some of the styles in a newer way. */
+val hasQpr2Styles: Boolean = Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL) > 0
+
 @Immutable
 data class QsLook(
     val style: Int = 0,
@@ -136,8 +140,8 @@ data class QsLook(
         private fun cardDefault(card: Card, style: Int): Boolean = when (card) {
             Card.MEDIA -> style != 10
             Card.SLIDERS -> true
-            Card.RINGER -> style in setOf(1, 8, 9, 11, 14)
-            Card.WIDE -> style in setOf(1, 2, 5)
+            Card.RINGER -> style in setOf(1, 8, 9, 11, 14) || (style == 5 && hasQpr2Styles)
+            Card.WIDE -> style in setOf(1, 2) || (style == 5 && !hasQpr2Styles)
             Card.DEVICES -> style in setOf(1, 3, 6)
         }
 
