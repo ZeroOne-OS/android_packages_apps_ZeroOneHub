@@ -1581,8 +1581,9 @@
     <string name="rules_keyboard_sub">The keyboard does not learn from what you type</string>
     <string name="rules_empty">Give empty data</string>
     <string name="rules_empty_sub">Contacts, SMS, call log and calendar look empty</string>
-    <string name="rules_autostart">Stop autostart</string>
-    <string name="rules_autostart_sub">Does not run in the background on its own</string>
+    <string name="rules_auto_start">Auto start</string>
+    <string name="rules_auto_start_sub">May run in the background on its own</string>
+    <string name="rules_auto_start_note">An app that is off does not run in the background until you open it. Keep chat, email and alarm apps on, or their notifications can come late or not at all.</string>
     <string name="rules_freeze">Freeze when the screen is off</string>
     <string name="rules_alert">Always alert</string>
     <string name="rules_alert_sub">Not muted by the notification cooldown</string>

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,6 +78,7 @@ import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.HubValueRow
 import org.zeroone.hub.ui.rememberHaptic
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.expressive.ExpressiveSwitch
 
 private val GROUP_TITLES = mapOf(
     Group.DISPLAY to R.string.rules_filter_display,
@@ -85,6 +87,9 @@ private val GROUP_TITLES = mapOf(
     Group.BATTERY to R.string.rules_filter_battery,
     Group.NOTIFICATIONS to R.string.rules_filter_notifications,
 )
+
+/** The tab with one switch per app, next to the groups of rules. */
+internal const val AUTO_START_TAB = "autostart"
 
 /** What an app's rules do, in a few words each, for the list. */
 private fun ruleWords(context: Context, app: AppRules.App, rules: AppRules.Rules, group: Group?): String {
@@ -130,14 +135,16 @@ private fun ruleCount(count: Int): String = when (count) {
     else -> stringResource(R.string.rules_count_many, count)
 }
 
-/** Every app and its rules; the ones with rules first. [filter] is a [Group] name, or empty for all. */
+/**
+ * Every app and its rules; the ones with rules first. [filter] is a [Group] name, [AUTO_START_TAB],
+ * or empty for all.
+ */
 @Composable
 fun AppRulesScreen(filter: String?, onOpenApp: (String) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var group by rememberSaveable {
-        mutableStateOf(Group.entries.firstOrNull { it.name.equals(filter, ignoreCase = true) })
-    }
+    var tab by rememberSaveable { mutableStateOf(filter?.lowercase(Locale.ROOT)) }
+    val group = Group.entries.firstOrNull { it.name.equals(tab, ignoreCase = true) }
     var query by rememberSaveable { mutableStateOf("") }
     var apps by remember { mutableStateOf(AppRules.cached) }
     var rules by remember { mutableStateOf<AppRules.Rules?>(null) }
@@ -166,6 +173,11 @@ fun AppRulesScreen(filter: String?, onOpenApp: (String) -> Unit, onBack: () -> U
     val (with, without) = remember(matching, shownRules, group) {
         matching.partition { ruleCountOf(it) > 0 }
     }
+    // Apps the user installed, and system apps already stopped from their own page. By name, and not
+    // sorted again after a change: a row must not move away under the finger.
+    val autoStartApps = remember(matching, rules == null) {
+        matching.filter { !it.core && (!it.system || it.packageName in shownRules.autostartBlocked) }
+    }
     val total = remember(apps, shownRules, group) { apps.orEmpty().count { ruleCountOf(it) > 0 } }
 
     HubPage(
@@ -177,16 +189,38 @@ fun AppRulesScreen(filter: String?, onOpenApp: (String) -> Unit, onBack: () -> U
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppSearchField(query) { query = it }
                 HubFilterChips(
-                    options = listOf<Pair<Group?, String>>(null to stringResource(R.string.rules_filter_all)) +
-                        GROUP_TITLES.map { (g, title) -> g to stringResource(title) },
-                    selected = group,
-                ) { group = it }
+                    options = listOf<Pair<String?, String>>(
+                        null to stringResource(R.string.rules_filter_all),
+                        AUTO_START_TAB to stringResource(R.string.rules_auto_start),
+                    ) + GROUP_TITLES.map { (g, title) -> g.name.lowercase(Locale.ROOT) to stringResource(title) },
+                    selected = if (group == null && tab != AUTO_START_TAB) null else tab,
+                ) { tab = it }
             }
         }
         if (apps == null || rules == null) {
             item(key = "rules_loading") {
                 Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
+                }
+            }
+            return@HubPage
+        }
+        if (tab == AUTO_START_TAB) {
+            item(key = "auto_start_note") {
+                HubGroup(title = null) { HubNoteRow(stringResource(R.string.rules_auto_start_note)) }
+            }
+            if (autoStartApps.isEmpty()) {
+                item(key = "auto_start_empty") { HubNoteRow(stringResource(R.string.rules_no_match)) }
+            }
+            items(autoStartApps, key = { it.packageName }) { app ->
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = rememberHubSerenePalette().card,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    AutoStartRow(app, allowed = app.packageName !in shownRules.autostartBlocked) { allowed ->
+                        rules = rules?.let { AppRules.setAutostart(context, it, app, !allowed) }
+                    }
                 }
             }
             return@HubPage
@@ -346,6 +380,37 @@ private fun AppRuleRow(app: AppRules.App, words: String?, onClick: () -> Unit) {
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
+    }
+}
+
+/** An app and whether it may start on its own. */
+@Composable
+private fun AutoStartRow(app: AppRules.App, allowed: Boolean, onChange: (Boolean) -> Unit) {
+    val haptic = rememberHaptic()
+    val change: (Boolean) -> Unit = {
+        haptic(if (it) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
+        onChange(it)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { change(!allowed) }
+            .defaultMinSize(minHeight = 60.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        RuleAppIcon(app)
+        Text(
+            app.label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        ExpressiveSwitch(checked = allowed, onCheckedChange = change)
     }
 }
 
@@ -511,10 +576,10 @@ fun AppRulesAppScreen(packageName: String, onBack: () -> Unit) {
         item(key = "rule_battery") {
             HubGroup(stringResource(R.string.rules_filter_battery)) {
                 HubToggleRow(
-                    title = stringResource(R.string.rules_autostart),
-                    summary = stringResource(R.string.rules_autostart_sub),
-                    checked = packageName in r.autostartBlocked,
-                ) { rules = AppRules.setAutostart(context, r, current, it) }
+                    title = stringResource(R.string.rules_auto_start),
+                    summary = stringResource(R.string.rules_auto_start_sub),
+                    checked = packageName !in r.autostartBlocked,
+                ) { rules = AppRules.setAutostart(context, r, current, !it) }
                 if (!current.preinstalled) flagRow(Flag.FREEZE, R.string.rules_freeze, null)
             }
         }

@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import org.zeroone.hub.screens.AUTO_START_TAB
 import org.zeroone.hub.screens.AdBlockAppsScreen
 import org.zeroone.hub.screens.AdBlockFixScreen
 import org.zeroone.hub.screens.AdBlockListsScreen
@@ -308,7 +309,7 @@ class HubActivity : ComponentActivity() {
                     composable(Routes.SLEEP_MODE) { SleepModeScreen(onBack = back) }
                     composable(Routes.SMART_5G) { Smart5gScreen(onBack = back) }
                     composable(Routes.HOTSPOT_GUARD) { HotspotGuardScreen(onBack = back) }
-                    composable(Routes.AUTO_START) { AppRulesScreen("battery", openRulesFor, back) }
+                    composable(Routes.AUTO_START) { AppRulesScreen(AUTO_START_TAB, openRulesFor, back) }
                     composable(Routes.ZERO_FREEZE) { ZeroFreezeScreen(onOpenAppRules = { openRules("battery") }, onBack = back) }
                     composable(Routes.APP_DPI) { AppRulesScreen("display", openRulesFor, back) }
                     composable(Routes.PERF_PROFILES) { PerfProfilesScreen(onBack = back) }

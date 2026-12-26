@@ -80,6 +80,8 @@ object AppRules {
         val core: Boolean,
         /** Comes with the system and was never updated: ZeroFreeze leaves those running. */
         val preinstalled: Boolean,
+        /** Comes with the system, updated or not. */
+        val system: Boolean,
     )
 
     @Immutable
@@ -175,6 +177,7 @@ object AppRules {
             core = core,
             preinstalled = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                 (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0,
+            system = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
         )
     }
 

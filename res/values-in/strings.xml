@@ -1555,8 +1555,9 @@
     <string name="rules_keyboard_sub">Keyboard tidak mempelajari ketikan</string>
     <string name="rules_empty">Beri data kosong</string>
     <string name="rules_empty_sub">Kontak, SMS, log panggilan, dan kalender terlihat kosong</string>
-    <string name="rules_autostart">Cegah autostart</string>
-    <string name="rules_autostart_sub">Tidak berjalan sendiri di latar belakang</string>
+    <string name="rules_auto_start">Mulai otomatis</string>
+    <string name="rules_auto_start_sub">Boleh berjalan sendiri di latar belakang</string>
+    <string name="rules_auto_start_note">Aplikasi yang dimatikan tidak berjalan di latar belakang sampai kamu membukanya. Biarkan aplikasi chat, email, dan alarm tetap nyala, atau notifikasinya bisa telat atau tidak masuk.</string>
     <string name="rules_freeze">Bekukan saat layar mati</string>
     <string name="rules_alert">Selalu beri tahu</string>
     <string name="rules_alert_sub">Tidak diredam jeda notifikasi</string>
