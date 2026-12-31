@@ -198,7 +198,10 @@ private enum class ProfileCategory(
         titleRes = R.string.profile_cat_lock_title,
         summaryRes = R.string.profile_cat_lock_summary,
         icon = Icons.Rounded.AutoAwesome,
-        systemKeys = emptyList(),
+        systemKeys = listOf(
+            Settings.System.LOCKSCREEN_BATTERY_INFO,
+            Settings.System.LOCKSCREEN_BATTERY_INFO_WATT,
+        ),
         secureKeys = listOf(
             LockStudioConst.SECURE_CONFIG,
             LockStudioConst.SECURE_CUSTOM_CLOCK_FACE,

@@ -180,8 +180,10 @@
     <string name="f_less_boring_heads_up_summary">Tampilkan heads-up hanya untuk aplikasi telepon atau pesan jika tidak sedang dibuka</string>
     <string name="f_less_boring_heads_up_title">Kurangi gangguan heads-up</string>
     <string name="f_live_status_title">Status live</string>
-    <string name="f_lockscreen_battery_info_summary">Arus, tegangan, dan suhu</string>
+    <string name="f_lockscreen_battery_info_summary">Daya (watt), arus, tegangan, dan suhu</string>
     <string name="f_lockscreen_battery_info_title">Info pengisian daya</string>
+    <string name="f_lockscreen_battery_info_watt_summary">Tampilkan daya pengisian dalam watt, menggantikan atau bersama ampere dan volt</string>
+    <string name="f_lockscreen_battery_info_watt_title">Tampilan daya pengisian</string>
     <string name="f_lockscreen_hide_status_bar_title">Sembunyikan bilah status</string>
     <string name="f_monet_engine_wallpaper_color_summary">Pemilih warna wallpaper</string>
     <string name="f_monet_engine_wallpaper_color_title">Pilih warna aksen lain dari wallpaper kamu</string>
@@ -339,6 +341,11 @@
         <item>Bawaan</item>
         <item>Lingkaran</item>
         <item>Kotak membulat</item>
+    </string-array>
+    <string-array name="fa_lockscreen_battery_info_watt_entries">
+        <item>Arus dan tegangan</item>
+        <item>Watt</item>
+        <item>Watt, arus, dan tegangan</item>
     </string-array>
     <string-array name="fa_qs_data_usage_cycle_type_entries">
         <item>Harian</item>

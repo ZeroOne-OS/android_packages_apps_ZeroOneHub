@@ -579,7 +579,9 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 onOpen(Routes.feature("lock_music"))
             }
             SpecSwitch("hide_lockscreen_status_bar", Icons.Rounded.VisibilityOff)
-            SpecSwitch("lockscreen_battery_info", Icons.Rounded.BatteryChargingFull)
+            SpecSwitch("lockscreen_battery_info", Icons.Rounded.BatteryChargingFull) {
+                onOpen(Routes.feature("lock_charging_info"))
+            }
         },
         Part(R.string.menu_part_unlock) {
             SettingRow(R.string.menu_unlock, Icons.Rounded.Fingerprint, R.string.menu_unlock_text) { onOpen(Routes.feature("unlock")) }

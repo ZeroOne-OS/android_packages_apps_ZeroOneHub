@@ -68,7 +68,20 @@
        "key": "hide_lockscreen_status_bar",
        "title": "@f_lockscreen_hide_status_bar_title",
        "default": false
-      },
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lock_charging_info",
+   "icon": "Lock",
+   "title": "@f_lockscreen_battery_info_title",
+   "subject": "lock",
+   "sections": [
+    {
+     "title": null,
+     "items": [
       {
        "type": "switch",
        "ns": "system",
@@ -76,6 +89,21 @@
        "title": "@f_lockscreen_battery_info_title",
        "summary": "@f_lockscreen_battery_info_summary",
        "default": true
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "lockscreen_battery_info_watt",
+       "title": "@f_lockscreen_battery_info_watt_title",
+       "summary": "@f_lockscreen_battery_info_watt_summary",
+       "entries": "@fa_lockscreen_battery_info_watt_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0",
+       "dependency": "lockscreen_battery_info"
       }
      ]
     }

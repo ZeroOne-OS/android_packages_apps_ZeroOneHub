@@ -142,8 +142,10 @@
     <string name="f_less_boring_heads_up_summary">Show heads up only for dialer or messaging app if they are not in foreground</string>
     <string name="f_less_boring_heads_up_title">Make heads up less annoying</string>
     <string name="f_live_status_title">Live status</string>
-    <string name="f_lockscreen_battery_info_summary">Current, voltage and temperature</string>
+    <string name="f_lockscreen_battery_info_summary">Power, current, voltage and temperature</string>
     <string name="f_lockscreen_battery_info_title">Charging info</string>
+    <string name="f_lockscreen_battery_info_watt_summary">Show charging speed in watts instead of or alongside amps and volts</string>
+    <string name="f_lockscreen_battery_info_watt_title">Charging readout</string>
     <string name="f_lockscreen_hide_status_bar_title">Hide Statusbar</string>
     <string name="f_ls_media_art_blur_level_summary">Blur intensity when blur filter is applied</string>
     <string name="f_ls_media_art_blur_level_title">Media art blur level</string>
@@ -339,6 +341,11 @@
         <item>Default</item>
         <item>Circle</item>
         <item>Rounded square</item>
+    </string-array>
+    <string-array name="fa_lockscreen_battery_info_watt_entries">
+        <item>Current and voltage</item>
+        <item>Watts</item>
+        <item>Watts, current and voltage</item>
     </string-array>
     <string-array name="fa_qs_data_usage_cycle_type_entries">
         <item>Daily</item>
