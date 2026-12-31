@@ -80,6 +80,7 @@ import kotlin.math.roundToInt
 import org.zeroone.hub.R
 import org.zeroone.hub.data.QsBlock
 import org.zeroone.hub.data.QsLook
+import org.zeroone.hub.data.QsSliders
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChoiceRow
 import org.zeroone.hub.ui.HubNoteRow
@@ -187,6 +188,7 @@ private val READY_LOOKS = listOf(
 fun QsCustomizerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val studio = remember { QsStudio(context.contentResolver) }
+    var sliders by remember { mutableStateOf(QsSliders.read(context.contentResolver)) }
     var tool by rememberSaveable { mutableStateOf(QsTool.LOOKS) }
     val wallpaper = rememberHomeWallpaper()
     val haptic = rememberHaptic()
@@ -196,6 +198,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
 
     LifecycleResumeEffect(Unit) {
         studio.reload()
+        sliders = QsSliders.read(context.contentResolver)
         onPauseOrDispose { }
     }
 
@@ -266,6 +269,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                     haptic(Haptic.CLICK)
                     tool = it
                 },
+                sliders = sliders,
             )
             if (studio.showBefore) {
                 Surface(
@@ -303,7 +307,7 @@ fun QsCustomizerScreen(onBack: () -> Unit) {
                         look.style == 0 -> NeedsStyle(studio)
                         tool == QsTool.TILES -> TilesTool(studio)
                         tool == QsTool.COLOR -> ColorTool(studio)
-                        else -> CardsTool(studio)
+                        else -> CardsTool(studio, sliders)
                     }
                 }
                 ToolBar(tool) { tool = it }
@@ -702,7 +706,7 @@ private fun Swatches(items: List<Swatch>, picked: Int, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun CardsTool(studio: QsStudio) {
+private fun CardsTool(studio: QsStudio, sliders: QsSliders) {
     val look = studio.look
     val auto = stringResource(R.string.qst_auto)
     HubToggleRow(stringResource(R.string.qst_card_media), look.media) { v ->
@@ -746,14 +750,16 @@ private fun CardsTool(studio: QsStudio) {
     HubToggleRow(stringResource(R.string.qst_card_ringer), look.ringer) { v ->
         studio.edit { copy(ringer = v) }
     }
-    // These two have pills of their own in that place
-    if (look.style != 14 && look.style != 15) {
+    // These styles do not have a separate wide-tile row
+    if (look.style !in setOf(5, 9, 14, 15)) {
         HubToggleRow(stringResource(R.string.qst_card_wide), look.wide) { v ->
             studio.edit { copy(wide = v) }
         }
     }
-    HubToggleRow(stringResource(R.string.qst_card_devices), look.devices) { v ->
-        studio.edit { copy(devices = v) }
+    if (look.style != 9) {
+        HubToggleRow(stringResource(R.string.qst_card_devices), look.devices) { v ->
+            studio.edit { copy(devices = v) }
+        }
     }
     HubChoiceRow(
         title = stringResource(R.string.qst_info),
@@ -777,7 +783,7 @@ private fun CardsTool(studio: QsStudio) {
         selected = look.footer,
         chips = true,
     ) { v -> studio.edit { copy(footer = v) } }
-    BlockOrderEditor(studio)
+    BlockOrderEditor(studio, sliders)
     HubSliderRow(
         title = stringResource(R.string.qst_card_radius),
         valueText = if (look.cardRadius < 0) auto else stringResource(R.string.disp2_dp, look.cardRadius),
@@ -816,9 +822,9 @@ private fun blockTitleRes(style: Int, block: QsBlock): Int = when (block) {
 }
 
 @Composable
-private fun BlockOrderEditor(studio: QsStudio) {
+private fun BlockOrderEditor(studio: QsStudio, sliders: QsSliders) {
     val look = studio.look
-    val visible = look.visibleBlocks()
+    val visible = look.visibleBlocks(sliders)
     if (visible.size <= 1) return
     val defaults = QsLook.defaultSectionOrder(look.style)
     val isCustom = look.sectionOrder.isNotEmpty() && look.sectionOrder != defaults
@@ -882,7 +888,7 @@ private fun BlockOrderEditor(studio: QsStudio) {
                         enabled = idx > 0,
                         onClick = {
                             haptic(Haptic.CLICK)
-                            studio.edit { moveBlock(block, -1) }
+                            studio.edit { moveBlock(block, -1, sliders) }
                         },
                     ) {
                         Icon(
@@ -894,7 +900,7 @@ private fun BlockOrderEditor(studio: QsStudio) {
                         enabled = idx < visible.lastIndex,
                         onClick = {
                             haptic(Haptic.CLICK)
-                            studio.edit { moveBlock(block, +1) }
+                            studio.edit { moveBlock(block, +1, sliders) }
                         },
                     ) {
                         Icon(

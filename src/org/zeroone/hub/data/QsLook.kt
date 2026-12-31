@@ -84,19 +84,26 @@ data class QsLook(
     val isEdited: Boolean get() = if (style == 0) columns != base.columns else this != base
 
     /** Blocks in the current [sectionOrder] that are actually visible with the current toggles. */
-    fun visibleBlocks(): List<QsBlock> {
+    fun visibleBlocks(slidersConfig: QsSliders = QsSliders()): List<QsBlock> {
         val order = sectionOrder.ifEmpty { defaultSectionOrder(style) }
-        return order.filter { isBlockVisible(it) }
+        val brightnessVisible = slidersConfig.brightness != SliderShown.HIDDEN
+        val anySliderVisible = brightnessVisible || slidersConfig.volume != SliderShown.HIDDEN
+        return order.filter { isBlockVisible(it, brightnessVisible, anySliderVisible) }
     }
 
-    private fun isBlockVisible(block: QsBlock): Boolean = when (block) {
+    private fun isBlockVisible(
+        block: QsBlock,
+        brightnessVisible: Boolean,
+        anySliderVisible: Boolean,
+    ): Boolean = when (block) {
         QsBlock.INFO -> info != 0
         QsBlock.CONNECTIVITY -> true
         QsBlock.CONTROLS -> when (style) {
             5 -> true // OriginOS pairs side tiles with sliders
-            9, 13, 14 -> sliders
+            9 -> sliders && brightnessVisible // Nothing OS shows only the horizontal brightness slider
+            13, 14 -> sliders && anySliderVisible
             15 -> true // HyperOS Stack pairs lower hero pills with sliders
-            else -> media || sliders
+            else -> media || (sliders && anySliderVisible)
         }
         QsBlock.MEDIA -> when (style) {
             15 -> true // HyperOS Stack pairs upper hero pills with media
@@ -109,9 +116,9 @@ data class QsLook(
     }
 
     /** Swaps [block] with its adjacent visible neighbor ([delta] = -1 up, +1 down). */
-    fun moveBlock(block: QsBlock, delta: Int): QsLook {
+    fun moveBlock(block: QsBlock, delta: Int, slidersConfig: QsSliders = QsSliders()): QsLook {
         val full = sectionOrder.ifEmpty { defaultSectionOrder(style) }.toMutableList()
-        val visible = visibleBlocks()
+        val visible = visibleBlocks(slidersConfig)
         val visIdx = visible.indexOf(block)
         val targetVisIdx = visIdx + delta
         if (visIdx < 0 || targetVisIdx !in visible.indices) return this
@@ -186,7 +193,7 @@ data class QsLook(
         val defaults = defaultSectionOrder(style)
         val normalized = sectionOrder.ifEmpty { defaults }
         if (defaults.isNotEmpty() && readSectionOrder(cr, style) != normalized) {
-            val encoded = if (normalized == defaults) "" else normalized.joinToString(",") { it.id }
+            val encoded = if (normalized == defaults) null else normalized.joinToString(",") { it.id }
             runCatching { Settings.Secure.putString(cr, "$KEY_SECTION_ORDER.$style", encoded) }
         }
     }
