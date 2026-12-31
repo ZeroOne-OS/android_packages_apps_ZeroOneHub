@@ -252,7 +252,7 @@ object HubSearch {
 
         Screen(PHONE, "storage", "care2_storage", "menu_storage_text", "Storage", listOf("care2_clean", "care2_large")),
         Screen(PHONE, "profile_backup", "profile_backup_title", "profile_backup_home_summary", "Backup",
-            listOf("profile_export_title", "profile_import_title")),
+            listOf("profile_export_title", "profile_import_title", "profile_reset_title", "profile_reset_desc")),
         Screen(PHONE, "weekly_restart", "care2_restart", null, "RestartAlt"),
         Screen(PHONE, "root", "root_title", "root_summary", "Key", listOf("root_manager")),
         Screen(PHONE, "about", "home_about_changelog_title", "home_about_changelog_summary", "Info"),

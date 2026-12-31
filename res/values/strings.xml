@@ -1176,9 +1176,9 @@
     <!-- Per-App Refresh Rate Studio -->
 
     <!-- ZeroOne Profile Backup & Share -->
-    <string name="profile_backup_title">Back up and share settings</string>
-    <string name="profile_backup_subtitle">Export, import, and share your ZeroOne Hub setup (.zoprofile)</string>
-    <string name="profile_backup_home_summary">Save or restore every choice</string>
+    <string name="profile_backup_title">Back up, share, and reset</string>
+    <string name="profile_backup_subtitle">Export, import, share, or reset your ZeroOne Hub setup (.zoprofile)</string>
+    <string name="profile_backup_home_summary">Save, restore, or reset to defaults</string>
     <string name="profile_hero_title">Portable ZeroOne setups</string>
     <string name="profile_hero_subtitle">Save your full UI, display, haptic, and animation configuration before a clean flash or share it with the community.</string>
     <string name="profile_export_title">Export &amp; share profile</string>
@@ -1209,6 +1209,20 @@
     <string name="profile_cat_anim_summary">Transition preset, screen on/off, app &amp; list animations</string>
     <string name="profile_cat_rr_title">Per-app refresh rates</string>
     <string name="profile_cat_rr_summary">Saved refresh rate overrides per application</string>
+    <string name="profile_reset_title">Reset ZeroOne Hub to defaults</string>
+    <string name="profile_reset_desc">Return selected ZeroOne Hub customizations back to their defaults. Root, Play Integrity, AdBlock, AppLocker, accounts, Wi-Fi, and your data are never touched.</string>
+    <string name="profile_reset_button">Reset selected to defaults</string>
+    <string name="profile_reset_working">Resetting…</string>
+    <string name="profile_reset_confirm_title">Reset ZeroOne Hub settings?</string>
+    <string name="profile_reset_confirm_body">The selected categories will be restored to their ZeroOne defaults. Export a backup above first if you might want your current setup back. Root, Play Integrity, AdBlock, AppLocker, and your personal data stay untouched.</string>
+    <string name="profile_reset_confirm_action">Reset</string>
+    <string name="profile_status_reset">Reset %1$d settings to defaults.</string>
+    <string name="profile_reset_cat_apps_title">Per-app display rules</string>
+    <string name="profile_reset_cat_apps_summary">Per-app refresh rate, reading mode, rotation, and keep-screen-on overrides</string>
+    <string name="profile_reset_cat_fonts_icons_title">Fonts &amp; icon packs</string>
+    <string name="profile_reset_cat_fonts_icons_summary">Custom system font, font overlays, and status bar or system icon packs</string>
+    <string name="profile_reset_cat_toggles_title">Feature switches &amp; tweaks</string>
+    <string name="profile_reset_cat_toggles_summary">All ZeroOne Hub switches, sliders, and options back to their defaults</string>
 
     <!-- Per-App Network Firewall & Ghost Mode -->
 

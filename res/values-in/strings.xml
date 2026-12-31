@@ -1086,9 +1086,9 @@
     <!-- Per-App Refresh Rate Studio -->
 
     <!-- ZeroOne Profile Backup & Share -->
-    <string name="profile_backup_title">Cadangkan dan bagikan setelan</string>
-    <string name="profile_backup_subtitle">Ekspor, impor, dan bagikan setup ZeroOne Hub (.zoprofile)</string>
-    <string name="profile_backup_home_summary">Simpan atau pulihkan semua pilihan</string>
+    <string name="profile_backup_title">Cadangkan, bagikan, dan reset</string>
+    <string name="profile_backup_subtitle">Ekspor, impor, bagikan, atau reset setup ZeroOne Hub (.zoprofile)</string>
+    <string name="profile_backup_home_summary">Simpan, pulihkan, atau reset ke bawaan</string>
     <string name="profile_hero_title">Setup ZeroOne portabel</string>
     <string name="profile_hero_subtitle">Simpan seluruh tampilan, kurva kecerahan, haptik, dan animasi sebelum clean flash atau bagikan ke komunitas.</string>
     <string name="profile_export_title">Ekspor &amp; bagikan profil</string>
@@ -1119,6 +1119,20 @@
     <string name="profile_cat_anim_summary">Preset transisi, layar hidup/mati, animasi aplikasi &amp; daftar</string>
     <string name="profile_cat_rr_title">Refresh rate per aplikasi</string>
     <string name="profile_cat_rr_summary">Daftar refresh rate kustom per aplikasi</string>
+    <string name="profile_reset_title">Reset ZeroOne Hub ke bawaan</string>
+    <string name="profile_reset_desc">Kembalikan kustomisasi ZeroOne Hub yang dipilih ke bawaan. Root, Play Integrity, AdBlock, AppLocker, akun, Wi-Fi, dan data kamu tidak disentuh.</string>
+    <string name="profile_reset_button">Reset pilihan ke bawaan</string>
+    <string name="profile_reset_working">Mereset…</string>
+    <string name="profile_reset_confirm_title">Reset setelan ZeroOne Hub?</string>
+    <string name="profile_reset_confirm_body">Kategori yang dipilih akan dikembalikan ke bawaan ZeroOne. Ekspor cadangan di atas dulu kalau masih ingin menyimpan setup saat ini. Root, Play Integrity, AdBlock, AppLocker, dan data pribadi tetap aman.</string>
+    <string name="profile_reset_confirm_action">Reset</string>
+    <string name="profile_status_reset">Berhasil mereset %1$d setelan ke bawaan.</string>
+    <string name="profile_reset_cat_apps_title">Aturan tampilan per aplikasi</string>
+    <string name="profile_reset_cat_apps_summary">Refresh rate, mode baca, rotasi, dan layar tetap nyala per aplikasi</string>
+    <string name="profile_reset_cat_fonts_icons_title">Font &amp; paket ikon</string>
+    <string name="profile_reset_cat_fonts_icons_summary">Font sistem kustom, overlay font, dan paket ikon sistem atau bilah status</string>
+    <string name="profile_reset_cat_toggles_title">Sakelar &amp; tweak fitur</string>
+    <string name="profile_reset_cat_toggles_summary">Semua sakelar, slider, dan opsi ZeroOne Hub kembali ke bawaan</string>
 
     <!-- Per-App Network Firewall & Ghost Mode -->
 

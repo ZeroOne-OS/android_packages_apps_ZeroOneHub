@@ -38,11 +38,16 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -51,10 +56,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,9 +81,16 @@ import java.util.TreeSet
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.zeroone.hub.R
+import org.zeroone.hub.data.CustomFontController
+import org.zeroone.hub.data.FeatureSpec
+import org.zeroone.hub.data.HubSettings
+import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.KEY_APP_AUTO_ROTATE
 import org.zeroone.hub.data.KEY_APP_KEEP_SCREEN_ON
 import org.zeroone.hub.data.KEY_APP_READING_MODES
@@ -90,6 +104,7 @@ import org.zeroone.hub.ui.HubSereneSectionCard
 import org.zeroone.hub.ui.HubSilkHeroCard
 import org.zeroone.hub.ui.InfoBannerCard
 import org.zeroone.hub.ui.rememberHubSerenePalette
+import org.zeroone.support.charging.ChargingStyle
 import org.zeroone.support.expressive.FieldText
 import org.zeroone.support.expressive.FieldTitle
 import org.zeroone.support.expressive.Haptic
@@ -522,16 +537,209 @@ private fun shareProfileIntent(context: Context, json: String, safeSlug: String)
     }.getOrDefault(false)
 }
 
+private enum class ResetCategory(
+    @StringRes val titleRes: Int,
+    @StringRes val summaryRes: Int,
+    val icon: ImageVector,
+) {
+    INTERFACE(
+        titleRes = R.string.profile_cat_interface_title,
+        summaryRes = R.string.profile_cat_interface_summary,
+        icon = Icons.Rounded.Palette,
+    ),
+    CONTROL_CENTER(
+        titleRes = R.string.profile_cat_cc_title,
+        summaryRes = R.string.profile_cat_cc_summary,
+        icon = Icons.Rounded.Dashboard,
+    ),
+    LOCK_SCREEN(
+        titleRes = R.string.profile_cat_lock_title,
+        summaryRes = R.string.profile_cat_lock_summary,
+        icon = Icons.Rounded.AutoAwesome,
+    ),
+    DISPLAY_HAPTICS(
+        titleRes = R.string.profile_cat_display_haptics_title,
+        summaryRes = R.string.profile_cat_display_haptics_summary,
+        icon = Icons.Rounded.BrightnessAuto,
+    ),
+    ANIMATIONS_SOUNDS(
+        titleRes = R.string.profile_cat_anim_title,
+        summaryRes = R.string.profile_cat_anim_summary,
+        icon = Icons.Rounded.Animation,
+    ),
+    APP_RULES(
+        titleRes = R.string.profile_reset_cat_apps_title,
+        summaryRes = R.string.profile_reset_cat_apps_summary,
+        icon = Icons.Rounded.Speed,
+    ),
+    FONTS_ICONS(
+        titleRes = R.string.profile_reset_cat_fonts_icons_title,
+        summaryRes = R.string.profile_reset_cat_fonts_icons_summary,
+        icon = Icons.Rounded.FontDownload,
+    ),
+    FEATURE_TOGGLES(
+        titleRes = R.string.profile_reset_cat_toggles_title,
+        summaryRes = R.string.profile_reset_cat_toggles_summary,
+        icon = Icons.Rounded.Tune,
+    ),
+}
+
+private fun clearSystemKey(cr: ContentResolver, key: String): Boolean =
+    runCatching { Settings.System.putString(cr, key, null) }.getOrDefault(false)
+
+private fun clearSecureKey(cr: ContentResolver, key: String): Boolean =
+    runCatching { Settings.Secure.putString(cr, key, null) }.getOrDefault(false)
+
+/**
+ * Resets selected ZeroOne Hub customizations to defaults without touching Root, Play Integrity,
+ * AdBlock, AppLocker, Cloax, accounts, credentials, or core Android settings.
+ */
+private fun resetZeroOneDefaults(
+    context: Context,
+    selected: Set<ResetCategory>,
+): Int {
+    val cr = context.contentResolver
+    var resetCount = 0
+
+    if (ResetCategory.INTERFACE in selected) {
+        ProfileCategory.INTERFACE.systemKeys.forEach { if (clearSystemKey(cr, it)) resetCount++ }
+        ProfileCategory.INTERFACE.secureKeys
+            .filter { it != Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES }
+            .forEach { if (clearSecureKey(cr, it)) resetCount++ }
+    }
+
+    if (ResetCategory.CONTROL_CENTER in selected) {
+        ProfileCategory.CONTROL_CENTER.systemKeys.forEach { if (clearSystemKey(cr, it)) resetCount++ }
+        ProfileCategory.CONTROL_CENTER.secureKeys.forEach { if (clearSecureKey(cr, it)) resetCount++ }
+    }
+
+    if (ResetCategory.LOCK_SCREEN in selected) {
+        val lockSystem = listOf(
+            Settings.System.LOCKSCREEN_BATTERY_INFO,
+            Settings.System.LOCKSCREEN_BATTERY_INFO_WATT,
+            ChargingStyle.SETTING,
+        )
+        val lockSecure = ProfileCategory.LOCK_STUDIO.secureKeys + listOf(
+            Settings.Secure.LOCK_SCREEN_WEATHER_ENABLED,
+        )
+        lockSystem.forEach { if (clearSystemKey(cr, it)) resetCount++ }
+        lockSecure.forEach { if (clearSecureKey(cr, it)) resetCount++ }
+    }
+
+    if (ResetCategory.DISPLAY_HAPTICS in selected) {
+        val displayHapticsSystem = listOf(
+            KEY_HAPTIC_TOUCH_STRENGTH,
+            KEY_HAPTIC_KEYBOARD_STRENGTH,
+            KEY_HAPTIC_NOTIF_STRENGTH,
+            KEY_HAPTIC_RING_STRENGTH,
+            KEY_HAPTIC_ALARM_STRENGTH,
+            KEY_HAPTIC_MEDIA_STRENGTH,
+            KEY_COLOR_RGB,
+            KEY_COLOR_SATURATION,
+            "zeroone_adaptive_tone",
+            "zeroone_adaptive_tone_cct",
+            Settings.System.VOLUME_KEY_CURSOR_CONTROL,
+        )
+        displayHapticsSystem.forEach { if (clearSystemKey(cr, it)) resetCount++ }
+        val dm = context.getSystemService(DisplayManager::class.java)
+        val clearedCurve = runCatching {
+            if (isOwnBrightnessCurve(dm?.brightnessConfiguration)) {
+                dm?.setBrightnessConfiguration(null)
+                true
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+        if (clearedCurve) resetCount++
+    }
+
+    if (ResetCategory.ANIMATIONS_SOUNDS in selected) {
+        if (HubSettings.setAnimationPreset(cr, HubSettings.PRESET_DEFAULT)) resetCount++
+        (ProfileCategory.ANIMATIONS.systemKeys.filter { it != "zeroone_animation_preset" } + "zeroone_full_launcher_animations")
+            .forEach { if (clearSystemKey(cr, it)) resetCount++ }
+        if (HubSettings.setAnimationScale(cr, 1.0f)) resetCount++
+        if (HubSettings.applySoundPreset(cr, HubSettings.LOCK_SOUND_PRESETS.first())) resetCount++
+    }
+
+    if (ResetCategory.APP_RULES in selected) {
+        listOf(
+            KEY_APP_REFRESH_RATES,
+            KEY_APP_READING_MODES,
+            KEY_APP_AUTO_ROTATE,
+            KEY_APP_KEEP_SCREEN_ON,
+        ).forEach { if (clearSystemKey(cr, it)) resetCount++ }
+    }
+
+    if (ResetCategory.FONTS_ICONS in selected) {
+        if (runCatching { CustomFontController(context).applyFontOverlay(null) }.getOrDefault(false)) {
+            resetCount++
+        }
+        if (runCatching { IconPackController(context).resetAll() }.getOrDefault(false)) resetCount++
+    }
+
+    if (ResetCategory.FEATURE_TOGGLES in selected) {
+        FeatureSpec.pages(context).forEach { page ->
+            page.sections.forEach { section ->
+                section.items.forEach { item ->
+                    val ns = item.ns ?: return@forEach
+                    val key = item.key ?: return@forEach
+                    val ok = when (item.type) {
+                        FeatureSpec.Type.SWITCH ->
+                            FeatureSpec.setSwitch(cr, item, item.default as? Boolean ?: false)
+                        FeatureSpec.Type.FLAG -> {
+                            if (item.also != null) FeatureSpec.putString(cr, "system", item.also, "1")
+                            FeatureSpec.putString(cr, ns, key, "")
+                        }
+                        FeatureSpec.Type.SLIDER ->
+                            FeatureSpec.putString(
+                                cr,
+                                ns,
+                                key,
+                                ((item.default as? Number)?.toInt() ?: item.min).toString(),
+                            )
+                        FeatureSpec.Type.LIST ->
+                            FeatureSpec.putString(
+                                cr,
+                                ns,
+                                key,
+                                item.default?.toString() ?: item.values.firstOrNull().orEmpty(),
+                            )
+                        FeatureSpec.Type.COLOR -> {
+                            val raw = item.default?.toString()?.trim()
+                            val colorInt = when {
+                                raw.isNullOrEmpty() -> 0
+                                raw.startsWith("0x", ignoreCase = true) ->
+                                    raw.substring(2).toLongOrNull(16)?.toInt() ?: 0
+                                else -> raw.toLongOrNull()?.toInt()
+                                    ?: runCatching { android.graphics.Color.parseColor(raw) }.getOrDefault(0)
+                            }
+                            FeatureSpec.putString(cr, ns, key, colorInt.toString())
+                        }
+                        FeatureSpec.Type.PAGE -> false
+                    }
+                    if (ok) resetCount++
+                }
+            }
+        }
+    }
+
+    return resetCount
+}
+
 @Composable
 fun ProfileBackupScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
     val serene = rememberHubSerenePalette()
+    val scope = rememberCoroutineScope()
 
     val defaultName = remember { "${Build.MODEL} Setup" }
     var profileName by remember { mutableStateOf(defaultName) }
     var exportSelection by remember { mutableStateOf(ProfileCategory.entries.toSet()) }
+    var resetSelection by remember { mutableStateOf(ResetCategory.entries.toSet()) }
+    var confirmReset by remember { mutableStateOf(false) }
+    var resetting by remember { mutableStateOf(false) }
 
     var importedProfile by remember { mutableStateOf<ParsedProfile?>(null) }
     var importSelection by remember { mutableStateOf<Set<ProfileCategory>>(emptySet()) }
@@ -892,9 +1100,175 @@ fun ProfileBackupScreen(onBack: () -> Unit) {
             }
         }
 
-        // 5. Privacy Note
+        // 5. Reset ZeroOne Hub to Defaults Section
+        item(key = "profile_reset_card") {
+            HubSereneSectionCard(
+                title = stringResource(R.string.profile_reset_title),
+                icon = Icons.Rounded.RestartAlt,
+                serene = serene,
+            ) {
+                Text(
+                    text = stringResource(R.string.profile_reset_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ResetCategory.entries.forEach { cat ->
+                        val checked = cat in resetSelection
+                        ResetCategoryCheckRow(
+                            category = cat,
+                            checked = checked,
+                            onToggle = {
+                                haptic(Haptic.CLICK)
+                                resetSelection = if (checked) {
+                                    resetSelection - cat
+                                } else {
+                                    resetSelection + cat
+                                }
+                            },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Button(
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        confirmReset = true
+                    },
+                    enabled = resetSelection.isNotEmpty() && !resetting,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.error,
+                        contentColor = colors.onError,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        text = stringResource(
+                            if (resetting) R.string.profile_reset_working else R.string.profile_reset_button,
+                        ),
+                    )
+                }
+            }
+        }
+
+        // 6. Privacy Note
         item(key = "profile_privacy_info") {
             InfoBannerCard(summary = stringResource(R.string.profile_privacy_note))
+        }
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = colors.surfaceContainerHigh,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = null,
+                    tint = colors.error,
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.profile_reset_confirm_title),
+                    fontWeight = FontWeight.SemiBold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.profile_reset_confirm_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        haptic(Haptic.CLICK)
+                        confirmReset = false
+                        val picked = resetSelection
+                        resetting = true
+                        scope.launch {
+                            val count = withContext(Dispatchers.IO) {
+                                resetZeroOneDefaults(context, picked)
+                            }
+                            resetting = false
+                            statusMessage = true to context.getString(R.string.profile_status_reset, count)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.error,
+                        contentColor = colors.onError,
+                    ),
+                ) {
+                    Text(stringResource(R.string.profile_reset_confirm_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ResetCategoryCheckRow(
+    category: ResetCategory,
+    checked: Boolean,
+    onToggle: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (checked) rememberHubSerenePalette().well else Color.Transparent,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (checked) colors.error.copy(alpha = 0.45f) else colors.outlineVariant.copy(alpha = 0.35f),
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = category.icon,
+                contentDescription = null,
+                tint = if (checked) colors.error else colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(category.titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                )
+                Text(
+                    text = stringResource(category.summaryRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+            )
         }
     }
 }
