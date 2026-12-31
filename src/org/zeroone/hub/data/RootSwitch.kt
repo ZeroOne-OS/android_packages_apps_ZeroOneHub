@@ -21,7 +21,7 @@ import org.zeroone.hub.HubActivity
 import org.zeroone.hub.R
 
 /**
- * Root through KernelSU-Next, put into the init_boot partition or taken out of it by bootswitch
+ * Root through KernelSU-Next, put into the init_boot partition (boot, on a phone without it) or taken out of it by bootswitch
  * (native/bootswitch), a small program of the system. The Hub never touches the partition: it asks
  * through a property and reads the answer. Everything takes effect with the next restart.
  */
@@ -49,6 +49,9 @@ object RootSwitch {
 
     /** bootswitch says so after boot. A ROM that was built without KernelSU, or a device without it, does not. */
     fun available(): Boolean = get("started").isNotEmpty()
+
+    /** What has to be flashed from a computer to get the phone back as the ROM came. */
+    fun imageFile(): String = get("partition").ifEmpty { "init_boot" } + ".img"
 
     fun now(): Now = Now(get("state"), get("started"))
 

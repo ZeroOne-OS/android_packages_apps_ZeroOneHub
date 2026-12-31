@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
 # SPDX-License-Identifier: Apache-2.0
 #
-# The root switch of ZeroOne Hub, for devices with an init_boot partition. Inherit this from the
+# The root switch of ZeroOne Hub, for devices with an init_boot partition, or with the first file system in
+# boot. Inherit this from the
 # device's makefile, and include BoardConfig.mk beside it from its BoardConfig.mk.
 #
 # root.cpio holds KernelSU-Next's init and the kernel module built for this very kernel. The build

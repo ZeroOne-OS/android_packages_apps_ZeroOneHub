@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
 // SPDX-License-Identifier: Apache-2.0
 
-//! Puts KernelSU-Next into an init_boot image and takes it out again, all in memory.
+//! Puts KernelSU-Next into an init_boot image and takes it out again, all in memory. On phones without
+//! init_boot the same is done to boot, whose kernel is left alone (view.rs).
 //!
 //! init_boot holds one thing: the small file system the kernel starts from, a cpio archive packed
 //! with LZ4. Its /init is the first program that runs. With root, /init is KernelSU's own, which
@@ -16,6 +17,7 @@ pub mod cpio;
 pub mod lz4;
 pub mod root;
 pub mod switch;
+pub mod view;
 
 /// Why something was not done. The Hub shows a text for each, by [`Error::code`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,7 +26,7 @@ pub enum Error {
     Locked,
     /// This build of the ROM came without KernelSU
     NoPack,
-    /// Not an init_boot image of the kind this knows
+    /// Not a boot image of the kind this knows
     BadImage,
     /// Something else is in there already, Magisk for example
     Foreign,

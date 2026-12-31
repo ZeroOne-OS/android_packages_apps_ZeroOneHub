@@ -2277,7 +2277,7 @@
     <string name="root_know_update">After a system update root is put back by itself. That takes one more restart, and a notification tells you.</string>
     <string name="root_know_banks">Banking apps and some games may stop working while root is on.</string>
     <string name="root_know_modules">If a module keeps the phone from starting, press volume down more than three times while it starts. All modules are then off.</string>
-    <string name="root_know_computer">If it still does not start, flash init_boot.img of this same build from a computer. Your data stays.</string>
+    <string name="root_know_computer">If it still does not start, flash %1$s of this same build from a computer. Your data stays.</string>
     <string name="root_know_lock">Never lock the bootloader while root is on: the phone would no longer start.</string>
     <string name="root_ask_title">Turn on root?</string>
     <string name="root_ask_text">This changes the boot partition. An app with root can read and change everything on the phone, so give it only to apps you trust.\n\nIf the phone does not start afterwards, you need a computer to repair it.</string>
@@ -2292,7 +2292,7 @@
     <string name="root_error_image">The boot image is not as expected, so it was left alone.</string>
     <string name="root_error_storage">The clean boot image could not be kept as a backup. Free up some storage and try again.</string>
     <string name="root_error_not_written">Writing did not work. What was there before is back, and the phone starts as usual.</string>
-    <string name="root_error_damaged">Do not restart now. Writing failed, and what was there before could not be put back. Try the switch again. If that fails too, flash init_boot.img of this build from a computer.</string>
+    <string name="root_error_damaged">Do not restart now. Writing failed, and what was there before could not be put back. Try the switch again. If that fails too, flash %1$s of this build from a computer.</string>
     <string name="root_error_no_lock">Set a PIN, pattern or password for the screen first. Without one anybody could turn on root.</string>
     <string name="root_error_other">The system did not answer. Try again after a restart.</string>
     <string name="about_root">The root behind the root switch</string>

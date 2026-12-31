@@ -151,7 +151,7 @@ fun RootScreen(onBack: () -> Unit) {
                 HubNoteRow(stringResource(R.string.root_know_update))
                 HubNoteRow(stringResource(R.string.root_know_banks))
                 HubNoteRow(stringResource(R.string.root_know_modules))
-                HubNoteRow(stringResource(R.string.root_know_computer))
+                HubNoteRow(stringResource(R.string.root_know_computer, RootSwitch.imageFile()))
                 HubNoteRow(stringResource(R.string.root_know_lock))
             }
         }
@@ -183,7 +183,7 @@ fun RootScreen(onBack: () -> Unit) {
             onDismissRequest = { failed = null },
             icon = { Icon(Icons.Rounded.Warning, contentDescription = null) },
             title = { Text(stringResource(R.string.root_error_title)) },
-            text = { Text(stringResource(problem(code))) },
+            text = { Text(stringResource(problem(code), RootSwitch.imageFile())) },
             confirmButton = {
                 TextButton(onClick = { failed = null }) { Text(stringResource(android.R.string.ok)) }
             },

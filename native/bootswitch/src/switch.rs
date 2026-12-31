@@ -14,7 +14,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// The init_boot the phone started from
+/// The init_boot, or boot, the phone started from
 pub trait Partition {
     fn read(&mut self) -> io::Result<Vec<u8>>;
     /// Returns once it is really stored
@@ -33,7 +33,7 @@ pub struct Record {
 /// What the Hub shows
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Shown {
-    /// In init_boot now, so from the next start on
+    /// In the partition now, so from the next start on
     pub state: State,
     /// Only after a start: an update of the ROM had taken root out and it was put back, which takes
     /// another restart

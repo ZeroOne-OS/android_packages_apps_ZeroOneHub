@@ -3,7 +3,10 @@
 
 //! The phone's side: the partition itself, what the bootloader said, properties and the log.
 
-use bootswitch_core::switch::Partition;
+use bootswitch_core::{
+    switch::Partition,
+    view::{self, Storage},
+};
 use std::{
     alloc::{alloc_zeroed, dealloc, Layout},
     ffi::{c_char, c_int, c_ulong, CString},
@@ -75,10 +78,12 @@ impl Bootconfig {
     }
 }
 
-/// The init_boot of the slot the phone runs from. Never the other one, which an update may be
-/// writing at the same time.
-pub struct InitBoot {
+/// The partition with the first file system, of the slot the phone runs from. Never the other slot,
+/// which an update may be writing at the same time.
+pub struct BootPartition {
     path: PathBuf,
+    /// "init_boot", or "boot" on a phone without it
+    pub name: &'static str,
 }
 
 /// Memory for reads past the page cache, which have to start at a multiple of the block size
@@ -105,32 +110,30 @@ impl Drop for Aligned {
     }
 }
 
-impl InitBoot {
-    pub fn open(config: &Bootconfig) -> Option<InitBoot> {
-        let path = PathBuf::from(format!("/dev/block/by-name/init_boot{}", config.slot()?));
-        path.exists().then_some(InitBoot { path })
+impl BootPartition {
+    pub fn open(config: &Bootconfig) -> Option<BootPartition> {
+        let slot = config.slot()?;
+        ["init_boot", "boot"].into_iter().find_map(|name| {
+            let path = PathBuf::from(format!("/dev/block/by-name/{name}{slot}"));
+            path.exists().then_some(BootPartition { path, name })
+        })
     }
 }
 
-/// init_boot has 8 MiB; anything much larger is not what it should be
-const MOST: u64 = 64 << 20;
+impl Storage for BootPartition {
+    fn size(&mut self) -> io::Result<u64> {
+        File::open(&self.path)?.seek(SeekFrom::End(0))
+    }
 
-impl Partition for InitBoot {
-    // From the storage itself, so that reading after a write says what is really there
-    fn read(&mut self) -> io::Result<Vec<u8>> {
+    fn read_at(&mut self, at: u64, len: usize) -> io::Result<Vec<u8>> {
         let mut f = OpenOptions::new().read(true).custom_flags(O_DIRECT).open(&self.path)?;
-        let size = f.seek(SeekFrom::End(0))?;
-        f.rewind()?;
-        let bad = || io::Error::from(io::ErrorKind::InvalidData);
-        if size == 0 || size > MOST || size % 4096 != 0 {
-            return Err(bad());
-        }
-        let mut to = Aligned::new(size as usize).ok_or_else(bad)?;
+        f.seek(SeekFrom::Start(at))?;
+        let mut to = Aligned::new(len).ok_or_else(|| io::Error::from(io::ErrorKind::InvalidData))?;
         f.read_exact(to.bytes())?;
         Ok(to.bytes().to_vec())
     }
 
-    fn write(&mut self, image: &[u8]) -> io::Result<()> {
+    fn write_all_at(&mut self, what: &[(u64, &[u8])]) -> io::Result<()> {
         let guard = File::open(&self.path)?;
         let fd = guard.as_raw_fd();
         // Android may keep it read-only. Whatever it was, it is that again afterwards.
@@ -144,7 +147,10 @@ impl Partition for InitBoot {
         }
         let done = (|| {
             let mut f = OpenOptions::new().write(true).open(&self.path)?;
-            f.write_all(image)?;
+            for (at, part) in what {
+                f.seek(SeekFrom::Start(*at))?;
+                f.write_all(part)?;
+            }
             f.sync_all()?;
             // SAFETY: takes no argument
             unsafe { ioctl(f.as_raw_fd(), BLKFLSBUF as c_int, 0) };
@@ -154,5 +160,14 @@ impl Partition for InitBoot {
             allow(1);
         }
         done
+    }
+}
+
+impl Partition for BootPartition {
+    fn read(&mut self) -> io::Result<Vec<u8>> {
+        view::read(self)
+    }
+    fn write(&mut self, image: &[u8]) -> io::Result<()> {
+        view::write(self, image)
     }
 }

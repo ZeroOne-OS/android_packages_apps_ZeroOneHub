@@ -3,17 +3,28 @@
 
 //! An init_boot partition: a boot image header of version 4, the packed first file system, and at
 //! the very end Android Verified Boot's footer, which says where its data about the image lies.
+//! Or a boot partition, without the kernel that lies in front of the first file system (view.rs).
 
-use crate::{be64, cpio::Archive, le32, lz4, Error, Result};
+use crate::{
+    be64,
+    cpio::Archive,
+    le32, lz4,
+    view::{kernel_room, PAGE, WINDOW},
+    Error, Result,
+};
 
-const PAGE: usize = 4096;
 const RAMDISK_SIZE: usize = 12;
 const VERSION: usize = 40;
 const SIGNATURE_SIZE: usize = 1580;
 const FOOTER: usize = 64;
 
+/// Where the first file system and Verified Boot's data have to end
+fn room(bytes: &[u8]) -> usize {
+    (bytes.len() - FOOTER).min(PAGE + WINDOW)
+}
+
 pub struct BootImage<'a> {
-    /// The whole partition
+    /// The whole partition, or of boot all but the kernel
     pub bytes: &'a [u8],
     pub files: Archive,
     /// Verified Boot's data, kept as it is. An unlocked bootloader reads it and goes on although it
@@ -27,9 +38,8 @@ impl<'a> BootImage<'a> {
     }
 
     fn read(bytes: &'a [u8]) -> Option<BootImage<'a>> {
-        // The size of a kernel is 0 here, and a signature would be of the whole
+        // A signature would be of the whole
         let known = bytes.get(..8)? == b"ANDROID!"
-            && le32(bytes, 8)? == 0
             && le32(bytes, VERSION)? == 4
             && le32(bytes, SIGNATURE_SIZE)? == 0;
         if !known {
@@ -40,10 +50,12 @@ impl<'a> BootImage<'a> {
         let footer = bytes.len().checked_sub(FOOTER)?;
         let vbmeta = if bytes.get(footer..footer + 4)? == b"AVBf" {
             let (at, size) = (usize::try_from(be64(bytes, footer + 20)?).ok()?, usize::try_from(be64(bytes, footer + 28)?).ok()?);
+            // The footer counts from the start of the partition
+            let at = at.checked_sub(kernel_room(bytes)?)?;
             if at < end {
                 return None;
             }
-            Some(bytes.get(at..at.checked_add(size)?).filter(|_| at + size <= footer)?)
+            Some(bytes.get(at..at.checked_add(size)?).filter(|_| at + size <= room(bytes))?)
         } else {
             None
         };
@@ -56,7 +68,7 @@ impl<'a> BootImage<'a> {
         let size = (PAGE + ramdisk.len()).next_multiple_of(PAGE);
         let vbmeta = self.vbmeta.unwrap_or(&[]);
         let footer = self.bytes.len() - FOOTER;
-        if size + vbmeta.len() > footer {
+        if size + vbmeta.len() > room(self.bytes) {
             return Err(Error::TooBig);
         }
         let mut out = vec![0; self.bytes.len()];
@@ -67,6 +79,7 @@ impl<'a> BootImage<'a> {
             out[size..size + vbmeta.len()].copy_from_slice(vbmeta);
             out[footer..].copy_from_slice(&self.bytes[footer..]);
             // Where the image ends, and right after it the data
+            let size = size + kernel_room(self.bytes).ok_or(Error::BadImage)?;
             for at in [footer + 12, footer + 20] {
                 out[at..at + 8].copy_from_slice(&(size as u64).to_be_bytes());
             }

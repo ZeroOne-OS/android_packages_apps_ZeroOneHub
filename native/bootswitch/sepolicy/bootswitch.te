@@ -1,4 +1,4 @@
-# bootswitch (packages/apps/ZeroOneHub/native/bootswitch): puts root into init_boot or takes it out
+# bootswitch (packages/apps/ZeroOneHub/native/bootswitch): puts root into init_boot (or boot) or takes it out
 # when the user moves the switch in the Hub. Runs for a moment, started by init only.
 type bootswitch, domain;
 typeattribute bootswitch coredomain;
@@ -14,7 +14,7 @@ allow bootswitch bootswitch_data_file:dir rw_dir_perms;
 allow bootswitch bootswitch_data_file:file create_file_perms;
 
 # The partition. The type covers boot, init_boot and their like; which one is written is fixed in
-# the program: init_boot of the running slot.
+# the program: init_boot of the running slot, or boot on a phone without init_boot.
 allow bootswitch block_device:dir search;
 allow bootswitch boot_block_device:blk_file rw_file_perms;
 allowxperm bootswitch boot_block_device:blk_file ioctl { BLKROGET BLKROSET BLKFLSBUF };

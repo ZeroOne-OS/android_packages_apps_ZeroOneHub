@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
 // SPDX-License-Identifier: Apache-2.0
 
-//! The root switch of ZeroOne Hub: puts KernelSU-Next into the init_boot partition or takes it out.
+//! The root switch of ZeroOne Hub: puts KernelSU-Next into the init_boot partition or takes it out. On
+//! a phone without init_boot it is the boot partition, whose kernel is never read or written.
 //!
 //! It is not a service. init starts it once after boot and when the Hub asks (bootswitch.rc), it
 //! does that one thing and ends. The Hub can only ask for "on", "off" or "status": what is written
@@ -10,7 +11,7 @@
 mod device;
 
 use bootswitch_core::{root::State, switch::Switch, Error, Result};
-use device::{log, set_property, Bootconfig, InitBoot};
+use device::{log, set_property, Bootconfig, BootPartition};
 use std::process::ExitCode;
 
 const DATA: &str = "/data/misc/bootswitch";
@@ -22,6 +23,8 @@ const STATE: &str = "sys.zeroone.bootswitch.state";
 const STARTED: &str = "sys.zeroone.bootswitch.started";
 /// The version of KernelSU-Next in this build: its app has to be the same one
 const KERNELSU: &str = "sys.zeroone.bootswitch.kernelsu";
+/// "init_boot" or "boot": what to flash from a computer if the phone does not start
+const PARTITION: &str = "sys.zeroone.bootswitch.partition";
 const AGAIN: &str = "sys.zeroone.bootswitch.again";
 /// Set last: "ok", or why not. Empty while it works.
 const RESULT: &str = "sys.zeroone.bootswitch.result";
@@ -38,7 +41,8 @@ fn run(what: &str) -> Result<()> {
     // One at a time: a second request waits for the first
     let _lock = device::lock(DATA).map_err(|_| Error::Storage)?;
     let config = Bootconfig::read().ok_or(Error::Device)?;
-    let mut partition = InitBoot::open(&config).ok_or(Error::Device)?;
+    let mut partition = BootPartition::open(&config).ok_or(Error::Device)?;
+    set_property(PARTITION, partition.name);
     let mut switch = Switch {
         partition: &mut partition,
         data: DATA.into(),

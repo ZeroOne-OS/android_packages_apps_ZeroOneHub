@@ -2248,7 +2248,7 @@
     <string name="root_know_update">Setelah update sistem, root dipasang lagi otomatis. Itu butuh satu restart lagi, dan ada notifikasinya.</string>
     <string name="root_know_banks">Aplikasi bank dan beberapa game bisa berhenti jalan selama root nyala.</string>
     <string name="root_know_modules">Kalau ada modul yang bikin HP tidak mau nyala, tekan volume bawah lebih dari tiga kali saat HP mulai nyala. Semua modul akan dimatikan.</string>
-    <string name="root_know_computer">Kalau tetap tidak mau nyala, flash init_boot.img dari build yang sama lewat komputer. Datamu tetap aman.</string>
+    <string name="root_know_computer">Kalau tetap tidak mau nyala, flash %1$s dari build yang sama lewat komputer. Datamu tetap aman.</string>
     <string name="root_know_lock">Jangan pernah mengunci bootloader selama root nyala: HP tidak akan bisa nyala lagi.</string>
     <string name="root_ask_title">Nyalakan root?</string>
     <string name="root_ask_text">Ini mengubah partisi boot. Aplikasi dengan root bisa membaca dan mengubah apa saja di HP, jadi beri hanya ke aplikasi yang kamu percaya.\n\nKalau HP tidak mau nyala setelahnya, kamu butuh komputer untuk memperbaikinya.</string>
@@ -2263,7 +2263,7 @@
     <string name="root_error_image">Boot image tidak seperti yang seharusnya, jadi dibiarkan.</string>
     <string name="root_error_storage">Boot image yang bersih tidak bisa disimpan sebagai cadangan. Kosongkan sedikit penyimpanan lalu coba lagi.</string>
     <string name="root_error_not_written">Gagal menulis. Isi sebelumnya sudah dikembalikan, dan HP tetap nyala seperti biasa.</string>
-    <string name="root_error_damaged">Jangan restart dulu. Gagal menulis, dan isi sebelumnya tidak bisa dikembalikan. Coba tombolnya sekali lagi. Kalau tetap gagal, flash init_boot.img dari build ini lewat komputer.</string>
+    <string name="root_error_damaged">Jangan restart dulu. Gagal menulis, dan isi sebelumnya tidak bisa dikembalikan. Coba tombolnya sekali lagi. Kalau tetap gagal, flash %1$s dari build ini lewat komputer.</string>
     <string name="root_error_no_lock">Pasang PIN, pola, atau kata sandi layar dulu. Tanpa itu, siapa pun bisa menyalakan root.</string>
     <string name="root_error_other">Sistem tidak menjawab. Coba lagi setelah restart.</string>
     <string name="about_root">Root di balik tombol Root</string>
