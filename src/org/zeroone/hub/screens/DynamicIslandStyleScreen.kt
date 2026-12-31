@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +101,8 @@ internal const val KEY_DYNAMIC_BAR_ENABLED = "ax_dynamic_bar_enabled"
 internal const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
 /** How the island is drawn: 0 Tonal, in the colors of the theme below, or 1 Ink, always black. */
 internal const val KEY_ISLAND_LOOK = "zeroone_island_look"
+/** What a tap on the centered island opens: 0 the full card, 1 the compact one, 2 the card below. */
+private const val KEY_ISLAND_OPEN_STYLE = "zeroone_island_open_style"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
 private const val KEY_DYNAMIC_BAR_EVENTS = "ax_dynamic_bar_events"
 private const val KEY_DYNAMIC_BAR_COMPACT_NOTIFS = "ax_dynamic_bar_compact_notifications"
@@ -222,6 +225,9 @@ fun DynamicIslandStyleScreen(
     var place by remember { mutableIntStateOf(if (enabled && !islandEnabled) PLACE_CLOCK else PLACE_CENTER) }
     var look by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_ISLAND_LOOK, LOOK_TONAL).coerceIn(LOOK_TONAL, LOOK_INK))
+    }
+    var openStyle by remember {
+        mutableIntStateOf(Settings.Secure.getInt(cr, KEY_ISLAND_OPEN_STYLE, 0).coerceIn(0, 2))
     }
     var selectedTheme by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
@@ -367,6 +373,26 @@ fun DynamicIslandStyleScreen(
             title = stringResource(R.string.di_look_ink),
             summary = stringResource(R.string.di_look_ink_summary),
             icon = Icons.Rounded.Contrast,
+        ),
+    )
+    val openStyleChoices = listOf(
+        ChoiceItem(
+            value = 0,
+            title = stringResource(R.string.di_open_full),
+            summary = stringResource(R.string.di_open_full_summary),
+            icon = Icons.Rounded.RadioButtonChecked,
+        ),
+        ChoiceItem(
+            value = 1,
+            title = stringResource(R.string.di_open_compact),
+            summary = stringResource(R.string.di_open_compact_summary),
+            icon = Icons.Rounded.Crop169,
+        ),
+        ChoiceItem(
+            value = 2,
+            title = stringResource(R.string.di_open_below),
+            summary = stringResource(R.string.di_open_below_summary),
+            icon = Icons.Rounded.Layers,
         ),
     )
     val chipStyleChoices = listOf(
@@ -517,6 +543,20 @@ fun DynamicIslandStyleScreen(
                     onSelect = { id ->
                         look = id
                         Settings.Secure.putInt(cr, KEY_ISLAND_LOOK, id)
+                    },
+                )
+            }
+        }
+
+        // The chip beside the clock opens in its own way
+        if (place == PLACE_CENTER) item(key = "di_open") {
+            SettingsCard(title = stringResource(R.string.di_open_title), icon = Icons.Rounded.TouchApp) {
+                ChoiceList(
+                    choices = openStyleChoices,
+                    selected = openStyle,
+                    onSelect = { id ->
+                        openStyle = id
+                        Settings.Secure.putInt(cr, KEY_ISLAND_OPEN_STYLE, id)
                     },
                 )
             }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-be (2350 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-be (2357 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge be
     See TRANSLATING.md.
@@ -513,6 +513,13 @@
     <string name="di_look_tonal_summary">A bold badge and round buttons, in the colors of the theme below</string>
     <string name="di_look_ink">Ink</string>
     <string name="di_look_ink_summary">Always black, with color only where something happens</string>
+    <string name="di_open_title">When you tap it</string>
+    <string name="di_open_full">Full card</string>
+    <string name="di_open_full_summary">Opens around the camera. Hold the island for the compact one</string>
+    <string name="di_open_compact">Compact</string>
+    <string name="di_open_compact_summary">Only the title and the buttons. Hold the island for the full card</string>
+    <string name="di_open_below">Below the status bar</string>
+    <string name="di_open_below_summary">The full card drops down and the island stays in view</string>
     <string name="di_mod_call_title">Calls</string>
     <string name="di_mod_call_summary">Incoming, ongoing and missed calls, also from WhatsApp and Telegram</string>
     <string name="di_mod_navigation_title">Directions</string>

@@ -367,6 +367,13 @@
     <string name="di_look_tonal_summary">Lencana tebal dan tombol bulat, dengan warna dari tema di bawah</string>
     <string name="di_look_ink">Ink</string>
     <string name="di_look_ink_summary">Selalu hitam, warna hanya muncul di bagian yang aktif</string>
+    <string name="di_open_title">Saat diketuk</string>
+    <string name="di_open_full">Kartu penuh</string>
+    <string name="di_open_full_summary">Terbuka mengelilingi kamera. Tahan pulaunya untuk versi ringkas</string>
+    <string name="di_open_compact">Ringkas</string>
+    <string name="di_open_compact_summary">Hanya judul dan tombol. Tahan pulaunya untuk kartu penuh</string>
+    <string name="di_open_below">Di bawah bilah status</string>
+    <string name="di_open_below_summary">Kartu penuh turun ke bawah dan pulaunya tetap terlihat</string>
     <string name="di_mod_call_title">Panggilan</string>
     <string name="di_mod_call_summary">Panggilan masuk, berlangsung, dan tak terjawab, juga dari WhatsApp dan Telegram</string>
     <string name="di_mod_navigation_title">Petunjuk arah</string>

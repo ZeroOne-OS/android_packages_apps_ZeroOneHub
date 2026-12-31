@@ -137,7 +137,7 @@ object HubSearch {
         Screen(LOCK, "weather", "weather_title", null, "Tune", listOf("weather_on_lockscreen")),
 
         Screen(BAR, "dynamic_island_style", "di_nav_title", "menu_island_text", "RadioButtonChecked",
-            listOf("di_look_title", "di_theme_title", "di_place_clock", "di_width_title",
+            listOf("di_look_title", "di_open_title", "di_theme_title", "di_place_clock", "di_width_title",
                 "di_notif_alerts_title", "di_compact_notif_title", "di_lockscreen_title", "di_excluded_apps_title")),
         Screen(BAR, "battery_icon_style", "bat2_title", "bat_studio_home_summary", "BatteryChargingFull",
             listOf("bat_style_ios", "bat_style_hyperos", "bat_style_oneui", "bat_style_prism",
