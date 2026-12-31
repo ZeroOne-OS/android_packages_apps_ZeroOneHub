@@ -126,7 +126,7 @@ object HubSearch {
             listOf("sec2_wifi_idle", "sec2_bt_idle", "sec2_nfc_off")),
 
         Screen(LOCK, "lock_studio", "lock_studio_title", "menu_lock_studio", "AutoAwesome",
-            listOf("lock_studio_enable_title")),
+            listOf("lock_studio_enable_title", "ls_long_press")),
         Screen(LOCK, "charging_animation", "f_charging_animation_title", "chg_summary", "BatteryChargingFull",
             listOf("chg_ripple", "chg_bolt", "chg_edge", "chg_liquid", "chg_orbit", "chg_bloom", "chg_particles",
                 "chg_aurora", "chg_current", "chg_number", "chg_dots")),

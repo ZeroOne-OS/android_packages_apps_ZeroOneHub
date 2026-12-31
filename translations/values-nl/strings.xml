@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    ZeroOne Hub translation template: strings.xml for values-nl (2347 texts still in English).
+    ZeroOne Hub translation template: strings.xml for values-nl (2350 texts still in English).
     Replace the English text of each entry; keep the names, %1$s / %d placeholders and \' escapes.
     Delete an entry you do not want to translate. Then run:  tools/translations.py merge nl
     See TRANSLATING.md.
@@ -2138,6 +2138,9 @@
     <string name="ls_part_notifications">Notifications</string>
     <string name="ls_studio_off">Lock Studio is off</string>
     <string name="ls_use_lock_studio_off">The clock of your system style is shown</string>
+    <string name="ls_long_press">Open with a long press</string>
+    <string name="ls_long_press_on">Touch and hold the lock screen to open Lock Studio</string>
+    <string name="ls_long_press_off">A long press on the lock screen does nothing</string>
     <string name="ls_import_note">Paste a style someone shared with you</string>
     <string name="ls_now_in_use">%1$s is your lock screen now</string>
     <string name="ls_saved_note">Your lock screen is saved</string>

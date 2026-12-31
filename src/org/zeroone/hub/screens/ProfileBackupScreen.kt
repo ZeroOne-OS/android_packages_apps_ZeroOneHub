@@ -201,6 +201,7 @@ private enum class ProfileCategory(
         secureKeys = listOf(
             LockStudioConst.SECURE_CONFIG,
             LockStudioConst.SECURE_CUSTOM_CLOCK_FACE,
+            Settings.Secure.LOCK_STUDIO_LONG_PRESS,
         ) + LockInfoLook.KEYS,
     ),
     DISPLAY_HAPTICS(

@@ -2294,6 +2294,9 @@
     <string name="ls_part_notifications">Notifikasi</string>
     <string name="ls_studio_off">Lock Studio mati</string>
     <string name="ls_use_lock_studio_off">Yang tampil jam dari gaya sistem</string>
+    <string name="ls_long_press">Buka dengan tahan lama</string>
+    <string name="ls_long_press_on">Sentuh dan tahan layar kunci untuk membuka Lock Studio</string>
+    <string name="ls_long_press_off">Tahan lama di layar kunci tidak melakukan apa-apa</string>
     <string name="ls_import_note">Tempel gaya yang dibagikan orang lain</string>
     <string name="ls_now_in_use">%1$s jadi layar kunci kamu sekarang</string>
     <string name="ls_saved_note">Layar kunci kamu tersimpan</string>

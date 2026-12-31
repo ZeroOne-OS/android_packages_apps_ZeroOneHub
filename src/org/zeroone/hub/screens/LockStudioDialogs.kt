@@ -31,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.zeroone.hub.R
+import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.support.expressive.SectionTitle
 import org.zeroone.support.expressive.SegmentedColumn
 import org.zeroone.support.expressive.ZeroOneRow
@@ -131,6 +133,8 @@ internal fun GallerySheet(
     onImport: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var longPress by remember { mutableStateOf(LockStudioStore.opensWithLongPress(context)) }
     ZeroOneSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 12.dp).navigationBarsPadding().padding(bottom = 12.dp)) {
             SectionTitle(stringResource(R.string.lock_studio_title))
@@ -142,6 +146,16 @@ internal fun GallerySheet(
                     ),
                     checked = enabled,
                     onCheckedChange = onEnabled,
+                )
+                ZeroOneSwitchRow(
+                    title = stringResource(R.string.ls_long_press),
+                    summary = stringResource(
+                        if (longPress) R.string.ls_long_press_on else R.string.ls_long_press_off,
+                    ),
+                    checked = longPress,
+                    onCheckedChange = { on ->
+                        if (LockStudioStore.setOpensWithLongPress(context, on)) longPress = on
+                    },
                 )
                 ZeroOneRow(
                     title = stringResource(R.string.ls_share_code),

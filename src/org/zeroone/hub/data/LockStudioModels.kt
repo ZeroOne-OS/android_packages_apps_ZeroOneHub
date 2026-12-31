@@ -1009,6 +1009,15 @@ object LockStudioStore {
         }
     }
 
+    /** Whether a long press on the lock screen opens Lock Studio. */
+    fun opensWithLongPress(context: Context): Boolean = runCatching {
+        Settings.Secure.getInt(context.contentResolver, Settings.Secure.LOCK_STUDIO_LONG_PRESS, 1) != 0
+    }.getOrDefault(true)
+
+    fun setOpensWithLongPress(context: Context, on: Boolean): Boolean = runCatching {
+        Settings.Secure.putInt(context.contentResolver, Settings.Secure.LOCK_STUDIO_LONG_PRESS, if (on) 1 else 0)
+    }.getOrDefault(false)
+
     fun saveConfig(context: Context, config: LockStudioConfig) {
         runCatching {
             Settings.Secure.putString(
