@@ -31,7 +31,7 @@ pub struct Part {
 /// knows, or one whose sizes can't be right.
 pub fn parts(header: &[u8], size: u64) -> Option<Vec<Part>> {
     let page = PAGE as u64;
-    if header.get(..8)? != b"ANDROID!" || le32(header, 40)? != 4 || size % page != 0 {
+    if header.get(..8)? != b"ANDROID!" || le32(header, 40)? != 4 || size & (page - 1) != 0 {
         return None;
     }
     let from = page + kernel_room(header)? as u64;
