@@ -1704,6 +1704,16 @@
     <string name="qst_footer_ram">Memori kosong</string>
     <string name="qst_footer_both">Keduanya</string>
     <string name="qst_card_radius">Sudut kartu</string>
+    <string name="qst_order_title">Urutan kartu</string>
+    <string name="qst_order_up">Pindah ke atas</string>
+    <string name="qst_order_down">Pindah ke bawah</string>
+    <string name="qst_block_connectivity">Pil konektivitas</string>
+    <string name="qst_block_media_sliders">Media &amp; penggeser</string>
+    <string name="qst_block_conn_media">Koneksi &amp; media</string>
+    <string name="qst_block_conn_sliders">Koneksi &amp; penggeser</string>
+    <string name="qst_block_sliders_ringer">Penggeser &amp; dering</string>
+    <string name="qst_block_ringer_devices">Dering &amp; perangkat</string>
+    <string name="qst_block_tile_grid">Kisi ubin</string>
     <string name="qst_pv_wifi">Wi-Fi</string>
     <string name="qst_pv_data">Data seluler</string>
     <string name="qst_pv_bluetooth">Bluetooth</string>

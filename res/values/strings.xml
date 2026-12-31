@@ -1731,6 +1731,16 @@
     <string name="qst_footer_ram">Free memory</string>
     <string name="qst_footer_both">Both</string>
     <string name="qst_card_radius">Card corners</string>
+    <string name="qst_order_title">Card order</string>
+    <string name="qst_order_up">Move up</string>
+    <string name="qst_order_down">Move down</string>
+    <string name="qst_block_connectivity">Connectivity pills</string>
+    <string name="qst_block_media_sliders">Media &amp; sliders</string>
+    <string name="qst_block_conn_media">Connections &amp; media</string>
+    <string name="qst_block_conn_sliders">Connections &amp; sliders</string>
+    <string name="qst_block_sliders_ringer">Sliders &amp; ringer</string>
+    <string name="qst_block_ringer_devices">Ringer &amp; devices</string>
+    <string name="qst_block_tile_grid">Tile grid</string>
     <string name="qst_pv_wifi">Wi-Fi</string>
     <string name="qst_pv_data">Mobile data</string>
     <string name="qst_pv_bluetooth">Bluetooth</string>

@@ -35,6 +35,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.ViewAgenda
@@ -76,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlin.math.roundToInt
 import org.zeroone.hub.R
+import org.zeroone.hub.data.QsBlock
 import org.zeroone.hub.data.QsLook
 import org.zeroone.hub.ui.Haptic
 import org.zeroone.hub.ui.HubChoiceRow
@@ -774,6 +777,7 @@ private fun CardsTool(studio: QsStudio) {
         selected = look.footer,
         chips = true,
     ) { v -> studio.edit { copy(footer = v) } }
+    BlockOrderEditor(studio)
     HubSliderRow(
         title = stringResource(R.string.qst_card_radius),
         valueText = if (look.cardRadius < 0) auto else stringResource(R.string.disp2_dp, look.cardRadius),
@@ -786,4 +790,120 @@ private fun CardsTool(studio: QsStudio) {
         },
         onFinished = studio::endDrag,
     ) { v -> studio.edit("cardRadius") { copy(cardRadius = v.roundToInt()) } }
+}
+
+private fun blockTitleRes(style: Int, block: QsBlock): Int = when (block) {
+    QsBlock.INFO -> R.string.qst_info
+    QsBlock.CONNECTIVITY -> when (style) {
+        5 -> R.string.qst_block_conn_media
+        12 -> R.string.qst_block_conn_sliders
+        else -> R.string.qst_block_connectivity
+    }
+    QsBlock.CONTROLS -> when (style) {
+        5 -> R.string.qst_block_sliders_ringer
+        9, 13, 14, 15 -> R.string.qst_card_sliders
+        else -> R.string.qst_block_media_sliders
+    }
+    QsBlock.MEDIA -> R.string.qst_card_media
+    QsBlock.WIDE_TILES -> R.string.qst_card_wide
+    QsBlock.RINGER -> if (style in setOf(1, 12, 13, 14, 15)) {
+        R.string.qst_block_ringer_devices
+    } else {
+        R.string.qst_card_ringer
+    }
+    QsBlock.DEVICES -> R.string.qst_card_devices
+    QsBlock.TILE_GRID -> R.string.qst_block_tile_grid
+}
+
+@Composable
+private fun BlockOrderEditor(studio: QsStudio) {
+    val look = studio.look
+    val visible = look.visibleBlocks()
+    if (visible.size <= 1) return
+    val defaults = QsLook.defaultSectionOrder(look.style)
+    val isCustom = look.sectionOrder.isNotEmpty() && look.sectionOrder != defaults
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    val serene = rememberHubSerenePalette()
+
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.qst_order_title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (isCustom) {
+            TextButton(
+                onClick = {
+                    haptic(Haptic.CLICK)
+                    studio.edit { copy(sectionOrder = defaults) }
+                },
+            ) {
+                Text(stringResource(R.string.qst_auto))
+            }
+        }
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        visible.forEachIndexed { idx, block ->
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = serene.well,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${idx + 1}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.primary,
+                        modifier = Modifier.width(22.dp),
+                    )
+                    Text(
+                        text = stringResource(blockTitleRes(look.style, block)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        enabled = idx > 0,
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            studio.edit { moveBlock(block, -1) }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.qst_order_up),
+                        )
+                    }
+                    IconButton(
+                        enabled = idx < visible.lastIndex,
+                        onClick = {
+                            haptic(Haptic.CLICK)
+                            studio.edit { moveBlock(block, +1) }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.qst_order_down),
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

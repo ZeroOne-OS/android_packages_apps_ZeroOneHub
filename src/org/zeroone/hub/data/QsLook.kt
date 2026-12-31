@@ -21,6 +21,23 @@ import androidx.compose.runtime.Immutable
 /** Android 17 QPR2 (37.1), whose SystemUI draws some of the styles in a newer way. */
 val hasQpr2Styles: Boolean = Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL) > 0
 
+/** Vertical blocks that a Control Center style can arrange in custom user order. */
+enum class QsBlock(val id: String) {
+    INFO("info"),
+    CONNECTIVITY("connectivity"),
+    CONTROLS("controls"),
+    MEDIA("media"),
+    WIDE_TILES("wide_tiles"),
+    RINGER("ringer"),
+    DEVICES("devices"),
+    TILE_GRID("tile_grid");
+
+    companion object {
+        private val BY_ID = entries.associateBy { it.id }
+        fun fromId(id: String): QsBlock? = BY_ID[id]
+    }
+}
+
 @Immutable
 data class QsLook(
     val style: Int = 0,
@@ -59,13 +76,55 @@ data class QsLook(
     val ringer: Boolean = false,
     val wide: Boolean = false,
     val devices: Boolean = false,
+    val sectionOrder: List<QsBlock> = emptyList(),
 ) {
     /** This style as it comes, without edits. */
     val base: QsLook get() = base(style)
     /** Style 0 is Android's own layout, which only reads the columns. */
     val isEdited: Boolean get() = if (style == 0) columns != base.columns else this != base
 
-    /** Another style with the same edits; which cards are shown is kept per style. */
+    /** Blocks in the current [sectionOrder] that are actually visible with the current toggles. */
+    fun visibleBlocks(): List<QsBlock> {
+        val order = sectionOrder.ifEmpty { defaultSectionOrder(style) }
+        return order.filter { isBlockVisible(it) }
+    }
+
+    private fun isBlockVisible(block: QsBlock): Boolean = when (block) {
+        QsBlock.INFO -> info != 0
+        QsBlock.CONNECTIVITY -> true
+        QsBlock.CONTROLS -> when (style) {
+            5 -> true // OriginOS pairs side tiles with sliders
+            9, 13, 14 -> sliders
+            15 -> true // HyperOS Stack pairs lower hero pills with sliders
+            else -> media || sliders
+        }
+        QsBlock.MEDIA -> when (style) {
+            15 -> true // HyperOS Stack pairs upper hero pills with media
+            else -> media
+        }
+        QsBlock.WIDE_TILES -> wide && style !in setOf(5, 9, 14, 15)
+        QsBlock.RINGER -> if (style in PAIRED_RINGER_STYLES) ringer || devices else ringer
+        QsBlock.DEVICES -> devices && style !in PAIRED_RINGER_STYLES
+        QsBlock.TILE_GRID -> true
+    }
+
+    /** Swaps [block] with its adjacent visible neighbor ([delta] = -1 up, +1 down). */
+    fun moveBlock(block: QsBlock, delta: Int): QsLook {
+        val full = sectionOrder.ifEmpty { defaultSectionOrder(style) }.toMutableList()
+        val visible = visibleBlocks()
+        val visIdx = visible.indexOf(block)
+        val targetVisIdx = visIdx + delta
+        if (visIdx < 0 || targetVisIdx !in visible.indices) return this
+        val other = visible[targetVisIdx]
+        val idxA = full.indexOf(block)
+        val idxB = full.indexOf(other)
+        if (idxA < 0 || idxB < 0) return this
+        full[idxA] = other
+        full[idxB] = block
+        return copy(sectionOrder = full)
+    }
+
+    /** Another style with the same edits; which cards are shown and their order are kept per style. */
     fun withStyle(cr: ContentResolver, style: Int): QsLook = copy(
         style = style,
         media = readCard(cr, Card.MEDIA, style),
@@ -73,6 +132,7 @@ data class QsLook(
         ringer = readCard(cr, Card.RINGER, style),
         wide = readCard(cr, Card.WIDE, style),
         devices = readCard(cr, Card.DEVICES, style),
+        sectionOrder = readSectionOrder(cr, style),
         // Until the user picks a number, each style has its own
         columns = if (savedColumns(cr) == null && columns == defaultColumns(this.style)) {
             defaultColumns(style)
@@ -123,6 +183,12 @@ data class QsLook(
                 runCatching { Settings.Secure.putInt(cr, "${card.key}.$style", if (shown) 1 else 0) }
             }
         }
+        val defaults = defaultSectionOrder(style)
+        val normalized = sectionOrder.ifEmpty { defaults }
+        if (defaults.isNotEmpty() && readSectionOrder(cr, style) != normalized) {
+            val encoded = if (normalized == defaults) "" else normalized.joinToString(",") { it.id }
+            runCatching { Settings.Secure.putString(cr, "$KEY_SECTION_ORDER.$style", encoded) }
+        }
     }
 
     private enum class Card(val key: String) {
@@ -136,6 +202,56 @@ data class QsLook(
     companion object {
         private const val KEY_STYLE = "zeroone_qs_cc_style"
         private const val KEY_LABELS = "zeroone_qs_cc_show_labels"
+        const val KEY_SECTION_ORDER = "zeroone_qs_cc_section_order"
+        private val PAIRED_RINGER_STYLES = setOf(1, 12, 13, 14, 15)
+
+        fun defaultSectionOrder(style: Int): List<QsBlock> {
+            val info = QsBlock.INFO
+            val conn = QsBlock.CONNECTIVITY
+            val ctrl = QsBlock.CONTROLS
+            val media = QsBlock.MEDIA
+            val wide = QsBlock.WIDE_TILES
+            val ringer = QsBlock.RINGER
+            val dev = QsBlock.DEVICES
+            val grid = QsBlock.TILE_GRID
+            return when (style) {
+                1 -> listOf(info, conn, ctrl, wide, ringer, grid)
+                2 -> listOf(info, conn, ctrl, ringer, wide, grid, dev)
+                3, 4, 10, 11 -> listOf(info, conn, ctrl, wide, ringer, dev, grid)
+                5 -> if (hasQpr2Styles) {
+                    listOf(info, conn, ctrl, dev, grid)
+                } else {
+                    listOf(info, conn, ctrl, wide, ringer, dev, grid)
+                }
+                6 -> listOf(info, conn, ctrl, wide, dev, ringer, grid)
+                7 -> listOf(info, conn, wide, ctrl, ringer, dev, grid)
+                8 -> listOf(info, conn, ringer, ctrl, wide, dev, grid)
+                9 -> listOf(info, grid, ctrl, media)
+                12 -> listOf(info, conn, media, ringer, wide, grid)
+                13 -> listOf(info, conn, wide, grid, ctrl, ringer, media)
+                14 -> listOf(info, media, conn, ctrl, ringer, grid)
+                15 -> listOf(info, media, ctrl, ringer, grid)
+                else -> emptyList()
+            }
+        }
+
+        fun resolveSectionOrder(raw: String?, style: Int): List<QsBlock> {
+            val defaults = defaultSectionOrder(style)
+            if (raw.isNullOrBlank() || defaults.isEmpty()) return defaults
+            val allowed = defaults.toSet()
+            val picked = LinkedHashSet<QsBlock>(defaults.size)
+            raw.split(',').forEach { token ->
+                val block = QsBlock.fromId(token.trim())
+                if (block != null && block in allowed) picked.add(block)
+            }
+            defaults.forEach { picked.add(it) }
+            return picked.toList()
+        }
+
+        private fun readSectionOrder(cr: ContentResolver, style: Int): List<QsBlock> {
+            val raw = runCatching { Settings.Secure.getString(cr, "$KEY_SECTION_ORDER.$style") }.getOrNull()
+            return resolveSectionOrder(raw, style)
+        }
 
         private fun cardDefault(card: Card, style: Int): Boolean = when (card) {
             Card.MEDIA -> style != 10
@@ -173,6 +289,7 @@ data class QsLook(
             ringer = cardDefault(Card.RINGER, style),
             wide = cardDefault(Card.WIDE, style),
             devices = cardDefault(Card.DEVICES, style),
+            sectionOrder = defaultSectionOrder(style),
         )
 
         fun read(cr: ContentResolver): QsLook {
