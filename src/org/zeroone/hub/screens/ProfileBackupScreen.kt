@@ -91,6 +91,7 @@ import org.zeroone.hub.data.CustomFontController
 import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.HubSettings
 import org.zeroone.hub.data.IconPackController
+import org.zeroone.hub.data.WifiRegion
 import org.zeroone.hub.data.KEY_APP_AUTO_ROTATE
 import org.zeroone.hub.data.KEY_APP_KEEP_SCREEN_ON
 import org.zeroone.hub.data.KEY_APP_READING_MODES
@@ -751,6 +752,7 @@ private fun resetZeroOneDefaults(
                 }
             }
         }
+        if (WifiRegion.readSaved(context) != null && WifiRegion.apply(context, null)) resetCount++
     }
 
     return resetCount

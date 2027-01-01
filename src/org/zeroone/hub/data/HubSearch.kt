@@ -118,6 +118,8 @@ object HubSearch {
 
         Screen(NETWORK, "smart_5g", "s5g_title", "s5g_home_summary", "NetworkCell",
             listOf("s5g_sec_rules", "s5g_keep_charging_title")),
+        Screen(NETWORK, "wifi_region", "wifi_reg_title", "wifi_reg_home_summary", "Wifi",
+            listOf("wifi_reg_hero_title", "wifi_reg_presets_title", "wifi_reg_custom_title")),
         Screen(NETWORK, "hotspot_guard", "hs_title", "hs_home_summary", "WifiTethering",
             listOf("hs_sec_data_limit", "hs_sec_idle_off")),
         Screen(NETWORK, "private_dns", "sec2_dns", "menu_dns_text", "Wifi",

@@ -77,6 +77,7 @@ import org.zeroone.hub.screens.HeadsUpScreen
 import org.zeroone.hub.screens.FIRST_TAB
 import org.zeroone.hub.screens.HomeBar
 import org.zeroone.hub.screens.HomeScreen
+import org.zeroone.hub.screens.WifiRegionScreen
 import org.zeroone.hub.screens.HotspotGuardScreen
 import org.zeroone.hub.screens.IconPacksScreen
 import org.zeroone.hub.screens.IdleDrainScreen
@@ -305,6 +306,7 @@ private fun NavGraphBuilder.displayPages(back: () -> Unit) {
 
 private fun NavGraphBuilder.networkPages(back: () -> Unit) {
     page(Routes.SMART_5G) { Smart5gScreen(onBack = back) }
+    page(Routes.WIFI_REGION) { WifiRegionScreen(onBack = back) }
     page(Routes.HOTSPOT_GUARD) { HotspotGuardScreen(onBack = back) }
     page(Routes.PRIVATE_DNS) { PrivateDnsScreen(onBack = back) }
     page(Routes.RADIO_OFF) { RadioOffScreen(onBack = back) }

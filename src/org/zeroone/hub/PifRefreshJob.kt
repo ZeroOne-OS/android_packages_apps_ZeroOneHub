@@ -20,6 +20,7 @@ import org.zeroone.hub.data.AdBlock
 import org.zeroone.hub.data.DuckRkp
 import org.zeroone.hub.data.PifProfiles
 import org.zeroone.hub.data.RootSwitch
+import org.zeroone.hub.data.WifiRegion
 
 /**
  * Once a day, with any network: keeps a Pixel picked in the Hub on that Pixel's
@@ -75,6 +76,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         PifRefreshJob.schedule(context)
         AdBlock.restore(context)
+        WifiRegion.restoreOnBoot(context)
         RootSwitch.afterBoot(context, goAsync())
     }
 }

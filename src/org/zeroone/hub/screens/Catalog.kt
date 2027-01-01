@@ -59,6 +59,7 @@ object Routes {
 
     // Network
     const val SMART_5G = "smart_5g"
+    const val WIFI_REGION = "wifi_region"
     const val HOTSPOT_GUARD = "hotspot_guard"
     const val PRIVATE_DNS = "private_dns"
     const val RADIO_OFF = "radio_off"

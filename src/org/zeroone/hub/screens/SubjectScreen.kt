@@ -104,6 +104,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -129,6 +130,7 @@ import org.zeroone.hub.data.AppRules
 import org.zeroone.hub.data.CustomFontController
 import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.HubSettings
+import org.zeroone.hub.data.WifiRegion
 import org.zeroone.hub.data.IconPackController
 import org.zeroone.hub.data.IdleDrainStore
 import org.zeroone.hub.data.Integrity
@@ -237,9 +239,11 @@ private fun nowText(subject: Subject, context: Context): String {
         }
         Subject.NETWORK -> {
             val smart5g = rememberFresh { smart5gOn(context) }
+            val wifiRegion = rememberFresh { WifiRegion.readSaved(context) }
             val dns = rememberFresh { privateDnsHosts(context) }
             sentences(
                 pair(R.string.s5g_title, onOff(smart5g)),
+                wifiRegion?.let { pair(R.string.wifi_reg_title, it) },
                 if (dns.first.isEmpty() && dns.second.isEmpty()) null else pair(R.string.sec2_dns, dnsNames(dns)),
             )
         }
@@ -534,10 +538,19 @@ private fun dnsNames(hosts: Pair<String, String>): String =
 private fun networkParts(context: Context, onOpen: (String) -> Unit): List<Part> = listOf(
     Part(null) {
         val smart5g = rememberFresh { smart5gOn(context) }
+        val wifiRegion = rememberFresh { WifiRegion.readSaved(context) }
         val dns = rememberFresh { privateDnsHosts(context) }
         val radios = rememberFresh { radiosTurnOff(context) }
         SettingRow(R.string.s5g_title, Icons.Rounded.NetworkCell, R.string.s5g_home_summary, onOff(smart5g)) {
             onOpen(Routes.SMART_5G)
+        }
+        SettingRow(
+            R.string.wifi_reg_title,
+            Icons.Rounded.Wifi,
+            R.string.wifi_reg_home_summary,
+            wifiRegion ?: stringResource(R.string.wifi_reg_mode_auto),
+        ) {
+            onOpen(Routes.WIFI_REGION)
         }
         SettingRow(R.string.hs_title, Icons.Rounded.WifiTethering, R.string.hs_home_summary) { onOpen(Routes.HOTSPOT_GUARD) }
         SettingRow(R.string.sec2_dns, Icons.Rounded.Dns, R.string.menu_dns_text, dnsNames(dns)) { onOpen(Routes.PRIVATE_DNS) }
