@@ -15,6 +15,8 @@
     <string name="f_compact_heads_up_notifications_enabled_title">Compact heads-up</string>
     <string name="f_custom_color">Custom color</string>
     <string name="f_dashboard_category_title">Dashboard</string>
+    <string name="f_doze_trigger_doubletap_summary">While the screen is off. Double tap once more to wake the phone</string>
+    <string name="f_doze_trigger_doubletap_title">Double tap to show the ambient display</string>
     <string name="f_dynamic_bar">Dynamic Bar</string>
     <string name="f_dynamic_bar_chip_style_title">Status bar chip style</string>
     <string name="f_dynamic_bar_compact_notifications">Compact notifications</string>
@@ -390,8 +392,8 @@
     <string name="f_lockscreen_scramble_pin_summary">Randomize PIN keypad digit positions every time you unlock</string>
     <string name="f_lockscreen_quick_unlock_title">Quick PIN unlock</string>
     <string name="f_lockscreen_quick_unlock_summary">Unlock automatically as soon as the correct PIN is entered without pressing Enter</string>
-    <string name="f_three_finger_gesture_title">Three-finger screenshot</string>
-    <string name="f_three_finger_gesture_summary">Swipe down with three fingers</string>
+    <string name="f_three_finger_gesture_title">Three-finger swipe</string>
+    <string name="f_three_finger_gesture_summary">Swipe down with three fingers for a screenshot or another action</string>
     <string name="f_gesture_pill_hidden_title">Hide gesture pill</string>
     <string name="f_gesture_pill_hidden_summary">Hide the bottom gesture indicator bar while keeping swipe gestures active</string>
     <string name="f_gesture_pill_width_title">Gesture pill width</string>
@@ -400,4 +402,136 @@
     <string name="f_gesture_pill_thickness_summary">Adjust the vertical thickness of the bottom gesture handle</string>
     <string name="f_push_keepalive_title">On-time notifications on Wi-Fi</string>
     <string name="f_push_keepalive_summary">Some Wi-Fi networks drop the connection that notifications wait on, so messages come minutes late. ZeroOne notices this and keeps the connection alive, only on those networks. Uses slightly more battery there and pauses with battery saver</string>
+    <string name="f_gesture_action_title">Action</string>
+    <string name="f_gesture_action_summary">On the lock screen only those work that do not touch what is behind it</string>
+    <string name="f_shake_title">Shake the phone</string>
+    <string name="f_shake_summary">With the screen on, for the flashlight or another action</string>
+    <string name="f_shake_strength_title">How hard</string>
+    <string name="f_shake_strength_summary">Higher if it goes off by itself, such as on a walk</string>
+    <string name="f_shake_pause_title">Pause after a shake</string>
+    <string name="f_bar_triple_title">Triple tap on the status bar</string>
+    <string name="f_bar_triple_summary">If a double tap locks the phone, it then waits a moment for a third tap</string>
+    <string name="f_shot_clip_title">Only to the clipboard</string>
+    <string name="f_shot_clip_summary">Nothing is saved until you tap Save in the preview</string>
+    <string name="f_shot_bar_title">Without the status bar</string>
+    <string name="f_shot_bar_summary">Cuts off the time, battery and notification icons</string>
+    <string name="f_shot_flash_title">Flash of the screen</string>
+    <string name="f_shot_format_title">File format</string>
+    <string name="f_shot_time_title">How long the preview stays</string>
+    <string name="f_rec_title">Screen recording</string>
+    <string name="f_rec_awake_title">Keep the screen on</string>
+    <string name="f_rec_awake_summary">Until the recording ends</string>
+    <string name="f_rec_camera_title">Front camera</string>
+    <string name="f_rec_camera_on_title">Show the front camera</string>
+    <string name="f_rec_camera_on_summary">A picture that you can drag, in recordings of the whole screen</string>
+    <string name="f_size_title">Size</string>
+    <string name="f_shape_title">Shape</string>
+    <string name="f_ring_title">Progress around the camera</string>
+    <string name="f_ring_what">What it shows</string>
+    <string name="f_ring_downloads_title">Downloads</string>
+    <string name="f_ring_downloads_summary">And everything else that has a progress bar in its notification</string>
+    <string name="f_ring_music_title">Music</string>
+    <string name="f_ring_music_summary">How much of the song is over, while nothing downloads</string>
+    <string name="f_ring_look">How it looks</string>
+    <string name="f_ring_colors_title">Color</string>
+    <string name="f_ring_own_title">My color</string>
+    <string name="f_ring_thickness_title">Thickness</string>
+    <string name="f_ring_thickness_summary">Its place is the one set for the battery ring</string>
+    <string name="f_ring_track_title">Rest of the ring</string>
+    <string name="f_ring_track_summary">How visible the part is that is not filled yet</string>
+    <string name="f_ring_clockwise_title">Fill clockwise</string>
+    <string name="f_ring_flash_title">Show when a download is done</string>
+    <string name="f_ring_flash_summary">The ring closes and fades away</string>
+    <string name="f_wp_title">Wallpaper effects</string>
+    <string name="f_wp_where_title">Where</string>
+    <string name="f_wp_where_summary">For pictures, not live wallpapers. One screen alone needs a wallpaper of its own</string>
+    <string name="f_wp_light">Light and color</string>
+    <string name="f_wp_blur_title">Blur</string>
+    <string name="f_wp_dim_title">Darker</string>
+    <string name="f_wp_saturation_title">Saturation</string>
+    <string name="f_wp_contrast_title">Contrast</string>
+    <string name="f_wp_warmth_title">Warmth</string>
+    <string name="f_wp_warmth_summary">Below 0 is colder</string>
+    <string name="f_wp_film">Style</string>
+    <string name="f_wp_style_title">Style</string>
+    <string name="f_wp_strength_title">Strength of the style</string>
+    <string name="f_wp_vignette_title">Dark corners</string>
+    <string name="f_wp_grain_title">Film grain</string>
+    <string name="f_notif_stop_title">Force stop from a notification</string>
+    <string name="f_notif_stop_button_title">Button</string>
+    <string name="f_notif_stop_button_summary">Behind a long press on the notification. Not for apps that the phone needs</string>
+    <string name="f_flash_sms_title">No flash messages</string>
+    <string name="f_flash_sms_summary">Texts that would pop up over everything arrive as normal ones</string>
+    <string name="f_sim_scramble_title">Shuffle the digits for the SIM too</string>
+    <string name="f_sim_scramble_summary">When its PIN or PUK is asked for</string>
+    <string name="f_lock_time_title">Lock screen stays on</string>
+    <string name="f_lock_time_summary">Never longer than the screen timeout</string>
+    <string-array name="fa_gesture_actions">
+        <item>Nothing</item>
+        <item>Flashlight</item>
+        <item>Screenshot</item>
+        <item>Screenshot of a part</item>
+        <item>Camera</item>
+        <item>Play or pause</item>
+        <item>Last app</item>
+        <item>Recent apps</item>
+        <item>Split screen</item>
+        <item>Close the app</item>
+        <item>Notifications</item>
+        <item>Quick settings</item>
+        <item>Clear notifications</item>
+        <item>Volume panel</item>
+        <item>Sound, vibration, silent</item>
+        <item>Assistant</item>
+        <item>Screen off</item>
+    </string-array>
+    <string-array name="fa_bar_triple">
+        <item>Nothing</item>
+        <item>Open the app in a floating window</item>
+        <item>Screenshot</item>
+    </string-array>
+    <string-array name="fa_shot_format">
+        <item>PNG, lossless</item>
+        <item>JPEG, smaller</item>
+    </string-array>
+    <string-array name="fa_rec_shape">
+        <item>Circle</item>
+        <item>Square with round corners</item>
+    </string-array>
+    <string-array name="fa_ring_colors">
+        <item>System</item>
+        <item>Of the app</item>
+        <item>Rainbow</item>
+        <item>My color</item>
+    </string-array>
+    <string-array name="fa_wp_where">
+        <item>Nowhere</item>
+        <item>Home and lock screen</item>
+        <item>Only the home screen</item>
+        <item>Only the lock screen</item>
+    </string-array>
+    <string-array name="fa_wp_style">
+        <item>None</item>
+        <item>Black and white</item>
+        <item>Sepia</item>
+        <item>Negative</item>
+        <item>Color fringes</item>
+        <item>Big pixels</item>
+        <item>Few colors</item>
+        <item>Sharper</item>
+    </string-array>
+    <string-array name="fa_notif_stop">
+        <item>Hidden</item>
+        <item>Ask first</item>
+        <item>Stop at once</item>
+    </string-array>
+    <string-array name="fa_lock_time">
+        <item>As usual</item>
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+        <item>15 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+    </string-array>
 </resources>

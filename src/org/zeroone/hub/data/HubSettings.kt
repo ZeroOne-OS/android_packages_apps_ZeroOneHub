@@ -314,11 +314,12 @@ object HubSettings {
 
     // --- System animations & lock/unlock sounds --------------------------------------------
     // WMShell's DefaultTransitionHandler reads SYSTEM_ANIMATION_PRESET and the granular
-    // ZEROONE_ANIM_* keys; ColorFade/DisplayPowerController read SCREEN_OFF/ON_ANIMATION;
+    // ZEROONE_ANIM_* keys; ZeroOneScreenAnimator draws SCREEN_OFF/ON_ANIMATION;
     // AbsListView reads LISTVIEW_ANIMATION/INTERPOLATOR; KeyguardViewMediator live-reloads
     // Settings.Global.LOCK_SOUND and UNLOCK_SOUND.
     private const val SYSTEM_ANIMATION_PRESET = "system_animation_preset"
     private const val KEY_SCREEN_OFF_ANIMATION = "screen_off_animation"
+    private const val LAST_SCREEN_OFF_ANIMATION = 22
     private const val KEY_SCREEN_ON_ANIMATION = "screen_on_animation"
     private const val KEY_APP_OPEN_ANIM = "zeroone_anim_app_open"
     private const val KEY_APP_CLOSE_ANIM = "zeroone_anim_app_close"
@@ -357,10 +358,10 @@ object HubSettings {
         Settings.System.putString(cr, SYSTEM_ANIMATION_PRESET, preset)
 
     fun screenOffAnimation(cr: ContentResolver): Int =
-        Settings.System.getInt(cr, KEY_SCREEN_OFF_ANIMATION, 0).coerceIn(0, 11)
+        Settings.System.getInt(cr, KEY_SCREEN_OFF_ANIMATION, 0).coerceIn(0, LAST_SCREEN_OFF_ANIMATION)
 
     fun setScreenOffAnimation(cr: ContentResolver, style: Int): Boolean =
-        Settings.System.putInt(cr, KEY_SCREEN_OFF_ANIMATION, style.coerceIn(0, 11))
+        Settings.System.putInt(cr, KEY_SCREEN_OFF_ANIMATION, style.coerceIn(0, LAST_SCREEN_OFF_ANIMATION))
 
     fun screenOnAnimation(cr: ContentResolver): Int =
         Settings.System.getInt(cr, KEY_SCREEN_ON_ANIMATION, 0).coerceIn(0, 11)

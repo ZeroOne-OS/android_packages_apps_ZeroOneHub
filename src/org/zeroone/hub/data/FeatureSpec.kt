@@ -85,17 +85,18 @@ object FeatureSpec {
                     sections = p.getJSONArray("sections").let { ss ->
                         (0 until ss.length()).map { j ->
                             val s = ss.getJSONObject(j)
-                            Section(s.optString("title").ifEmpty { null }.takeIf { !s.isNull("title") }, items(s.getJSONArray("items")))
+                            Section(s.optString("title").ifEmpty { null }.takeIf { !s.isNull("title") }, items(context, s.getJSONArray("items")))
                         }
                     },
                 )
             }
         }.onFailure { Log.e(TAG, "Cannot read feature_pages.json", it) }.getOrDefault(emptyList())
 
-    private fun items(a: JSONArray): List<Item> = (0 until a.length()).mapNotNull { k ->
+    private fun items(context: Context, a: JSONArray): List<Item> = (0 until a.length()).mapNotNull { k ->
         val o = a.getJSONObject(k)
         val type = runCatching { Type.valueOf(o.getString("type").uppercase()) }.getOrNull() ?: return@mapNotNull null
         o.optString("requires").let { if (it.isNotEmpty() && !frameworkHas(it)) return@mapNotNull null }
+        o.optString("requires_config").let { if (it.isNotEmpty() && !deviceHas(context, it)) return@mapNotNull null }
         Item(
             type = type,
             ns = o.optString("ns").ifEmpty { null },
@@ -122,6 +123,12 @@ object FeatureSpec {
      */
     private fun frameworkHas(constant: String): Boolean =
         runCatching { Settings.System::class.java.getField(constant) }.isSuccess
+
+    /** Whether this bool of the framework's config.xml, which the device sets, is true. */
+    private fun deviceHas(context: Context, config: String): Boolean {
+        val id = context.resources.getIdentifier(config, "bool", "android")
+        return id != 0 && context.resources.getBoolean(id)
+    }
 
     /** "@f_name" -> the string, "@fa_name" -> the array; anything else is shown as is. */
     fun text(context: Context, ref: String?): String? {

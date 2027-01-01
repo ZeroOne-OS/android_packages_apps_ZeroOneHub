@@ -839,11 +839,11 @@
     <!-- Animation & Sound Studio -->
     <string name="anim_tap_replay">Ketuk untuk ulang</string>
     <string name="anim_tab_scrolling">Scrolling</string>
-    <string name="anim_screen_off_title">Animasi layar mati (12)</string>
+    <string name="anim_screen_off_title">Animasi layar mati (23)</string>
     <string name="anim_screen_on_title">Animasi layar nyala (12)</string>
     <string name="anim_screen_hint">Shader GPU langsung aktif saat mengunci atau menyalakan layar tanpa restart.</string>
 
-    <!-- 12 Screen-Off Variants -->
+    <!-- 23 Screen-Off Variants -->
     <string name="screen_off_anim_fade">Pudar Halus</string>
     <string name="screen_off_anim_crt_h">TV CRT Horizontal</string>
     <string name="screen_off_anim_scale">Perkecil</string>
@@ -856,6 +856,17 @@
     <string name="screen_off_anim_vortex">Pusaran Vortex</string>
     <string name="screen_off_anim_diamond">Berlian Menutup</string>
     <string name="screen_off_anim_glitch">Glitch Matrix</string>
+    <string name="screen_off_anim_desaturate">Luntur Warna</string>
+    <string name="screen_off_anim_blackhole">Lubang Hitam Tombol Daya</string>
+    <string name="screen_off_anim_burn">Terbakar</string>
+    <string name="screen_off_anim_particles">Partikel</string>
+    <string name="screen_off_anim_shatter">Kaca Pecah</string>
+    <string name="screen_off_anim_neon">Garis Neon</string>
+    <string name="screen_off_anim_halftone">Titik Halftone</string>
+    <string name="screen_off_anim_flash">Kilat</string>
+    <string name="screen_off_anim_thermal">Kamera Termal</string>
+    <string name="screen_off_anim_peel">Kupas Halaman</string>
+    <string name="screen_off_anim_ripple">Riak Air</string>
 
     <!-- 12 Screen-On Variants -->
     <string name="screen_on_anim_off">Instan (Mati)</string>
@@ -2558,7 +2569,7 @@
     <string name="menu_face_down_text">Jangan Ganggu, senter</string>
     <string name="menu_buttons">Tombol volume dan daya</string>
     <string name="menu_buttons_text">Ganti lagu, senter</string>
-    <string name="menu_shots_text">Suara, bersihkan</string>
+    <string name="menu_shots_text">Suara, format, clipboard, pembersihan</string>
     <string name="menu_clip_clear">Kosongkan clipboard</string>
     <string name="menu_clip_clear_text">Setelah beberapa saat, otomatis</string>
     <string name="menu_storage_text">File besar, cache</string>
