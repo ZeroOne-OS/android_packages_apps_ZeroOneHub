@@ -835,6 +835,149 @@
      ]
     },
     {
+     "title": "@f_edge_light_two_sides",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_sides",
+       "title": "@f_edge_light_sides_title",
+       "summary": "@f_edge_light_sides_summary",
+       "entries": "@fa_edge_light_sides_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "default": "0",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_SIDES"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_left_reach",
+       "title": "@f_edge_light_left_reach_title",
+       "summary": "@f_edge_light_left_reach_summary",
+       "min": 0,
+       "max": 100,
+       "step": 5,
+       "default": 80,
+       "unit": "%",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_LEFT_REACH"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_left_color_mode",
+       "title": "@f_edge_light_left_color_mode_title",
+       "entries": "@fa_edge_light_side_color_entries",
+       "values": [
+        "accent",
+        "notification",
+        "wallpaper",
+        "custom"
+       ],
+       "default": "accent",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_LEFT_COLOR_MODE"
+      },
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "edge_light_left_color",
+       "title": "@f_edge_light_left_color_title",
+       "default": "-13008641",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_LEFT_COLOR"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_left_duration",
+       "title": "@f_edge_light_left_duration_title",
+       "min": 500,
+       "max": 10000,
+       "step": 250,
+       "default": 2000,
+       "unit": " ms",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_LEFT_DURATION"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_left_reverses",
+       "title": "@f_edge_light_left_reverses_title",
+       "default": false,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_LEFT_REVERSES"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_right_reach",
+       "title": "@f_edge_light_right_reach_title",
+       "min": 0,
+       "max": 100,
+       "step": 5,
+       "default": 80,
+       "unit": "%",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_RIGHT_REACH"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_right_color_mode",
+       "title": "@f_edge_light_right_color_mode_title",
+       "entries": "@fa_edge_light_side_color_entries",
+       "values": [
+        "accent",
+        "notification",
+        "wallpaper",
+        "custom"
+       ],
+       "default": "accent",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_RIGHT_COLOR_MODE"
+      },
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "edge_light_right_color",
+       "title": "@f_edge_light_right_color_title",
+       "default": "-13008641",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_RIGHT_COLOR"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_right_duration",
+       "title": "@f_edge_light_right_duration_title",
+       "min": 500,
+       "max": 10000,
+       "step": 250,
+       "default": 2000,
+       "unit": " ms",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_RIGHT_DURATION"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_right_reverses",
+       "title": "@f_edge_light_right_reverses_title",
+       "default": false,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_RIGHT_REVERSES"
+      }
+     ]
+    },
+    {
      "title": "@f_edge_light_look",
      "items": [
       {

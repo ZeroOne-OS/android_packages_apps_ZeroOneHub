@@ -86,6 +86,20 @@
     <string name="f_edge_light_police_style_summary">A minta és a színe helyett látszik. A villogó fény epilepsziás rohamot válthat ki az arra érzékenyeknél</string>
     <string name="f_edge_light_police_left_title">Bal oldali szín</string>
     <string name="f_edge_light_police_right_title">Jobb oldali szín</string>
+    <string name="f_edge_light_two_sides">Két külön oldal</string>
+    <string name="f_edge_light_sides_title">Középen befelé domborodó fény</string>
+    <string name="f_edge_light_sides_summary">Középen széles, fent és lent keskeny. A minta helyett látszik, és a rendőrfények is ezt az alakot kapják</string>
+    <string name="f_edge_light_left_reach_title">Bal: szélesség</string>
+    <string name="f_edge_light_left_reach_summary">A széles a képernyő közepéig is elérhet. Nullánál az oldal ki van kapcsolva</string>
+    <string name="f_edge_light_left_color_mode_title">Bal: színmód</string>
+    <string name="f_edge_light_left_color_title">Bal: egyéni szín</string>
+    <string name="f_edge_light_left_duration_title">Bal: egy kör ideje</string>
+    <string name="f_edge_light_left_reverses_title">Bal: visszafelé is fusson</string>
+    <string name="f_edge_light_right_reach_title">Jobb: szélesség</string>
+    <string name="f_edge_light_right_color_mode_title">Jobb: színmód</string>
+    <string name="f_edge_light_right_color_title">Jobb: egyéni szín</string>
+    <string name="f_edge_light_right_duration_title">Jobb: egy kör ideje</string>
+    <string name="f_edge_light_right_reverses_title">Jobb: visszafelé is fusson</string>
     <string name="f_edge_light_style_summary">Az első kettőhöz animációs effekt is választható</string>
     <string name="f_edge_light_animation_effect_summary">Az Oldalak és a Keret mintához</string>
     <string name="f_edge_light_glow_title">Ragyogás</string>
@@ -168,6 +182,18 @@
         <item>Futófény</item>
         <item>Üldözés, fehér villanásokkal</item>
         <item>Mind egymás után</item>
+    </string-array>
+    <string-array name="fa_edge_light_sides_entries">
+        <item>Ki</item>
+        <item>Vékony ív</item>
+        <item>Keskeny, befelé halványuló</item>
+        <item>Széles, befelé halványuló</item>
+    </string-array>
+    <string-array name="fa_edge_light_side_color_entries">
+        <item>Kiemelőszín</item>
+        <item>Az értesítés színe</item>
+        <item>A háttérkép színe</item>
+        <item>Egyéni szín</item>
     </string-array>
     <string-array name="fa_edge_light_designs">
         <item>Oldalak (bal/jobb)</item>

@@ -177,6 +177,20 @@
     <string name="f_edge_light_police_style_summary">Menggantikan desain dan warnanya. Cahaya berkedip dapat memicu kejang pada penderita epilepsi</string>
     <string name="f_edge_light_police_left_title">Warna di kiri</string>
     <string name="f_edge_light_police_right_title">Warna di kanan</string>
+    <string name="f_edge_light_two_sides">Dua sisi terpisah</string>
+    <string name="f_edge_light_sides_title">Cahaya yang menonjol ke dalam</string>
+    <string name="f_edge_light_sides_summary">Lebar di tengah, sempit di atas dan bawah. Menggantikan desain, dan lampu polisi memakai bentuk ini</string>
+    <string name="f_edge_light_left_reach_title">Kiri: lebar</string>
+    <string name="f_edge_light_left_reach_summary">Yang lebar bisa mencapai tengah layar. Pada nol sisi itu mati</string>
+    <string name="f_edge_light_left_color_mode_title">Kiri: mode warna</string>
+    <string name="f_edge_light_left_color_title">Kiri: warna kustom</string>
+    <string name="f_edge_light_left_duration_title">Kiri: waktu satu putaran</string>
+    <string name="f_edge_light_left_reverses_title">Kiri: menyusut lagi</string>
+    <string name="f_edge_light_right_reach_title">Kanan: lebar</string>
+    <string name="f_edge_light_right_color_mode_title">Kanan: mode warna</string>
+    <string name="f_edge_light_right_color_title">Kanan: warna kustom</string>
+    <string name="f_edge_light_right_duration_title">Kanan: waktu satu putaran</string>
+    <string name="f_edge_light_right_reverses_title">Kanan: menyusut lagi</string>
     <string name="f_edge_light_style_summary">Dua yang pertama juga bisa memakai efek animasi</string>
     <string name="f_edge_light_animation_effect_summary">Untuk desain Tepi dan Bingkai</string>
     <string name="f_edge_light_glow_title">Pendar</string>
@@ -348,6 +362,18 @@
         <item>Lampu berjalan</item>
         <item>Pengejaran, dengan kilat putih</item>
         <item>Semuanya bergantian</item>
+    </string-array>
+    <string-array name="fa_edge_light_sides_entries">
+        <item>Mati</item>
+        <item>Busur tipis</item>
+        <item>Sempit, memudar ke dalam</item>
+        <item>Lebar, memudar ke dalam</item>
+    </string-array>
+    <string-array name="fa_edge_light_side_color_entries">
+        <item>Warna aksen</item>
+        <item>Warna notifikasi</item>
+        <item>Warna wallpaper</item>
+        <item>Warna kustom</item>
     </string-array>
     <string-array name="fa_edge_light_designs">
         <item>Tepi (kiri/kanan)</item>
