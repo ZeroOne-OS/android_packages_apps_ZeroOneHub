@@ -800,6 +800,8 @@
        "entries": "@fa_edge_light_police_entries",
        "values": [
         "0",
+        "19",
+        "20",
         "1",
         "2",
         "3",
@@ -808,11 +810,41 @@
         "6",
         "7",
         "8",
-        "9"
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "21",
+        "22",
+        "23",
+        "24"
        ],
        "default": "0",
        "dependency": "edge_light_enabled",
        "requires": "EDGE_LIGHT_POLICE_STYLE"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_police_place",
+       "title": "@f_edge_light_police_place_title",
+       "summary": "@f_edge_light_police_place_summary",
+       "entries": "@fa_edge_light_police_place_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+       ],
+       "default": "0",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_POLICE_PLACE"
       },
       {
        "type": "color",
