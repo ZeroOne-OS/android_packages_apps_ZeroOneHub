@@ -140,6 +140,7 @@ import org.zeroone.hub.data.KEY_FREEZE_PACKAGES
 import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.hub.data.QsLook
 import org.zeroone.hub.data.RootSwitch
+import org.zeroone.hub.data.UdfpsLook
 import org.zeroone.hub.data.readSysInt
 import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.ui.HubGroup
@@ -623,6 +624,9 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
             }
         },
         Part(R.string.menu_part_unlock) {
+            if (remember { UdfpsLook.available(context) }) {
+                SettingRow(R.string.udfps_look_title, Icons.Rounded.Style, R.string.udfps_look_text) { onOpen(Routes.UDFPS_LOOK) }
+            }
             SettingRow(R.string.menu_unlock, Icons.Rounded.Fingerprint, R.string.menu_unlock_text) { onOpen(Routes.feature("unlock")) }
             SettingRow(R.string.menu_locked, Icons.Rounded.Lock, R.string.menu_locked_text) { onOpen(Routes.feature("locked")) }
         },

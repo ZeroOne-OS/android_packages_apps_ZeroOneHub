@@ -2615,4 +2615,18 @@
     <string name="menu_also_fp_animation">Animasi sidik jari</string>
     <string name="menu_also_power_off">Matikan daya saat terkunci</string>
     <string name="menu_also_usb">USB saat terkunci</string>
+
+    <!-- The look of the fingerprint sensor under the screen -->
+    <string name="udfps_look_title">Ikon dan animasi sidik jari</string>
+    <string name="udfps_look_text">Tampilan sensor di bawah layar</string>
+    <string name="udfps_look_icon">Ikon</string>
+    <string name="udfps_look_animation">Animasi</string>
+    <string name="udfps_look_picture">Gambar saya</string>
+    <string name="udfps_look_picture_sub">Bagian tengahnya, dipotong menjadi lingkaran</string>
+    <string name="udfps_look_ambient">Juga di layar ambient</string>
+    <string name="udfps_look_ambient_sub">Untuk ikon dari sini, bukan ikon bawaan Android</string>
+    <string name="udfps_look_size">Ukuran</string>
+    <string name="udfps_look_offset">Posisi</string>
+    <string name="udfps_look_offset_sub">Nilai lebih tinggi berarti lebih rendah di layar</string>
+    <string name="udfps_look_icon_number">Ikon %d</string>
 </resources>

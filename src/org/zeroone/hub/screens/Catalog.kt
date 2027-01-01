@@ -70,6 +70,7 @@ object Routes {
     const val ALWAYS_ON = "always_on"
     const val LOCK_INFO = "lock_info"
     const val WEATHER = "weather"
+    const val UDFPS_LOOK = "udfps_look"
 
     // Status bar and Dynamic Island
     const val DYNAMIC_ISLAND_STYLE = "dynamic_island_style"

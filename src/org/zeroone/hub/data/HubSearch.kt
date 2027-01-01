@@ -137,6 +137,8 @@ object HubSearch {
             listOf("lock_info_battery", "lock_info_volume", "lock_info_cpu", "lock_info_gpu",
                 "lock_info_temperature", "lock_info_aod_title")),
         Screen(LOCK, "weather", "weather_title", null, "Tune", listOf("weather_on_lockscreen")),
+        Screen(LOCK, "udfps_look", "udfps_look_title", "udfps_look_text", "Lock",
+            listOf("udfps_look_icon", "udfps_look_animation", "udfps_look_picture", "udfps_look_ambient")),
 
         Screen(BAR, "dynamic_island_style", "di_nav_title", "menu_island_text", "RadioButtonChecked",
             listOf("di_look_title", "di_open_title", "di_theme_title", "di_place_clock", "di_width_title",
@@ -322,6 +324,7 @@ object HubSearch {
         SCREENS.forEach { s ->
             if (s.route == "revanced" && !revanced) return@forEach
             if (s.route == "root" && !RootSwitch.available()) return@forEach
+            if (s.route == "udfps_look" && !UdfpsLook.available(context)) return@forEach
             val title = string(context, s.title) ?: return@forEach
             val subject = string(context, s.subject)
             val inSubject = s.parent == s.subject

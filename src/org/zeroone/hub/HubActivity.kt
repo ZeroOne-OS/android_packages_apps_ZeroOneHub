@@ -124,6 +124,7 @@ import org.zeroone.hub.screens.SystemLookScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.VolumeStepsScreen
 import org.zeroone.hub.screens.WakelocksScreen
+import org.zeroone.hub.screens.UdfpsLookScreen
 import org.zeroone.hub.screens.WeatherScreen
 import org.zeroone.hub.screens.WeeklyRestartScreen
 import org.zeroone.hub.screens.ZeroFreezeScreen
@@ -318,6 +319,7 @@ private fun NavGraphBuilder.lockPages(back: () -> Unit) {
     page(Routes.ALWAYS_ON) { AlwaysOnScreen(onBack = back) }
     page(Routes.LOCK_INFO) { LockInfoScreen(onBack = back) }
     page(Routes.WEATHER) { WeatherScreen(onBack = back) }
+    page(Routes.UDFPS_LOOK) { UdfpsLookScreen(onBack = back) }
 }
 
 private fun NavGraphBuilder.barPages(nav: NavController, back: () -> Unit) {

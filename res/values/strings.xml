@@ -2648,4 +2648,18 @@
     <string name="menu_also_fp_animation">Fingerprint animation</string>
     <string name="menu_also_power_off">Power off while locked</string>
     <string name="menu_also_usb">USB while locked</string>
+
+    <!-- The look of the fingerprint sensor under the screen -->
+    <string name="udfps_look_title">Fingerprint icon and animation</string>
+    <string name="udfps_look_text">Look of the sensor under the screen</string>
+    <string name="udfps_look_icon">Icon</string>
+    <string name="udfps_look_animation">Animation</string>
+    <string name="udfps_look_picture">My picture</string>
+    <string name="udfps_look_picture_sub">The middle of it, cut to a circle</string>
+    <string name="udfps_look_ambient">On the ambient display too</string>
+    <string name="udfps_look_ambient_sub">For an icon from here, not the one of Android</string>
+    <string name="udfps_look_size">Size</string>
+    <string name="udfps_look_offset">Position</string>
+    <string name="udfps_look_offset_sub">Higher values are lower on the screen</string>
+    <string name="udfps_look_icon_number">Icon %d</string>
 </resources>
