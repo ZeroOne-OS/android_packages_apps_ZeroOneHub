@@ -68,6 +68,34 @@
     <string name="f_edge_light_stroke_width_title">Körvonal-szélesség</string>
     <string name="f_edge_light_style_title">A fények stílusa</string>
     <string name="f_edge_light_title">Oldalfény</string>
+    <string name="f_edge_light_when">Mikor világítson</string>
+    <string name="f_edge_light_police">Rendőrfények</string>
+    <string name="f_edge_light_look">Megjelenés</string>
+    <string name="f_edge_light_tuning">A minták finomhangolása</string>
+    <string name="f_edge_light_on_notification_title">Értesítéskor</string>
+    <string name="f_edge_light_on_notification_summary">Felvillan, ha alvó telefonra értesítés érkezik</string>
+    <string name="f_edge_light_on_check_title">Ránézéskor</string>
+    <string name="f_edge_light_on_check_summary">Koppintásra, dupla koppintásra vagy felemeléskor, a feloldásig</string>
+    <string name="f_edge_light_aod_title">Az Always On kijelzővel</string>
+    <string name="f_edge_light_aod_summary">Égve marad, amíg az a kijelző látszik. Több energiát fogyaszt</string>
+    <string name="f_edge_light_aod_seconds_title">Kikapcsolás ennyi idő után</string>
+    <string name="f_edge_light_aod_seconds_summary">Új értesítéskor az idő újraindul</string>
+    <string name="f_edge_light_while_in_use_title">Használat közben is</string>
+    <string name="f_edge_light_while_in_use_summary">Értesítéskor az alkalmazások fölött is felvillan</string>
+    <string name="f_edge_light_police_style_title">Stílus</string>
+    <string name="f_edge_light_police_style_summary">A minta és a színe helyett látszik. A villogó fény epilepsziás rohamot válthat ki az arra érzékenyeknél</string>
+    <string name="f_edge_light_police_left_title">Bal oldali szín</string>
+    <string name="f_edge_light_police_right_title">Jobb oldali szín</string>
+    <string name="f_edge_light_style_summary">Az első kettőhöz animációs effekt is választható</string>
+    <string name="f_edge_light_animation_effect_summary">Az Oldalak és a Keret mintához</string>
+    <string name="f_edge_light_glow_title">Ragyogás</string>
+    <string name="f_edge_light_glow_summary">Milyen messze világít be a képernyőre</string>
+    <string name="f_edge_light_speed_title">Sebesség</string>
+    <string name="f_edge_light_speed_summary">A mintákhoz, az effektekhez és a rendőrfényekhez</string>
+    <string name="f_edge_light_design_length_title">A fények hossza</string>
+    <string name="f_edge_light_design_size_title">A fények mérete</string>
+    <string name="f_edge_light_design_density_title">A fények száma</string>
+    <string name="f_edge_light_backwards_title">Ellenkező irányban fusson</string>
     <string name="f_enable">Engedélyezés</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Ujjlenyomatos feloldáskor hullámeffektus</string>
     <string name="f_fp_error_vibrate_title">Ujjlenyomat-hiba rezgő jelzése</string>
@@ -116,4 +144,58 @@
     <string name="f_qs_tile_shape_title">QS csempe alakja</string>
     <string name="f_screen_off_animation_title">Képernyő-kikapcsolási animáció</string>
     <string name="f_volume_slider_gradient_title">Színátmenetes hangerőcsúszka</string>
+    <string-array name="fa_edge_light_aod_entries">
+        <item>Ne</item>
+        <item>Mindig</item>
+        <item>Amíg olvasatlan értesítés van</item>
+    </string-array>
+    <string-array name="fa_edge_light_aod_seconds_entries">
+        <item>Soha</item>
+        <item>30 másodperc</item>
+        <item>1 perc</item>
+        <item>5 perc</item>
+        <item>15 perc</item>
+        <item>1 óra</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_entries">
+        <item>Ki</item>
+        <item>Bal és jobb felváltva</item>
+        <item>Dupla villanás</item>
+        <item>Stroboszkóp</item>
+        <item>Mindkét oldal: kék, kék, piros, piros</item>
+        <item>Keresztben villogó sarkok</item>
+        <item>Forgó megkülönböztető fény</item>
+        <item>Futófény</item>
+        <item>Üldözés, fehér villanásokkal</item>
+        <item>Mind egymás után</item>
+    </string-array>
+    <string-array name="fa_edge_light_designs">
+        <item>Oldalak (bal/jobb)</item>
+        <item>Keret (minden oldal)</item>
+        <item>Körbefutó fény</item>
+        <item>Tükrözött eső</item>
+        <item>Sarkokból kifelé</item>
+        <item>Lángtánc</item>
+        <item>Fodrok oldalt</item>
+        <item>Fodrok fent és lent</item>
+        <item>Oszlopok fent és lent</item>
+        <item>Oszlopok oldalt</item>
+        <item>Csíkok fent és lent</item>
+        <item>Csíkok oldalt</item>
+        <item>Lebegés oldalt</item>
+        <item>Lebegés fent és lent</item>
+        <item>Hullámok fent és lent</item>
+        <item>Hullámok oldalt</item>
+        <item>Hullámok körben</item>
+        <item>Fények körben</item>
+        <item>Oszlopok körben</item>
+        <item>Fonat oldalt</item>
+        <item>Fények oldalt</item>
+        <item>Fényfüzér</item>
+        <item>Fényfüzér körben</item>
+        <item>Hó</item>
+        <item>Buborékok</item>
+        <item>Pöttyök</item>
+        <item>Húrok körben</item>
+    </string-array>
 </resources>

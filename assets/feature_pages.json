@@ -707,6 +707,76 @@
        "key": "edge_light_enabled",
        "title": "@f_enable",
        "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_edge_light_when",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_on_notification",
+       "title": "@f_edge_light_on_notification_title",
+       "summary": "@f_edge_light_on_notification_summary",
+       "default": true,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_ON_NOTIFICATION"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_on_check",
+       "title": "@f_edge_light_on_check_title",
+       "summary": "@f_edge_light_on_check_summary",
+       "default": true,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_ON_CHECK"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_aod",
+       "title": "@f_edge_light_aod_title",
+       "summary": "@f_edge_light_aod_summary",
+       "entries": "@fa_edge_light_aod_entries",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_AOD"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_aod_seconds",
+       "title": "@f_edge_light_aod_seconds_title",
+       "summary": "@f_edge_light_aod_seconds_summary",
+       "entries": "@fa_edge_light_aod_seconds_entries",
+       "values": [
+        "0",
+        "30",
+        "60",
+        "300",
+        "900",
+        "3600"
+       ],
+       "default": "0",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_AOD_SECONDS"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_while_in_use",
+       "title": "@f_edge_light_while_in_use_title",
+       "summary": "@f_edge_light_while_in_use_summary",
+       "default": false,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_WHILE_IN_USE"
       },
       {
        "type": "switch",
@@ -715,30 +785,113 @@
        "title": "@f_edge_light_in_game_title",
        "summary": "@f_edge_light_in_game_summary",
        "default": false
+      }
+     ]
+    },
+    {
+     "title": "@f_edge_light_police",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_police_style",
+       "title": "@f_edge_light_police_style_title",
+       "summary": "@f_edge_light_police_style_summary",
+       "entries": "@fa_edge_light_police_entries",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+       ],
+       "default": "0",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_POLICE_STYLE"
       },
       {
-       "type": "slider",
+       "type": "color",
        "ns": "system",
-       "key": "edge_light_pulse_count",
-       "title": "@f_edge_light_pulse_count_title",
-       "summary": "@f_edge_light_pulse_count_summary",
-       "min": 1,
-       "max": 5,
-       "step": 1,
-       "default": 3,
+       "key": "edge_light_police_left",
+       "title": "@f_edge_light_police_left_title",
+       "default": "-65536",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_POLICE_LEFT"
+      },
+      {
+       "type": "color",
+       "ns": "system",
+       "key": "edge_light_police_right",
+       "title": "@f_edge_light_police_right_title",
+       "default": "-16764673",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_POLICE_RIGHT"
+      }
+     ]
+    },
+    {
+     "title": "@f_edge_light_look",
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "edge_light_style",
+       "title": "@f_edge_light_style_title",
+       "summary": "@f_edge_light_style_summary",
+       "entries": "@fa_edge_light_designs",
+       "values": [
+        "default",
+        "rounded",
+        "chase_around",
+        "mirror_rain",
+        "corner_out",
+        "fire_dance",
+        "side_ripples",
+        "flat_ripples",
+        "flat_bars",
+        "side_bars",
+        "flat_streaks",
+        "side_streaks",
+        "side_flutter",
+        "flat_flutter",
+        "flat_waves",
+        "side_waves",
+        "waves_around",
+        "lights_around",
+        "bars_around",
+        "side_braids",
+        "side_lights",
+        "serial_lights",
+        "serials_around",
+        "snow_particles",
+        "bubble_particles",
+        "dot_particles",
+        "strings_around"
+       ],
+       "default": "default",
        "dependency": "edge_light_enabled"
       },
       {
-       "type": "slider",
+       "type": "list",
        "ns": "system",
-       "key": "edge_light_stroke_width",
-       "title": "@f_edge_light_stroke_width_title",
-       "summary": "@f_edge_light_stroke_width_summary",
-       "min": 2,
-       "max": 32,
-       "step": 2,
-       "default": 8,
-       "unit": "dp",
+       "key": "edge_light_animation_effect",
+       "title": "@f_edge_light_animation_effect_title",
+       "summary": "@f_edge_light_animation_effect_summary",
+       "entries": "@fa_edge_light_animation_entries",
+       "values": [
+        "none",
+        "breathing",
+        "wave",
+        "sparkle",
+        "chase",
+        "comet"
+       ],
+       "default": "none",
        "dependency": "edge_light_enabled"
       },
       {
@@ -758,42 +911,115 @@
        "dependency": "edge_light_enabled"
       },
       {
-       "type": "list",
-       "ns": "system",
-       "key": "edge_light_style",
-       "title": "@f_edge_light_style_title",
-       "entries": "@fa_edge_light_style_entries",
-       "values": [
-        "default",
-        "rounded"
-       ],
-       "default": "default",
-       "dependency": "edge_light_enabled"
-      },
-      {
-       "type": "list",
-       "ns": "system",
-       "key": "edge_light_animation_effect",
-       "title": "@f_edge_light_animation_effect_title",
-       "entries": "@fa_edge_light_animation_entries",
-       "values": [
-        "none",
-        "breathing",
-        "wave",
-        "sparkle",
-        "chase",
-        "comet"
-       ],
-       "default": "none",
-       "dependency": "edge_light_enabled"
-      },
-      {
        "type": "color",
        "ns": "system",
        "key": "edge_light_custom_color",
        "title": "@f_edge_light_custom_color_title",
        "default": "-1",
        "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_stroke_width",
+       "title": "@f_edge_light_stroke_width_title",
+       "summary": "@f_edge_light_stroke_width_summary",
+       "min": 2,
+       "max": 32,
+       "step": 2,
+       "default": 8,
+       "unit": "dp",
+       "dependency": "edge_light_enabled"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_glow",
+       "title": "@f_edge_light_glow_title",
+       "summary": "@f_edge_light_glow_summary",
+       "min": 0,
+       "max": 100,
+       "step": 5,
+       "default": 0,
+       "unit": "%",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_GLOW"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_speed",
+       "title": "@f_edge_light_speed_title",
+       "summary": "@f_edge_light_speed_summary",
+       "min": 25,
+       "max": 200,
+       "step": 5,
+       "default": 100,
+       "unit": "%",
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_SPEED"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_pulse_count",
+       "title": "@f_edge_light_pulse_count_title",
+       "summary": "@f_edge_light_pulse_count_summary",
+       "min": 1,
+       "max": 5,
+       "step": 1,
+       "default": 3,
+       "dependency": "edge_light_enabled"
+      }
+     ]
+    },
+    {
+     "title": "@f_edge_light_tuning",
+     "items": [
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_design_length",
+       "title": "@f_edge_light_design_length_title",
+       "min": 5,
+       "max": 100,
+       "step": 5,
+       "default": 35,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_DESIGN_LENGTH"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_design_size",
+       "title": "@f_edge_light_design_size_title",
+       "min": 5,
+       "max": 100,
+       "step": 5,
+       "default": 30,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_DESIGN_SIZE"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "edge_light_design_density",
+       "title": "@f_edge_light_design_density_title",
+       "min": 10,
+       "max": 100,
+       "step": 5,
+       "default": 50,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_DESIGN_DENSITY"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "edge_light_backwards",
+       "title": "@f_edge_light_backwards_title",
+       "default": false,
+       "dependency": "edge_light_enabled",
+       "requires": "EDGE_LIGHT_BACKWARDS"
       }
      ]
     }

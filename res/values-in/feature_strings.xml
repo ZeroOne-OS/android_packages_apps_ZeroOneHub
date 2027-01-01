@@ -159,6 +159,34 @@
     <string name="f_dynamic_island_width_title">Lebar Dynamic Island</string>
     <string name="f_edge_light_in_game_summary">Ganti banner heads-up dengan cahaya tepi saat bermain game</string>
     <string name="f_edge_light_in_game_title">Edge lighting saat main game</string>
+    <string name="f_edge_light_when">Kapan menyala</string>
+    <string name="f_edge_light_police">Lampu polisi</string>
+    <string name="f_edge_light_look">Tampilan</string>
+    <string name="f_edge_light_tuning">Penyetelan desain</string>
+    <string name="f_edge_light_on_notification_title">Saat ada notifikasi</string>
+    <string name="f_edge_light_on_notification_summary">Menyala saat notifikasi masuk ketika ponsel tidur</string>
+    <string name="f_edge_light_on_check_title">Saat memeriksa ponsel</string>
+    <string name="f_edge_light_on_check_summary">Setelah ketukan, ketukan ganda, atau diangkat, sampai dibuka</string>
+    <string name="f_edge_light_aod_title">Dengan layar selalu aktif</string>
+    <string name="f_edge_light_aod_summary">Tetap menyala selama layar itu aktif. Memakai lebih banyak baterai</string>
+    <string name="f_edge_light_aod_seconds_title">Matikan setelah</string>
+    <string name="f_edge_light_aod_seconds_summary">Notifikasi baru memulai waktunya lagi</string>
+    <string name="f_edge_light_while_in_use_title">Saat ponsel digunakan</string>
+    <string name="f_edge_light_while_in_use_summary">Menyala di atas aplikasi saat notifikasi masuk</string>
+    <string name="f_edge_light_police_style_title">Gaya</string>
+    <string name="f_edge_light_police_style_summary">Menggantikan desain dan warnanya. Cahaya berkedip dapat memicu kejang pada penderita epilepsi</string>
+    <string name="f_edge_light_police_left_title">Warna di kiri</string>
+    <string name="f_edge_light_police_right_title">Warna di kanan</string>
+    <string name="f_edge_light_style_summary">Dua yang pertama juga bisa memakai efek animasi</string>
+    <string name="f_edge_light_animation_effect_summary">Untuk desain Tepi dan Bingkai</string>
+    <string name="f_edge_light_glow_title">Pendar</string>
+    <string name="f_edge_light_glow_summary">Seberapa jauh cahaya masuk ke layar</string>
+    <string name="f_edge_light_speed_title">Kecepatan</string>
+    <string name="f_edge_light_speed_summary">Untuk desain, efek, dan lampu polisi</string>
+    <string name="f_edge_light_design_length_title">Panjang cahaya</string>
+    <string name="f_edge_light_design_size_title">Ukuran cahaya</string>
+    <string name="f_edge_light_design_density_title">Jumlah cahaya</string>
+    <string name="f_edge_light_backwards_title">Jalankan ke arah sebaliknya</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Animasi buka kunci</string>
     <string name="f_flashlight_on_call_ignore_dnd_summary">Tetap berkedip saat Jangan Ganggu untuk mode senyap dan selalu. Panggilan yang benar-benar berdering tetap berkedip.</string>
     <string name="f_flashlight_on_call_ignore_dnd_title">Abaikan Jangan Ganggu</string>
@@ -295,6 +323,60 @@
         <item>Warna wallpaper</item>
         <item>Warna pelangi</item>
         <item>Warna kustom</item>
+    </string-array>
+    <string-array name="fa_edge_light_aod_entries">
+        <item>Mati</item>
+        <item>Selalu</item>
+        <item>Selama ada notifikasi</item>
+    </string-array>
+    <string-array name="fa_edge_light_aod_seconds_entries">
+        <item>Tidak pernah</item>
+        <item>30 detik</item>
+        <item>1 menit</item>
+        <item>5 menit</item>
+        <item>15 menit</item>
+        <item>1 jam</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_entries">
+        <item>Mati</item>
+        <item>Kiri dan kanan bergantian</item>
+        <item>Kilat ganda</item>
+        <item>Strobo</item>
+        <item>Kedua sisi: biru, biru, merah, merah</item>
+        <item>Sudut bersilang</item>
+        <item>Lampu putar</item>
+        <item>Lampu berjalan</item>
+        <item>Pengejaran, dengan kilat putih</item>
+        <item>Semuanya bergantian</item>
+    </string-array>
+    <string-array name="fa_edge_light_designs">
+        <item>Tepi (kiri/kanan)</item>
+        <item>Bingkai (semua sisi)</item>
+        <item>Kejar mengelilingi</item>
+        <item>Hujan cermin</item>
+        <item>Keluar dari sudut</item>
+        <item>Tarian api</item>
+        <item>Riak samping</item>
+        <item>Riak atas dan bawah</item>
+        <item>Batang atas dan bawah</item>
+        <item>Batang samping</item>
+        <item>Garis atas dan bawah</item>
+        <item>Garis samping</item>
+        <item>Kepak samping</item>
+        <item>Kepak atas dan bawah</item>
+        <item>Gelombang atas dan bawah</item>
+        <item>Gelombang samping</item>
+        <item>Gelombang mengelilingi</item>
+        <item>Cahaya mengelilingi</item>
+        <item>Batang mengelilingi</item>
+        <item>Kepang samping</item>
+        <item>Cahaya samping</item>
+        <item>Rantai cahaya</item>
+        <item>Rantai cahaya mengelilingi</item>
+        <item>Salju</item>
+        <item>Gelembung</item>
+        <item>Titik</item>
+        <item>Senar mengelilingi</item>
     </string-array>
     <string-array name="fa_edge_light_style_entries">
         <item>Bawaan (kiri/kanan)</item>

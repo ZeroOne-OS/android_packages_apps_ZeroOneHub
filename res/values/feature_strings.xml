@@ -112,6 +112,34 @@
     <string name="f_edge_light_stroke_width_title">Stroke width</string>
     <string name="f_edge_light_style_title">Render style</string>
     <string name="f_edge_light_title">Edge light</string>
+    <string name="f_edge_light_when">When it lights up</string>
+    <string name="f_edge_light_police">Police lights</string>
+    <string name="f_edge_light_look">Look</string>
+    <string name="f_edge_light_tuning">Fine-tuning of the designs</string>
+    <string name="f_edge_light_on_notification_title">For a notification</string>
+    <string name="f_edge_light_on_notification_summary">Lights up when one arrives while the phone sleeps</string>
+    <string name="f_edge_light_on_check_title">When you check the phone</string>
+    <string name="f_edge_light_on_check_summary">After a tap, a double tap or lifting it, until you unlock it</string>
+    <string name="f_edge_light_aod_title">With the always-on display</string>
+    <string name="f_edge_light_aod_summary">Stays on while that display is there. Uses more battery</string>
+    <string name="f_edge_light_aod_seconds_title">Turn it off after</string>
+    <string name="f_edge_light_aod_seconds_summary">A new notification starts the time again</string>
+    <string name="f_edge_light_while_in_use_title">While you use the phone</string>
+    <string name="f_edge_light_while_in_use_summary">Lights up over the apps when a notification arrives</string>
+    <string name="f_edge_light_police_style_title">Style</string>
+    <string name="f_edge_light_police_style_summary">Goes before the design and its color. Flashing light can trigger seizures in people with epilepsy</string>
+    <string name="f_edge_light_police_left_title">Color on the left</string>
+    <string name="f_edge_light_police_right_title">Color on the right</string>
+    <string name="f_edge_light_style_summary">The first two can have an animation effect too</string>
+    <string name="f_edge_light_animation_effect_summary">For the designs Edges and Frame</string>
+    <string name="f_edge_light_glow_title">Glow</string>
+    <string name="f_edge_light_glow_summary">How far the light shines into the screen</string>
+    <string name="f_edge_light_speed_title">Speed</string>
+    <string name="f_edge_light_speed_summary">For the designs, the effects and the police lights</string>
+    <string name="f_edge_light_design_length_title">Length of the lights</string>
+    <string name="f_edge_light_design_size_title">Size of the lights</string>
+    <string name="f_edge_light_design_density_title">Number of the lights</string>
+    <string name="f_edge_light_backwards_title">Run the other way round</string>
     <string name="f_enable">Enable</string>
     <string name="f_enable_fingerprint_ripple_effect_summary">Show ripple effect on unlock with fingerprint</string>
     <string name="f_enable_fingerprint_ripple_effect_title">Unlock animation</string>
@@ -295,6 +323,60 @@
         <item>Wallpaper color</item>
         <item>Rainbow color</item>
         <item>Custom color</item>
+    </string-array>
+    <string-array name="fa_edge_light_aod_entries">
+        <item>Off</item>
+        <item>Always</item>
+        <item>While notifications are waiting</item>
+    </string-array>
+    <string-array name="fa_edge_light_aod_seconds_entries">
+        <item>Never</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>5 minutes</item>
+        <item>15 minutes</item>
+        <item>1 hour</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_entries">
+        <item>Off</item>
+        <item>Left and right in turn</item>
+        <item>Double flash</item>
+        <item>Strobe</item>
+        <item>Both sides: blue, blue, red, red</item>
+        <item>Crossed corners</item>
+        <item>Rotating beacon</item>
+        <item>Running lights</item>
+        <item>Pursuit, with white flashes</item>
+        <item>All of them in turn</item>
+    </string-array>
+    <string-array name="fa_edge_light_designs">
+        <item>Edges (left/right)</item>
+        <item>Frame (all sides)</item>
+        <item>Chase around</item>
+        <item>Mirrored rain</item>
+        <item>Out of the corners</item>
+        <item>Fire dance</item>
+        <item>Side ripples</item>
+        <item>Ripples above and below</item>
+        <item>Bars above and below</item>
+        <item>Side bars</item>
+        <item>Streaks above and below</item>
+        <item>Side streaks</item>
+        <item>Side flutter</item>
+        <item>Flutter above and below</item>
+        <item>Waves above and below</item>
+        <item>Side waves</item>
+        <item>Waves around</item>
+        <item>Lights around</item>
+        <item>Bars around</item>
+        <item>Side braids</item>
+        <item>Side lights</item>
+        <item>Chain of lights</item>
+        <item>Chain of lights around</item>
+        <item>Snow</item>
+        <item>Bubbles</item>
+        <item>Dots</item>
+        <item>Strings around</item>
     </string-array>
     <string-array name="fa_edge_light_style_entries">
         <item>Default (left/right)</item>
