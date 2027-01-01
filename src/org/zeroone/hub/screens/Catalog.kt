@@ -90,6 +90,7 @@ object Routes {
     const val FONTS = "fonts"
     const val SETTINGS_STYLE = "settings_style"
     const val BOOT_ANIMATION = "boot_animation"
+    const val POWER_MENU = "power_menu"
 
     // Notifications
     const val NOTIFICATION_STYLE = "notification_style"

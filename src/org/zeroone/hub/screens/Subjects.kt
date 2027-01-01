@@ -91,7 +91,7 @@ private val PAGES: Map<Subject, Set<String>> = mapOf(
     ),
     Subject.THEME to setOf(
         Routes.SYSTEM_LOOK, Routes.MONET, Routes.ICON_PACKS, Routes.FONTS, Routes.SETTINGS_STYLE,
-        Routes.BOOT_ANIMATION,
+        Routes.BOOT_ANIMATION, Routes.POWER_MENU,
     ),
     Subject.NOTIFICATIONS to setOf(
         Routes.NOTIFICATION_STYLE, Routes.HEADS_UP, Routes.NOTIFICATION_FILTER, Routes.NOTIF_VAULT,

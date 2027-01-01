@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2027 bezke
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="pmenu_title">Kikapcsolómenü</string>
+    <string name="pmenu_text">A bekapcsológomb menüjének kinézete és tartalma</string>
+    <string name="pmenu_android">Alapértelmezett</string>
+    <string name="pmenu_slider">Csúszka</string>
+    <string name="pmenu_dial">Tárcsa</string>
+    <string name="pmenu_side">A gomb mellől</string>
+    <string name="pmenu_hold">Nulla és egy</string>
+    <string name="pmenu_sheet">Alsó lap</string>
+    <string name="pmenu_letters">Nagy betűk</string>
+    <string name="pmenu_console">Konzol</string>
+    <string name="pmenu_try">Kipróbálom</string>
+    <string name="pmenu_look">Kinézet</string>
+    <string name="pmenu_background">Háttér</string>
+    <string name="pmenu_blur">Elmosott</string>
+    <string name="pmenu_dark">Sötét</string>
+    <string name="pmenu_black">Fekete</string>
+    <string name="pmenu_theme_color">A téma színe</string>
+    <string name="pmenu_color">Szín</string>
+    <string name="pmenu_confirm">Kérdezzen vissza</string>
+    <string name="pmenu_confirm_sub">Az újraindításhoz és a kikapcsoláshoz második koppintás kell</string>
+    <string name="pmenu_items">Tartalom</string>
+    <string name="pmenu_screenshot">Képernyőkép</string>
+    <string name="pmenu_lock">Zárolás</string>
+    <string name="pmenu_advanced">Haladó újraindítás</string>
+    <string name="pmenu_advanced_sub">Közvetlen út a recoverybe, a bootloaderbe és a fastbootd módba</string>
+    <string name="pmenu_restart_ui">A felület újraindítása</string>
+    <string name="pmenu_system_ui">Felület</string>
+    <string name="pmenu_note">A zárolás csak beállított képernyőzárral látszik. Fekvő helyzetben az Android saját menüje jelenik meg</string>
+</resources>

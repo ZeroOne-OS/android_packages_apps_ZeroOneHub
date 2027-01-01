@@ -86,6 +86,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import com.android.internal.powermenu.PowerMenuLook
 import org.zeroone.hub.R
 import org.zeroone.hub.data.CustomFontController
 import org.zeroone.hub.data.FeatureSpec
@@ -200,7 +201,7 @@ private enum class ProfileCategory(
             "wallpaper_grain",
             "notification_guts_kill_app_button",
             "disable_flash_sms",
-        ),
+        ) + PowerMenuLook.KEYS,
         secureKeys = listOf(
             KEY_VOLUME_PANEL_STYLE,
             KEY_VOLUME_PERCENTAGE,

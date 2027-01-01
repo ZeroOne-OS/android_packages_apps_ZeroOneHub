@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2027 bezke
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="pmenu_title">Power menu</string>
+    <string name="pmenu_text">Look and contents of the menu of the power key</string>
+    <string name="pmenu_android">Default</string>
+    <string name="pmenu_slider">Slider</string>
+    <string name="pmenu_dial">Dial</string>
+    <string name="pmenu_side">Beside the key</string>
+    <string name="pmenu_hold">Zero and one</string>
+    <string name="pmenu_sheet">Sheet</string>
+    <string name="pmenu_letters">Large words</string>
+    <string name="pmenu_console">Console</string>
+    <string name="pmenu_try">Try it</string>
+    <string name="pmenu_look">Look</string>
+    <string name="pmenu_background">Background</string>
+    <string name="pmenu_blur">Blurred</string>
+    <string name="pmenu_dark">Dark</string>
+    <string name="pmenu_black">Black</string>
+    <string name="pmenu_theme_color">Color of the theme</string>
+    <string name="pmenu_color">Color</string>
+    <string name="pmenu_confirm">Ask again</string>
+    <string name="pmenu_confirm_sub">Restarting and powering off take a second tap</string>
+    <string name="pmenu_items">Contents</string>
+    <string name="pmenu_screenshot">Screenshot</string>
+    <string name="pmenu_lock">Lockdown</string>
+    <string name="pmenu_advanced">Advanced restart</string>
+    <string name="pmenu_advanced_sub">Ways to recovery, bootloader and fastbootd</string>
+    <string name="pmenu_restart_ui">Restart the interface</string>
+    <string name="pmenu_system_ui">SystemUI</string>
+    <string name="pmenu_note">Lockdown only shows with a screen lock. In landscape the menu of Android appears</string>
+</resources>

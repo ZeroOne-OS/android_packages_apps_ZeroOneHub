@@ -181,6 +181,10 @@ object HubSearch {
             listOf("hub_style_title", "settings_style_layout_section", "hub_menu_title", "settings_style_icon_section")),
         Screen(THEME, "boot_animation", "bootanim_title", "bootanim_summary", "RestartAlt",
             listOf("bootanim_custom_card_title")),
+        Screen(THEME, "power_menu", "pmenu_title", "pmenu_text", "RestartAlt",
+            listOf("pmenu_slider", "pmenu_dial", "pmenu_side", "pmenu_hold", "pmenu_sheet", "pmenu_letters",
+                "pmenu_console", "pmenu_confirm", "pmenu_advanced", "pmenu_restart_ui"),
+            requires = "POWER_MENU_STYLE"),
 
         Screen(NOTIFICATIONS, "notification_style", "notif_style_section_title", null, "Notifications"),
         Screen(NOTIFICATIONS, "heads_up", "headsup_title", "headsup_summary", "NotificationsActive",

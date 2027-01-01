@@ -136,6 +136,7 @@ import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.VolumeStepsScreen
 import org.zeroone.hub.screens.WakelocksScreen
 import org.zeroone.hub.screens.FingerprintAppsScreen
+import org.zeroone.hub.screens.PowerMenuScreen
 import org.zeroone.hub.screens.OnlineWallpaperScreen
 import org.zeroone.hub.screens.SeparateSoundScreen
 import org.zeroone.hub.screens.UdfpsLookScreen
@@ -420,6 +421,7 @@ private fun NavGraphBuilder.themePages(nav: NavController, back: () -> Unit) {
     }
     page(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
     page(Routes.FONTS) { FontsScreen(onBack = back) }
+    page(Routes.POWER_MENU) { PowerMenuScreen(onBack = back) }
     page(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
     page(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2027 bezke
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="pmenu_title">Menu daya</string>
+    <string name="pmenu_text">Tampilan dan isi menu tombol daya</string>
+    <string name="pmenu_android">Bawaan</string>
+    <string name="pmenu_slider">Penggeser</string>
+    <string name="pmenu_dial">Dial</string>
+    <string name="pmenu_side">Di samping tombol</string>
+    <string name="pmenu_hold">Nol dan satu</string>
+    <string name="pmenu_sheet">Lembar</string>
+    <string name="pmenu_letters">Huruf besar</string>
+    <string name="pmenu_console">Konsol</string>
+    <string name="pmenu_try">Coba</string>
+    <string name="pmenu_look">Tampilan</string>
+    <string name="pmenu_background">Latar belakang</string>
+    <string name="pmenu_blur">Buram</string>
+    <string name="pmenu_dark">Gelap</string>
+    <string name="pmenu_black">Hitam</string>
+    <string name="pmenu_theme_color">Warna tema</string>
+    <string name="pmenu_color">Warna</string>
+    <string name="pmenu_confirm">Tanyakan lagi</string>
+    <string name="pmenu_confirm_sub">Mulai ulang dan mematikan perlu ketukan kedua</string>
+    <string name="pmenu_items">Isi</string>
+    <string name="pmenu_screenshot">Tangkapan layar</string>
+    <string name="pmenu_lock">Kunci total</string>
+    <string name="pmenu_advanced">Mulai ulang lanjutan</string>
+    <string name="pmenu_advanced_sub">Jalan ke recovery, bootloader, dan fastbootd</string>
+    <string name="pmenu_restart_ui">Mulai ulang antarmuka</string>
+    <string name="pmenu_system_ui">SystemUI</string>
+    <string name="pmenu_note">Kunci total hanya muncul bila ada kunci layar. Dalam posisi mendatar, menu Android yang tampil</string>
+</resources>

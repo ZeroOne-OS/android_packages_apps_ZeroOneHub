@@ -760,6 +760,12 @@ private fun themeParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 }
             }
             SettingRow(R.string.fonts_title, Icons.Rounded.FontDownload, R.string.fonts_summary, font) { onOpen(Routes.FONTS) }
+            if (FeatureSpec.frameworkHas("POWER_MENU_STYLE")) {
+                val menu = rememberFresh { powerMenuStyleTitle(context) }
+                SettingRow(R.string.pmenu_title, Icons.Rounded.PowerSettingsNew, R.string.pmenu_text, stringResource(menu)) {
+                    onOpen(Routes.POWER_MENU)
+                }
+            }
             SpecPage("wallpaper_fx", Icons.Rounded.Wallpaper, onOpen, specChoice("wallpaper_effects"))
         },
         Part(R.string.menu_part_start) {
@@ -1096,7 +1102,10 @@ private val ALSO: Map<Subject, List<Link>> = mapOf(
     Subject.MOTION to listOf(
         CHARGING, Link(R.string.menu_also_fp_animation, Routes.feature("unlock")), BOOT,
     ),
-    Subject.GESTURES to listOf(STEPS, Link(R.string.menu_also_power_off, Routes.feature("locked"))),
+    Subject.GESTURES to listOf(
+        STEPS, Link(R.string.pmenu_title, Routes.POWER_MENU),
+        Link(R.string.menu_also_power_off, Routes.feature("locked")),
+    ),
     Subject.APPS to listOf(
         Link(R.string.menu_freeze, Routes.ZERO_FREEZE), APP_LOCK,
         Link(R.string.sys2_profile_apps, Routes.PERF_APPS),
