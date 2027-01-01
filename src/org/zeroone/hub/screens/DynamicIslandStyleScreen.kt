@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -103,6 +104,8 @@ internal const val KEY_DYNAMIC_BAR_THEME = "ax_dynamic_bar_theme"
 internal const val KEY_ISLAND_LOOK = "zeroone_island_look"
 /** What a tap on the centered island opens: 0 the full card, 1 the compact one, 2 the card below. */
 private const val KEY_ISLAND_OPEN_STYLE = "zeroone_island_open_style"
+/** Drop shadow on the island pill and all expanded card styles (default 1 = on). */
+private const val KEY_ISLAND_SHADOW = "zeroone_island_shadow"
 private const val KEY_DYNAMIC_BAR_CHIP_STYLE = "ax_dynamic_bar_chip_style"
 private const val KEY_DYNAMIC_BAR_EVENTS = "ax_dynamic_bar_events"
 private const val KEY_DYNAMIC_BAR_COMPACT_NOTIFS = "ax_dynamic_bar_compact_notifications"
@@ -122,8 +125,8 @@ private const val KEY_DI_HEIGHT_SCALE = "status_bar_dynamic_island_height_scale"
 private const val KEY_DI_VERTICAL_OFFSET = "status_bar_dynamic_island_vertical_offset"
 
 /** As in SystemUI, which lets the island grow up to [MAX_DI_WIDTH] with what it shows. */
-private const val DEFAULT_DI_WIDTH = 172
-private const val MIN_DI_WIDTH = 120
+private const val DEFAULT_DI_WIDTH = 128
+private const val MIN_DI_WIDTH = 96
 private const val MAX_DI_WIDTH = 196
 private const val DEFAULT_DI_HEIGHT_SCALE = 100
 private const val DEFAULT_DI_VERTICAL_OFFSET = 0
@@ -228,6 +231,9 @@ fun DynamicIslandStyleScreen(
     }
     var openStyle by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_ISLAND_OPEN_STYLE, 0).coerceIn(0, 2))
+    }
+    var islandShadow by remember {
+        mutableStateOf(Settings.Secure.getInt(cr, KEY_ISLAND_SHADOW, 1) != 0)
     }
     var selectedTheme by remember {
         mutableIntStateOf(Settings.Secure.getInt(cr, KEY_DYNAMIC_BAR_THEME, 0).coerceIn(0, 6))
@@ -485,6 +491,7 @@ fun DynamicIslandStyleScreen(
                 alertCornerDp = alertCornerDp,
                 alertShowActions = alertShowActions,
                 alertShowAppName = alertShowAppName,
+                showShadow = islandShadow,
                 onPreviewModeChange = { previewMode = it },
             )
         },
@@ -543,6 +550,15 @@ fun DynamicIslandStyleScreen(
                     onSelect = { id ->
                         look = id
                         Settings.Secure.putInt(cr, KEY_ISLAND_LOOK, id)
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.di_shadow_title),
+                    subtitle = stringResource(R.string.di_shadow_summary),
+                    checked = islandShadow,
+                    onCheckedChange = { on ->
+                        islandShadow = on
+                        Settings.Secure.putInt(cr, KEY_ISLAND_SHADOW, if (on) 1 else 0)
                     },
                 )
             }
@@ -1095,6 +1111,7 @@ private fun DynamicIslandLivePreviewCard(
     alertCornerDp: Int = -1,
     alertShowActions: Boolean = true,
     alertShowAppName: Boolean = true,
+    showShadow: Boolean = true,
     onPreviewModeChange: (Int) -> Unit,
 ) {
     val haptic = rememberHaptic()
@@ -1146,7 +1163,9 @@ private fun DynamicIslandLivePreviewCard(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    if (!inCenter) PreviewSideChip(chipStyle, previewMode, animatedChip, palette)
+                    if (!inCenter) {
+                        PreviewSideChip(chipStyle, previewMode, animatedChip, palette, showShadow)
+                    }
                 }
                 if (inCenter) {
                     PreviewCenterPill(
@@ -1155,6 +1174,7 @@ private fun DynamicIslandLivePreviewCard(
                         palette = palette,
                         accent = accent,
                         ink = ink,
+                        showShadow = showShadow,
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
@@ -1178,6 +1198,13 @@ private fun DynamicIslandLivePreviewCard(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
+                            .then(
+                                if (showShadow) {
+                                    Modifier.shadow(10.dp, CircleShape, clip = false, Color.Black, Color.Black)
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(CircleShape)
                             .background(animatedBg)
                             .border(1.5.dp, accent.copy(alpha = 0.65f), CircleShape),
@@ -1193,6 +1220,13 @@ private fun DynamicIslandLivePreviewCard(
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .then(
+                                if (showShadow) {
+                                    Modifier.shadow(16.dp, capsuleShape, clip = false, Color.Black, Color.Black)
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .clip(capsuleShape)
                             .background(animatedBg)
                             .then(
@@ -1276,6 +1310,13 @@ private fun DynamicIslandLivePreviewCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (showShadow) {
+                            Modifier.shadow(18.dp, capsuleShape, clip = false, Color.Black, Color.Black)
+                        } else {
+                            Modifier
+                        },
+                    )
                     .clip(capsuleShape)
                     .background(notifBgOverride)
                     .then(
@@ -1523,11 +1564,24 @@ private fun DynamicIslandLivePreviewCard(
 
 /** The chip beside the clock, as a pill with a text or as a circle. */
 @Composable
-private fun PreviewSideChip(chipStyle: Int, previewMode: Int, animatedChip: Color, palette: PreviewIslandPalette) {
+private fun PreviewSideChip(
+    chipStyle: Int,
+    previewMode: Int,
+    animatedChip: Color,
+    palette: PreviewIslandPalette,
+    showShadow: Boolean,
+) {
     if (chipStyle == 1) {
         Box(
             modifier = Modifier
                 .size(24.dp)
+                .then(
+                    if (showShadow) {
+                        Modifier.shadow(4.dp, CircleShape, clip = false, Color.Black, Color.Black)
+                    } else {
+                        Modifier
+                    },
+                )
                 .clip(CircleShape)
                 .background(animatedChip)
                 .then(
@@ -1550,6 +1604,13 @@ private fun PreviewSideChip(chipStyle: Int, previewMode: Int, animatedChip: Colo
         Row(
             modifier = Modifier
                 .height(24.dp)
+                .then(
+                    if (showShadow) {
+                        Modifier.shadow(4.dp, CircleShape, clip = false, Color.Black, Color.Black)
+                    } else {
+                        Modifier
+                    },
+                )
                 .clip(CircleShape)
                 .background(animatedChip)
                 .then(
@@ -1588,6 +1649,7 @@ private fun PreviewCenterPill(
     palette: PreviewIslandPalette,
     accent: Color,
     ink: Boolean,
+    showShadow: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val edge = when {
@@ -1599,7 +1661,14 @@ private fun PreviewCenterPill(
     }
     Box(
         modifier = modifier
-            .size(width = 164.dp, height = if (ink) 34.dp else 36.dp)
+            .size(width = 136.dp, height = if (ink) 32.dp else 34.dp)
+            .then(
+                if (showShadow) {
+                    Modifier.shadow(5.dp, CircleShape, clip = false, Color.Black, Color.Black)
+                } else {
+                    Modifier
+                },
+            )
             .clip(CircleShape)
             .background(fill)
             .then(if (edge != null) Modifier.border(if (ink) 1.5.dp else 1.dp, edge, CircleShape) else Modifier)

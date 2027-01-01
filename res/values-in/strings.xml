@@ -367,6 +367,8 @@
     <string name="di_look_tonal_summary">Lencana tebal dan tombol bulat, dengan warna dari tema di bawah</string>
     <string name="di_look_ink">Ink</string>
     <string name="di_look_ink_summary">Selalu hitam, warna hanya muncul di bagian yang aktif</string>
+    <string name="di_shadow_title">Bayangan</string>
+    <string name="di_shadow_summary">Bayangan lembut di belakang pil dan kartu saat dibuka</string>
     <string name="di_open_title">Saat diketuk</string>
     <string name="di_open_full">Kartu penuh</string>
     <string name="di_open_full_summary">Terbuka mengelilingi kamera. Tahan pulaunya untuk versi ringkas</string>

@@ -576,6 +576,8 @@
     <string name="di_look_tonal_summary">A bold badge and round buttons, in the colors of the theme below</string>
     <string name="di_look_ink">Ink</string>
     <string name="di_look_ink_summary">Always black, with color only where something happens</string>
+    <string name="di_shadow_title">Drop shadow</string>
+    <string name="di_shadow_summary">Soft shadow behind the pill and expanded card</string>
     <string name="di_open_title">When you tap it</string>
     <string name="di_open_full">Full card</string>
     <string name="di_open_full_summary">Opens around the camera. Hold the island for the compact one</string>

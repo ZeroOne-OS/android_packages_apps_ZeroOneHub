@@ -214,6 +214,7 @@ private enum class ProfileCategory(
             "ax_dynamic_bar_theme",
             "zeroone_island_look",
             "zeroone_island_open_style",
+            "zeroone_island_shadow",
             "ax_dynamic_bar_chip_style",
             "ax_dynamic_bar_events",
             "ax_dynamic_bar_compact_notifications",
