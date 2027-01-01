@@ -12,6 +12,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -128,8 +138,13 @@ import org.zeroone.hub.screens.WeatherScreen
 import org.zeroone.hub.screens.WeeklyRestartScreen
 import org.zeroone.hub.screens.ZeroFreezeScreen
 import org.zeroone.hub.ui.ZeroOneHubTheme
+import org.zeroone.support.expressive.LocalAnimationsEnabled
 import org.zeroone.support.expressive.LocalFieldTone
 import org.zeroone.support.expressive.ZeroOneFrame
+import org.zeroone.support.expressive.rememberGrounds
+
+private val NavSlideSpec = tween<IntOffset>(durationMillis = 260, easing = FastOutSlowInEasing)
+private val NavFadeSpec = tween<Float>(durationMillis = 260, easing = FastOutSlowInEasing)
 
 class HubActivity : ComponentActivity() {
     companion object {
@@ -168,8 +183,56 @@ class HubActivity : ComponentActivity() {
                 } else {
                     null
                 }
+                val animate = LocalAnimationsEnabled.current
+                val pageGround = rememberGrounds().page
                 ZeroOneFrame(key = entry?.id, bottomBar = bar) {
-                    NavHost(navController = nav, startDestination = start) {
+                    NavHost(
+                        navController = nav,
+                        startDestination = start,
+                        modifier = Modifier.background(pageGround),
+                        enterTransition = {
+                            if (animate) {
+                                slideIntoContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                                    animationSpec = NavSlideSpec,
+                                )
+                            } else {
+                                EnterTransition.None
+                            }
+                        },
+                        exitTransition = {
+                            if (animate) {
+                                slideOutOfContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                                    animationSpec = NavSlideSpec,
+                                    targetOffset = { it / 4 },
+                                ) + fadeOut(animationSpec = NavFadeSpec, targetAlpha = 0.65f)
+                            } else {
+                                ExitTransition.None
+                            }
+                        },
+                        popEnterTransition = {
+                            if (animate) {
+                                slideIntoContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                                    animationSpec = NavSlideSpec,
+                                    initialOffset = { it / 4 },
+                                ) + fadeIn(animationSpec = NavFadeSpec, initialAlpha = 0.65f)
+                            } else {
+                                EnterTransition.None
+                            }
+                        },
+                        popExitTransition = {
+                            if (animate) {
+                                slideOutOfContainer(
+                                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                                    animationSpec = NavSlideSpec,
+                                )
+                            } else {
+                                ExitTransition.None
+                            }
+                        },
+                    ) {
                         page(Routes.HOME) {
                             HomeScreen(
                                 onOpen = { nav.navigate(it) },
