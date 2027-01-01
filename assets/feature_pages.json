@@ -156,6 +156,16 @@
        "key": "double_tap_sleep_gesture",
        "title": "@gest2_dt2s",
        "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "doze_trigger_doubletap",
+       "requires": "DOZE_TRIGGER_DOUBLETAP",
+       "requires_config": "config_supportDoubleTapWake",
+       "title": "@f_doze_trigger_doubletap_title",
+       "summary": "@f_doze_trigger_doubletap_summary",
+       "default": false
       }
      ]
     }

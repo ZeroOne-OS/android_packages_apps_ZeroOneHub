@@ -15,6 +15,8 @@
     <string name="f_compact_heads_up_notifications_enabled_title">Compact heads-up</string>
     <string name="f_custom_color">Custom color</string>
     <string name="f_dashboard_category_title">Dashboard</string>
+    <string name="f_doze_trigger_doubletap_summary">While the screen is off. Double tap once more to wake the phone</string>
+    <string name="f_doze_trigger_doubletap_title">Double tap to show the ambient display</string>
     <string name="f_dynamic_bar">Dynamic Bar</string>
     <string name="f_dynamic_bar_chip_style_title">Status bar chip style</string>
     <string name="f_dynamic_bar_compact_notifications">Compact notifications</string>

@@ -10,6 +10,8 @@
     <string name="f_compact_heads_up_notifications_enabled_summary">Tampilkan notifikasi dalam ukuran ringkas</string>
     <string name="f_compact_heads_up_notifications_enabled_title">Peringatan yang ringkas</string>
     <string name="f_custom_color">Warna kustom</string>
+    <string name="f_doze_trigger_doubletap_summary">Saat layar mati. Ketuk dua kali lagi untuk membangunkan ponsel</string>
+    <string name="f_doze_trigger_doubletap_title">Ketuk dua kali untuk tampilan ambient</string>
     <string name="f_dynamic_bar">Bilah Dinamis</string>
     <string name="f_dynamic_bar_compact_notifications">Notifikasi ringkas</string>
     <string name="f_dynamic_bar_compact_notifications_summary">Tampilkan pemberitahuan dalam bentuk ikon kecil terlebih dahulu, ketuk untuk memperluas</string>

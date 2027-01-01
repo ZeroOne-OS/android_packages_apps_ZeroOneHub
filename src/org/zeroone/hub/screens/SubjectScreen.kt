@@ -827,10 +827,11 @@ private fun gestureParts(context: Context, onOpen: (String) -> Unit): List<Part>
         SettingRow(R.string.gest2_edge, Icons.Rounded.SwipeUp, R.string.menu_edge_text, onOff(edge)) { onOpen(Routes.EDGE_SWIPES) }
         SpecSwitch("three_finger_gesture", Icons.Rounded.Screenshot)
     },
-    Part(R.string.menu_part_taps, "double_tap_sleep_gesture") {
+    Part(R.string.menu_part_taps, "double_tap_sleep_gesture", "doze_trigger_doubletap") {
         val tap = rememberFresh { backTapOn(context) }
         val motion = rememberFresh { motionOn(context) }
         SpecSwitch("double_tap_sleep_gesture", Icons.Rounded.TouchApp)
+        SpecSwitch("doze_trigger_doubletap", Icons.Rounded.Bedtime)
         SettingRow(R.string.gest2_tap, Icons.Rounded.BackHand, R.string.menu_tap_text, onOff(tap)) { onOpen(Routes.BACK_TAP) }
         SettingRow(R.string.menu_face_down, Icons.Rounded.ScreenRotation, R.string.menu_face_down_text, onOff(motion)) {
             onOpen(Routes.MOTION_GESTURES)
