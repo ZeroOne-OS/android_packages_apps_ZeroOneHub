@@ -2629,4 +2629,44 @@
     <string name="udfps_look_offset">Posisi</string>
     <string name="udfps_look_offset_sub">Nilai lebih tinggi berarti lebih rendah di layar</string>
     <string name="udfps_look_icon_number">Ikon %d</string>
+
+    <!-- Apps on the speaker, apps from the fingerprint sensor, wallpapers from the internet -->
+    <string name="sepsound_title">Aplikasi di speaker</string>
+    <string name="sepsound_text">Selagi yang lain diputar di headphone</string>
+    <string name="sepsound_switch">Pisahkan suara</string>
+    <string name="sepsound_switch_sub">Aplikasi di bawah diputar di speaker saat headphone terhubung</string>
+    <string name="sepsound_note">Dengan Bluetooth, kabel, dan USB. Aplikasi di kedua sisi dapat diputar bersamaan; panggilan dan alarm tetap menghentikannya. Perlu ponsel yang perangkat keras suaranya dapat memutar ke keduanya sekaligus.</string>
+    <string name="sepsound_apps">Di speaker</string>
+    <string name="sepsound_apps_sub">Selain itu tetap di headphone</string>
+    <string name="fpapps_title">Aplikasi dari sensor sidik jari</string>
+    <string name="fpapps_text">Tahan jari untuk membukanya</string>
+    <string name="fpapps_switch">Buka aplikasi dari sensor</string>
+    <string name="fpapps_switch_sub">Buka kunci, tahan jari di sensor, geser ke aplikasi, lalu lepaskan</string>
+    <string name="fpapps_note">Dengan ponsel tegak. Jika layar tadi mati, mungkin perlu sentuhan kedua pada sensor.</string>
+    <string name="fpapps_hold">Lama menahan</string>
+    <string name="fpapps_hold_value">%1$d md</string>
+    <string name="fpapps_hold_sub">Dari buka kunci sampai aplikasi muncul</string>
+    <string name="fpapps_apps">Aplikasi</string>
+    <string name="fpapps_apps_sub">Hingga %1$d, dari kiri ke kanan sesuai urutan penambahan</string>
+    <string name="fpapps_full">Tidak lebih dari %1$d aplikasi</string>
+    <string name="onwall_title">Wallpaper dari internet</string>
+    <string name="onwall_text">Gambar baru di layar kunci</string>
+    <string name="onwall_switch">Ganti wallpaper layar kunci</string>
+    <string name="onwall_switch_sub">Saat layar mati</string>
+    <string name="onwall_note">Ini mengganti wallpaper layar kunci. Saat dimatikan, gambar terakhir tetap ada sampai Anda memilih yang lain. Layar utama dan warna sistem tidak berubah.</string>
+    <string name="onwall_interval">Seberapa sering</string>
+    <string name="onwall_each_time">Setiap kali</string>
+    <string name="onwall_hour">Setiap jam</string>
+    <string name="onwall_hours">Setiap %1$d jam</string>
+    <string name="onwall_day">Harian</string>
+    <string name="onwall_unmetered">Hanya lewat Wi-Fi</string>
+    <string name="onwall_unmetered_sub">Atau jaringan lain yang datanya gratis</string>
+    <string name="onwall_now">Ganti sekarang</string>
+    <string name="onwall_fetching">Mengambil gambar\u2026</string>
+    <string name="onwall_source">Gambar</string>
+    <string name="onwall_from">Sumber</string>
+    <string name="onwall_picsum">Foto acak</string>
+    <string name="onwall_own">Tautan saya</string>
+    <string name="onwall_own_sub">Satu tautan gambar per baris, diawali https://</string>
+    <string name="onwall_picsum_sub">Berasal dari picsum.photos, yang melihat alamat ponsel Anda seperti situs mana pun</string>
 </resources>

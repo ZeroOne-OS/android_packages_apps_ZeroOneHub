@@ -497,6 +497,12 @@ private fun soundParts(context: Context, onOpen: (String) -> Unit): List<Part> =
             R.string.menu_mono, Icons.Rounded.Hearing, R.string.menu_mono_text,
             monoOrBalance(context.contentResolver) ?: onOff(false),
         ) { onOpen(Routes.MONO_BALANCE) }
+        if (FeatureSpec.frameworkHas("SEPARATE_APP_SOUND_ENABLED")) {
+            val separate = rememberFresh { sysSwitchOn(context, KEY_SEPARATE_SOUND) }
+            SettingRow(R.string.sepsound_title, Icons.Rounded.Headphones, R.string.sepsound_text, onOff(separate)) {
+                onOpen(Routes.SEPARATE_SOUND)
+            }
+        }
         SpecSwitch("persist.sys.zeroone.capture_all_audio", Icons.Rounded.Mic)
     },
     Part(R.string.menu_part_calls) {
@@ -544,6 +550,8 @@ private fun displayParts(context: Context, onOpen: (String) -> Unit): List<Part>
             SettingRow(R.string.rules_reading, Icons.Rounded.MenuBook, R.string.menu_reading_text) {
                 onOpen(Routes.appRules("display"))
             }
+            val cues = rememberFresh { specOn(context, "motion_cues_enabled") }
+            SpecPage("motion_cues", Icons.Rounded.ScreenRotation, onOpen, onOff(cues))
         },
         Part(R.string.menu_part_save, "low_power_rr_switch") {
             SettingRow(R.string.disp2_sp, Icons.Rounded.GridOn, R.string.menu_pixels_text, smartPixelsName(context)) {
@@ -618,6 +626,12 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
             SettingRow(R.string.menu_lock_music, Icons.Rounded.MusicNote, R.string.menu_lock_music_text) {
                 onOpen(Routes.feature("lock_music"))
             }
+            if (FeatureSpec.frameworkHas("ONLINE_WALLPAPER_ENABLED")) {
+                val online = rememberFresh { sysSwitchOn(context, KEY_ONLINE_WALLPAPER) }
+                SettingRow(R.string.onwall_title, Icons.Rounded.Wallpaper, R.string.onwall_text, onOff(online)) {
+                    onOpen(Routes.ONLINE_WALLPAPER)
+                }
+            }
             SpecSwitch("hide_lockscreen_status_bar", Icons.Rounded.VisibilityOff)
             SpecSwitch("lockscreen_battery_info", Icons.Rounded.BatteryChargingFull) {
                 onOpen(Routes.feature("lock_charging_info"))
@@ -626,6 +640,12 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
         Part(R.string.menu_part_unlock) {
             if (remember { UdfpsLook.available(context) }) {
                 SettingRow(R.string.udfps_look_title, Icons.Rounded.Style, R.string.udfps_look_text) { onOpen(Routes.UDFPS_LOOK) }
+                if (FeatureSpec.frameworkHas("FINGERPRINT_APPS")) {
+                    val fingerApps = rememberFresh { sysSwitchOn(context, KEY_FINGERPRINT_APPS) }
+                    SettingRow(R.string.fpapps_title, Icons.Rounded.Apps, R.string.fpapps_text, onOff(fingerApps)) {
+                        onOpen(Routes.FINGERPRINT_APPS)
+                    }
+                }
             }
             SettingRow(R.string.menu_unlock, Icons.Rounded.Fingerprint, R.string.menu_unlock_text) { onOpen(Routes.feature("unlock")) }
             SettingRow(R.string.menu_locked, Icons.Rounded.Lock, R.string.menu_locked_text) { onOpen(Routes.feature("locked")) }
@@ -685,6 +705,7 @@ private fun barParts(context: Context, onOpen: (String) -> Unit): List<Part> = l
         ) { onOpen(Routes.BATTERY_LINE) }
         val ring = rememberFresh { specOn(context, "camera_ring_downloads") || specOn(context, "camera_ring_music") }
         SpecPage("camera_ring", Icons.Rounded.DataUsage, onOpen, onOff(ring))
+        SpecPage("bar_margins", Icons.Rounded.Tune, onOpen)
         SpecPage("bar_taps", Icons.Rounded.TouchApp, onOpen, specChoice("status_bar_triple_tap_action"))
     },
 )
@@ -741,6 +762,7 @@ private fun notificationParts(context: Context, onOpen: (String) -> Unit): List<
             SettingRow(R.string.notif_style_section_title, Icons.Rounded.ViewAgenda, null, notificationStyleName(cr)) {
                 onOpen(Routes.NOTIFICATION_STYLE)
             }
+            SpecPage("notif_opacity", Icons.Rounded.Gradient, onOpen, specChoice("notification_opacity"))
             SettingRow(R.string.headsup_title, Icons.Rounded.PictureInPicture, R.string.headsup_summary, onOff(popUps)) {
                 onOpen(Routes.HEADS_UP)
             }
@@ -969,6 +991,8 @@ private fun privacyParts(context: Context, onOpen: (String) -> Unit): List<Part>
             R.string.menu_clip_clear, Icons.Rounded.CleaningServices, R.string.menu_clip_clear_text,
             clipboardClearName(context) ?: onOff(false),
         ) { onOpen(Routes.CLIPBOARD_GUARD) }
+        val links = rememberFresh { specOn(context, "link_cleaner_enabled") }
+        SpecPage("link_cleaner", Icons.Rounded.CleaningServices, onOpen, onOff(links))
         SpecSwitch("window_ignore_secure", Icons.Rounded.Screenshot)
         SpecSwitch("hide_screen_capture_status", Icons.Rounded.VisibilityOff)
     },

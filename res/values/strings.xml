@@ -2662,4 +2662,44 @@
     <string name="udfps_look_offset">Position</string>
     <string name="udfps_look_offset_sub">Higher values are lower on the screen</string>
     <string name="udfps_look_icon_number">Icon %d</string>
+
+    <!-- Apps on the speaker, apps from the fingerprint sensor, wallpapers from the internet -->
+    <string name="sepsound_title">Apps on the speaker</string>
+    <string name="sepsound_text">While the rest plays on the headphones</string>
+    <string name="sepsound_switch">Keep the sound apart</string>
+    <string name="sepsound_switch_sub">The apps below play on the speaker when headphones are connected</string>
+    <string name="sepsound_note">With Bluetooth, cable and USB. Apps on both sides can play at the same time, and calls and alarms still stop them. Needs a phone whose sound hardware can play to both at once.</string>
+    <string name="sepsound_apps">On the speaker</string>
+    <string name="sepsound_apps_sub">Everything else stays on the headphones</string>
+    <string name="fpapps_title">Apps from the fingerprint sensor</string>
+    <string name="fpapps_text">Keep your finger on it to open one</string>
+    <string name="fpapps_switch">Open apps from the sensor</string>
+    <string name="fpapps_switch_sub">Unlock, keep your finger on the sensor, slide to an app and let go</string>
+    <string name="fpapps_note">With the phone upright. If the screen was off, it can need a second touch on the sensor.</string>
+    <string name="fpapps_hold">How long to hold</string>
+    <string name="fpapps_hold_value">%1$d ms</string>
+    <string name="fpapps_hold_sub">From the unlock until the apps show up</string>
+    <string name="fpapps_apps">Apps</string>
+    <string name="fpapps_apps_sub">Up to %1$d, from left to right in the order you add them</string>
+    <string name="fpapps_full">No more than %1$d apps</string>
+    <string name="onwall_title">Wallpapers from the internet</string>
+    <string name="onwall_text">New pictures on the lock screen</string>
+    <string name="onwall_switch">Change the lock screen wallpaper</string>
+    <string name="onwall_switch_sub">When the screen goes off</string>
+    <string name="onwall_note">It replaces your lock screen wallpaper. When you turn this off, the last picture stays until you choose another one. Your home screen and the colors of the system do not change.</string>
+    <string name="onwall_interval">How often</string>
+    <string name="onwall_each_time">Each time</string>
+    <string name="onwall_hour">Hourly</string>
+    <string name="onwall_hours">Every %1$d hours</string>
+    <string name="onwall_day">Daily</string>
+    <string name="onwall_unmetered">Only on Wi-Fi</string>
+    <string name="onwall_unmetered_sub">Or any other network where data costs nothing</string>
+    <string name="onwall_now">Change now</string>
+    <string name="onwall_fetching">Fetching a picture\u2026</string>
+    <string name="onwall_source">Pictures</string>
+    <string name="onwall_from">Source</string>
+    <string name="onwall_picsum">Random photos</string>
+    <string name="onwall_own">My links</string>
+    <string name="onwall_own_sub">One link to a picture in each line, starting with https://</string>
+    <string name="onwall_picsum_sub">They come from picsum.photos, which sees the address of your phone like any site</string>
 </resources>

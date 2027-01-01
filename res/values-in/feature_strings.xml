@@ -534,4 +534,55 @@
         <item>1 menit</item>
         <item>2 menit</item>
     </string-array>
+    <string name="f_link_title">Pembersih tautan</string>
+    <string name="f_link_on_title">Salin tautan tanpa pelacak</string>
+    <string name="f_link_on_summary">“Salin bersih” di menu teks yang dipilih</string>
+    <string name="f_link_clip_title">Tombol setelah menyalin</string>
+    <string name="f_link_clip_summary">Saat teks yang disalin berisi tautan, tombol di sebelahnya menyalinnya dengan bersih</string>
+    <string name="f_link_open_title">Buka tautan yang sudah bersih</string>
+    <string name="f_link_open_summary">Langsung setelah disalin</string>
+    <string name="f_link_what">Yang dihapus</string>
+    <string name="f_link_trackers_title">Kode pelacak</string>
+    <string name="f_link_trackers_summary">Seperti fbclid, gclid, dan igsh</string>
+    <string name="f_link_shorteners_title">Kode kampanye</string>
+    <string name="f_link_shorteners_summary">Seperti semua yang diawali utm_</string>
+    <string name="f_link_rules_title">Aturan untuk situs tertentu</string>
+    <string name="f_link_rules_summary">Halaman pengalihan mesin pencari dan media sosial dilewati</string>
+    <string name="f_link_follow_title">Ikuti tautan pendek</string>
+    <string name="f_link_follow_summary">Mencari tujuannya. Situs tautan pendek melihat bahwa tautan itu dibuka</string>
+    <string name="f_cues_title">Titik anti mabuk perjalanan</string>
+    <string name="f_cues_on_title">Tampilkan titik</string>
+    <string name="f_cues_on_summary">Di tepi layar. Titik bergerak mengikuti kendaraan agar mata melihat yang dirasakan tubuh. Ada juga ubin Setelan Cepat</string>
+    <string name="f_cues_look">Tampilan</string>
+    <string name="f_cues_color_title">Warna</string>
+    <string name="f_cues_opacity_title">Opasitas</string>
+    <string name="f_cues_density_title">Jumlah</string>
+    <string name="f_cues_motion">Gerakan</string>
+    <string name="f_cues_strength_title">Seberapa jauh bergerak</string>
+    <string name="f_cues_strength_summary">Untuk belokan atau pengereman yang sama</string>
+    <string name="f_cues_sensitivity_title">Sensitivitas</string>
+    <string name="f_cues_sensitivity_summary">Nilai lebih tinggi bereaksi terhadap gerakan lebih kecil</string>
+    <string name="f_margins_title">Margin bilah status</string>
+    <string name="f_margin_start_title">Kiri</string>
+    <string name="f_margin_end_title">Kanan</string>
+    <string name="f_margin_top_title">Atas</string>
+    <string name="f_margin_top_summary">Menggeser isi ke bawah</string>
+    <string name="f_nopa_title">Opasitas notifikasi</string>
+    <string name="f_nopa_shade_title">Di panel notifikasi</string>
+    <string name="f_nopa_shade_summary">Hanya saat blur aktif. Pop-up punya setelan sendiri</string>
+    <string name="f_nopa_lock_title">Di layar kunci</string>
+    <string-array name="fa_cues_density">
+        <item>Sedikit</item>
+        <item>Normal</item>
+        <item>Banyak</item>
+    </string-array>
+    <string-array name="fa_nopa">
+        <item>Sistem</item>
+        <item>Tidak tembus pandang</item>
+        <item>80%</item>
+        <item>60%</item>
+        <item>40%</item>
+        <item>20%</item>
+        <item>Tembus pandang</item>
+    </string-array>
 </resources>
