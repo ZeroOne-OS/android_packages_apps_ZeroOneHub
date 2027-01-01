@@ -78,12 +78,13 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         val section = page.sections.indexOfFirst { s -> s.items.any { focusId(it) == focus } }
         if (section < 0) return@LaunchedEffect
         scrolled = true
-        // The page's field comes before the sections
-        listState.animateScrollToItem(1 + section)
+        // The page's field comes before the sections, and the preview if it has one
+        listState.animateScrollToItem((if (hasPreview(page)) 2 else 1) + section)
     }
 
     HubPage(title = title, onBack = onBack, listState = listState) {
         page ?: return@HubPage
+        if (hasPreview(page)) item(key = "edge_light_preview") { EdgeLightPreview(version) }
         featurePageSections(
             context = context,
             page = page,
@@ -93,6 +94,10 @@ fun FeaturePageScreen(pageId: String, onOpen: (String) -> Unit, onBack: () -> Un
         )
     }
 }
+
+/** The look of the edge light cannot be told from its names. */
+private fun hasPreview(page: FeatureSpec.Page): Boolean =
+    page.id == "edge_light" && FeatureSpec.frameworkHas("EDGE_LIGHT_POLICE_STYLE")
 
 /** How search names a setting: its key, and for FLAG items "key#flag". */
 internal fun focusId(item: Item): String? = item.key?.let { k -> item.flag?.let { "$k#$it" } ?: k }
