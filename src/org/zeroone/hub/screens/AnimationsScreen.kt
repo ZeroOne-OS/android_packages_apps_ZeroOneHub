@@ -29,16 +29,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BrokenImage
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CropFree
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.FilterTiltShift
+import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Flip
+import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MusicNote
@@ -47,12 +53,15 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
 import androidx.compose.material.icons.rounded.SettingsOverscan
 import androidx.compose.material.icons.rounded.ShutterSpeed
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Swipe
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.UnfoldMore
@@ -121,6 +130,18 @@ private val SCREEN_OFF_OPTIONS = listOf(
     StyleOption(9, R.string.screen_off_anim_vortex, Icons.Rounded.FilterTiltShift),
     StyleOption(10, R.string.screen_off_anim_diamond, Icons.Rounded.Diamond),
     StyleOption(11, R.string.screen_off_anim_glitch, Icons.Rounded.Bolt),
+    // From FIRST_SCREEN_OFF_EFFECT on
+    StyleOption(12, R.string.screen_off_anim_desaturate, Icons.Rounded.Contrast),
+    StyleOption(13, R.string.screen_off_anim_blackhole, Icons.Rounded.RadioButtonChecked),
+    StyleOption(14, R.string.screen_off_anim_burn, Icons.Rounded.LocalFireDepartment),
+    StyleOption(15, R.string.screen_off_anim_particles, Icons.Rounded.Grain),
+    StyleOption(16, R.string.screen_off_anim_shatter, Icons.Rounded.BrokenImage),
+    StyleOption(17, R.string.screen_off_anim_neon, Icons.Rounded.AutoAwesome),
+    StyleOption(18, R.string.screen_off_anim_halftone, Icons.Rounded.Apps),
+    StyleOption(19, R.string.screen_off_anim_flash, Icons.Rounded.FlashOn),
+    StyleOption(20, R.string.screen_off_anim_thermal, Icons.Rounded.Thermostat),
+    StyleOption(21, R.string.screen_off_anim_peel, Icons.Rounded.Style),
+    StyleOption(22, R.string.screen_off_anim_ripple, Icons.Rounded.Radar),
 )
 
 private val SCREEN_ON_OPTIONS = listOf(

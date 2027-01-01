@@ -915,11 +915,11 @@
     <!-- Animation & Sound Studio -->
     <string name="anim_tap_replay">Tap to replay</string>
     <string name="anim_tab_scrolling">Scrolling</string>
-    <string name="anim_screen_off_title">Screen-off animation (12)</string>
+    <string name="anim_screen_off_title">Screen-off animation (23)</string>
     <string name="anim_screen_on_title">Screen-on reveal (12)</string>
     <string name="anim_screen_hint">GPU-accelerated shaders apply immediately when locking or waking your display.</string>
 
-    <!-- 12 Screen-Off Variants -->
+    <!-- 23 Screen-Off Variants -->
     <string name="screen_off_anim_fade">Smooth Fade</string>
     <string name="screen_off_anim_crt_h">CRT TV Horizontal</string>
     <string name="screen_off_anim_scale">Scale Down</string>
@@ -932,6 +932,17 @@
     <string name="screen_off_anim_vortex">Vortex Swirl</string>
     <string name="screen_off_anim_diamond">Diamond Collapse</string>
     <string name="screen_off_anim_glitch">Matrix Glitch</string>
+    <string name="screen_off_anim_desaturate">Desaturate</string>
+    <string name="screen_off_anim_blackhole">Power Button Black Hole</string>
+    <string name="screen_off_anim_burn">Burn Away</string>
+    <string name="screen_off_anim_particles">Particles</string>
+    <string name="screen_off_anim_shatter">Shattered Glass</string>
+    <string name="screen_off_anim_neon">Neon Outline</string>
+    <string name="screen_off_anim_halftone">Halftone Dots</string>
+    <string name="screen_off_anim_flash">Flash</string>
+    <string name="screen_off_anim_thermal">Thermal Camera</string>
+    <string name="screen_off_anim_peel">Page Peel</string>
+    <string name="screen_off_anim_ripple">Ripple</string>
 
     <!-- 12 Screen-On Variants -->
     <string name="screen_on_anim_off">Instant (Off)</string>

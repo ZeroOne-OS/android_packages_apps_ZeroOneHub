@@ -80,7 +80,7 @@ import org.zeroone.hub.ui.rememberHubSerenePalette
 
 internal enum class AppPreviewMode { OPEN, CLOSE, ACTIVITY }
 
-private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
+internal fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
     val t = ((x - edge0) / (edge1 - edge0).coerceAtLeast(1e-5f)).coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
 }
@@ -189,7 +189,7 @@ internal fun ScreenPowerPreviewStage(
     }
 }
 
-private fun DrawScope.drawMiniPhoneContent(
+internal fun DrawScope.drawMiniPhoneContent(
     accent: Color,
     secondary: Color,
     isLockscreen: Boolean,
@@ -295,6 +295,10 @@ private fun DrawScope.drawScreenOffPreview(p: Float, style: Int, accent: Color, 
     val lv = (1f - p).coerceIn(0f, 1f)
     drawRect(Color.Black)
 
+    if (style >= FIRST_SCREEN_OFF_EFFECT) {
+        drawScreenOffEffectPreview(p, style, accent, secondary)
+        return
+    }
     when (style) {
         0 -> { // Smooth Fade
             drawMiniPhoneContent(accent, secondary, isLockscreen = false, alpha = lv * lv)
