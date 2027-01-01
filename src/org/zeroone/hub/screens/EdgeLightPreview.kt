@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.android.internal.graphics.EdgeLightRenderer
 import com.android.internal.graphics.PoliceLight
+import com.android.internal.graphics.PolicePatterns
 import com.android.internal.graphics.SideLight
 import org.zeroone.hub.data.FeatureSpec
 
@@ -74,7 +75,8 @@ private class EdgeLook(context: Context) {
     val size = int(Settings.System.EDGE_LIGHT_DESIGN_SIZE, 30)
     val density = int(Settings.System.EDGE_LIGHT_DESIGN_DENSITY, 50)
     val backwards = on(Settings.System.EDGE_LIGHT_BACKWARDS)
-    val police = text(Settings.System.EDGE_LIGHT_POLICE_STYLE).toIntOrNull() ?: PoliceLight.OFF
+    val police = text(Settings.System.EDGE_LIGHT_POLICE_STYLE).toIntOrNull() ?: PolicePatterns.OFF
+    val place = text(Settings.System.EDGE_LIGHT_POLICE_PLACE).toIntOrNull() ?: PoliceLight.PLACE_EDGES
     val policeLeft = color(Settings.System.EDGE_LIGHT_POLICE_LEFT)
     val policeRight = color(Settings.System.EDGE_LIGHT_POLICE_RIGHT)
     val sides = text(Settings.System.EDGE_LIGHT_SIDES).toIntOrNull() ?: SideLight.OFF
@@ -130,9 +132,10 @@ internal fun EdgeLightPreview(version: Int) {
             val sides = SideLight.isStyle(look.sides)
             if (sides) sideLight.setBounds(size.width, size.height, look.sides, look.left.reach, look.right.reach)
             drawIntoCanvas {
-                if (PoliceLight.isStyle(look.police)) {
+                if (PolicePatterns.isStyle(look.police)) {
                     policeLight.setShape(if (sides) sideLight else null)
                     policeLight.setBounds(size.width, size.height, corner, stroke, look.style != "default")
+                    policeLight.setPlace(look.place)
                     policeLight.setColors(look.policeLeft, look.policeRight)
                     policeLight.setGlow(look.glow / 100f)
                     policeLight.draw(it.nativeCanvas, look.police, shown)

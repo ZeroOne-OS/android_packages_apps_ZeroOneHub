@@ -113,7 +113,7 @@
     <string name="f_edge_light_style_title">Render style</string>
     <string name="f_edge_light_title">Edge light</string>
     <string name="f_edge_light_when">When it lights up</string>
-    <string name="f_edge_light_police">Police lights</string>
+    <string name="f_edge_light_police">Police and signal lights</string>
     <string name="f_edge_light_look">Look</string>
     <string name="f_edge_light_tuning">Fine-tuning of the designs</string>
     <string name="f_edge_light_on_notification_title">For a notification</string>
@@ -128,6 +128,8 @@
     <string name="f_edge_light_while_in_use_summary">Lights up over the apps when a notification arrives</string>
     <string name="f_edge_light_police_style_title">Style</string>
     <string name="f_edge_light_police_style_summary">Goes before the design and its color. Flashing light can trigger seizures in people with epilepsy</string>
+    <string name="f_edge_light_police_place_title">Where they are</string>
+    <string name="f_edge_light_police_place_summary">Along the edges, or as a light bar with 20 LED modules</string>
     <string name="f_edge_light_police_left_title">Color on the left</string>
     <string name="f_edge_light_police_right_title">Color on the right</string>
     <string name="f_edge_light_two_sides">Two separate sides</string>
@@ -355,6 +357,8 @@
     </string-array>
     <string-array name="fa_edge_light_police_entries">
         <item>Off</item>
+        <item>Scanner that runs to and fro</item>
+        <item>Double scanner</item>
         <item>Left and right in turn</item>
         <item>Double flash</item>
         <item>Strobe</item>
@@ -363,7 +367,26 @@
         <item>Rotating beacon</item>
         <item>Running lights</item>
         <item>Pursuit, with white flashes</item>
-        <item>All of them in turn</item>
+        <item>Three short flashes, one long</item>
+        <item>Every other module</item>
+        <item>Inner and outer modules</item>
+        <item>Rotating mirrors</item>
+        <item>Row that builds up</item>
+        <item>Travelling light</item>
+        <item>One steady, the others flash</item>
+        <item>European blue</item>
+        <item>Random modules</item>
+        <item>Patrol, dim and steady</item>
+        <item>Traffic arrow</item>
+        <item>Hazard lights</item>
+        <item>Runway lights</item>
+        <item>All flashing ones in turn</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_place_entries">
+        <item>Along the edges</item>
+        <item>Light bar above</item>
+        <item>Light bar below</item>
+        <item>Above and below</item>
     </string-array>
     <string-array name="fa_edge_light_sides_entries">
         <item>Off</item>

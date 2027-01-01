@@ -162,7 +162,7 @@
     <string name="f_edge_light_in_game_summary">Ganti banner heads-up dengan cahaya tepi saat bermain game</string>
     <string name="f_edge_light_in_game_title">Edge lighting saat main game</string>
     <string name="f_edge_light_when">Kapan menyala</string>
-    <string name="f_edge_light_police">Lampu polisi</string>
+    <string name="f_edge_light_police">Lampu polisi dan isyarat</string>
     <string name="f_edge_light_look">Tampilan</string>
     <string name="f_edge_light_tuning">Penyetelan desain</string>
     <string name="f_edge_light_on_notification_title">Saat ada notifikasi</string>
@@ -177,6 +177,8 @@
     <string name="f_edge_light_while_in_use_summary">Menyala di atas aplikasi saat notifikasi masuk</string>
     <string name="f_edge_light_police_style_title">Gaya</string>
     <string name="f_edge_light_police_style_summary">Menggantikan desain dan warnanya. Cahaya berkedip dapat memicu kejang pada penderita epilepsi</string>
+    <string name="f_edge_light_police_place_title">Letaknya</string>
+    <string name="f_edge_light_police_place_summary">Di sepanjang tepi, atau sebagai bilah lampu dengan 20 modul LED</string>
     <string name="f_edge_light_police_left_title">Warna di kiri</string>
     <string name="f_edge_light_police_right_title">Warna di kanan</string>
     <string name="f_edge_light_two_sides">Dua sisi terpisah</string>
@@ -355,6 +357,8 @@
     </string-array>
     <string-array name="fa_edge_light_police_entries">
         <item>Mati</item>
+        <item>Pemindai bolak-balik</item>
+        <item>Pemindai ganda</item>
         <item>Kiri dan kanan bergantian</item>
         <item>Kilat ganda</item>
         <item>Strobo</item>
@@ -363,7 +367,26 @@
         <item>Lampu putar</item>
         <item>Lampu berjalan</item>
         <item>Pengejaran, dengan kilat putih</item>
-        <item>Semuanya bergantian</item>
+        <item>Tiga kilat pendek, satu panjang</item>
+        <item>Modul selang-seling</item>
+        <item>Modul dalam dan luar</item>
+        <item>Cermin berputar</item>
+        <item>Baris yang bertambah</item>
+        <item>Cahaya berpindah</item>
+        <item>Satu tetap, lainnya berkedip</item>
+        <item>Biru Eropa</item>
+        <item>Modul acak</item>
+        <item>Patroli, redup dan tetap</item>
+        <item>Panah lalu lintas</item>
+        <item>Lampu darurat</item>
+        <item>Lampu landasan</item>
+        <item>Semua yang berkedip bergantian</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_place_entries">
+        <item>Di sepanjang tepi</item>
+        <item>Bilah lampu di atas</item>
+        <item>Bilah lampu di bawah</item>
+        <item>Di atas dan di bawah</item>
     </string-array>
     <string-array name="fa_edge_light_sides_entries">
         <item>Mati</item>

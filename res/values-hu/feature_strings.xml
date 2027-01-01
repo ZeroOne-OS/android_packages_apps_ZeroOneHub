@@ -69,7 +69,7 @@
     <string name="f_edge_light_style_title">A fények stílusa</string>
     <string name="f_edge_light_title">Oldalfény</string>
     <string name="f_edge_light_when">Mikor világítson</string>
-    <string name="f_edge_light_police">Rendőrfények</string>
+    <string name="f_edge_light_police">Rendőr- és jelzőfények</string>
     <string name="f_edge_light_look">Megjelenés</string>
     <string name="f_edge_light_tuning">A minták finomhangolása</string>
     <string name="f_edge_light_on_notification_title">Értesítéskor</string>
@@ -84,6 +84,8 @@
     <string name="f_edge_light_while_in_use_summary">Értesítéskor az alkalmazások fölött is felvillan</string>
     <string name="f_edge_light_police_style_title">Stílus</string>
     <string name="f_edge_light_police_style_summary">A minta és a színe helyett látszik. A villogó fény epilepsziás rohamot válthat ki az arra érzékenyeknél</string>
+    <string name="f_edge_light_police_place_title">Hol legyenek</string>
+    <string name="f_edge_light_police_place_summary">A széleken vagy 20 LED-modulos fényhídként</string>
     <string name="f_edge_light_police_left_title">Bal oldali szín</string>
     <string name="f_edge_light_police_right_title">Jobb oldali szín</string>
     <string name="f_edge_light_two_sides">Két külön oldal</string>
@@ -173,15 +175,36 @@
     </string-array>
     <string-array name="fa_edge_light_police_entries">
         <item>Ki</item>
+        <item>Pásztázó fény</item>
+        <item>Kettős pásztázó</item>
         <item>Bal és jobb felváltva</item>
         <item>Dupla villanás</item>
         <item>Stroboszkóp</item>
         <item>Mindkét oldal: kék, kék, piros, piros</item>
         <item>Keresztben villogó sarkok</item>
-        <item>Forgó megkülönböztető fény</item>
+        <item>Forgófény</item>
         <item>Futófény</item>
         <item>Üldözés, fehér villanásokkal</item>
-        <item>Mind egymás után</item>
+        <item>Három rövid villanás, egy hosszú</item>
+        <item>Páros és páratlan modulok</item>
+        <item>Belső és külső modulok</item>
+        <item>Forgótükör</item>
+        <item>Épülő sor</item>
+        <item>Utazó fény</item>
+        <item>Egy álló, a többi villog</item>
+        <item>Európai kék</item>
+        <item>Véletlen modulok</item>
+        <item>Járőrfény, halk és folyamatos</item>
+        <item>Terelőnyíl</item>
+        <item>Vészvillogó</item>
+        <item>Leszállófény</item>
+        <item>Minden villogó egymás után</item>
+    </string-array>
+    <string-array name="fa_edge_light_police_place_entries">
+        <item>A széleken</item>
+        <item>Fényhíd fent</item>
+        <item>Fényhíd lent</item>
+        <item>Fent és lent</item>
     </string-array>
     <string-array name="fa_edge_light_sides_entries">
         <item>Ki</item>
