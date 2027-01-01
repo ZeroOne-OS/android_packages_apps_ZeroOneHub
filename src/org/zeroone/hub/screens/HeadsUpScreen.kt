@@ -638,6 +638,8 @@ internal fun AppPackageFilterCard(
     enabled: Boolean,
     onAddClick: () -> Unit,
     onRemove: (String) -> Unit,
+    /** Whether their order means something, so that they are not sorted by name. */
+    keepOrder: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val haptic = rememberHaptic()
@@ -698,7 +700,7 @@ internal fun AppPackageFilterCard(
                         color = colors.onSurfaceVariant.copy(alpha = 0.72f),
                     )
                 } else {
-                    packages.sorted().forEach { pkg ->
+                    (if (keepOrder) packages.toList() else packages.sorted()).forEach { pkg ->
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = colors.surfaceContainerHighest,

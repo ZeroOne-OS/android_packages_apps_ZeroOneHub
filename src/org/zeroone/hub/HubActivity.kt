@@ -134,6 +134,10 @@ import org.zeroone.hub.screens.SystemLookScreen
 import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.VolumeStepsScreen
 import org.zeroone.hub.screens.WakelocksScreen
+import org.zeroone.hub.screens.FingerprintAppsScreen
+import org.zeroone.hub.screens.OnlineWallpaperScreen
+import org.zeroone.hub.screens.SeparateSoundScreen
+import org.zeroone.hub.screens.UdfpsLookScreen
 import org.zeroone.hub.screens.WeatherScreen
 import org.zeroone.hub.screens.WeeklyRestartScreen
 import org.zeroone.hub.screens.ZeroFreezeScreen
@@ -360,6 +364,7 @@ private fun NavGraphBuilder.soundPages(back: () -> Unit) {
     page(Routes.VOLUME_STEPS) { VolumeStepsScreen(onBack = back) }
     page(Routes.HEADPHONES) { HeadphonesScreen(onBack = back) }
     page(Routes.MONO_BALANCE) { MonoBalanceScreen(onBack = back) }
+    page(Routes.SEPARATE_SOUND) { SeparateSoundScreen(onBack = back) }
     page(Routes.HAPTICS_STUDIO) { HapticsStudioScreen(onBack = back) }
     page(Routes.CALLS) { CallsScreen(onBack = back) }
     page(Routes.BLOCKED_NUMBERS) { BlockedNumbersScreen(onBack = back) }
@@ -388,6 +393,9 @@ private fun NavGraphBuilder.lockPages(back: () -> Unit) {
     page(Routes.ALWAYS_ON) { AlwaysOnScreen(onBack = back) }
     page(Routes.LOCK_INFO) { LockInfoScreen(onBack = back) }
     page(Routes.WEATHER) { WeatherScreen(onBack = back) }
+    page(Routes.UDFPS_LOOK) { UdfpsLookScreen(onBack = back) }
+    page(Routes.FINGERPRINT_APPS) { FingerprintAppsScreen(onBack = back) }
+    page(Routes.ONLINE_WALLPAPER) { OnlineWallpaperScreen(onBack = back) }
 }
 
 private fun NavGraphBuilder.barPages(nav: NavController, back: () -> Unit) {

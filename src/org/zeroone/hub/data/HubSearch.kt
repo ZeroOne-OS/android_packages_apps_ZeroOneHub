@@ -44,6 +44,8 @@ object HubSearch {
         val settings: List<String> = emptyList(),
         /** The page this is a part of; then only its settings are listed. */
         val parent: String? = null,
+        /** A constant of Settings.System; without it the system does not have this page. */
+        val requires: String? = null,
     )
 
     private const val BATTERY = "menu_battery"
@@ -99,6 +101,8 @@ object HubSearch {
         Screen(SOUND, "headphones", "snd2_headset", "menu_headphones_text", "Headphones",
             listOf("snd2_safe", "snd2_open")),
         Screen(SOUND, "mono_balance", "menu_mono", "menu_mono_text", "Headphones", listOf("snd2_mono", "snd2_balance")),
+        Screen(SOUND, "separate_sound", "sepsound_title", "sepsound_text", "Headphones", listOf("sepsound_switch"),
+            requires = "SEPARATE_APP_SOUND_ENABLED"),
         Screen(SOUND, "haptics_studio", "haptics_studio_title", "haptics_studio_home_summary", "Vibration",
             listOf("haptics_master_title", "haptics_cat_touch_title", "haptics_cat_keyboard_title",
                 "haptics_cat_notif_title", "haptics_cat_ring_title", "haptics_cat_alarm_title",
@@ -140,6 +144,13 @@ object HubSearch {
             listOf("lock_info_battery", "lock_info_volume", "lock_info_cpu", "lock_info_gpu",
                 "lock_info_temperature", "lock_info_aod_title")),
         Screen(LOCK, "weather", "weather_title", null, "Tune", listOf("weather_on_lockscreen")),
+        Screen(LOCK, "udfps_look", "udfps_look_title", "udfps_look_text", "Lock",
+            listOf("udfps_look_icon", "udfps_look_animation", "udfps_look_picture", "udfps_look_ambient")),
+        Screen(LOCK, "fingerprint_apps", "fpapps_title", "fpapps_text", "Lock", listOf("fpapps_switch", "fpapps_hold"),
+            requires = "FINGERPRINT_APPS"),
+        Screen(LOCK, "online_wallpaper", "onwall_title", "onwall_text", "Palette",
+            listOf("onwall_switch", "onwall_interval", "onwall_unmetered", "onwall_source"),
+            requires = "ONLINE_WALLPAPER_ENABLED"),
 
         Screen(BAR, "dynamic_island_style", "di_nav_title", "menu_island_text", "RadioButtonChecked",
             listOf("di_look_title", "di_open_title", "di_theme_title", "di_place_clock", "di_width_title",
@@ -328,6 +339,8 @@ object HubSearch {
             if (s.route == "revanced" && !revanced) return@forEach
             if (s.route == "root" && !RootSwitch.available()) return@forEach
             if (hasZeroEngine && (s.route == "perf_profiles" || s.route == "perf_apps")) return@forEach
+            if ((s.route == "udfps_look" || s.route == "fingerprint_apps") && !UdfpsLook.available(context)) return@forEach
+            if (s.requires != null && !FeatureSpec.frameworkHas(s.requires)) return@forEach
             val title = string(context, s.title) ?: return@forEach
             val subject = string(context, s.subject)
             val inSubject = s.parent == s.subject

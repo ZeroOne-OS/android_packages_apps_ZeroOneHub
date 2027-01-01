@@ -121,7 +121,7 @@ object FeatureSpec {
      * Whether the framework knows this Settings.System constant. The Hub is built for more than one
      * Android release, and a switch for a feature that only the newer one has would do nothing.
      */
-    private fun frameworkHas(constant: String): Boolean =
+    internal fun frameworkHas(constant: String): Boolean =
         runCatching { Settings.System::class.java.getField(constant) }.isSuccess
 
     /** Whether this bool of the framework's config.xml, which the device sets, is true. */

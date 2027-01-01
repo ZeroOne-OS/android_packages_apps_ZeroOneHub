@@ -74,7 +74,7 @@ private val PAGES: Map<Subject, Set<String>> = mapOf(
     ),
     Subject.SOUND to setOf(
         Routes.VOLUME_STEPS, Routes.HEADPHONES, Routes.MONO_BALANCE, Routes.HAPTICS_STUDIO, Routes.CALLS,
-        Routes.BLOCKED_NUMBERS,
+        Routes.BLOCKED_NUMBERS, Routes.SEPARATE_SOUND,
     ),
     Subject.DISPLAY to setOf(
         Routes.AUTO_BRIGHTNESS_CURVE, Routes.EXTRA_DIM, Routes.ADAPTIVE_TONE, Routes.DISPLAY_COLOR,
@@ -83,6 +83,7 @@ private val PAGES: Map<Subject, Set<String>> = mapOf(
     Subject.NETWORK to setOf(Routes.SMART_5G, Routes.WIFI_REGION, Routes.HOTSPOT_GUARD, Routes.PRIVATE_DNS, Routes.RADIO_OFF),
     Subject.LOCK to setOf(
         Routes.LOCK_STUDIO, Routes.CHARGING_ANIMATION, Routes.ALWAYS_ON, Routes.LOCK_INFO, Routes.WEATHER,
+        Routes.UDFPS_LOOK, Routes.FINGERPRINT_APPS, Routes.ONLINE_WALLPAPER,
     ),
     Subject.BAR to setOf(
         Routes.DYNAMIC_ISLAND_STYLE, Routes.BATTERY_ICON_STYLE, Routes.NETWORK_SPEED, Routes.LYRICS,

@@ -536,4 +536,38 @@
         <item>1 minute</item>
         <item>2 minutes</item>
     </string-array>
+    <string name="f_link_title">Link cleaner</string>
+    <string name="f_link_on_title">Copy links without tracking</string>
+    <string name="f_link_on_summary">“Copy clean” in the menu of selected text</string>
+    <string name="f_link_clip_title">Button after copying</string>
+    <string name="f_link_clip_summary">When copied text has a link, a button next to it copies it clean</string>
+    <string name="f_link_open_title">Open the cleaned link</string>
+    <string name="f_link_open_summary">Right after it was copied</string>
+    <string name="f_link_what">What is removed</string>
+    <string name="f_link_trackers_title">Tracking codes</string>
+    <string name="f_link_trackers_summary">Such as fbclid, gclid and igsh</string>
+    <string name="f_link_shorteners_title">Campaign codes</string>
+    <string name="f_link_shorteners_summary">Such as everything that starts with utm_</string>
+    <string name="f_link_rules_title">Rules for single sites</string>
+    <string name="f_link_rules_summary">Forwarding pages of search engines and social networks are skipped</string>
+    <string name="f_link_follow_title">Follow short links</string>
+    <string name="f_link_follow_summary">Finds where they lead. The site of the short link sees that it was opened</string>
+    <string name="f_margins_title">Margins of the status bar</string>
+    <string name="f_margin_start_title">Left</string>
+    <string name="f_margin_end_title">Right</string>
+    <string name="f_margin_top_title">Top</string>
+    <string name="f_margin_top_summary">Moves the contents down</string>
+    <string name="f_nopa_title">Opacity of notifications</string>
+    <string name="f_nopa_shade_title">In the notification shade</string>
+    <string name="f_nopa_shade_summary">Only while blur is on. Pop-ups have a setting of their own</string>
+    <string name="f_nopa_lock_title">On the lock screen</string>
+    <string-array name="fa_nopa">
+        <item>System</item>
+        <item>Opaque</item>
+        <item>80%</item>
+        <item>60%</item>
+        <item>40%</item>
+        <item>20%</item>
+        <item>See-through</item>
+    </string-array>
 </resources>

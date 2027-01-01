@@ -49,6 +49,7 @@ object Routes {
     const val HAPTICS_STUDIO = "haptics_studio"
     const val CALLS = "calls"
     const val BLOCKED_NUMBERS = "blocked_numbers"
+    const val SEPARATE_SOUND = "separate_sound"
 
     // Display
     const val AUTO_BRIGHTNESS_CURVE = "auto_brightness_curve"
@@ -71,6 +72,9 @@ object Routes {
     const val ALWAYS_ON = "always_on"
     const val LOCK_INFO = "lock_info"
     const val WEATHER = "weather"
+    const val UDFPS_LOOK = "udfps_look"
+    const val FINGERPRINT_APPS = "fingerprint_apps"
+    const val ONLINE_WALLPAPER = "online_wallpaper"
 
     // Status bar and Dynamic Island
     const val DYNAMIC_ISLAND_STYLE = "dynamic_island_style"

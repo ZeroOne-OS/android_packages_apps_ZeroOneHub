@@ -1866,6 +1866,193 @@
      ]
     }
    ]
+  },
+  {
+   "id": "link_cleaner",
+   "icon": "Shield",
+   "title": "@f_link_title",
+   "subject": "privacy",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_enabled",
+       "requires": "LINK_CLEANER_ENABLED",
+       "title": "@f_link_on_title",
+       "summary": "@f_link_on_summary",
+       "default": false
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_clipboard_action",
+       "requires": "LINK_CLEANER_CLIPBOARD_ACTION",
+       "title": "@f_link_clip_title",
+       "summary": "@f_link_clip_summary",
+       "default": true,
+       "dependency": "link_cleaner_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_open_in_browser",
+       "requires": "LINK_CLEANER_OPEN_IN_BROWSER",
+       "title": "@f_link_open_title",
+       "summary": "@f_link_open_summary",
+       "default": false,
+       "dependency": "link_cleaner_enabled"
+      }
+     ]
+    },
+    {
+     "title": "@f_link_what",
+     "items": [
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_trackers",
+       "requires": "LINK_CLEANER_TRACKERS",
+       "title": "@f_link_trackers_title",
+       "summary": "@f_link_trackers_summary",
+       "default": true,
+       "dependency": "link_cleaner_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_shorteners",
+       "requires": "LINK_CLEANER_SHORTENERS",
+       "title": "@f_link_shorteners_title",
+       "summary": "@f_link_shorteners_summary",
+       "default": true,
+       "dependency": "link_cleaner_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_builtin_rules",
+       "requires": "LINK_CLEANER_BUILTIN_RULES",
+       "title": "@f_link_rules_title",
+       "summary": "@f_link_rules_summary",
+       "default": true,
+       "dependency": "link_cleaner_enabled"
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "link_cleaner_redirection",
+       "requires": "LINK_CLEANER_REDIRECTION",
+       "title": "@f_link_follow_title",
+       "summary": "@f_link_follow_summary",
+       "default": false,
+       "dependency": "link_cleaner_enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bar_margins",
+   "icon": "Tune",
+   "title": "@f_margins_title",
+   "subject": "bar",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_margin_start",
+       "requires": "STATUS_BAR_MARGIN_START",
+       "title": "@f_margin_start_title",
+       "min": 0,
+       "max": 40,
+       "step": 1,
+       "default": 0,
+       "unit": " dp"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_margin_end",
+       "requires": "STATUS_BAR_MARGIN_END",
+       "title": "@f_margin_end_title",
+       "min": 0,
+       "max": 40,
+       "step": 1,
+       "default": 0,
+       "unit": " dp"
+      },
+      {
+       "type": "slider",
+       "ns": "system",
+       "key": "status_bar_margin_top",
+       "requires": "STATUS_BAR_MARGIN_TOP",
+       "title": "@f_margin_top_title",
+       "summary": "@f_margin_top_summary",
+       "min": 0,
+       "max": 16,
+       "step": 1,
+       "default": 0,
+       "unit": " dp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "notif_opacity",
+   "icon": "Tune",
+   "title": "@f_nopa_title",
+   "subject": "notifications",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "notification_opacity",
+       "requires": "NOTIFICATION_OPACITY",
+       "title": "@f_nopa_shade_title",
+       "summary": "@f_nopa_shade_summary",
+       "entries": "@fa_nopa",
+       "values": [
+        "-1",
+        "100",
+        "80",
+        "60",
+        "40",
+        "20",
+        "0"
+       ],
+       "default": "-1"
+      },
+      {
+       "type": "list",
+       "ns": "system",
+       "key": "notification_opacity_lockscreen",
+       "requires": "NOTIFICATION_OPACITY_LOCKSCREEN",
+       "title": "@f_nopa_lock_title",
+       "entries": "@fa_nopa",
+       "values": [
+        "-1",
+        "100",
+        "80",
+        "60",
+        "40",
+        "20",
+        "0"
+       ],
+       "default": "-1"
+      }
+     ]
+    }
+   ]
   }
  ]
 }
