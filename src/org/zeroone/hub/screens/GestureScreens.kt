@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lineageos.providers.LineageSettings
 import org.zeroone.hub.R
+import org.zeroone.hub.data.FeatureSpec
 import org.zeroone.hub.data.readSysJson
 import org.zeroone.hub.data.writeSysString
 import org.zeroone.hub.ui.Haptic
@@ -251,6 +252,8 @@ fun ScreenshotsScreen(onOpenClipboardHistory: () -> Unit, onBack: () -> Unit) {
         mutableStateOf(SystemProperties.getBoolean("persist.sys.zeroone.screenshot_sound", true))
     }
     var askClean by remember { mutableStateOf(false) }
+    val options = remember { FeatureSpec.page(context, "shots") }
+    var version by remember { mutableIntStateOf(0) }
     val cleaned = stringResource(R.string.gest_shot_cleaned)
 
     HubPage(title = stringResource(R.string.gest2_shots), onBack = onBack) {
@@ -266,6 +269,9 @@ fun ScreenshotsScreen(onOpenClipboardHistory: () -> Unit, onBack: () -> Unit) {
                 }
                 HubValueRow(stringResource(R.string.gest2_shot_clean), chevron = false) { askClean = true }
             }
+        }
+        if (options != null && options.sections.any { it.items.isNotEmpty() }) {
+            featurePageSections(context, options, version, onVersionBump = { version++ }, onOpen = {})
         }
     }
 

@@ -2569,7 +2569,7 @@
     <string name="menu_face_down_text">Jangan Ganggu, senter</string>
     <string name="menu_buttons">Tombol volume dan daya</string>
     <string name="menu_buttons_text">Ganti lagu, senter</string>
-    <string name="menu_shots_text">Suara, bersihkan</string>
+    <string name="menu_shots_text">Suara, format, clipboard, pembersihan</string>
     <string name="menu_clip_clear">Kosongkan clipboard</string>
     <string name="menu_clip_clear_text">Setelah beberapa saat, otomatis</string>
     <string name="menu_storage_text">File besar, cache</string>

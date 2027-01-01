@@ -392,8 +392,8 @@
     <string name="f_lockscreen_scramble_pin_summary">Acak posisi angka keypad PIN setiap kali membuka kunci</string>
     <string name="f_lockscreen_quick_unlock_title">Buka cepat PIN</string>
     <string name="f_lockscreen_quick_unlock_summary">Langsung buka kunci otomatis begitu PIN benar dimasukkan tanpa tekan Enter</string>
-    <string name="f_three_finger_gesture_title">Tangkapan layar tiga jari</string>
-    <string name="f_three_finger_gesture_summary">Usap ke bawah dengan tiga jari</string>
+    <string name="f_three_finger_gesture_title">Usap tiga jari</string>
+    <string name="f_three_finger_gesture_summary">Usap ke bawah dengan tiga jari untuk tangkapan layar atau tindakan lain</string>
     <string name="f_gesture_pill_hidden_title">Sembunyikan pil gestur</string>
     <string name="f_gesture_pill_hidden_summary">Sembunyikan indikator bar gestur bawah sementara gestur gesek tetap aktif</string>
     <string name="f_gesture_pill_width_title">Lebar pil gestur</string>
@@ -402,4 +402,136 @@
     <string name="f_gesture_pill_thickness_summary">Atur ketebalan vertikal bilah indikator gestur bawah</string>
     <string name="f_push_keepalive_title">Notifikasi tepat waktu di Wi-Fi</string>
     <string name="f_push_keepalive_summary">Sebagian Wi-Fi memutus koneksi yang dipakai menunggu notifikasi, jadi pesan masuk telat beberapa menit. ZeroOne mendeteksinya dan menjaga koneksi itu tetap hidup, hanya di Wi-Fi tersebut. Baterai terpakai sedikit lebih banyak di sana, dan berhenti saat penghemat baterai aktif</string>
+    <string name="f_gesture_action_title">Tindakan</string>
+    <string name="f_gesture_action_summary">Di layar kunci hanya berfungsi yang tidak menyentuh isi di baliknya</string>
+    <string name="f_shake_title">Guncang ponsel</string>
+    <string name="f_shake_summary">Saat layar menyala, untuk senter atau tindakan lain</string>
+    <string name="f_shake_strength_title">Seberapa kuat</string>
+    <string name="f_shake_strength_summary">Naikkan jika terpicu sendiri, misalnya saat berjalan</string>
+    <string name="f_shake_pause_title">Jeda setelah guncangan</string>
+    <string name="f_bar_triple_title">Ketuk tiga kali bilah status</string>
+    <string name="f_bar_triple_summary">Jika ketuk dua kali mengunci ponsel, ponsel menunggu sebentar untuk ketukan ketiga</string>
+    <string name="f_shot_clip_title">Hanya ke clipboard</string>
+    <string name="f_shot_clip_summary">Tidak ada yang disimpan sampai kamu mengetuk Simpan di pratinjau</string>
+    <string name="f_shot_bar_title">Tanpa bilah status</string>
+    <string name="f_shot_bar_summary">Memotong jam, baterai, dan ikon notifikasi</string>
+    <string name="f_shot_flash_title">Kilatan layar</string>
+    <string name="f_shot_format_title">Format file</string>
+    <string name="f_shot_time_title">Lama pratinjau tampil</string>
+    <string name="f_rec_title">Perekam layar</string>
+    <string name="f_rec_awake_title">Biarkan layar menyala</string>
+    <string name="f_rec_awake_summary">Sampai perekaman selesai</string>
+    <string name="f_rec_camera_title">Kamera depan</string>
+    <string name="f_rec_camera_on_title">Tampilkan kamera depan</string>
+    <string name="f_rec_camera_on_summary">Gambar yang bisa diseret, dalam rekaman seluruh layar</string>
+    <string name="f_size_title">Ukuran</string>
+    <string name="f_shape_title">Bentuk</string>
+    <string name="f_ring_title">Progres di sekitar kamera</string>
+    <string name="f_ring_what">Yang ditampilkan</string>
+    <string name="f_ring_downloads_title">Unduhan</string>
+    <string name="f_ring_downloads_summary">Dan semua yang punya bilah progres di notifikasinya</string>
+    <string name="f_ring_music_title">Musik</string>
+    <string name="f_ring_music_summary">Seberapa jauh lagu berjalan, saat tidak ada unduhan</string>
+    <string name="f_ring_look">Tampilannya</string>
+    <string name="f_ring_colors_title">Warna</string>
+    <string name="f_ring_own_title">Warna saya</string>
+    <string name="f_ring_thickness_title">Ketebalan</string>
+    <string name="f_ring_thickness_summary">Letaknya mengikuti cincin baterai</string>
+    <string name="f_ring_track_title">Sisa cincin</string>
+    <string name="f_ring_track_summary">Seberapa terlihat bagian yang belum terisi</string>
+    <string name="f_ring_clockwise_title">Isi searah jarum jam</string>
+    <string name="f_ring_flash_title">Tunjukkan saat unduhan selesai</string>
+    <string name="f_ring_flash_summary">Cincin menutup lalu memudar</string>
+    <string name="f_wp_title">Efek wallpaper</string>
+    <string name="f_wp_where_title">Di mana</string>
+    <string name="f_wp_where_summary">Untuk gambar, bukan wallpaper animasi. Satu layar saja perlu wallpaper sendiri</string>
+    <string name="f_wp_light">Cahaya dan warna</string>
+    <string name="f_wp_blur_title">Buram</string>
+    <string name="f_wp_dim_title">Lebih gelap</string>
+    <string name="f_wp_saturation_title">Saturasi</string>
+    <string name="f_wp_contrast_title">Kontras</string>
+    <string name="f_wp_warmth_title">Kehangatan</string>
+    <string name="f_wp_warmth_summary">Di bawah 0 lebih dingin</string>
+    <string name="f_wp_film">Gaya</string>
+    <string name="f_wp_style_title">Gaya</string>
+    <string name="f_wp_strength_title">Kekuatan gaya</string>
+    <string name="f_wp_vignette_title">Sudut gelap</string>
+    <string name="f_wp_grain_title">Butiran film</string>
+    <string name="f_notif_stop_title">Paksa berhenti dari notifikasi</string>
+    <string name="f_notif_stop_button_title">Tombol</string>
+    <string name="f_notif_stop_button_summary">Di balik tekan lama pada notifikasi. Bukan untuk aplikasi yang dibutuhkan ponsel</string>
+    <string name="f_flash_sms_title">Tanpa pesan kilat</string>
+    <string name="f_flash_sms_summary">SMS yang biasanya muncul menutupi semuanya masuk sebagai pesan biasa</string>
+    <string name="f_sim_scramble_title">Acak angka untuk SIM juga</string>
+    <string name="f_sim_scramble_summary">Saat PIN atau PUK-nya diminta</string>
+    <string name="f_lock_time_title">Layar kunci tetap menyala</string>
+    <string name="f_lock_time_summary">Tidak pernah lebih lama dari waktu tunggu layar</string>
+    <string-array name="fa_gesture_actions">
+        <item>Tidak ada</item>
+        <item>Senter</item>
+        <item>Tangkapan layar</item>
+        <item>Tangkapan sebagian layar</item>
+        <item>Kamera</item>
+        <item>Putar atau jeda</item>
+        <item>Aplikasi terakhir</item>
+        <item>Aplikasi terkini</item>
+        <item>Layar terpisah</item>
+        <item>Tutup aplikasi</item>
+        <item>Notifikasi</item>
+        <item>Setelan cepat</item>
+        <item>Hapus notifikasi</item>
+        <item>Panel volume</item>
+        <item>Suara, getar, senyap</item>
+        <item>Asisten</item>
+        <item>Matikan layar</item>
+    </string-array>
+    <string-array name="fa_bar_triple">
+        <item>Tidak ada</item>
+        <item>Buka aplikasi di jendela mengambang</item>
+        <item>Tangkapan layar</item>
+    </string-array>
+    <string-array name="fa_shot_format">
+        <item>PNG, tanpa kehilangan</item>
+        <item>JPEG, lebih kecil</item>
+    </string-array>
+    <string-array name="fa_rec_shape">
+        <item>Lingkaran</item>
+        <item>Persegi bersudut bulat</item>
+    </string-array>
+    <string-array name="fa_ring_colors">
+        <item>Sistem</item>
+        <item>Dari aplikasi</item>
+        <item>Pelangi</item>
+        <item>Warna saya</item>
+    </string-array>
+    <string-array name="fa_wp_where">
+        <item>Tidak ada</item>
+        <item>Layar utama dan layar kunci</item>
+        <item>Hanya layar utama</item>
+        <item>Hanya layar kunci</item>
+    </string-array>
+    <string-array name="fa_wp_style">
+        <item>Tidak ada</item>
+        <item>Hitam putih</item>
+        <item>Sepia</item>
+        <item>Negatif</item>
+        <item>Tepi berwarna</item>
+        <item>Piksel besar</item>
+        <item>Sedikit warna</item>
+        <item>Lebih tajam</item>
+    </string-array>
+    <string-array name="fa_notif_stop">
+        <item>Disembunyikan</item>
+        <item>Tanya dulu</item>
+        <item>Langsung hentikan</item>
+    </string-array>
+    <string-array name="fa_lock_time">
+        <item>Seperti biasa</item>
+        <item>5 detik</item>
+        <item>10 detik</item>
+        <item>15 detik</item>
+        <item>30 detik</item>
+        <item>1 menit</item>
+        <item>2 menit</item>
+    </string-array>
 </resources>

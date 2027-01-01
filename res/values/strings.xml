@@ -2598,7 +2598,7 @@
     <string name="menu_face_down_text">Do Not Disturb, flashlight</string>
     <string name="menu_buttons">Volume and power buttons</string>
     <string name="menu_buttons_text">Skip tracks, flashlight</string>
-    <string name="menu_shots_text">Sound, clean up</string>
+    <string name="menu_shots_text">Sound, format, clipboard, clean up</string>
     <string name="menu_clip_clear">Clear the clipboard</string>
     <string name="menu_clip_clear_text">After a while, by itself</string>
     <string name="menu_storage_text">Large files, cache</string>

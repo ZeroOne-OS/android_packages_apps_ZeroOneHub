@@ -85,6 +85,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.SmartButton
+import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Style
@@ -102,6 +103,7 @@ import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Wifi
@@ -346,6 +348,30 @@ private fun SpecSwitch(key: String, icon: ImageVector, onOpen: (() -> Unit)? = n
         write = { FeatureSpec.setSwitch(cr, item, it) },
         onOpen = onOpen,
     )
+}
+
+/** A page of feature_pages.json; nothing on a system that has none of its settings. */
+@Composable
+private fun SpecPage(id: String, icon: ImageVector, onOpen: (String) -> Unit, value: String? = null) {
+    val context = LocalContext.current
+    val page = remember(id) { FeatureSpec.page(context, id) }
+    if (page == null || page.sections.all { it.items.isEmpty() }) return
+    HubValueRow(
+        title = FeatureSpec.text(context, page.title).orEmpty(),
+        summary = null,
+        icon = icon,
+        value = value,
+        onClick = { onOpen(Routes.feature(id)) },
+    )
+}
+
+/** What a list of feature_pages.json is set to. */
+@Composable
+private fun specChoice(key: String): String? {
+    val context = LocalContext.current
+    val item = remember(key) { FeatureSpec.item(context, key) } ?: return null
+    val chosen = rememberFresh { FeatureSpec.listValue(context.contentResolver, item) }
+    return FeatureSpec.array(context, item.entries).getOrNull(item.values.indexOf(chosen))
 }
 
 /** Whether a switch of feature_pages.json is on. */
@@ -653,6 +679,9 @@ private fun barParts(context: Context, onOpen: (String) -> Unit): List<Part> = l
         SettingRow(
             R.string.menu_battery_line, Icons.Rounded.HorizontalRule, R.string.menu_battery_line_text, batteryLineName(context),
         ) { onOpen(Routes.BATTERY_LINE) }
+        val ring = rememberFresh { specOn(context, "camera_ring_downloads") || specOn(context, "camera_ring_music") }
+        SpecPage("camera_ring", Icons.Rounded.DataUsage, onOpen, onOff(ring))
+        SpecPage("bar_taps", Icons.Rounded.TouchApp, onOpen, specChoice("status_bar_triple_tap_action"))
     },
 )
 
@@ -679,6 +708,7 @@ private fun themeParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 }
             }
             SettingRow(R.string.fonts_title, Icons.Rounded.FontDownload, R.string.fonts_summary, font) { onOpen(Routes.FONTS) }
+            SpecPage("wallpaper_fx", Icons.Rounded.Wallpaper, onOpen, specChoice("wallpaper_effects"))
         },
         Part(R.string.menu_part_start) {
             SettingRow(R.string.settings_style_title, Icons.Rounded.Settings, R.string.settings_style_summary) {
@@ -729,7 +759,7 @@ private fun notificationParts(context: Context, onOpen: (String) -> Unit): List<
                 onOpen(Routes.feature("edge_light"))
             }
         },
-        Part(R.string.menu_part_when, "zeroone_push_keepalive") {
+        Part(R.string.menu_part_when, "zeroone_push_keepalive", "disable_flash_sms") {
             val filter = rememberFresh { notificationFilterOn(cr) }
             val flash = rememberFresh { specOn(context, "flashlight_on_call") }
             SpecSwitch("zeroone_push_keepalive", Icons.Rounded.Schedule)
@@ -740,6 +770,8 @@ private fun notificationParts(context: Context, onOpen: (String) -> Unit): List<
             SettingRow(R.string.menu_flash_calls, Icons.Rounded.FlashlightOn, null, onOff(flash)) {
                 onOpen(Routes.feature("flash_calls"))
             }
+            SpecPage("notif_hold", Icons.Rounded.Block, onOpen, specChoice("notification_guts_kill_app_button"))
+            SpecSwitch("disable_flash_sms", Icons.Rounded.Sms)
         },
     )
 }
@@ -825,9 +857,9 @@ private fun gestureParts(context: Context, onOpen: (String) -> Unit): List<Part>
         }
         SettingRow(R.string.menu_navbar, Icons.Rounded.HorizontalRule, R.string.menu_navbar_text) { onOpen(Routes.feature("navbar")) }
         SettingRow(R.string.gest2_edge, Icons.Rounded.SwipeUp, R.string.menu_edge_text, onOff(edge)) { onOpen(Routes.EDGE_SWIPES) }
-        SpecSwitch("three_finger_gesture", Icons.Rounded.Screenshot)
+        SpecSwitch("three_finger_gesture", Icons.Rounded.SwipeDown) { onOpen(Routes.feature("three_finger")) }
     },
-    Part(R.string.menu_part_taps, "double_tap_sleep_gesture", "doze_trigger_doubletap") {
+    Part(R.string.menu_part_taps, "double_tap_sleep_gesture", "doze_trigger_doubletap", "shake_gesture_enabled") {
         val tap = rememberFresh { backTapOn(context) }
         val motion = rememberFresh { motionOn(context) }
         SpecSwitch("double_tap_sleep_gesture", Icons.Rounded.TouchApp)
@@ -836,12 +868,14 @@ private fun gestureParts(context: Context, onOpen: (String) -> Unit): List<Part>
         SettingRow(R.string.menu_face_down, Icons.Rounded.ScreenRotation, R.string.menu_face_down_text, onOff(motion)) {
             onOpen(Routes.MOTION_GESTURES)
         }
+        SpecSwitch("shake_gesture_enabled", Icons.Rounded.Vibration) { onOpen(Routes.feature("shake")) }
     },
     Part(R.string.menu_part_buttons) {
         SettingRow(R.string.menu_buttons, Icons.Rounded.PowerSettingsNew, R.string.menu_buttons_text) {
             onOpen(Routes.HARDWARE_BUTTONS)
         }
         SettingRow(R.string.gest2_shots, Icons.Rounded.Screenshot, R.string.menu_shots_text) { onOpen(Routes.SCREENSHOTS) }
+        SpecPage("recording", Icons.Rounded.PlayCircle, onOpen)
     },
 )
 
