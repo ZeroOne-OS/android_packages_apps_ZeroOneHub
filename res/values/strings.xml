@@ -1560,6 +1560,7 @@
     <string name="gest_act_torch">Flashlight</string>
     <string name="gest_act_camera">Camera</string>
     <string name="gest_act_play_pause">Play / Pause</string>
+    <string name="gest_act_volume">Volume panel</string>
     <string name="gest_shot_cleaned">Removed %1$d old screenshots</string>
 
     <!-- Device Care & Maintenance -->

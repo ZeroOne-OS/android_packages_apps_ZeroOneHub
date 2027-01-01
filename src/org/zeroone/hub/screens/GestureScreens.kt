@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Home
@@ -98,6 +99,7 @@ private val ACTIONS = listOf(
     GestureAction("torch", R.string.gest_act_torch, Icons.Rounded.FlashlightOn),
     GestureAction("camera", R.string.gest_act_camera, Icons.Rounded.PhotoCamera),
     GestureAction("play_pause", R.string.gest_act_play_pause, Icons.Rounded.PlayArrow),
+    GestureAction("volume", R.string.gest_act_volume, Icons.AutoMirrored.Rounded.VolumeUp),
     GestureAction("none", R.string.gest2_none, Icons.Rounded.Block),
 )
 
