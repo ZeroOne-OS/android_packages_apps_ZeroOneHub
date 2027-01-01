@@ -130,6 +130,20 @@
     <string name="f_edge_light_police_style_summary">Goes before the design and its color. Flashing light can trigger seizures in people with epilepsy</string>
     <string name="f_edge_light_police_left_title">Color on the left</string>
     <string name="f_edge_light_police_right_title">Color on the right</string>
+    <string name="f_edge_light_two_sides">Two separate sides</string>
+    <string name="f_edge_light_sides_title">Lights that bulge inwards</string>
+    <string name="f_edge_light_sides_summary">Wide in the middle, narrow above and below. Goes before the design, and police lights take this shape</string>
+    <string name="f_edge_light_left_reach_title">Left: width</string>
+    <string name="f_edge_light_left_reach_summary">The wide one can reach the middle of the screen. At zero the side is off</string>
+    <string name="f_edge_light_left_color_mode_title">Left: color mode</string>
+    <string name="f_edge_light_left_color_title">Left: custom color</string>
+    <string name="f_edge_light_left_duration_title">Left: time of a round</string>
+    <string name="f_edge_light_left_reverses_title">Left: shrink again</string>
+    <string name="f_edge_light_right_reach_title">Right: width</string>
+    <string name="f_edge_light_right_color_mode_title">Right: color mode</string>
+    <string name="f_edge_light_right_color_title">Right: custom color</string>
+    <string name="f_edge_light_right_duration_title">Right: time of a round</string>
+    <string name="f_edge_light_right_reverses_title">Right: shrink again</string>
     <string name="f_edge_light_style_summary">The first two can have an animation effect too</string>
     <string name="f_edge_light_animation_effect_summary">For the designs Edges and Frame</string>
     <string name="f_edge_light_glow_title">Glow</string>
@@ -350,6 +364,18 @@
         <item>Running lights</item>
         <item>Pursuit, with white flashes</item>
         <item>All of them in turn</item>
+    </string-array>
+    <string-array name="fa_edge_light_sides_entries">
+        <item>Off</item>
+        <item>Thin arc</item>
+        <item>Narrow, fading inwards</item>
+        <item>Wide, fading inwards</item>
+    </string-array>
+    <string-array name="fa_edge_light_side_color_entries">
+        <item>Accent color</item>
+        <item>Notification color</item>
+        <item>Wallpaper color</item>
+        <item>Custom color</item>
     </string-array>
     <string-array name="fa_edge_light_designs">
         <item>Edges (left/right)</item>
