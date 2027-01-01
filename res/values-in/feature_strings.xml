@@ -108,6 +108,8 @@
     <string name="f_qs_header_image_summary">Pilih gambar header latar belakang Setelan Cepat</string>
     <string name="f_qs_show_auto_brightness_summary">Tampilkan tombol kecerahan otomatis di dekat slider kecerahan</string>
     <string name="f_qs_show_auto_brightness_title">Ikon Kecerahan Otomatis</string>
+    <string name="f_shade_hide_notification_scrim_title">Sembunyikan scrim panel notifikasi</string>
+    <string name="f_shade_hide_notification_scrim_summary">Hilangkan latar membulat di belakang notifikasi pada Setelan Cepat</string>
     <string name="f_qs_tile_shape_title">Bentuk ubin Setelan Cepat</string>
     <string name="f_screen_off_animation_title">Animasi layar mati</string>
     <string name="f_volume_slider_gradient_title">Gradien penggeser volume</string>

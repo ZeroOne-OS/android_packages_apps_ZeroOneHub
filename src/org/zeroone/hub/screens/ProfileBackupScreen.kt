@@ -201,6 +201,7 @@ private enum class ProfileCategory(
         icon = Icons.Rounded.Dashboard,
         systemKeys = listOf(
             "status_bar_shade_split_percentage",
+            "shade_hide_notification_scrim",
             Settings.System.QS_SLIDER_THICKNESS,
             Settings.System.QS_LAYOUT_COLUMNS,
             "status_bar_show_dynamic_island",

@@ -567,6 +567,7 @@ private fun StandardStyleGroup(columns: Int, onColumns: () -> Unit) {
         SpecRow("qs_tile_shape")
         SpecRow("qs_brightness_slider_shape")
         SpecRow("qs_show_auto_brightness")
+        SpecRow("shade_hide_notification_scrim")
     }
 }
 

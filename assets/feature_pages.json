@@ -643,6 +643,14 @@
        "title": "@f_qs_show_auto_brightness_title",
        "summary": "@f_qs_show_auto_brightness_summary",
        "default": true
+      },
+      {
+       "type": "switch",
+       "ns": "system",
+       "key": "shade_hide_notification_scrim",
+       "title": "@f_shade_hide_notification_scrim_title",
+       "summary": "@f_shade_hide_notification_scrim_summary",
+       "default": false
       }
      ]
     }

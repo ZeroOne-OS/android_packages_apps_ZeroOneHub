@@ -248,6 +248,8 @@
     <string name="f_qs_panel_style_title">QS panel style</string>
     <string name="f_qs_show_auto_brightness_summary">Show toggle for adaptive brightness near the slider</string>
     <string name="f_qs_show_auto_brightness_title">Auto brightness icon</string>
+    <string name="f_shade_hide_notification_scrim_title">Hide notification panel scrim</string>
+    <string name="f_shade_hide_notification_scrim_summary">Remove the rounded backdrop behind notifications in Quick Settings</string>
     <string name="f_qs_show_edit_button_summary">Show the edit button in the quick settings panel</string>
     <string name="f_qs_show_edit_button_title">Show edit button</string>
     <string name="f_qs_show_lunar_calendar_summary">Show lunar calendar in Quick Settings</string>
