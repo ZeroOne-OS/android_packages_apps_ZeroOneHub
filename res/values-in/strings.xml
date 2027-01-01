@@ -1470,6 +1470,7 @@
     <string name="gest_act_torch">Senter</string>
     <string name="gest_act_camera">Kamera</string>
     <string name="gest_act_play_pause">Putar / Jeda</string>
+    <string name="gest_act_volume">Panel volume</string>
     <string name="gest_shot_cleaned">%1$d tangkapan layar lama dihapus</string>
 
     <!-- Device Care & Maintenance -->
