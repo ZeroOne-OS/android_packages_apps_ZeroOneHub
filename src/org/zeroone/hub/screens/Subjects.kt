@@ -82,7 +82,8 @@ private val PAGES: Map<Subject, Set<String>> = mapOf(
     ),
     Subject.NETWORK to setOf(Routes.SMART_5G, Routes.WIFI_REGION, Routes.HOTSPOT_GUARD, Routes.PRIVATE_DNS, Routes.RADIO_OFF),
     Subject.LOCK to setOf(
-        Routes.LOCK_STUDIO, Routes.CHARGING_ANIMATION, Routes.ALWAYS_ON, Routes.LOCK_INFO, Routes.WEATHER,
+        Routes.LOCK_STUDIO, Routes.CHARGING_ANIMATION, Routes.ALWAYS_ON, Routes.AMBIENT_PICTURE,
+        Routes.LOCK_INFO, Routes.WEATHER,
         Routes.UDFPS_LOOK, Routes.FINGERPRINT_APPS, Routes.ONLINE_WALLPAPER,
     ),
     Subject.BAR to setOf(

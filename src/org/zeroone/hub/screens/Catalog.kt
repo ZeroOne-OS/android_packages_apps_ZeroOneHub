@@ -70,6 +70,7 @@ object Routes {
     const val LOCK_STUDIO = "lock_studio"
     const val CHARGING_ANIMATION = "charging_animation"
     const val ALWAYS_ON = "always_on"
+    const val AMBIENT_PICTURE = "ambient_picture"
     const val LOCK_INFO = "lock_info"
     const val WEATHER = "weather"
     const val UDFPS_LOOK = "udfps_look"

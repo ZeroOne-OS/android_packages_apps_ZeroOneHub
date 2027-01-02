@@ -70,6 +70,7 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhoneDisabled
+import androidx.compose.material.icons.rounded.Photo
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -639,6 +640,12 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 stringResource(chargingStyleTitle(rememberFresh { readChargingStyle(context) })),
             ) { onOpen(Routes.CHARGING_ANIMATION) }
             SettingRow(R.string.disp2_aod, Icons.Rounded.NightlightRound, null, alwaysOnName(context)) { onOpen(Routes.ALWAYS_ON) }
+            if (FeatureSpec.frameworkHas("AMBIENT_PICTURE_STYLE")) {
+                val picture = rememberFresh { ambientPictureTitle(context) }
+                SettingRow(R.string.ambp_title, Icons.Rounded.Photo, R.string.ambp_text, stringResource(picture)) {
+                    onOpen(Routes.AMBIENT_PICTURE)
+                }
+            }
             SettingRow(R.string.lock_info_title, Icons.Rounded.Info, R.string.menu_lock_info_text, lockInfoName(cr)) {
                 onOpen(Routes.LOCK_INFO)
             }
