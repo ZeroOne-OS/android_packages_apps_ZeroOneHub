@@ -53,6 +53,7 @@ import org.zeroone.hub.screens.AdBlockRulesScreen
 import org.zeroone.hub.screens.AdBlockScreen
 import org.zeroone.hub.screens.AdaptiveToneScreen
 import org.zeroone.hub.screens.AlwaysOnScreen
+import org.zeroone.hub.screens.AmbientPictureScreen
 import org.zeroone.hub.screens.AnimationSpeedScreen
 import org.zeroone.hub.screens.AppAnimationsScreen
 import org.zeroone.hub.screens.AppRulesAppScreen
@@ -136,6 +137,7 @@ import org.zeroone.hub.screens.VolumePanelStyleScreen
 import org.zeroone.hub.screens.VolumeStepsScreen
 import org.zeroone.hub.screens.WakelocksScreen
 import org.zeroone.hub.screens.FingerprintAppsScreen
+import org.zeroone.hub.screens.PowerMenuScreen
 import org.zeroone.hub.screens.OnlineWallpaperScreen
 import org.zeroone.hub.screens.SeparateSoundScreen
 import org.zeroone.hub.screens.UdfpsLookScreen
@@ -276,7 +278,7 @@ class HubActivity : ComponentActivity() {
                         soundPages(back)
                         displayPages(back)
                         networkPages(back)
-                        lockPages(back)
+                        lockPages(nav, back)
                         barPages(nav, back)
                         themePages(nav, back)
                         notificationPages(nav, back)
@@ -388,10 +390,13 @@ private fun NavGraphBuilder.networkPages(back: () -> Unit) {
     page(Routes.RADIO_OFF) { RadioOffScreen(onBack = back) }
 }
 
-private fun NavGraphBuilder.lockPages(back: () -> Unit) {
+private fun NavGraphBuilder.lockPages(nav: NavController, back: () -> Unit) {
     page(Routes.LOCK_STUDIO) { LockStudioScreen(onBack = back) }
     page(Routes.CHARGING_ANIMATION) { ChargingAnimationScreen(onBack = back) }
     page(Routes.ALWAYS_ON) { AlwaysOnScreen(onBack = back) }
+    page(Routes.AMBIENT_PICTURE) {
+        AmbientPictureScreen(onOpenAlwaysOn = { nav.navigate(Routes.ALWAYS_ON) }, onBack = back)
+    }
     page(Routes.LOCK_INFO) { LockInfoScreen(onBack = back) }
     page(Routes.WEATHER) { WeatherScreen(onBack = back) }
     page(Routes.UDFPS_LOOK) { UdfpsLookScreen(onBack = back) }
@@ -420,6 +425,7 @@ private fun NavGraphBuilder.themePages(nav: NavController, back: () -> Unit) {
     }
     page(Routes.ICON_PACKS) { IconPacksScreen(onBack = back) }
     page(Routes.FONTS) { FontsScreen(onBack = back) }
+    page(Routes.POWER_MENU) { PowerMenuScreen(onBack = back) }
     page(Routes.SETTINGS_STYLE) { SettingsStyleScreen(onBack = back) }
     page(Routes.BOOT_ANIMATION) { BootAnimationScreen(onBack = back) }
 }

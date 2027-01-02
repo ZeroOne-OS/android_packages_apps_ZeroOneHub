@@ -70,6 +70,7 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhoneDisabled
+import androidx.compose.material.icons.rounded.Photo
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -639,6 +640,12 @@ private fun lockParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 stringResource(chargingStyleTitle(rememberFresh { readChargingStyle(context) })),
             ) { onOpen(Routes.CHARGING_ANIMATION) }
             SettingRow(R.string.disp2_aod, Icons.Rounded.NightlightRound, null, alwaysOnName(context)) { onOpen(Routes.ALWAYS_ON) }
+            if (FeatureSpec.frameworkHas("AMBIENT_PICTURE_STYLE")) {
+                val picture = rememberFresh { ambientPictureTitle(context) }
+                SettingRow(R.string.ambp_title, Icons.Rounded.Photo, R.string.ambp_text, stringResource(picture)) {
+                    onOpen(Routes.AMBIENT_PICTURE)
+                }
+            }
             SettingRow(R.string.lock_info_title, Icons.Rounded.Info, R.string.menu_lock_info_text, lockInfoName(cr)) {
                 onOpen(Routes.LOCK_INFO)
             }
@@ -760,6 +767,12 @@ private fun themeParts(context: Context, onOpen: (String) -> Unit): List<Part> {
                 }
             }
             SettingRow(R.string.fonts_title, Icons.Rounded.FontDownload, R.string.fonts_summary, font) { onOpen(Routes.FONTS) }
+            if (FeatureSpec.frameworkHas("POWER_MENU_STYLE")) {
+                val menu = rememberFresh { powerMenuStyleTitle(context) }
+                SettingRow(R.string.pmenu_title, Icons.Rounded.PowerSettingsNew, R.string.pmenu_text, stringResource(menu)) {
+                    onOpen(Routes.POWER_MENU)
+                }
+            }
             SpecPage("wallpaper_fx", Icons.Rounded.Wallpaper, onOpen, specChoice("wallpaper_effects"))
         },
         Part(R.string.menu_part_start) {
@@ -1096,7 +1109,10 @@ private val ALSO: Map<Subject, List<Link>> = mapOf(
     Subject.MOTION to listOf(
         CHARGING, Link(R.string.menu_also_fp_animation, Routes.feature("unlock")), BOOT,
     ),
-    Subject.GESTURES to listOf(STEPS, Link(R.string.menu_also_power_off, Routes.feature("locked"))),
+    Subject.GESTURES to listOf(
+        STEPS, Link(R.string.pmenu_title, Routes.POWER_MENU),
+        Link(R.string.menu_also_power_off, Routes.feature("locked")),
+    ),
     Subject.APPS to listOf(
         Link(R.string.menu_freeze, Routes.ZERO_FREEZE), APP_LOCK,
         Link(R.string.sys2_profile_apps, Routes.PERF_APPS),
