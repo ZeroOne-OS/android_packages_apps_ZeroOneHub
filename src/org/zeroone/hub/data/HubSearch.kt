@@ -319,9 +319,11 @@ object HubSearch {
 
         // Hand-built screens and their main settings
         val revanced = HubSettings.revancedInstalled()
+        val hasZeroEngine = ZeroEngineGames.launchIntent(context) != null
         SCREENS.forEach { s ->
             if (s.route == "revanced" && !revanced) return@forEach
             if (s.route == "root" && !RootSwitch.available()) return@forEach
+            if (hasZeroEngine && (s.route == "perf_profiles" || s.route == "perf_apps")) return@forEach
             val title = string(context, s.title) ?: return@forEach
             val subject = string(context, s.subject)
             val inSubject = s.parent == s.subject
@@ -338,6 +340,23 @@ object HubSearch {
                 add(string(context, t), string(context, summaryName), path, s.route, null, s.icon,
                     listOf(string(en, t), string(en, summaryName)))
             }
+        }
+
+        if (hasZeroEngine) {
+            val batteryPath = string(context, BATTERY).orEmpty()
+            add(
+                string(context, "menu_zeroengine_title"),
+                string(context, "menu_zeroengine_text"),
+                batteryPath,
+                "subject/battery",
+                null,
+                "Bolt",
+                listOf(
+                    string(en, "menu_zeroengine_title"),
+                    string(en, "menu_zeroengine_text"),
+                    "performance profile speed thermal game",
+                ),
+            )
         }
 
         // Every setting on the feature pages

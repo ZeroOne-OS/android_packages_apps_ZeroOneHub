@@ -140,6 +140,7 @@ import org.zeroone.hub.data.KEY_FREEZE_PACKAGES
 import org.zeroone.hub.data.LockStudioStore
 import org.zeroone.hub.data.QsLook
 import org.zeroone.hub.data.RootSwitch
+import org.zeroone.hub.data.ZeroEngineGames
 import org.zeroone.hub.data.readSysInt
 import org.zeroone.hub.data.readSysString
 import org.zeroone.hub.ui.HubGroup
@@ -222,12 +223,20 @@ private fun nowText(subject: Subject, context: Context): String {
     val cr = context.contentResolver
     return when (subject) {
         Subject.BATTERY -> {
-            val profile = rememberFresh { readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED) }
+            val engine = remember(context) { ZeroEngineGames.launchIntent(context) }
             val frozen = rememberFresh { frozenApps(context) }
-            sentences(
-                stringResource(R.string.menu_say_profile, stringResource(perfProfileTitle(profile))),
-                if (frozen > 0) pluralStringResource(R.plurals.menu_say_frozen, frozen, frozen) else null,
-            )
+            if (engine != null) {
+                sentences(
+                    stringResource(R.string.menu_say_zeroengine),
+                    if (frozen > 0) pluralStringResource(R.plurals.menu_say_frozen, frozen, frozen) else null,
+                )
+            } else {
+                val profile = rememberFresh { readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED) }
+                sentences(
+                    stringResource(R.string.menu_say_profile, stringResource(perfProfileTitle(profile))),
+                    if (frozen > 0) pluralStringResource(R.plurals.menu_say_frozen, frozen, frozen) else null,
+                )
+            }
         }
         Subject.SOUND -> rememberFresh { mediaVolumeSteps() }.let {
             pluralStringResource(R.plurals.menu_say_volume, it, it)
@@ -442,14 +451,23 @@ private fun alertLevels(context: Context): String {
 @Composable
 private fun batteryParts(context: Context, onOpen: (String) -> Unit): List<Part> = listOf(
     Part(R.string.menu_part_speed) {
-        val profile = rememberFresh { readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED) }
-        val apps = rememberFresh { perfAppCount(context) }
-        SettingRow(
-            R.string.sys2_profile, Icons.Rounded.Bolt, R.string.menu_profile_text,
-            stringResource(perfProfileTitle(profile)),
-        ) { onOpen(Routes.PERF_PROFILES) }
-        SettingRow(R.string.sys2_profile_apps, Icons.Rounded.Speed, R.string.menu_profile_apps_text, appCount(apps)) {
-            onOpen(Routes.PERF_APPS)
+        val engine = remember(context) { ZeroEngineGames.launchIntent(context) }
+        if (engine != null) {
+            SettingRow(
+                R.string.menu_zeroengine_title,
+                Icons.Rounded.Bolt,
+                R.string.menu_zeroengine_text,
+            ) { runCatching { context.startActivity(engine) } }
+        } else {
+            val profile = rememberFresh { readSysInt(context, KEY_PERF_PROFILE, PERF_BALANCED) }
+            val apps = rememberFresh { perfAppCount(context) }
+            SettingRow(
+                R.string.sys2_profile, Icons.Rounded.Bolt, R.string.menu_profile_text,
+                stringResource(perfProfileTitle(profile)),
+            ) { onOpen(Routes.PERF_PROFILES) }
+            SettingRow(R.string.sys2_profile_apps, Icons.Rounded.Speed, R.string.menu_profile_apps_text, appCount(apps)) {
+                onOpen(Routes.PERF_APPS)
+            }
         }
     },
     Part(R.string.menu_part_drain) {
@@ -1057,14 +1075,26 @@ private val ALSO: Map<Subject, List<Link>> = mapOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Also(links: List<Link>, onOpen: (String) -> Unit) {
+    val context = LocalContext.current
+    val engine = remember(context) { ZeroEngineGames.launchIntent(context) }
     Column {
         SectionTitle(stringResource(R.string.menu_also))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            var addedEngine = false
             links.forEach { link ->
-                ZeroOneActionChip(label = stringResource(link.title)) { onOpen(link.route) }
+                if (engine != null && (link.route == Routes.PERF_PROFILES || link.route == Routes.PERF_APPS)) {
+                    if (!addedEngine) {
+                        addedEngine = true
+                        ZeroOneActionChip(label = stringResource(R.string.menu_zeroengine_title)) {
+                            runCatching { context.startActivity(engine) }
+                        }
+                    }
+                } else {
+                    ZeroOneActionChip(label = stringResource(link.title)) { onOpen(link.route) }
+                }
             }
         }
     }

@@ -2535,6 +2535,9 @@
     <string name="menu_part_clips">Clipboard and screenshots</string>
 
     <!-- Menu: rows -->
+    <string name="menu_zeroengine_title">ZeroEngine</string>
+    <string name="menu_zeroengine_text">Performance, thermal and app profiles</string>
+    <string name="menu_zeroengine_tile_sub">Open</string>
     <string name="menu_profile_text">Eco, Balanced or Turbo</string>
     <string name="menu_profile_apps_text">Games follow ZeroEngine</string>
     <string name="menu_freeze">Freeze apps</string>
@@ -2607,6 +2610,7 @@
 
     <!-- Menu: how things are now -->
     <string name="menu_say_profile">Profile: %1$s.</string>
+    <string name="menu_say_zeroengine">Performance is managed by ZeroEngine.</string>
     <string name="menu_say_brightness_auto">Brightness follows the light around you.</string>
     <string name="menu_say_brightness_own">You set the brightness yourself.</string>
     <string name="menu_say_popups_on">Pop-ups are on.</string>

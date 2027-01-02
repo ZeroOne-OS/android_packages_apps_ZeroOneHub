@@ -111,7 +111,7 @@ class ZeroFreezeTileService : TileService() {
     }
 }
 
-/** Quick Settings tile cycling Balanced -> Eco -> Turbo non-game performance profiles. */
+/** Quick Settings tile cycling Balanced -> Eco -> Turbo, or opening ZeroEngine when installed. */
 class PerfProfileTileService : TileService() {
 
     override fun onStartListening() {
@@ -121,6 +121,18 @@ class PerfProfileTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
+        val engine = org.zeroone.hub.data.ZeroEngineGames.launchIntent(this)
+        if (engine != null) {
+            engine.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val pi = PendingIntent.getActivity(
+                this,
+                org.zeroone.hub.data.ZeroEngineGames.PACKAGE.hashCode(),
+                engine,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            runCatching { startActivityAndCollapse(pi) }
+            return
+        }
         val cur = Settings.System.getInt(contentResolver, KEY_PROFILE, 0)
         val next = (cur + 1) % 3
         Settings.System.putInt(contentResolver, KEY_PROFILE, next)
@@ -129,6 +141,13 @@ class PerfProfileTileService : TileService() {
 
     private fun refresh() {
         val tile = qsTile ?: return
+        if (org.zeroone.hub.data.ZeroEngineGames.launchIntent(this) != null) {
+            tile.state = Tile.STATE_INACTIVE
+            tile.label = getString(R.string.menu_zeroengine_title)
+            tile.subtitle = getString(R.string.menu_zeroengine_tile_sub)
+            tile.updateTile()
+            return
+        }
         val cur = Settings.System.getInt(contentResolver, KEY_PROFILE, 0)
         tile.state = if (cur == 0) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.label = getString(R.string.perf_title)

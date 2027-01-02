@@ -2506,6 +2506,9 @@
     <string name="menu_part_clips">Clipboard dan tangkapan layar</string>
 
     <!-- Menu: rows -->
+    <string name="menu_zeroengine_title">ZeroEngine</string>
+    <string name="menu_zeroengine_text">Performa, termal, dan profil aplikasi</string>
+    <string name="menu_zeroengine_tile_sub">Buka</string>
     <string name="menu_profile_text">Eco, Seimbang, atau Turbo</string>
     <string name="menu_profile_apps_text">Game mengikuti ZeroEngine</string>
     <string name="menu_freeze">Bekukan aplikasi</string>
@@ -2578,6 +2581,7 @@
 
     <!-- Menu: how things are now -->
     <string name="menu_say_profile">Profil: %1$s.</string>
+    <string name="menu_say_zeroengine">Performa diatur oleh ZeroEngine.</string>
     <string name="menu_say_brightness_auto">Kecerahan mengikuti cahaya sekitar.</string>
     <string name="menu_say_brightness_own">Kecerahan kamu atur sendiri.</string>
     <string name="menu_say_popups_on">Pop-up menyala.</string>

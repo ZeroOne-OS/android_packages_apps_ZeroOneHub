@@ -292,7 +292,12 @@ class HubActivity : ComponentActivity() {
         when (intent?.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)?.className) {
             "org.zeroone.hub.tiles.SleepModeTileService" -> Routes.SLEEP_MODE
             "org.zeroone.hub.tiles.ZeroFreezeTileService" -> Routes.ZERO_FREEZE
-            "org.zeroone.hub.tiles.PerfProfileTileService" -> Routes.PERF_PROFILES
+            "org.zeroone.hub.tiles.PerfProfileTileService" ->
+                if (org.zeroone.hub.data.ZeroEngineGames.launchIntent(this) != null) {
+                    Routes.subject(Subject.BATTERY)
+                } else {
+                    Routes.PERF_PROFILES
+                }
             "org.zeroone.hub.tiles.ClipboardHistoryTileService" -> Routes.CLIPBOARD_HISTORY
             "org.zeroone.hub.tiles.AdBlockTileService" -> Routes.AD_BLOCK
             "org.zeroone.hub.tiles.PrivateDnsTileService" -> Routes.PRIVATE_DNS
