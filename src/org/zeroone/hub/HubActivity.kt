@@ -303,6 +303,7 @@ class HubActivity : ComponentActivity() {
             "org.zeroone.hub.tiles.PrivateDnsTileService" -> Routes.PRIVATE_DNS
             "org.zeroone.hub.tiles.NfcAutoOffTileService" -> Routes.RADIO_OFF
             "org.zeroone.hub.tiles.SmartPixelsTileService" -> Routes.SMART_PIXELS
+            "org.zeroone.hub.tiles.MotionCuesTileService" -> Routes.MOTION_CUES
             "org.zeroone.hub.tiles.CaffeineTileService" -> Routes.subject(Subject.DISPLAY)
             else -> null
         }
@@ -369,6 +370,7 @@ private fun NavGraphBuilder.displayPages(back: () -> Unit) {
     page(Routes.EXTRA_DIM) { ExtraDimScreen(onBack = back) }
     page(Routes.ADAPTIVE_TONE) { AdaptiveToneScreen(onBack = back) }
     page(Routes.DISPLAY_COLOR) { DisplayColorScreen(onBack = back) }
+    page(Routes.MOTION_CUES) { MotionCuesScreen(onBack = back) }
     page(Routes.SMART_PIXELS) { SmartPixelsScreen(onBack = back) }
 }
 

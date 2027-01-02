@@ -55,6 +55,7 @@ object Routes {
     const val EXTRA_DIM = "extra_dim"
     const val ADAPTIVE_TONE = "adaptive_tone"
     const val DISPLAY_COLOR = "display_color"
+    const val MOTION_CUES = "motion_cues"
     const val SMART_PIXELS = "smart_pixels"
 
     // Network

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.CopyAll
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DataUsage
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.FlashlightOn
@@ -561,6 +562,16 @@ private fun displayParts(context: Context, onOpen: (String) -> Unit): List<Part>
             SettingRow(R.string.rules_reading, Icons.Rounded.MenuBook, R.string.menu_reading_text) {
                 onOpen(Routes.appRules("display"))
             }
+        },
+        Part(R.string.menu_part_comfort) {
+            SwitchRow(
+                title = stringResource(R.string.mc_title),
+                icon = Icons.Rounded.DirectionsCar,
+                text = stringResource(R.string.mc_home_summary),
+                read = { motionCuesOn(context) },
+                write = { setMotionCuesOn(context, it) },
+                onOpen = { onOpen(Routes.MOTION_CUES) },
+            )
         },
         Part(R.string.menu_part_save, "low_power_rr_switch") {
             SettingRow(R.string.disp2_sp, Icons.Rounded.GridOn, R.string.menu_pixels_text, smartPixelsName(context)) {

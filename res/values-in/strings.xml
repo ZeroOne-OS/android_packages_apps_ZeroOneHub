@@ -2490,6 +2490,7 @@
     <string name="menu_part_calls">Panggilan dan getaran</string>
     <string name="menu_part_brightness">Kecerahan</string>
     <string name="menu_part_color">Warna</string>
+    <string name="menu_part_comfort">Kenyamanan</string>
     <string name="menu_part_see">Yang kamu lihat</string>
     <string name="menu_part_unlock">Membuka kunci</string>
     <string name="menu_part_whole">Seluruh ponsel</string>
@@ -2618,4 +2619,26 @@
     <string name="menu_also_fp_animation">Animasi sidik jari</string>
     <string name="menu_also_power_off">Matikan daya saat terkunci</string>
     <string name="menu_also_usb">USB saat terkunci</string>
+    <!-- Motion Cues (anti-mabuk perjalanan) -->
+    <string name="mc_title">Indikator gerak</string>
+    <string name="mc_home_summary">Titik di tepi layar yang mengikuti gerak kendaraan</string>
+    <string name="mc_enable_summary">Tampilkan titik halus bergerak di tepi layar</string>
+    <string name="mc_note">Titik bergerak mengikuti akselerasi, pengereman, dan belokan untuk membantu mencegah mabuk perjalanan saat di kendaraan. Bisa juga diaktifkan langsung dari Setelan Cepat.</string>
+    <string name="mc_sec_behavior">Gerakan</string>
+    <string name="mc_auto_hide_title">Sembunyikan saat diam</string>
+    <string name="mc_auto_hide_summary">Titik memudar otomatis saat kendaraan berhenti</string>
+    <string name="mc_sensitivity_title">Sensitivitas</string>
+    <string name="mc_sens_low">Rendah</string>
+    <string name="mc_sens_balanced">Seimbang</string>
+    <string name="mc_sens_high">Tinggi</string>
+    <string name="mc_sec_look">Tampilan</string>
+    <string name="mc_density_title">Jumlah titik</string>
+    <string name="mc_density_light">Sedikit</string>
+    <string name="mc_density_standard">Standar</string>
+    <string name="mc_density_dense">Rapat</string>
+    <string name="mc_size_title">Ukuran titik</string>
+    <string name="mc_opacity_title">Opasitas</string>
+    <string name="mc_color_title">Warna titik</string>
+    <string name="mc_color_adaptive">Adaptif</string>
+    <string name="mc_color_accent">Aksen</string>
 </resources>

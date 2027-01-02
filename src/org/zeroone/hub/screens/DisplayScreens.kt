@@ -29,6 +29,7 @@ import org.zeroone.hub.ui.HubGroup
 import org.zeroone.hub.ui.HubNoteRow
 import org.zeroone.hub.ui.HubPage
 import org.zeroone.hub.ui.HubSliderRow
+import org.zeroone.hub.ui.HubToggleRow
 import org.zeroone.hub.ui.HubValueRow
 
 /** "2.5 mm" in the language of the phone. */
@@ -62,6 +63,13 @@ private const val KEY_AOD_HOURS = "zeroone_aod_schedule_window"
 private const val KEY_DIM = "zeroone_extra_dim_schedule"
 private const val KEY_BATTERY_LINE = "zeroone_battery_bar_mode"
 private const val KEY_SMART_PIXELS = "zeroone_smart_pixels_mode"
+private const val KEY_MC_ENABLED = "zeroone_motion_cues_enabled"
+private const val KEY_MC_DENSITY = "zeroone_motion_cues_density"
+private const val KEY_MC_SIZE = "zeroone_motion_cues_size"
+private const val KEY_MC_OPACITY = "zeroone_motion_cues_opacity"
+private const val KEY_MC_SENSITIVITY = "zeroone_motion_cues_sensitivity"
+private const val KEY_MC_COLOR = "zeroone_motion_cues_color"
+private const val KEY_MC_AUTO_HIDE = "zeroone_motion_cues_auto_hide"
 
 /** What the always-on display is set to. */
 @Composable
@@ -275,6 +283,119 @@ fun SmartPixelsScreen(onBack: () -> Unit) {
                     ) {
                         spPct = it
                         writeSysInt(context, "zeroone_smart_pixels_pct", it)
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal fun motionCuesOn(context: Context): Boolean = readSysInt(context, KEY_MC_ENABLED, 0) == 1
+
+internal fun setMotionCuesOn(context: Context, on: Boolean) =
+    writeSysInt(context, KEY_MC_ENABLED, if (on) 1 else 0)
+
+/** Peripheral dots that mirror vehicle acceleration and turns to reduce motion sickness. */
+@Composable
+fun MotionCuesScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(motionCuesOn(context)) }
+    var autoHide by remember { mutableStateOf(readSysInt(context, KEY_MC_AUTO_HIDE, 1) == 1) }
+    var density by remember { mutableIntStateOf(readSysInt(context, KEY_MC_DENSITY, 1).coerceIn(0, 2)) }
+    var dotSize by remember { mutableIntStateOf(readSysInt(context, KEY_MC_SIZE, 6).coerceIn(4, 10)) }
+    var opacity by remember { mutableIntStateOf(readSysInt(context, KEY_MC_OPACITY, 80).coerceIn(30, 100)) }
+    var sensitivity by remember { mutableIntStateOf(readSysInt(context, KEY_MC_SENSITIVITY, 1).coerceIn(0, 2)) }
+    var colorMode by remember { mutableIntStateOf(readSysInt(context, KEY_MC_COLOR, 0).coerceIn(0, 1)) }
+
+    HubPage(title = stringResource(R.string.mc_title), onBack = onBack) {
+        item(key = "mc_main") {
+            HubGroup(title = null) {
+                HubToggleRow(
+                    title = stringResource(R.string.mc_title),
+                    summary = stringResource(R.string.mc_enable_summary),
+                    checked = enabled,
+                ) {
+                    enabled = it
+                    setMotionCuesOn(context, it)
+                }
+                HubNoteRow(stringResource(R.string.mc_note))
+            }
+        }
+        if (enabled) {
+            item(key = "mc_behavior") {
+                HubGroup(title = stringResource(R.string.mc_sec_behavior)) {
+                    HubToggleRow(
+                        title = stringResource(R.string.mc_auto_hide_title),
+                        summary = stringResource(R.string.mc_auto_hide_summary),
+                        checked = autoHide,
+                    ) {
+                        autoHide = it
+                        writeSysInt(context, KEY_MC_AUTO_HIDE, if (it) 1 else 0)
+                    }
+                    HubChoiceRow(
+                        title = stringResource(R.string.mc_sensitivity_title),
+                        options = listOf(
+                            0 to stringResource(R.string.mc_sens_low),
+                            1 to stringResource(R.string.mc_sens_balanced),
+                            2 to stringResource(R.string.mc_sens_high),
+                        ),
+                        selected = sensitivity,
+                    ) {
+                        sensitivity = it
+                        writeSysInt(context, KEY_MC_SENSITIVITY, it)
+                    }
+                }
+            }
+            item(key = "mc_appearance") {
+                HubGroup(title = stringResource(R.string.mc_sec_look)) {
+                    HubChoiceRow(
+                        title = stringResource(R.string.mc_density_title),
+                        options = listOf(
+                            0 to stringResource(R.string.mc_density_light),
+                            1 to stringResource(R.string.mc_density_standard),
+                            2 to stringResource(R.string.mc_density_dense),
+                        ),
+                        selected = density,
+                    ) {
+                        density = it
+                        writeSysInt(context, KEY_MC_DENSITY, it)
+                    }
+                    HubSliderRow(
+                        title = stringResource(R.string.mc_size_title),
+                        valueText = stringResource(R.string.disp2_dp, dotSize),
+                        value = dotSize.toFloat(),
+                        range = 4f..10f,
+                        steps = 5,
+                    ) {
+                        val dp = it.roundToInt()
+                        if (dp != dotSize) {
+                            dotSize = dp
+                            writeSysInt(context, KEY_MC_SIZE, dp)
+                        }
+                    }
+                    HubSliderRow(
+                        title = stringResource(R.string.mc_opacity_title),
+                        valueText = stringResource(R.string.rules_percent, opacity),
+                        value = opacity.toFloat(),
+                        range = 30f..100f,
+                        steps = 13,
+                    ) {
+                        val pct = (it / 5f).roundToInt() * 5
+                        if (pct != opacity) {
+                            opacity = pct
+                            writeSysInt(context, KEY_MC_OPACITY, pct)
+                        }
+                    }
+                    HubChoiceRow(
+                        title = stringResource(R.string.mc_color_title),
+                        options = listOf(
+                            0 to stringResource(R.string.mc_color_adaptive),
+                            1 to stringResource(R.string.mc_color_accent),
+                        ),
+                        selected = colorMode,
+                    ) {
+                        colorMode = it
+                        writeSysInt(context, KEY_MC_COLOR, it)
                     }
                 }
             }

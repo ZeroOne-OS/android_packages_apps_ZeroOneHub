@@ -384,3 +384,32 @@ class QuickNoteTileService : TileService() {
         runCatching { startActivityAndCollapse(pi) }
     }
 }
+
+/** Quick Settings tile toggling Vehicle Motion Cues (anti-motion sickness peripheral dots). */
+class MotionCuesTileService : TileService() {
+
+    override fun onStartListening() {
+        super.onStartListening()
+        refresh()
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val cur = Settings.System.getInt(contentResolver, KEY_ENABLED, 0) == 1
+        Settings.System.putInt(contentResolver, KEY_ENABLED, if (cur) 0 else 1)
+        refresh()
+    }
+
+    private fun refresh() {
+        val tile = qsTile ?: return
+        val on = Settings.System.getInt(contentResolver, KEY_ENABLED, 0) == 1
+        tile.label = getString(R.string.mc_title)
+        tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.subtitle = getString(if (on) R.string.state_on else R.string.state_off)
+        tile.updateTile()
+    }
+
+    companion object {
+        private const val KEY_ENABLED = "zeroone_motion_cues_enabled"
+    }
+}

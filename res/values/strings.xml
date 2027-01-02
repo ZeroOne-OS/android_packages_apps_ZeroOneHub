@@ -2519,6 +2519,7 @@
     <string name="menu_part_calls">Calls and vibration</string>
     <string name="menu_part_brightness">Brightness</string>
     <string name="menu_part_color">Color</string>
+    <string name="menu_part_comfort">Comfort</string>
     <string name="menu_part_see">What you see</string>
     <string name="menu_part_unlock">Unlocking</string>
     <string name="menu_part_whole">Whole phone</string>
@@ -2651,4 +2652,26 @@
     <string name="menu_also_fp_animation">Fingerprint animation</string>
     <string name="menu_also_power_off">Power off while locked</string>
     <string name="menu_also_usb">USB while locked</string>
+    <!-- Motion Cues (anti-motion sickness) -->
+    <string name="mc_title">Motion cues</string>
+    <string name="mc_home_summary">Edge dots that follow vehicle motion</string>
+    <string name="mc_enable_summary">Show subtle moving dots along the screen edges</string>
+    <string name="mc_note">Dots move with acceleration, braking, and turns to help prevent motion sickness while riding in a vehicle. You can also toggle this from Quick Settings.</string>
+    <string name="mc_sec_behavior">Motion</string>
+    <string name="mc_auto_hide_title">Hide when still</string>
+    <string name="mc_auto_hide_summary">Fade the dots out automatically when the vehicle stops</string>
+    <string name="mc_sensitivity_title">Sensitivity</string>
+    <string name="mc_sens_low">Low</string>
+    <string name="mc_sens_balanced">Balanced</string>
+    <string name="mc_sens_high">High</string>
+    <string name="mc_sec_look">Appearance</string>
+    <string name="mc_density_title">Dot count</string>
+    <string name="mc_density_light">Light</string>
+    <string name="mc_density_standard">Standard</string>
+    <string name="mc_density_dense">Dense</string>
+    <string name="mc_size_title">Dot size</string>
+    <string name="mc_opacity_title">Opacity</string>
+    <string name="mc_color_title">Dot color</string>
+    <string name="mc_color_adaptive">Adaptive</string>
+    <string name="mc_color_accent">Accent</string>
 </resources>
