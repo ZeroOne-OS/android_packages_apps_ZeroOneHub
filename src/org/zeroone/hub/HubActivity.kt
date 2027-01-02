@@ -99,6 +99,7 @@ import org.zeroone.hub.screens.LockStudioScreen
 import org.zeroone.hub.screens.LyricsScreen
 import org.zeroone.hub.screens.MonetEngineScreen
 import org.zeroone.hub.screens.MonoBalanceScreen
+import org.zeroone.hub.screens.MotionCuesScreen
 import org.zeroone.hub.screens.MotionGesturesScreen
 import org.zeroone.hub.screens.NetworkSpeedScreen
 import org.zeroone.hub.screens.NotificationFilterScreen

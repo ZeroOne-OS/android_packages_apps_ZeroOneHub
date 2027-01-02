@@ -10,6 +10,7 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.icu.util.ULocale
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -293,8 +294,10 @@ fun SmartPixelsScreen(onBack: () -> Unit) {
 
 internal fun motionCuesOn(context: Context): Boolean = readSysInt(context, KEY_MC_ENABLED, 0) == 1
 
-internal fun setMotionCuesOn(context: Context, on: Boolean) =
-    writeSysInt(context, KEY_MC_ENABLED, if (on) 1 else 0)
+internal fun setMotionCuesOn(context: Context, on: Boolean): Boolean =
+    runCatching {
+        Settings.System.putInt(context.contentResolver, KEY_MC_ENABLED, if (on) 1 else 0)
+    }.getOrDefault(false)
 
 /** Peripheral dots that mirror vehicle acceleration and turns to reduce motion sickness. */
 @Composable
