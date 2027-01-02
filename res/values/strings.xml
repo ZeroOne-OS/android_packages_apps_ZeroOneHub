@@ -1847,6 +1847,8 @@
     <string name="qsh_animation">Tile animation</string>
     <string name="qsh_grid">Rows and columns</string>
     <string name="qsh_columns_n">%1$d columns</string>
+    <string name="qsh_window_blurs">Window blurs</string>
+    <string name="qsh_window_blurs_sub">Blur strength and opacity for QS panel, heads-up, and volume</string>
     <string name="qsh_shape_circle">Circle</string>
     <string name="qsh_shape_squircle">Squircle</string>
     <string name="qsh_shape_ios">iOS</string>

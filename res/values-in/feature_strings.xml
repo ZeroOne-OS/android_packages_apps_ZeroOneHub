@@ -488,7 +488,7 @@
     </string-array>
     <string-array name="fa_qs_tile_shape_entries">
         <item>Dinamis</item>
-        <item>Kotak membulat (halus)</item>
+        <item>Pil / Bulat</item>
         <item>Kotak membulat</item>
         <item>Lingkaran</item>
     </string-array>

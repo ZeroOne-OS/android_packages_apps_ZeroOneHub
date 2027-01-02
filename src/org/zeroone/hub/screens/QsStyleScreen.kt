@@ -8,8 +8,10 @@ package org.zeroone.hub.screens
 import android.app.StatusBarManager
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.view.CrossWindowBlurListeners
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -568,6 +570,42 @@ private fun StandardStyleGroup(columns: Int, onColumns: () -> Unit) {
         SpecRow("qs_brightness_slider_shape")
         SpecRow("qs_show_auto_brightness")
         SpecRow("shade_hide_notification_scrim")
+        if (CrossWindowBlurListeners.CROSS_WINDOW_BLUR_SUPPORTED) {
+            WindowBlursRow()
+        }
+    }
+}
+
+@Composable
+private fun WindowBlursRow() {
+    val context = LocalContext.current
+    val cr = context.contentResolver
+    fun readState(): Pair<Boolean, Int> {
+        val enabled = Settings.Global.getInt(cr, Settings.Global.DISABLE_WINDOW_BLURS, 0) == 0
+        val intensity = Settings.System.getInt(cr, Settings.System.BLUR_INTENSITY, 100)
+            .coerceIn(0, 200)
+        return enabled to intensity
+    }
+    var state by remember { mutableStateOf(readState()) }
+    LifecycleResumeEffect(Unit) {
+        state = readState()
+        onPauseOrDispose {}
+    }
+    val (enabled, intensity) = state
+    val title = stringResource(R.string.qsh_window_blurs)
+    HubValueRow(
+        title = title,
+        value = if (enabled) "$intensity%" else stringResource(R.string.state_off),
+        summary = stringResource(R.string.qsh_window_blurs_sub),
+    ) {
+        runCatching {
+            context.startActivity(
+                Intent()
+                    .setClassName("com.android.settings", "com.android.settings.SubSettings")
+                    .putExtra(":settings:show_fragment", "com.android.settings.display.BlurSettings")
+                    .putExtra(":settings:show_fragment_title", title)
+            )
+        }
     }
 }
 

@@ -1820,6 +1820,8 @@
     <string name="qsh_animation">Animasi ubin</string>
     <string name="qsh_grid">Baris dan kolom</string>
     <string name="qsh_columns_n">%1$d kolom</string>
+    <string name="qsh_window_blurs">Blur jendela</string>
+    <string name="qsh_window_blurs_sub">Kekuatan blur dan opasitas panel QS, heads-up, dan volume</string>
     <string name="qsh_shape_circle">Lingkaran</string>
     <string name="qsh_shape_squircle">Squircle</string>
     <string name="qsh_shape_ios">iOS</string>

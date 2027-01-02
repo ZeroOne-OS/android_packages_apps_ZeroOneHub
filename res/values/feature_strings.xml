@@ -488,7 +488,7 @@
     </string-array>
     <string-array name="fa_qs_tile_shape_entries">
         <item>Dynamic</item>
-        <item>Rounded square (smooth)</item>
+        <item>Pill / Round</item>
         <item>Rounded square</item>
         <item>Circle</item>
     </string-array>
