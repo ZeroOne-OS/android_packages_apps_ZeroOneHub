@@ -115,8 +115,8 @@ object HubSearch {
         Screen(DISPLAY, "display_color", "menu_screen_colors", "menu_screen_colors_text", "Palette",
             listOf("dcolor_calibration_title")),
         Screen(DISPLAY, "motion_cues", "mc_title", "mc_home_summary", "Animation",
-            listOf("mc_auto_hide_title", "mc_sensitivity_title", "mc_density_title", "mc_size_title",
-                "mc_opacity_title", "mc_color_title")),
+            listOf("mc_auto_hide_title", "mc_sensitivity_title", "mc_range_title", "mc_density_title",
+                "mc_size_title", "mc_opacity_title", "mc_color_title")),
         Screen(DISPLAY, "smart_pixels", "disp2_sp", "menu_pixels_text", "GridView"),
 
         Screen(NETWORK, "smart_5g", "s5g_title", "s5g_home_summary", "NetworkCell",

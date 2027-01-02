@@ -68,6 +68,7 @@ private const val KEY_MC_DENSITY = "zeroone_motion_cues_density"
 private const val KEY_MC_SIZE = "zeroone_motion_cues_size"
 private const val KEY_MC_OPACITY = "zeroone_motion_cues_opacity"
 private const val KEY_MC_SENSITIVITY = "zeroone_motion_cues_sensitivity"
+private const val KEY_MC_RANGE = "zeroone_motion_cues_range"
 private const val KEY_MC_COLOR = "zeroone_motion_cues_color"
 private const val KEY_MC_AUTO_HIDE = "zeroone_motion_cues_auto_hide"
 
@@ -302,9 +303,10 @@ fun MotionCuesScreen(onBack: () -> Unit) {
     var enabled by remember { mutableStateOf(motionCuesOn(context)) }
     var autoHide by remember { mutableStateOf(readSysInt(context, KEY_MC_AUTO_HIDE, 1) == 1) }
     var density by remember { mutableIntStateOf(readSysInt(context, KEY_MC_DENSITY, 1).coerceIn(0, 2)) }
-    var dotSize by remember { mutableIntStateOf(readSysInt(context, KEY_MC_SIZE, 6).coerceIn(4, 10)) }
+    var dotSize by remember { mutableIntStateOf(readSysInt(context, KEY_MC_SIZE, 8).coerceIn(6, 12)) }
     var opacity by remember { mutableIntStateOf(readSysInt(context, KEY_MC_OPACITY, 80).coerceIn(30, 100)) }
     var sensitivity by remember { mutableIntStateOf(readSysInt(context, KEY_MC_SENSITIVITY, 1).coerceIn(0, 2)) }
+    var rangePct by remember { mutableIntStateOf(readSysInt(context, KEY_MC_RANGE, 100).coerceIn(50, 150)) }
     var colorMode by remember { mutableIntStateOf(readSysInt(context, KEY_MC_COLOR, 0).coerceIn(0, 1)) }
 
     HubPage(title = stringResource(R.string.mc_title), onBack = onBack) {
@@ -344,6 +346,20 @@ fun MotionCuesScreen(onBack: () -> Unit) {
                         sensitivity = it
                         writeSysInt(context, KEY_MC_SENSITIVITY, it)
                     }
+                    HubSliderRow(
+                        title = stringResource(R.string.mc_range_title),
+                        summary = stringResource(R.string.mc_range_summary),
+                        valueText = stringResource(R.string.rules_percent, rangePct),
+                        value = rangePct.toFloat(),
+                        range = 50f..150f,
+                        steps = 9,
+                    ) {
+                        val pct = (it / 10f).roundToInt() * 10
+                        if (pct != rangePct) {
+                            rangePct = pct
+                            writeSysInt(context, KEY_MC_RANGE, pct)
+                        }
+                    }
                 }
             }
             item(key = "mc_appearance") {
@@ -364,7 +380,7 @@ fun MotionCuesScreen(onBack: () -> Unit) {
                         title = stringResource(R.string.mc_size_title),
                         valueText = stringResource(R.string.disp2_dp, dotSize),
                         value = dotSize.toFloat(),
-                        range = 4f..10f,
+                        range = 6f..12f,
                         steps = 5,
                     ) {
                         val dp = it.roundToInt()

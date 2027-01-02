@@ -2631,6 +2631,8 @@
     <string name="mc_sens_low">Rendah</string>
     <string name="mc_sens_balanced">Seimbang</string>
     <string name="mc_sens_high">Tinggi</string>
+    <string name="mc_range_title">Jarak gerak</string>
+    <string name="mc_range_summary">Seberapa jauh titik bergeser saat belok atau mengerem</string>
     <string name="mc_sec_look">Tampilan</string>
     <string name="mc_density_title">Jumlah titik</string>
     <string name="mc_density_light">Sedikit</string>

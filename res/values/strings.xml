@@ -2664,6 +2664,8 @@
     <string name="mc_sens_low">Low</string>
     <string name="mc_sens_balanced">Balanced</string>
     <string name="mc_sens_high">High</string>
+    <string name="mc_range_title">Motion distance</string>
+    <string name="mc_range_summary">How far the dots move for turns and braking</string>
     <string name="mc_sec_look">Appearance</string>
     <string name="mc_density_title">Dot count</string>
     <string name="mc_density_light">Light</string>
